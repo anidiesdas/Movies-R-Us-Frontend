@@ -1,0 +1,47 @@
+/*
+ * Corporate Identity von Movies "R" Us: die einzige Stelle, an der Farbwerte stehen.
+ *
+ * - Farben nur in moderner RGB-Schreibweise: rgb(229 9 20), mit Transparenz rgb(0 0 0 / 50%).
+ * - Token-Namen: --color-<name> in kebab-case.
+ * - Überall sonst werden Farben nur als Token verwendet:
+ *     CSS:      color: var(--color-brand-primary);
+ *     Tailwind: class="bg-brand-primary text-text"
+ *
+ * @theme ist das Tailwind-v4-Format: Aus jedem Token entstehen Utility-Klassen
+ * (bg-*, text-*, border-* ...), zusätzlich steht jedes Token als CSS-Variable bereit.
+ *
+ * Die Werte sind Platzhalter, bis die endgültige CI feststeht.
+ */
+
+@theme {
+  /* Tailwinds Standardpalette abschalten: nur die Farben hier sind als Klassen verfügbar */
+  --color-*: initial;
+
+  /* Marke */
+  --color-brand-primary: rgb(229 9 20);
+  --color-brand-primary-hover: rgb(184 7 16);
+  --color-brand-secondary: rgb(245 197 24);
+
+  /* Flächen */
+  --color-background: rgb(18 18 18);
+  --color-surface: rgb(30 30 30);
+  --color-surface-raised: rgb(42 42 42);
+  --color-border: rgb(64 64 64);
+
+  /* Text */
+  --color-text: rgb(245 245 245);
+  --color-text-muted: rgb(163 163 163);
+  --color-text-on-brand: rgb(255 255 255);
+
+  /* Status */
+  --color-success: rgb(34 197 94);
+  --color-warning: rgb(245 158 11);
+  --color-danger: rgb(239 68 68);
+
+  /* Fachlich */
+  --color-rating: rgb(245 197 24);
+
+  /* Sonderwerte */
+  --color-transparent: rgb(0 0 0 / 0%);
+  --color-overlay: rgb(0 0 0 / 60%);
+}
