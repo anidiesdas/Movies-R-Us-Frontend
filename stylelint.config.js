@@ -7,12 +7,18 @@
  *   Hex-Werte, Farbnamen (red, white ...) und Farbfunktionen (rgb, hsl ...) sind dort verboten.
  * - var(--color-...) muss auf ein Token verweisen, das in der CI-Datei existiert.
  *
- * Namensregeln (kebab-case): Klassen, IDs, Keyframes und Custom Properties.
+ * Namensregeln:
+ * - Klassen: BEM mit camelCase, z. B. filmCard, filmCard__posterImage, filmCard--isHighlighted
+ * - IDs und Keyframes: camelCase, z. B. mainHeader, fadeIn
+ * - Custom Properties: kebab-case, z. B. --color-brand-primary (Tailwind leitet daraus Klassen ab)
  */
 
 const CORPORATE_IDENTITY = 'src/styles/corporate-identity.css'
 
 const KEBAB_CASE = '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+const CAMEL_CASE = '^[a-z][a-zA-Z0-9]*$'
+// block, block__element, block--modifier, block__element--modifier; jeder Teil camelCase
+const CAMEL_CASE_BEM = '^[a-z][a-zA-Z0-9]*(__[a-z][a-zA-Z0-9]*)?(--[a-z][a-zA-Z0-9]*)?$'
 
 const COLOR_FUNCTIONS = [
   'rgb',
@@ -74,18 +80,21 @@ export default {
     ],
     'csstools/value-no-unknown-custom-properties': [true, { importFrom: [CORPORATE_IDENTITY] }],
 
-    // --- Namenskonventionen: kebab-case ---
+    // --- Namenskonventionen ---
     'selector-class-pattern': [
-      KEBAB_CASE,
-      { message: (name) => `Klasse "${name}" muss kebab-case sein (z. B. film-card).` },
+      CAMEL_CASE_BEM,
+      {
+        message: (name) =>
+          `Klasse "${name}" muss BEM mit camelCase sein (z. B. filmCard, filmCard__posterImage, filmCard--isHighlighted).`,
+      },
     ],
     'selector-id-pattern': [
-      KEBAB_CASE,
-      { message: (name) => `ID "${name}" muss kebab-case sein.` },
+      CAMEL_CASE,
+      { message: (name) => `ID "${name}" muss camelCase sein (z. B. mainHeader).` },
     ],
     'keyframes-name-pattern': [
-      KEBAB_CASE,
-      { message: (name) => `Keyframes "${name}" müssen kebab-case sein.` },
+      CAMEL_CASE,
+      { message: (name) => `Keyframes "${name}" müssen camelCase sein (z. B. fadeIn).` },
     ],
     'custom-property-pattern': [
       KEBAB_CASE,
