@@ -41,7 +41,7 @@ Persönlicher Filmtracker mit Gruppen und Gruppenstatistiken. Dieses Repository 
 ## Voraussetzungen
 
 - Node.js 20 LTS oder neuer und npm
-- Laufendes Backend unter `http://localhost:8080` **oder** Mock Service Worker für die Entwicklung ohne Backend
+- Laufendes Backend (Quarkus) unter `http://localhost:8080` **oder** Mock Service Worker für die Entwicklung ohne Backend
 - Optional: Docker für den Container-Build
 
 ## Schnellstart
@@ -115,11 +115,11 @@ Die Oberfläche ist in Schichten aufgebaut. Jede Schicht spricht nur mit der dar
 
 ## Anbindung an das Backend
 
-- Kommunikation über **REST/JSON**; der Vertrag ist die OpenAPI-Spezifikation des Backends (Swagger UI unter `http://localhost:8080/swagger-ui.html`).
+- Kommunikation über **REST/JSON**; der Vertrag ist die OpenAPI-Spezifikation des Backends (Swagger UI unter `http://localhost:8080/q/swagger-ui`).
 - Eine zentrale Axios-Instanz in `src/api/client.ts` setzt die Basis-URL und Timeouts.
 - Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an.
 - Ein **Response-Interceptor** behandelt Fehler zentral: `401` führt zum Login, `400` zeigt Validierungsfehler am Formular.
-- Optional erzeugt `npm run api:types` die TypeScript-Typen direkt aus `/v3/api-docs`, damit Frontend und Backend zusammenpassen.
+- Optional erzeugt `npm run api:types` die TypeScript-Typen direkt aus `/q/openapi`, damit Frontend und Backend zusammenpassen.
 
 ## Corporate Identity
 
