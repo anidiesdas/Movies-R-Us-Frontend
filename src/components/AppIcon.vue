@@ -1,0 +1,89 @@
+<script setup lang="ts">
+/** Strichsymbole im Stil des Logos: runde Enden, 24er-Raster, Farbe vom Text */
+export type IconName =
+  | 'home'
+  | 'groups'
+  | 'user'
+  | 'search'
+  | 'play'
+  | 'star'
+  | 'clock'
+  | 'back'
+  | 'plus'
+  | 'copy'
+  | 'check'
+  | 'close'
+  | 'trash'
+  | 'logout'
+  | 'eye'
+  | 'eye-off'
+  | 'sparkle'
+  | 'ticket'
+  | 'film'
+  | 'devices'
+
+const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 })
+
+const PATHS: Record<IconName, string[]> = {
+  home: ['M3 11.5 12 4l9 7.5', 'M5.5 9.5V20h13V9.5', 'M10 20v-5.5h4V20'],
+  groups: [
+    'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
+    'M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5',
+    'M16 4.3a3.5 3.5 0 0 1 0 6.4',
+    'M18 14.8c2 .7 3.2 2.5 3.5 5.2',
+  ],
+  user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M4.5 20.5c.8-4 3.7-6.5 7.5-6.5s6.7 2.5 7.5 6.5'],
+  search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z', 'm20 20-4-4'],
+  play: ['M8 5.5v13l10.5-6.5L8 5.5Z'],
+  star: ['m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8L12 3.8Z'],
+  clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7.5V12l3 2'],
+  back: ['M15 5 8 12l7 7'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  copy: ['M9 9h10v11H9z', 'M5 15V4h10'],
+  check: ['m5 12.5 4.5 4.5L19 7.5'],
+  close: ['M6 6l12 12', 'M18 6 6 18'],
+  trash: ['M4 7h16', 'M9.5 7V4.5h5V7', 'M6.5 7l1 13h9l1-13', 'M10.5 11v5.5', 'M13.5 11v5.5'],
+  logout: ['M14 4h5v16h-5', 'M10 8l-4 4 4 4', 'M6 12h10'],
+  eye: [
+    'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z',
+    'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  ],
+  'eye-off': [
+    'M3 3l18 18',
+    'M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8',
+    'M6.6 6.7A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.4-1.1',
+    'M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  ],
+  sparkle: ['M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z'],
+  ticket: [
+    'M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3v2Z',
+    'M15 6v12',
+  ],
+  devices: ['M4 15V6h12v3', 'M2.5 18h11', 'M15 10h6v10h-6z', 'M17.5 17.5h1'],
+  film: ['M4 4h16v16H4z', 'M8 4v16', 'M16 4v16', 'M4 9h4', 'M4 15h4', 'M16 9h4', 'M16 15h4'],
+}
+</script>
+
+<template>
+  <svg
+    class="app-icon"
+    :width="props.size"
+    :height="props.size"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path v-for="(path, index) in PATHS[props.name]" :key="index" :d="path" />
+  </svg>
+</template>
+
+<style scoped>
+.app-icon {
+  flex-shrink: 0;
+}
+</style>

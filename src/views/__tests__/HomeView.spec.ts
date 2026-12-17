@@ -1,13 +1,45 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+import { de } from '@/i18n/de'
+import { createHarness, settle, useMockServer } from '@/__tests__/harness'
 
 import HomeView from '../HomeView.vue'
 
-describe('HomeView', () => {
-  it('begrüßt mit Titel und Einleitung', () => {
-    const wrapper = mount(HomeView)
+useMockServer()
 
-    expect(wrapper.get('h1').text()).toBe('Willkommen bei Movies "R" Us')
-    expect(wrapper.text()).toContain('Swipe-Onboarding')
+describe('HomeView', () => {
+  it('begrüßt mit Namen und zeigt Spotlight und Filmreihen', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const wrapper = harness.mount(HomeView)
+    await settle()
+
+    expect(wrapper.text()).toContain(de.home.greeting('Ani'))
+    expect(wrapper.text()).toContain(de.home.spotlight)
+    expect(wrapper.text()).toContain(de.home.lists.trending)
+    expect(wrapper.findAll('a[href="/movie/157336"]').length).toBeGreaterThan(1)
+    wrapper.unmount()
+  })
+
+  it('sucht nach kurzer Pause und zeigt Ergebnisse', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
+    const harness = createHarness()
+    await harness.signIn()
+    const wrapper = harness.mount(HomeView)
+    await settle()
+
+    await wrapper.get('input[type="search"]').setValue('parasite')
+    vi.advanceTimersByTime(400)
+    await settle()
+
+    expect(wrapper.text()).toContain(de.home.searchResults('parasite'))
+    expect(wrapper.text()).toContain(de.movie.noPoster)
+
+    await wrapper.get('input[type="search"]').setValue('xyzxyz')
+    vi.advanceTimersByTime(400)
+    await settle()
+    expect(wrapper.text()).toContain(de.home.searchEmpty)
+    vi.useRealTimers()
+    wrapper.unmount()
   })
 })
