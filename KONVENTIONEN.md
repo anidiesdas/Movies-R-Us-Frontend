@@ -130,7 +130,7 @@ die Klasse Utilities wiederverwenden.
   passende Tailwind-Klasse (`bg-primary`, `text-neutral-700`). Stylelint meldet jeden Verstoß.
 - Text auf Gelb ist immer dunkel (`--color-on-accent`), nie weiß. Text auf Blau nutzt `--color-on-primary`.
 - Hell ist Standard, Dunkel folgt der Systemeinstellung. Neue Tokens brauchen beide Werte.
-- Schrift ist Nunito (`--font-sans`).
+- Schriften nur über Tokens: `--font-sans` (Rubik) für Text, `--font-display` (Special Gothic Expanded One) für Überschriften, `--font-brand` (Toys R Us) nur für den Namen der App. Keine weiteren Schriften.
 
 ## 7. Barrierefreiheit
 

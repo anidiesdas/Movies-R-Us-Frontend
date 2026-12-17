@@ -1,11 +1,20 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/rubik';
+@import '@fontsource/special-gothic-expanded-one';
 @import './tokens.css';
 
 html {
   background-color: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-sans);
+}
+
+/* Überschriften; die Schrift hat nur eine Stärke, daher kein künstliches Fett */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 
 @media (prefers-reduced-motion: reduce) {

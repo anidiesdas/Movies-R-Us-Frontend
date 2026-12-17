@@ -34,7 +34,13 @@
   --color-danger: rgb(196 43 43);
 
   /* Schrift */
-  --font-sans: 'Nunito Variable', system-ui, sans-serif;
+
+  /* Fließtext: Rubik; Überschriften: Special Gothic Expanded One (wie PrimeTime) */
+  --font-sans: 'Rubik Variable', system-ui, sans-serif;
+  --font-display: 'Special Gothic Expanded One', 'Rubik Variable', system-ui, sans-serif;
+
+  /* Markenschrift nur für den Namen „Movies "R" Us“ */
+  --font-brand: 'Toys R Us', var(--font-display);
 
   /* Radien */
   --radius-card: 1rem;

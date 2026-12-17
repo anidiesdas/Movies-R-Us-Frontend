@@ -8,7 +8,7 @@ export const de = {
     logoAlt: 'Movies "R" Us mit dem Wolf-Maskottchen',
   },
   home: {
-    title: 'Willkommen bei Movies "R" Us',
+    titlePrefix: 'Willkommen bei',
     intro: 'Hier entsteht deine Filmliste. Los geht es bald mit dem Swipe-Onboarding.',
   },
 } as const
