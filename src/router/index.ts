@@ -1,16 +1,93 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+  type RouteLocationNormalized,
+  type RouteRecordRaw,
+  type Router,
+  type RouterHistory,
+} from 'vue-router'
 
+import { useAuthStore } from '@/stores/auth'
 import HomeView from '@/views/HomeView.vue'
 
-const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: HomeView,
-    },
-  ],
-})
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Ohne Anmeldung erreichbar */
+    public?: boolean
+    /** Ohne Kopfzeile und Navigation (Anmeldeseiten) */
+    bare?: boolean
+  }
+}
 
-export default router
+function toNumberParam(name: string) {
+  return (route: RouteLocationNormalized) => ({ [name]: Number(route.params[name]) })
+}
+
+export const routes: RouteRecordRaw[] = [
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/LoginView.vue'),
+    props: { mode: 'login' },
+    meta: { public: true, bare: true },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/LoginView.vue'),
+    props: { mode: 'register' },
+    meta: { public: true, bare: true },
+  },
+  { path: '/', name: 'home', component: HomeView },
+  {
+    path: '/movie/:tmdbId(\\d+)',
+    name: 'movie',
+    component: () => import('@/views/MovieDetailView.vue'),
+    props: toNumberParam('tmdbId'),
+  },
+  { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue') },
+  { path: '/groups', name: 'groups', component: () => import('@/views/GroupsView.vue') },
+  {
+    path: '/groups/:id(\\d+)',
+    name: 'group',
+    component: () => import('@/views/GroupDetailView.vue'),
+    props: toNumberParam('id'),
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: () => import('@/views/NotFoundView.vue'),
+    meta: { public: true },
+  },
+]
+
+/** Erstellt den Router der App; Tests geben eine Memory-History mit */
+export function createAppRouter(
+  history: RouterHistory = createWebHistory(import.meta.env.BASE_URL),
+): Router {
+  const router = createRouter({ history, routes })
+
+  /** Angemeldet sein für alles außer den öffentlichen Seiten; Angemeldete sehen kein Login */
+  router.beforeEach(async (to) => {
+    const auth = useAuthStore()
+    const signedIn = await auth.restore()
+    if (!signedIn && !to.meta.public) {
+      return { name: 'login', query: { redirect: to.fullPath } }
+    }
+    if (signedIn && to.meta.bare) {
+      return { name: 'home' }
+    }
+    return true
+  })
+
+  /** Neue Seiten beginnen oben (scrollBehavior ist in vue-router 5 veraltet) */
+  router.afterEach((to, from) => {
+    if (to.path !== from.path && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0 })
+    }
+  })
+
+  return router
+}
+
+export default createAppRouter()
