@@ -1,8 +1,12 @@
 import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 
+/** Eigener Port, damit ein laufender `npm run dev` gegen das echte Backend nicht stört */
+const E2E_PORT = 5174
+
 /**
  * End-to-End-Tests am Desktop und am Smartphone (KONVENTIONEN.md, Abschnitt 8).
+ * Die App läuft im Modus `e2e` (`.env.e2e`) mit den MSW-Mocks, also ohne Backend.
  * Siehe https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
@@ -16,7 +20,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'html',
   use: {
     actionTimeout: 0,
-    baseURL: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
+    baseURL: `http://localhost:${String(E2E_PORT)}`,
     trace: 'on-first-retry',
     headless: true,
     // Optional: vorinstallierter Browser, z. B. in Cloud-Umgebungen
@@ -29,8 +33,8 @@ export default defineConfig({
     { name: 'mobile-pixel-7', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: process.env.CI ? 'npm run preview' : 'npm run dev',
-    port: process.env.CI ? 4173 : 5173,
+    command: `npx vite --mode e2e --port ${String(E2E_PORT)} --strictPort`,
+    port: E2E_PORT,
     reuseExistingServer: !process.env.CI,
   },
 })

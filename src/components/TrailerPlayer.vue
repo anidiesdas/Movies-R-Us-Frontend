@@ -1,0 +1,151 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+
+import type { Video } from '@/api/types'
+import AppIcon from '@/components/AppIcon.vue'
+import { de } from '@/i18n/de'
+
+const props = defineProps<{ videos: Video[] }>()
+
+const selectedKey = ref<string | null>(null)
+const playing = ref(false)
+
+const selected = computed(
+  () => props.videos.find((video) => video.key === selectedKey.value) ?? props.videos[0] ?? null,
+)
+const thumbnail = computed(() =>
+  selected.value ? `https://i.ytimg.com/vi/${selected.value.key}/hqdefault.jpg` : null,
+)
+/** youtube-nocookie.com und erst nach einem Klick (CLAUDE.md, Feste Entscheidungen) */
+const embedUrl = computed(() =>
+  selected.value
+    ? `https://www.youtube-nocookie.com/embed/${selected.value.key}?autoplay=1&rel=0&hl=de`
+    : null,
+)
+
+watch(
+  () => props.videos,
+  () => {
+    selectedKey.value = null
+    playing.value = false
+  },
+)
+
+function choose(key: string): void {
+  selectedKey.value = key
+  playing.value = true
+}
+</script>
+
+<template>
+  <section class="trailer-player">
+    <h2 class="section-title">{{ de.movie.trailer }}</h2>
+    <p v-if="!selected" class="notice">{{ de.movie.noTrailer }}</p>
+    <template v-else>
+      <div class="trailer-player__screen">
+        <iframe
+          v-if="playing && embedUrl"
+          class="trailer-player__frame"
+          :src="embedUrl"
+          :title="selected.name"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin"
+        />
+        <button
+          v-else
+          type="button"
+          class="trailer-player__poster"
+          :aria-label="de.movie.playTrailer(selected.name)"
+          @click="playing = true"
+        >
+          <img v-if="thumbnail" class="trailer-player__thumbnail" :src="thumbnail" alt="" />
+          <span class="trailer-player__play">
+            <AppIcon name="play" :size="34" />
+          </span>
+        </button>
+      </div>
+      <p v-if="!playing" class="trailer-player__consent">{{ de.movie.trailerConsent }}</p>
+      <ul v-if="props.videos.length > 1" class="trailer-player__list">
+        <li v-for="video in props.videos" :key="video.key">
+          <button
+            type="button"
+            class="button button--small"
+            :class="{ 'button--primary': video.key === selected.key }"
+            :aria-pressed="video.key === selected.key"
+            @click="choose(video.key)"
+          >
+            {{ video.name }}
+          </button>
+        </li>
+      </ul>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.trailer-player__screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--color-stage);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lift);
+}
+
+.trailer-player__frame,
+.trailer-player__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.trailer-player__poster {
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+.trailer-player__thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 85%;
+}
+
+.trailer-player__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: var(--shadow-poster);
+  transform: translate(-50%, -50%);
+  transition: transform 150ms ease;
+}
+
+.trailer-player__poster:hover .trailer-player__play {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.trailer-player__consent {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.trailer-player__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  list-style: none;
+}
+</style>

@@ -1,8 +1,46 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
-test('Startseite zeigt Logo und Begrüßung', async ({ page }) => {
+/** Beispielkonto aus src/mocks/data.ts */
+const EMAIL = 'ani@example.org'
+const PASSWORD = 'geheim-genug-123'
+
+async function signIn(page: Page): Promise<void> {
   await page.goto('/')
+  await expect(page).toHaveURL(/\/login/)
+  await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
+  await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
+  await page.getByRole('button', { name: 'Anmelden' }).click()
+  await expect(page.getByText('Hallo, Ani!')).toBeVisible()
+}
 
+test('Anmelden, Film suchen und Details öffnen', async ({ page }) => {
+  await signIn(page)
   await expect(page.getByAltText('Movies "R" Us mit dem Wolf-Maskottchen')).toBeVisible()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Willkommen bei Movies "R" Us')
+
+  await page.getByRole('searchbox', { name: 'Film suchen' }).fill('inter')
+  await page
+    .getByRole('link', { name: /Interstellar/ })
+    .first()
+    .click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Interstellar' })).toBeVisible()
+  await expect(page.getByText('Anbieterdaten von JustWatch')).toBeVisible()
+})
+
+test('Gruppe gründen und Einladungscode sehen', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/groups')
+
+  await page.getByLabel('Name der Gruppe').fill('Sonntagskino')
+  await page.getByRole('button', { name: 'Gruppe gründen' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Sonntagskino' })).toBeVisible()
+  await expect(page.getByText('Einladungscode').first()).toBeVisible()
+})
+
+test('Ohne Anmeldung führt jede Seite zum Login', async ({ page }) => {
+  await page.goto('/profile')
+
+  await expect(page).toHaveURL(/\/login\?redirect=\/profile/)
+  await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
 })

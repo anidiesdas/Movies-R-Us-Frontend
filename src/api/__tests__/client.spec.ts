@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { createApiClient } from '../client'
 import { ApiError, NETWORK_ERROR_MESSAGE } from '../errors'
@@ -73,5 +73,73 @@ describe('createApiClient', () => {
     const error = await fetchStatus(client).catch((e: unknown) => e)
 
     expect(error).toMatchObject({ status: 0, message: NETWORK_ERROR_MESSAGE })
+  })
+
+  it('wandelt Antworten ohne Fehlerformat in eine allgemeine Meldung', async () => {
+    server.use(http.get(`${BASE}/status`, () => new HttpResponse('kaputt', { status: 502 })))
+    const client = createApiClient({ baseUrl: BASE })
+
+    const error = await fetchStatus(client).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ status: 502, message: NETWORK_ERROR_MESSAGE })
+  })
+})
+
+describe('Erneuerung der Sitzung', () => {
+  function protectedStatus(validToken: string) {
+    server.use(
+      http.get(`${BASE}/status`, ({ request }) =>
+        request.headers.get('Authorization') === `Bearer ${validToken}`
+          ? HttpResponse.json({ name: 'x', version: 'neu', time: '' })
+          : HttpResponse.json(
+              { status: 401, error: '401', message: 'Bitte anmelden.', path: '' },
+              { status: 401 },
+            ),
+      ),
+    )
+  }
+
+  it('erneuert bei 401 einmal für alle parallelen Anfragen und wiederholt sie', async () => {
+    protectedStatus('neu')
+    let token = 'alt'
+    const refreshSession = vi.fn<() => Promise<boolean>>(async () => {
+      await Promise.resolve()
+      token = 'neu'
+      return true
+    })
+    const client = createApiClient({ baseUrl: BASE, getAccessToken: () => token, refreshSession })
+
+    const results = await Promise.all([fetchStatus(client), fetchStatus(client)])
+
+    expect(results.map((status) => status.version)).toEqual(['neu', 'neu'])
+    expect(refreshSession).toHaveBeenCalledTimes(1)
+  })
+
+  it('meldet eine abgelaufene Sitzung, wenn die Erneuerung scheitert', async () => {
+    protectedStatus('neu')
+    const onSessionExpired = vi.fn<() => void>()
+    const client = createApiClient({
+      baseUrl: BASE,
+      getAccessToken: () => 'alt',
+      refreshSession: () => Promise.reject(new Error('weg')),
+      onSessionExpired,
+    })
+
+    const error = await fetchStatus(client).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ status: 401 })
+    expect(onSessionExpired).toHaveBeenCalledOnce()
+  })
+
+  it('erneuert nicht bei Anfragen an die Anmeldung', async () => {
+    const refreshSession = vi.fn<() => Promise<boolean>>(() => Promise.resolve(true))
+    const client = createApiClient({ baseUrl: BASE, refreshSession })
+
+    const error = await client
+      .post('/auth/login', { email: 'x@example.org', password: 'falsch-falsch' })
+      .catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ status: 401 })
+    expect(refreshSession).not.toHaveBeenCalled()
   })
 })
