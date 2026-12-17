@@ -17,9 +17,9 @@ import { de } from '@/i18n/de'
 }
 
 .home-view__title {
-  color: var(--color-primary);
   font-size: 1.75rem;
   font-weight: 800;
+  color: var(--color-primary);
 }
 
 .home-view__intro {
