@@ -1,0 +1,80 @@
+import type { components } from './schema'
+
+/**
+ * Typen der REST-API, abgeleitet aus der OpenAPI-Spezifikation (`npm run api:types`).
+ *
+ * SmallRye OpenAPI markiert die Felder der Antworten als optional, obwohl das Backend sie immer
+ * sendet. `Strict` macht sie Pflicht; `Nullable` kennzeichnet die Felder, die `null` sein dürfen
+ * (z. B. ein Film ohne Poster). So bleibt die Spezifikation die Quelle und die Typen stimmen
+ * trotzdem mit dem Verhalten des Backends überein.
+ */
+type Schemas = components['schemas']
+
+type Strict<T> = T extends (infer U)[]
+  ? Strict<U>[]
+  : T extends object
+    ? { [K in keyof T]-?: Strict<Exclude<T[K], undefined>> }
+    : T
+
+type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null }
+
+export type GroupRole = Schemas['GroupRole']
+export type ScoringMode = Schemas['ScoringMode']
+
+export type User = Strict<Schemas['UserResponse']>
+export type AuthTokens = Omit<Strict<Schemas['AuthTokenResponse']>, 'user'> & { user: User }
+export type RegisterRequest = Schemas['AuthRegisterRequest']
+export type LoginRequest = Schemas['AuthLoginRequest']
+export type ProfileUpdateRequest = Schemas['UserUpdateRequest']
+export type PasswordChangeRequest = Schemas['UserPasswordRequest']
+
+export type MovieSummary = Nullable<
+  Strict<Schemas['MovieSummaryResponse']>,
+  'year' | 'releaseDate' | 'overview' | 'posterUrl' | 'backdropUrl' | 'voteAverage'
+>
+export type Page<T> = Omit<Strict<Schemas['PageResponseMovieSummaryResponse']>, 'items'> & {
+  items: T[]
+}
+export type Person = Nullable<Strict<Schemas['Person']>, 'role' | 'profileUrl'>
+export type Video = Nullable<Strict<Schemas['Video']>, 'language'>
+export type Genre = Strict<Schemas['GenreRef']>
+export type CollectionRef = Nullable<Strict<Schemas['CollectionRef']>, 'posterUrl'>
+export type MovieDetail = Nullable<
+  Omit<Strict<Schemas['MovieDetailResponse']>, 'cast' | 'directors' | 'videos' | 'collection'>,
+  | 'originalTitle'
+  | 'year'
+  | 'releaseDate'
+  | 'runtime'
+  | 'tagline'
+  | 'overview'
+  | 'posterUrl'
+  | 'backdropUrl'
+  | 'voteAverage'
+  | 'ageRating'
+  | 'imdbId'
+> & {
+  cast: Person[]
+  directors: Person[]
+  videos: Video[]
+  collection: CollectionRef | null
+}
+export type Collection = Nullable<
+  Omit<Strict<Schemas['CollectionResponse']>, 'parts'>,
+  'overview' | 'posterUrl' | 'backdropUrl'
+> & { parts: MovieSummary[] }
+export type Provider = Nullable<Strict<Schemas['Provider']>, 'logoUrl'>
+export type Providers = Nullable<
+  Omit<Strict<Schemas['ProvidersResponse']>, 'flatrate' | 'rent' | 'buy'>,
+  'link'
+> & { flatrate: Provider[]; rent: Provider[]; buy: Provider[] }
+
+export type Member = Strict<Schemas['MemberResponse']>
+export type Group = Omit<Strict<Schemas['GroupResponse']>, 'members'> & { members: Member[] }
+export type GroupMovie = Nullable<
+  Omit<Strict<Schemas['GroupMovieResponse']>, 'movie'>,
+  'addedByUserId' | 'addedByName'
+> & { movie: MovieSummary | null }
+
+/** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
+export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const
+export type MovieListType = (typeof MOVIE_LISTS)[number]
