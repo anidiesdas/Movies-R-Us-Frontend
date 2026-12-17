@@ -98,7 +98,7 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
   Hellere und dunklere Stufen (`primary-100` … `primary-900`) werden aus diesen Farben abgeleitet. Gelb ist auf Weiß zu hell für Text; Text auf Gelb immer dunkel.
 - **Logos** liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen, für Kopfzeile und Login) und `logo-icon.webp` (das „R“ mit Maskottchen, für App-Icon, Favicon und kleine Flächen). Das Maskottchen ist ein Wolf.
 - Helles Design als Standard (passend zum Logo auf Weiß), dunkles Design über die Systemeinstellung.
-- Schriften: **Rubik** für Fließtext (`--font-sans`), **Special Gothic Expanded One** für Überschriften `h1` bis `h3` (`--font-display`), beide selbst gehostet über Fontsource. Der Name „Movies "R" Us“ steht in der Markenschrift **Toys R Us** (`--font-brand`), geladen von fonts.cdnfonts.com in `index.html`.
+- Schriften: **Rubik** für Fließtext (`--font-sans`), **Special Gothic Expanded One** für Überschriften `h1` bis `h3` (`--font-display`), beide selbst gehostet über Fontsource. Der Name „Movies "R" Us“ steht in der Markenschrift **Toys R Us** (`--font-brand`), selbst gehostet in `src/assets/fonts/toys-r-us.woff2` (ohne Umlaute, nur für den Namen).
 - Posterfarben: Hauptfarbe aus dem `DarkVibrant`-Ton von node-vibrant für den Hintergrund, `Vibrant` für Akzente; Textfarbe nach Kontrast (WCAG AA) hell oder dunkel.
 
 **Gesten**

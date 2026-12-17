@@ -3,6 +3,16 @@
 @import '@fontsource/special-gothic-expanded-one';
 @import './tokens.css';
 
+/* Markenschrift für den Namen der App, selbst gehostet (offline nutzbar, kein fremder Server).
+   Enthält keine Umlaute, daher nur für „Movies "R" Us“ verwenden. */
+@font-face {
+  font-family: 'Toys R Us';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/toys-r-us.woff2') format('woff2');
+}
+
 html {
   background-color: var(--color-surface);
   color: var(--color-text);
