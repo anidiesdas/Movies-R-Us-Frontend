@@ -11,21 +11,14 @@ Movies "R" Us ist ein sozialer Film-Tracker mit Gruppen (Studienprojekt „Kompo
 Bei Widersprüchen gilt die erste Quelle in dieser Liste:
 
 1. **Diese `CLAUDE.md`**: Entscheidungen, Reihenfolge, Standardwerte
-2. **`README.md`** dieses Repositorys: Funktionen, Komponenten, Technik
-3. **`README.md` und `CLAUDE.md` des Backends**: Endpunkte, Datenmodell, Standardwerte der Fachlogik. Die REST-API richtet sich **immer** nach der Tabelle „REST-API“ in der Backend-README bzw. nach `/q/openapi`.
-4. **Die Projektidee** (Google Doc, bereits abgegeben): nur Hintergrund, wird **nicht** mehr geändert
+2. **`KONVENTIONEN.md`**: Benennung (BEM), Farben (`rgb()`), Code-Stil, Tests, Git. **Wird streng bewertet; jede Änderung muss sie einhalten.**
+3. **`README.md`** dieses Repositorys: Funktionen, Komponenten, Technik
+4. **`README.md` und `CLAUDE.md` des Backends**: Endpunkte, Datenmodell, Standardwerte der Fachlogik. Die REST-API richtet sich **immer** nach der Tabelle „REST-API“ in der Backend-README bzw. nach `/q/openapi`.
+5. **Die Projektidee** (Google Doc, bereits abgegeben): nur Hintergrund, wird **nicht** mehr geändert
 
 ## Ausgangslage
 
-Das Repository enthält bisher nur die README. In Meilenstein 0 wird das Projekt angelegt:
-
-```bash
-npm create vue@latest .   # TypeScript, Vue Router, Pinia, Vitest, Playwright, ESLint, Prettier
-npm install -D tailwindcss @tailwindcss/vite vite-plugin-pwa stylelint stylelint-config-standard-vue msw
-npm install axios chart.js vue-chartjs pixi.js howler tesseract.js node-vibrant qrcode @vueuse/core
-```
-
-Danach Ordner wie in der README unter „Projektstruktur“ anlegen. `.idea/` gehört in die `.gitignore` und wird aus dem Repository entfernt.
+Das Vue-Projekt ist angelegt (Meilenstein 0). Konfigurationen der Werkzeuge: `eslint.config.ts`, `.prettierrc.json`, `.stylelintrc.json`, `.editorconfig`, `tsconfig*.json`. Design-Tokens stehen in `src/styles/tokens.css`.
 
 ## Feste Entscheidungen
 
@@ -43,6 +36,7 @@ Nicht neu diskutieren, sondern so umsetzen:
 - **Trailer:** YouTube IFrame Player über `youtube-nocookie.com`, erst nach Nutzeraktion mit Ton.
 - **Streaming-Anbieter:** Hinweis „Anbieterdaten von JustWatch“ immer sichtbar, wenn Anbieter angezeigt werden.
 - **Kalender:** Andere Mitglieder sehen nur „frei“ oder „belegt“. Die Verbindung zu Google oder Outlook läuft über das Backend (OAuth); das Frontend speichert keine Kalender-Tokens.
+- **Gamification ohne Druck und ohne Geld:** Avatar, Erfahrungspunkte, Level, Spielfeld mit Timeline-Highlights und Cosmetics; keine Käufe. Avatare werden aus SVG-Teilen gezeichnet, kein Foto-Upload.
 - **Bewusst nicht umgesetzt:** „Second Screen“ (App begleitet den Film während des Schauens).
 - **Sprache:** Oberfläche auf Deutsch, Code und Bezeichner auf Englisch. Alle Texte der Oberfläche liegen gesammelt in `src/i18n/de.ts`, damit sie leicht zu finden sind.
 - **Geheimnisse:** Keine API-Schlüssel im Frontend; alles mit `VITE_` landet öffentlich im Build.
@@ -62,6 +56,7 @@ Nicht neu diskutieren, sondern so umsetzen:
 | `/movie/:tmdbId` | `MovieDetailView` | angemeldet |
 | `/stats` | `StatsView` | angemeldet |
 | `/recap/:period` | `RecapView` | angemeldet |
+| `/progress` | `ProgressView` | angemeldet |
 | `/groups`, `/groups/:id` | `GroupsView`, `GroupDetailView` | angemeldet, Gruppe nur für Mitglieder |
 | `/screen/:code` | `ScreenView` | angemeldet (wer den Raum öffnet) |
 | `/join/:code` | `RemoteView` | öffentlich; Gäste geben nur einen Anzeigenamen ein |
@@ -69,21 +64,22 @@ Nicht neu diskutieren, sondern so umsetzen:
 
 ## Umsetzungsreihenfolge
 
-Die Reihenfolge folgt den Meilensteinen des Backends; mit Mock Service Worker kann das Frontend auch vorarbeiten. Jeder Meilenstein ist ein eigener Branch (`feature/<kurzname>`) und Pull Request. Ein Meilenstein ist fertig, wenn `npm run lint`, `npm run test` und `npm run build` grün sind, der Ablauf am Smartphone (Playwright, Gerät „Pixel 7“) und am Desktop funktioniert und es einen E2E-Test für den Hauptablauf gibt.
+Die Reihenfolge ist verbindlich und folgt dem Backend: **erst Konventionen, dann Datenmodell und Schnittstellen, dann die Basics, dann die Features.** Mit Mock Service Worker kann das Frontend vorarbeiten. Jeder Meilenstein ist ein eigener Branch (`feature/m<nr>-<kurzname>`) und Pull Request; es gilt die Definition of Done aus `KONVENTIONEN.md`.
 
 | # | Inhalt | Fertig, wenn |
 |---|---|---|
-| 0 | Grundgerüst: Projekt anlegen, Tailwind mit Design-Tokens, Router mit Login-Guard, Axios-Client mit Interceptors, Mock Service Worker, PWA, CI-Workflow, Dockerfile mit nginx | App startet, ist installierbar, CI grün |
-| 1 | Login, Registrierung, Profil (Land, eigene Dienste) | Anmelden, Abmelden, `401` führt zum Login |
-| 2 | Filmsuche, Detailansicht mit Posterfarben, Trailer, Anbieter mit Länderauswahl | Detailansicht färbt sich nach dem Poster, Text bleibt lesbar |
-| 3 | Tracker mit Sternen, Status, Tags; CSV-Import mit Bestätigungsliste; Export; Scan | Import einer Letterboxd-Beispieldatei klappt im E2E-Test |
-| 4 | Gruppen, Beitritt per Code, Gruppenfilme, Vorschläge der Mitglieder, eigene und Gruppenstatistiken mit Chart.js | Admin kann Wertungsmodus umstellen, Statistik ändert sich |
-| 5 | Onboarding-Swipe (auch Filmreihen), Entdecken mit Stimmungs-Picker und Glücksrad, Duelle | Alle vier Gesten per Touch und per Tastatur |
-| 6 | Trailer-Feed, Gruppenvorschläge für alle, Gruppen-Match live | Match erscheint bei zwei Browser-Kontexten gleichzeitig |
-| 7 | Großbild-Modus (Bildschirm und Fernbedienung, QR-Code, Beitritt per Knopf), Poster-Quiz, Abzeichen, Challenges | Quiz mit einem Bildschirm und zwei Handys im E2E-Test |
-| 8 | Geschmackslandkarte (PixiJS, Klänge), Geschmacks-Match, Rückblicke als teilbare Karten | Karte für Person und Gruppe; Rückblick als Bild speicherbar |
-| 9 | Filmabende, Zusagen, Kalender verbinden, freie Abende eintragen, besten Abend anzeigen, `.ics` | Vorgeschlagener Abend passt zu den Verfügbarkeiten aus den Mocks |
-| 10 | optional: KI-Wünsche, Benachrichtigungen | Ohne Backend-Unterstützung unsichtbar |
+| 0 | **Konventionen und Grundgerüst:** `KONVENTIONEN.md`, ESLint, Prettier, Stylelint (BEM, `rgb()`), EditorConfig, Design-Tokens mit den Markenfarben, Logos, Pull-Request-Vorlage, Vue-Projekt, CI-Workflow | `npm run lint`, `npm run lint:style`, `npm run test` und `npm run build` grün; CI läuft |
+| 1 | **Schnittstellen und Gerüst:** API-Schicht mit einem Modul je Backend-Modul, Typen aus `/q/openapi`, Mock-Handler für **alle** Endpunkte, alle Routen mit leeren Views, Login-Guard, App-Layout mit Navigation | Jede Route ist erreichbar; Mocks liefern für jeden Endpunkt Beispieldaten |
+| 2 | **Konto und Anmeldung:** Registrieren, Login, automatische Token-Erneuerung, Logout, Profil, Passwort ändern, Konto löschen; Avatar-Editor mit Starter-Set; Level-Anzeige | `401` führt zum Login; Formulare zeigen Feldfehler; Konto löschen fragt nach |
+| 3 | **Katalog und Filmliste (Basics):** Suche, Detailansicht mit Posterfarben, Trailer, Anbieter mit Länderauswahl; Film als gesehen oder auf die Watchlist, ändern, löschen | Alle Grenzfälle aus der Backend-`CLAUDE.md` haben eine verständliche Anzeige (z. B. „Schon in deiner Liste – öffnen?“); keine doppelten Klicks möglich |
+| 4 | **Import und Export:** CSV hochladen, unsichere Treffer bestätigen, Export herunterladen | Import einer Letterboxd-Beispieldatei klappt im E2E-Test |
+| 5 | **Gruppen und Statistiken:** Gruppen, Beitritt per Code, Gruppenfilme, Vorschläge der Mitglieder, eigene und Gruppenstatistiken mit Chart.js | Admin kann Wertungsmodus umstellen, Statistik ändert sich |
+| 6 | **Entdecken I:** Onboarding-Swipe (auch Filmreihen), Entdecken mit Stimmungs-Picker und Glücksrad, Duelle, Scan | Alle vier Gesten per Touch und per Tastatur |
+| 7 | **Entdecken II:** Trailer-Feed, Gruppenvorschläge für alle, Gruppen-Match live | Match erscheint bei zwei Browser-Kontexten gleichzeitig |
+| 8 | **Gamification:** Spielfeld mit Welten und Timeline, Cosmetics, Abzeichen, Challenges; Großbild-Modus mit Poster-Quiz | Avatar läuft zum neuen Feld; Quiz mit einem Bildschirm und zwei Handys im E2E-Test |
+| 9 | **Statistiken erweitert:** Geschmackslandkarte, Geschmacks-Match, Rückblicke als teilbare Karten | Karte für Person und Gruppe; Rückblick als Bild speicherbar |
+| 10 | **Filmabende und Termine:** Filmabende, Zusagen, Kalender verbinden, freie Abende, besten Abend anzeigen, `.ics` | Vorgeschlagener Abend passt zu den Verfügbarkeiten aus den Mocks |
+| 11 | optional: KI-Wünsche, Benachrichtigungen | Ohne Backend-Unterstützung unsichtbar |
 
 ## Standardwerte
 
@@ -91,8 +87,18 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
 
 **Design**
 
-- Logo, Maskottchen und endgültige Farben liegen noch nicht im Repository. Bis dahin Platzhalter in `src/assets/brand/` und diese Tokens in der Tailwind-Konfiguration: `primary` Kinorot (z. B. `#D7263D`), `surface` dunkles Anthrazit, `accent` Popcorn-Gelb, Schrift „Inter“ für Text und eine kräftige Display-Schrift für Überschriften. Sobald die echten Vorgaben kommen, werden nur die Tokens getauscht.
-- Dunkles Design als Standard (passend zum Kino), helles Design über die Systemeinstellung.
+- **Markenfarben** (nur über Tokens verwenden, siehe `KONVENTIONEN.md`):
+
+  | Token | Farbe | Einsatz |
+  |---|---|---|
+  | `primary` | `rgb(15 80 194)` Blau | Logo, Hauptknöpfe, Links, aktive Navigation |
+  | `neutral` | `rgb(149 156 168)` Grau | Rahmen, Sekundärtext, inaktive Elemente, Maskottchen |
+  | `accent` | `rgb(255 229 130)` Gelb | Hervorhebungen, XP, Abzeichen, Level-Aufstieg (Funkeln wie im Logo) |
+
+  Hellere und dunklere Stufen (`primary-100` … `primary-900`) werden aus diesen Farben abgeleitet. Gelb ist auf Weiß zu hell für Text; Text auf Gelb immer dunkel.
+- **Logos** liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen, für Kopfzeile und Login) und `logo-icon.webp` (das „R“ mit Maskottchen, für App-Icon, Favicon und kleine Flächen). Das Maskottchen ist ein Wolf.
+- Helles Design als Standard (passend zum Logo auf Weiß), dunkles Design über die Systemeinstellung.
+- Schrift: „Nunito“ für Text und Überschriften (rund und freundlich wie der Schriftzug).
 - Posterfarben: Hauptfarbe aus dem `DarkVibrant`-Ton von node-vibrant für den Hintergrund, `Vibrant` für Akzente; Textfarbe nach Kontrast (WCAG AA) hell oder dunkel.
 
 **Gesten**
@@ -122,7 +128,8 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
 
 ## Arbeitsweise
 
-- Vor jedem Commit `npm run lint`, `npm run test` und `npm run build`.
+- **`KONVENTIONEN.md` immer einhalten**; sie wird streng bewertet.
+- Vor jedem Commit `npm run lint`, `npm run lint:style`, `npm run test` und `npm run build`.
 - Commits im Format Conventional Commits, z. B. `feat(discovery): Swipe-Gesten`.
 - API-Typen möglichst mit `npm run api:types` aus `/q/openapi` erzeugen statt von Hand schreiben.
 - Neue Endpunkte zuerst als Mock-Handler anlegen, dann die Oberfläche bauen.
@@ -133,17 +140,18 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
 
 Nach jedem abgeschlossenen Meilenstein hier abhaken.
 
-- [ ] 0 Grundgerüst
-- [ ] 1 Login, Profil
-- [ ] 2 Filmsuche, Detailansicht
-- [ ] 3 Tracker, Import und Export, Scan
-- [ ] 4 Gruppen, Statistiken
-- [ ] 5 Onboarding-Swipe, Entdecken, Duelle
-- [ ] 6 Trailer-Feed, Gruppenvorschläge, Gruppen-Match
-- [ ] 7 Großbild-Modus, Quiz, Abzeichen, Challenges
-- [ ] 8 Geschmackslandkarte, Geschmacks-Match, Rückblicke
-- [ ] 9 Filmabende, Termine, Kalender
-- [ ] 10 optional: KI, Benachrichtigungen
+- [x] 0 Konventionen und Grundgerüst
+- [ ] 1 Schnittstellen und Gerüst
+- [ ] 2 Konto und Anmeldung
+- [ ] 3 Katalog und Filmliste
+- [ ] 4 Import und Export
+- [ ] 5 Gruppen und Statistiken
+- [ ] 6 Entdecken I
+- [ ] 7 Entdecken II
+- [ ] 8 Gamification
+- [ ] 9 Statistiken erweitert
+- [ ] 10 Filmabende und Termine
+- [ ] 11 optional: KI, Benachrichtigungen
 
 ## Entscheidungen während der Umsetzung
 

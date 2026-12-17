@@ -29,6 +29,7 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 - **Trailer-Feed:** neue Filme in einem senkrechten Trailer-Feed entdecken
 - **Rückblicke:** Monats- und Jahresrückblick als teilbare Karten
 - **Abzeichen** für Meilensteine, z. B. Filme aus sechs Jahrzehnten
+- **Level, Avatar und Spielfeld:** eigener Avatar; Erfahrungspunkte und Level schalten Cosmetics frei; der Fortschritt ist ein Spielfeld mit den Highlights der eigenen Film-Timeline
 
 **Gruppen**
 
@@ -45,6 +46,7 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 
 **Überall**
 
+- **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
 
@@ -60,9 +62,10 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 | Framework | Vue 3 (Composition API), TypeScript |
 | Build | Vite, npm |
 | Routing und Zustand | Vue Router, Pinia |
-| Styling und CI | Tailwind CSS (mobile-first) |
+| Styling und CI | Tailwind CSS (mobile-first), eigene Klassen nach BEM, Farben als `rgb()` |
 | Diagramme | Chart.js |
-| Geschmackslandkarte | PixiJS (2D-Grafik mit WebGL), Howler.js (Klänge) |
+| Geschmackslandkarte und Spielfeld | PixiJS (2D-Grafik mit WebGL), Howler.js (Klänge) |
+| Avatar | Geschichtete SVG-Teile als Vue-Komponenten |
 | Swipe-Gesten | `@vueuse/gesture` bzw. Pointer Events |
 | Texterkennung beim Scan | Tesseract.js (läuft im Browser) |
 | Posterfarben | node-vibrant |
@@ -138,11 +141,12 @@ src/
 │   ├── MovieDetailView.vue
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
 │   ├── RecapView.vue
+│   ├── ProgressView.vue        Spielfeld mit Level und Timeline
 │   ├── GroupsView.vue
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
 │   ├── RemoteView.vue          Handy als Fernbedienung
-│   └── ProfileView.vue         Profil, Dienste, Kalender verbinden
+│   └── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden, Konto löschen
 ├── components/         Wiederverwendbare UI-Komponenten
 │   ├── FilmCard.vue
 │   ├── RatingStars.vue
@@ -160,18 +164,25 @@ src/
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeGrid.vue
+│   ├── AvatarView.vue          zeichnet einen Avatar aus seinen Teilen
+│   ├── AvatarEditor.vue        Teile auswählen, gesperrte Cosmetics mit Hinweis
+│   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
+│   ├── TimelineMarker.vue      Highlight auf einem Feld
+│   ├── LevelBadge.vue          Level und XP-Fortschritt
 │   ├── ChallengeProgress.vue
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
 ├── composables/        useSwipe, usePosterColors, useEventSource, useCamera
-├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, events, rooms
+├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen und Login-Guard
 ├── i18n/               Texte der Oberfläche (de.ts)
 ├── assets/brand/       Logo, Maskottchen, Icons
 ├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
-├── styles/             Globale Styles und Tailwind-Einstieg
+├── assets/avatar/      SVG-Teile für Avatare und Cosmetics
+├── assets/board/       Grafiken der Spielfeld-Welten
+├── styles/             tokens.css (Design-Tokens), main.css (Tailwind-Einstieg)
 └── main.ts
 tests/
 ├── unit/               Vitest und Vue Test Utils
@@ -269,6 +280,14 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - **Abzeichen:** `BadgeGrid` im Profil; neue Abzeichen erscheinen mit einer kurzen Animation.
 - **Rückblicke:** `RecapCard` erzeugt eine Karte im Hochformat, die sich als Bild speichern oder über die Teilen-Funktion des Handys verschicken lässt.
 
+### Level, Avatar und Spielfeld
+
+- **Avatar:** In `AvatarEditor` stellt man sich einen Avatar aus Teilen zusammen: Grundform, Hautton, Frisur, Outfit, Accessoire, Hintergrund und Rahmen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit dem Hinweis, wie man sie freischaltet (z. B. „ab Level 15“). `AvatarView` zeichnet den Avatar überall dort, wo eine Person erscheint: Profil, Mitgliederliste, Gruppen-Match, Großbild-Modus, Quiz.
+- **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
+- **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
+- **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.
+- **Level-Aufstieg:** Beim Erreichen eines neuen Levels erscheint eine kurze Feier-Animation mit dem freigeschalteten Cosmetic; sie lässt sich in den Einstellungen abschalten („Bewegung reduzieren“ wird automatisch beachtet).
+
 ### Filmabende und gemeinsame Termine
 
 - **Filmabende:** Termin, Ort und Film ankündigen; jede Person sagt für sich zu oder ab.
@@ -288,7 +307,15 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 ## Corporate Identity
 
-Farben, Schriften, Abstände und Radien sind zentral in `tailwind.config.ts` hinterlegt. Logo und Maskottchen liegen in `src/assets/brand/`. Komponenten verwenden nur diese Design-Tokens, keine fest eingetragenen Farbwerte. Einzige Ausnahme sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
+| Farbe | Wert | Token | Einsatz |
+|---|---|---|---|
+| Blau | `rgb(15 80 194)` | `--color-primary` | Logo, Hauptknöpfe, Links, aktive Navigation |
+| Grau | `rgb(149 156 168)` | `--color-neutral` | Rahmen, Sekundärtext, inaktive Elemente |
+| Gelb | `rgb(255 229 130)` | `--color-accent` | Hervorhebungen, XP, Abzeichen, Level-Aufstieg |
+
+- Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
+- Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf.
+- Einzige Ausnahme von den festen Farben sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
 
 ## PWA
 
@@ -302,7 +329,7 @@ Farben, Schriften, Abstände und Radien sind zentral in `tailwind.config.ts` hin
 
 ## Code-Qualität
 
-ESLint, Prettier und Stylelint laufen lokal und in jeder Pull-Request-Pipeline. Ein Pull Request wird nur gemergt, wenn Linting, Tests und Build grün sind.
+ESLint (`eslint.config.ts`), Prettier (`.prettierrc.json`), Stylelint (`.stylelintrc.json`, u. a. BEM-Klassennamen und `rgb()` statt Hex) und EditorConfig (`.editorconfig`) laufen lokal und in jeder Pull-Request-Pipeline. Ein eigener Workflow prüft, dass Pull-Request-Titel Conventional Commits folgen. Ein Pull Request wird nur gemergt, wenn Linting, Tests und Build grün sind. Die Regeln dahinter erklärt [KONVENTIONEN.md](KONVENTIONEN.md).
 
 ## CI/CD
 
@@ -326,9 +353,12 @@ Das Dockerfile baut die App mit Node und liefert `dist/` mit nginx aus. nginx le
 
 ## Mitarbeit
 
-- Branches: `feature/<kurzname>`, `fix/<kurzname>`
-- Commits im Format Conventional Commits, z. B. `feat: Bewertung per Sterne`
-- Änderungen nur per Pull Request mit mindestens einem Review
+Alle Regeln zu Benennung (BEM), Farben, Code-Stil, Tests und Git stehen in **[KONVENTIONEN.md](KONVENTIONEN.md)**. Kurz:
+
+- Branches: `feature/m<nr>-<kurzname>`, `fix/<kurzname>`, `docs/<kurzname>`
+- Commits und Pull-Request-Titel im Format Conventional Commits, z. B. `feat(discovery): Swipe-Gesten`
+- Änderungen nur per Pull Request mit mindestens einem Review und grüner CI
+- Umsetzungsreihenfolge und Standardwerte: [CLAUDE.md](CLAUDE.md)
 
 ## Team
 
