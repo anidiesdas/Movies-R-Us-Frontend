@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito';
+@import './tokens.css';
+
+html {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
