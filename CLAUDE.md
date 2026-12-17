@@ -157,4 +157,12 @@ Nach jedem abgeschlossenen Meilenstein hier abhaken.
 
 ## Entscheidungen während der Umsetzung
 
-_Noch keine._
+- **Paket „Startseite, Profil, Gruppen und Filmdetails“ vor den Meilensteinen:** Auf Wunsch des Teams entstanden Anmeldung, Registrierung, Startseite, Filmdetails, Profil (mit Konto löschen) und Gruppen als ein Paket, passend zum Backend-Paket „Konten, Katalog, Gruppen und Datenbank“. Die Meilensteine 1, 2, 3 und 5 sind damit teilweise erledigt und werden erst abgehakt, wenn ihr ganzer Umfang steht.
+- **API-Typen:** `src/api/schema.d.ts` wird mit `npm run api:types` erzeugt. `openapi-typescript` läuft über `npx`, weil es TypeScript 6 noch nicht als Peer akzeptiert. `src/api/types.ts` macht daraus mit `Strict<T>` Pflichtfelder (das Backend liefert immer alle Felder) und mit `Nullable<T, K>` die Felder, die `null` sein dürfen (Poster, Laufzeit usw.).
+- **Sitzung:** Zugriffstoken nur im Speicher, Refresh-Token in `localStorage`. Mehrere `401` lösen eine einzige Erneuerung aus; kommt ein `401` erst nach der Erneuerung an, wird die Anfrage ohne zweite Erneuerung wiederholt. Nach einem Passwortwechsel meldet die App mit dem neuen Passwort wieder an, weil das Backend alle Refresh-Tokens widerruft.
+- **Router als Fabrik:** `createAppRouter(history)` erlaubt in Tests eine Memory-History. Der veraltete `scrollBehavior` ist durch einen `afterEach`-Hook ersetzt, der neue Seiten oben beginnt.
+- **Posterfarben** setzt die Detailansicht als CSS-Variablen (`--poster-background`, `--poster-accent`, `--poster-text`) per `style.setProperty`; so stehen Farbwerte nie im Code. `node-vibrant` wird erst in der Detailansicht nachgeladen.
+- **Logos zugeschnitten:** `logo-wordmark-tight.webp` und `logo-icon-tight.webp` sind die Originale ohne Rand, damit sie in Kopfzeile und Login in der richtigen Größe erscheinen. Farben und Form sind unverändert.
+- **Mocks nur unter `/api/`:** Die Handler-Pfade beginnen mit `*/api/`, damit Mock Service Worker beim Neuladen von `/groups` oder `/profile` nicht die Seite selbst abfängt.
+- **E2E mit Mocks:** Playwright startet `vite --mode e2e` auf Port 5174 (`.env.e2e` mit `VITE_USE_MOCKS=true`); die CI braucht so weder Backend noch TMDB-Schlüssel.
+- **Labels:** Eingabefelder stecken im `<label>` und sind zusätzlich per `for` verknüpft (Regel `vuejs-accessibility/label-has-for`). Knöpfe wie „Passwort anzeigen“ liegen außerhalb des Labels, damit sie nicht zum Namen des Feldes gehören.

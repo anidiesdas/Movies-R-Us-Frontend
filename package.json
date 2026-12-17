@@ -24,12 +24,14 @@
     "check": "run-s format:check lint lint:style lint:md type-check test:coverage",
     "prepare": "husky",
     "lint:commits": "commitlint --from origin/main",
-    "lint:md": "markdownlint-cli2"
+    "lint:md": "markdownlint-cli2",
+    "api:types": "npx --yes openapi-typescript@7 ${API_DOCS_URL:-http://localhost:8080/q/openapi} -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
   },
   "dependencies": {
     "@fontsource-variable/rubik": "^5.3.1",
     "@fontsource/special-gothic-expanded-one": "^5.3.1",
     "axios": "^1.22.0",
+    "node-vibrant": "^4.0.4",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1"
