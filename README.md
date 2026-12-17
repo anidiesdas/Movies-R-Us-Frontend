@@ -168,6 +168,7 @@ src/
 ├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen und Login-Guard
+├── i18n/               Texte der Oberfläche (de.ts)
 ├── assets/brand/       Logo, Maskottchen, Icons
 ├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
 ├── styles/             Globale Styles und Tailwind-Einstieg
