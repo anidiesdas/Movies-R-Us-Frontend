@@ -1,28 +1,101 @@
-import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
+import { de } from '@/i18n/de'
+import { REFRESH_TOKEN_KEY } from '@/stores/auth'
+
 import App from '../App.vue'
-import type { ApiClient } from '@/api/client'
-import { API_CLIENT } from '@/api/injection'
-import router from '../router'
+import { createHarness, MOCK_EMAIL, settle, until, useMockServer, visit } from './harness'
+
+vi.mock('node-vibrant/browser', () => ({
+  Vibrant: { from: () => ({ getPalette: () => Promise.resolve({}) }) },
+}))
+
+useMockServer()
 
 describe('App', () => {
-  it('zeigt Kopfzeile, Startseite und Verbindungsstatus', async () => {
-    const client = {
-      get: vi.fn<() => Promise<unknown>>(() =>
-        Promise.resolve({ data: { name: 'x', version: '1.0.0', time: '' } }),
-      ),
-    } as unknown as ApiClient
-    await router.push('/')
-    await router.isReady()
+  it('schickt Gäste zur Anmeldung und merkt sich das Ziel', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
 
-    const wrapper = mount(App, {
-      global: { plugins: [router], provide: { [API_CLIENT as symbol]: client } },
-    })
-    await flushPromises()
+    await visit(harness.router, '/groups')
 
-    expect(wrapper.find('header').exists()).toBe(true)
-    expect(wrapper.get('h1').text()).toBe('Willkommen bei Movies "R" Us')
-    expect(wrapper.text()).toContain('Mit dem Server verbunden')
+    expect(harness.router.currentRoute.value.name).toBe('login')
+    expect(harness.router.currentRoute.value.query.redirect).toBe('/groups')
+    expect(wrapper.find('nav').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('meldet an und führt zum gemerkten Ziel', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/login?redirect=/groups')
+
+    await wrapper.get('input[type="email"]').setValue(MOCK_EMAIL)
+    await wrapper.get('input[type="password"]').setValue('geheim-genug-123')
+    await wrapper.get('form').trigger('submit')
+    await until(() => wrapper.text().includes('Filmclub Lichtenberg'))
+
+    expect(harness.router.currentRoute.value.name).toBe('groups')
+    expect(wrapper.text()).toContain('Filmclub Lichtenberg')
+    expect(wrapper.text()).toContain(de.footer.tmdb)
+    wrapper.unmount()
+  })
+
+  it('zeigt Feldfehler bei der Registrierung', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/register')
+
+    await wrapper.get('input[type="email"]').setValue(MOCK_EMAIL)
+    await wrapper.get('input[type="password"]').setValue('lang-genug-123')
+    await wrapper.get('form').trigger('submit')
+    await settle()
+
+    expect(wrapper.text()).toContain('Diese E-Mail ist schon registriert.')
+    expect(harness.router.currentRoute.value.name).toBe('register')
+    wrapper.unmount()
+  })
+
+  it('registriert ein neues Konto', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/register')
+
+    const inputs = wrapper.findAll('input')
+    for (const input of inputs) {
+      const type = input.attributes('type')
+      await input.setValue(
+        type === 'email' ? 'neu@example.org' : type === 'password' ? 'lang-genug-123' : 'Neu',
+      )
+    }
+    await wrapper.get('form').trigger('submit')
+    await settle()
+
+    expect(harness.router.currentRoute.value.name).toBe('home')
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('mock-refresh-100')
+    wrapper.unmount()
+  })
+
+  it('leitet Angemeldete von der Anmeldung zur Startseite', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const wrapper = harness.mount(App)
+
+    await visit(harness.router, '/login')
+
+    expect(harness.router.currentRoute.value.name).toBe('home')
+    expect(wrapper.text()).toContain(de.home.greeting('Ani'))
+    wrapper.unmount()
+  })
+
+  it('zeigt für unbekannte Pfade die 404-Seite', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const wrapper = harness.mount(App)
+
+    await visit(harness.router, '/gibt-es-nicht')
+
+    expect(wrapper.text()).toContain(de.notFound.title)
+    wrapper.unmount()
   })
 })

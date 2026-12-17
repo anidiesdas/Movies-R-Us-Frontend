@@ -1,5 +1,5 @@
 /*
- * Design-Tokens von Movies "R" Us.
+ * Design-Tokens von Movies "R" Us – Designkonzept „Premiere“ (siehe docs/designkonzept.md).
  * Die einzige Datei, in der Farbwerte stehen dürfen (KONVENTIONEN.md, Abschnitt 6).
  * Farben immer als rgb() in moderner Schreibweise, nie als Hex-Wert.
  */
@@ -10,6 +10,7 @@
   --color-accent: rgb(255 229 130);
 
   /* Abstufungen, aus den Markenfarben gemischt */
+  --color-primary-50: color-mix(in sRGB, var(--color-primary) 6%, rgb(255 255 255));
   --color-primary-100: color-mix(in sRGB, var(--color-primary) 12%, rgb(255 255 255));
   --color-primary-300: color-mix(in sRGB, var(--color-primary) 45%, rgb(255 255 255));
   --color-primary-700: color-mix(in sRGB, var(--color-primary) 80%, rgb(0 0 0));
@@ -23,35 +24,81 @@
 
   /* Flächen und Text */
   --color-surface: rgb(255 255 255);
-  --color-surface-muted: var(--color-neutral-100);
+  --color-surface-muted: var(--color-primary-50);
+  --color-surface-raised: rgb(255 255 255);
+  --color-border: var(--color-neutral-300);
   --color-text: rgb(20 24 33);
   --color-text-muted: var(--color-neutral-700);
   --color-on-primary: rgb(255 255 255);
   --color-on-accent: rgb(20 24 33);
+  --color-link: var(--color-primary);
+  --color-focus: var(--color-primary);
+
+  /* Markenblau als Schmuck und Auszeichnung (Play-Dreieck, aktive Tabs, Rollen); im Dunkeln heller */
+  --color-brand-ink: var(--color-primary);
+
+  /* Fläche hinter dem Logo: im Hellen unsichtbar, im Dunkeln ein weißer Aufkleber,
+     damit das blaue Logo lesbar bleibt */
+  --color-logo-plate: rgb(255 255 255 / 0%);
+
+  /* Weicher Schein unter Tickets und Karten */
+  --color-glow: var(--color-primary-100);
+
+  /* Bühne: dunkle Fläche hinter Hintergrundbildern und Postern */
+  --color-stage: rgb(12 18 36);
+  --color-on-stage: rgb(255 255 255);
+  --color-scrim: rgb(12 18 36 / 72%);
+  --color-scrim-soft: rgb(12 18 36 / 0%);
+  --color-glass: rgb(255 255 255 / 14%);
 
   /* Zustände */
   --color-success: rgb(31 138 76);
   --color-danger: rgb(196 43 43);
+  --color-danger-soft: rgb(196 43 43 / 10%);
+  --color-danger-text: var(--color-danger);
+
+  /* Schatten (Farben nur hier) */
+  --shadow-card: 0 1px 2px rgb(12 18 36 / 6%), 0 8px 24px rgb(15 80 194 / 10%);
+  --shadow-lift: 0 2px 4px rgb(12 18 36 / 10%), 0 18px 40px rgb(15 80 194 / 22%);
+  --shadow-poster: 0 12px 30px rgb(12 18 36 / 35%);
 
   /* Schrift */
 
-  /* Fließtext: Rubik; Überschriften: Special Gothic Expanded One (wie PrimeTime) */
+  /* Fließtext: Rubik; Überschriften: Special Gothic Expanded One */
   --font-sans: 'Rubik Variable', system-ui, sans-serif;
   --font-display: 'Special Gothic Expanded One', 'Rubik Variable', system-ui, sans-serif;
 
   /* Markenschrift nur für den Namen „Movies "R" Us“ */
   --font-brand: 'Toys R Us', var(--font-display);
 
-  /* Radien */
-  --radius-card: 1rem;
+  /* Radien: rund wie die Buchstaben im Logo */
+  --radius-card: 1.25rem;
+  --radius-poster: 0.875rem;
+  --radius-field: 0.875rem;
   --radius-button: 999px;
+
+  /* Layout */
+  --layout-max-width: 72rem;
+  --layout-tab-bar-height: 4.25rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-surface: rgb(16 20 30);
-    --color-surface-muted: rgb(28 33 46);
+    --color-surface: rgb(11 15 26);
+    --color-surface-muted: rgb(20 26 42);
+    --color-surface-raised: rgb(24 31 50);
+    --color-border: rgb(48 57 80);
     --color-text: rgb(236 239 244);
     --color-text-muted: var(--color-neutral);
+    --color-link: rgb(132 172 245);
+    --color-focus: rgb(132 172 245);
+    --color-brand-ink: rgb(132 172 245);
+    --color-logo-plate: rgb(255 255 255);
+    --color-glow: rgb(0 0 0 / 45%);
+    --color-success: rgb(88 200 130);
+    --color-danger-text: rgb(255 140 140);
+    --color-danger-soft: rgb(240 110 110 / 16%);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 40%), 0 18px 40px rgb(0 0 0 / 45%);
   }
 }

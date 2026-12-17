@@ -96,6 +96,32 @@ npm run dev
 
 Die App läuft danach unter `http://localhost:5173`. Anfragen an `/api` leitet der Vite-Entwicklungsserver an das Backend weiter (Proxy in `vite.config.ts`).
 
+### Zusammen mit dem Backend starten
+
+1. Backend im Ordner `movies-r-us-backend` starten (Docker muss laufen, die Datenbank startet automatisch):
+
+   ```bash
+   ./mvnw quarkus:dev
+   ```
+
+   Den TMDB-Schlüssel vorher in die `.env` des Backends eintragen (`TMDB_API_TOKEN`, siehe Backend-README).
+
+2. Frontend in diesem Ordner starten:
+
+   ```bash
+   npm run dev
+   ```
+
+3. `http://localhost:5173` öffnen und ein Konto registrieren.
+
+### Ohne Backend (Mocks)
+
+```bash
+VITE_USE_MOCKS=true npm run dev
+```
+
+Alle Endpunkte antworten dann aus Mock Service Worker (`src/mocks/`) mit Beispieldaten. Anmelden mit `ani@example.org` und `geheim-genug-123` oder ein neues Konto registrieren; die Daten liegen nur im Speicher des Browsers und sind nach dem Neuladen zurückgesetzt.
+
 Für den Großbild-Modus im lokalen Netz (Handy und Laptop im selben WLAN) den Server mit `npm run dev -- --host` starten und `VITE_PUBLIC_APP_URL` auf die IP-Adresse des Laptops setzen, damit der QR-Code auf dem Handy funktioniert. Kamera (Scan) und PWA brauchen auf dem Handy HTTPS; dafür eignet sich z. B. `@vitejs/plugin-basic-ssl`.
 
 ## Umgebungsvariablen
@@ -122,8 +148,9 @@ Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören *
 | `npm run format` | Prettier |
 | `npm run test` | Unit- und Komponententests mit Vitest |
 | `npm run test:coverage` | Tests mit Abdeckungsbericht |
-| `npm run test:e2e` | End-to-End-Tests mit Playwright |
-| `npm run api:types` | TypeScript-Typen aus der OpenAPI-Spezifikation erzeugen (optional) |
+| `npm run test:e2e` | End-to-End-Tests mit Playwright; startet die App selbst im Modus `e2e` mit Mocks (Port 5174) |
+| `npm run api:types` | Erzeugt `src/api/schema.d.ts` aus `/q/openapi` des laufenden Backends (andere Adresse über `API_DOCS_URL`) |
+| `npm run check` | Alles, was die CI prüft: Format, Lint, Stylelint, Markdown, Typen, Tests mit Abdeckung |
 
 ## Projektstruktur
 
@@ -173,22 +200,24 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        useSwipe, usePosterColors, useEventSource, useCamera
+├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat; später useSwipe, useEventSource, useCamera
 ├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen und Login-Guard
 ├── i18n/               Texte der Oberfläche (de.ts)
+├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo, Maskottchen, Icons
 ├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
 ├── assets/avatar/      SVG-Teile für Avatare und Cosmetics
 ├── assets/board/       Grafiken der Spielfeld-Welten
 ├── styles/             tokens.css (Design-Tokens), main.css (Tailwind-Einstieg)
+├── **/__tests__/       Vitest und Vue Test Utils, neben dem getesteten Code
 └── main.ts
-tests/
-├── unit/               Vitest und Vue Test Utils
-├── mocks/              Mock-Service-Worker-Handler
-└── e2e/                Playwright
+e2e/                    Playwright
+docs/                   Designkonzept
 ```
+
+Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `ProfileView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `catalog` und `groups`.
 
 ## Komponentenarchitektur
 
@@ -303,10 +332,11 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - API-Module wie `src/api/status.ts` bekommen den Client als Parameter, z. B. `fetchStatus(client)`. So lassen sie sich ohne Backend testen.
 - Wie die Anfrage beim Backend ankommt: im Dev-Server über den Vite-Proxy (`VITE_API_PROXY_TARGET`), im Container über nginx (`BACKEND_URL`). Beide leiten `/api` weiter, deshalb braucht es im Normalfall kein CORS.
 - Ob die Verbindung steht, zeigt die Fußzeile der App (`BackendStatus`, ruft `GET /api/status`).
-- Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an.
-- Ein **Response-Interceptor** behandelt Fehler zentral: `401` führt zum Login, `400` zeigt Validierungsfehler am Formular.
+- Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an. Das Zugriffstoken liegt nur im Speicher, das Refresh-Token in `localStorage`; beim Start stellt der Router-Guard die Sitzung damit wieder her.
+- Ein **Response-Interceptor** behandelt Fehler zentral: Bei `401` erneuert er die Sitzung **einmal** für alle gleichzeitigen Anfragen und wiederholt sie. Klappt das nicht, geht es zum Login mit dem Hinweis „Sitzung abgelaufen“. Alle Fehler kommen als `ApiError` mit deutscher Meldung und Feldfehlern an; `useFormErrors` zeigt sie am Formular.
+- **Typen:** `src/api/schema.d.ts` ist aus der OpenAPI-Spezifikation erzeugt. `src/api/types.ts` leitet daraus wenige, lesbare Typen ab (`User`, `MovieSummary`, `MovieDetail`, `Group` …), passend zu den wiederverwendbaren DTOs des Backends.
 - **Live-Updates** (Gruppen-Match, Quiz, Großbild-Modus, optional Benachrichtigungen) kommen über Server-Sent Events. `useEventSource` baut die Verbindung auf und verbindet sich nach Abbrüchen neu.
-- Optional erzeugt `npm run api:types` die TypeScript-Typen direkt aus `/q/openapi`, damit Frontend und Backend zusammenpassen.
+- `npm run api:types` erzeugt die TypeScript-Typen neu aus `/q/openapi`, sobald sich Endpunkte im Backend ändern.
 
 ## Corporate Identity
 
@@ -320,6 +350,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf.
 - Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
 - Einzige Ausnahme von den festen Farben sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
+- Das Designkonzept „Premiere“ mit Motiven, Typografie und Komponenten beschreibt [docs/designkonzept.md](docs/designkonzept.md).
 
 ## PWA
 
@@ -327,9 +358,9 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 ## Tests
 
-- **Unit- und Komponententests:** Vitest und Vue Test Utils prüfen Komponenten und Stores isoliert, z. B. Swipe-Richtungen, Glücksrad und Posterfarben.
+- **Unit- und Komponententests:** Vitest und Vue Test Utils prüfen Komponenten, Stores und Composables. `src/__tests__/harness.ts` baut den App-Kontext wie `main.ts` auf: echter HTTP-Client, Pinia und Router, die Antworten kommen aus den Mock-Handlern. So testen die Ansichten den ganzen Weg von der Oberfläche bis zur Anfrage.
 - **Mock Service Worker:** simuliert die REST-API und die SSE-Streams, sodass Tests und Entwicklung ohne laufendes Backend möglich sind.
-- **End-to-End:** Playwright testet komplette Abläufe in mehreren Browsern und auf Smartphone-Größe: Login, Onboarding-Swipe, Film eintragen, CSV-Import, Gruppe anlegen, Filmabend planen. Der Großbild-Modus wird mit zwei Browser-Kontexten getestet (Bildschirm und Handy).
+- **End-to-End:** Playwright testet komplette Abläufe am Desktop und auf dem Pixel 7, bisher Anmeldung, Suche, Filmdetails und Gruppe gründen. Die App läuft dafür im Modus `e2e` (`.env.e2e`) mit Mocks, die CI braucht also kein Backend. Später kommen Onboarding-Swipe, Film eintragen, CSV-Import und Filmabend dazu; den Großbild-Modus testen zwei Browser-Kontexte (Bildschirm und Handy).
 
 ## Code-Qualität
 
