@@ -1,27 +1,57 @@
 # Movies "R" Us – Frontend
 
-Persönlicher Filmtracker mit Gruppen und Gruppenstatistiken. Dieses Repository enthält die komponentenbasierte Single-Page-Application (SPA). Sie ist responsiv und als Progressive Web App (PWA) installierbar.
+Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält die komponentenbasierte Single-Page-Application (SPA). Sie ist responsiv, als Progressive Web App (PWA) installierbar und hat einen Großbild-Modus für Laptop und Fernseher, bei dem Handys als Fernbedienung dienen.
 
 > Das Backend liegt in einem eigenen Repository: **movies-r-us-backend**. Beide Repositories sind über die OpenAPI-Spezifikation des Backends verbunden.
 
 ## Funktionen
 
-**Pflicht**
+Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-- Registrierung und Login (JWT)
-- Filmsuche über das Backend (Daten von TMDB)
-- Persönlicher Tracker: Filme mit Status, Bewertung, Datum und Tags speichern
-- Persönliche Statistiken mit Diagrammen
-- Gruppen: erstellen, einladen, Rollen (Admin, Mitglied)
-- Gruppenstatistiken; der Admin wählt den Wertungsmodus: alle Filme der Mitglieder oder nur Gruppenfilme
-- Responsives Layout, als App installierbar (PWA)
+**Start und eigene Filme**
+
+- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten
+- **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
+- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
+- **Duell-Bewertung:** Extra-Modus, zwei Filme vergleichen, daraus entsteht eine persönliche Rangliste
+- **Filmsuche** über das Backend (Daten von TMDB) mit Detailansicht
+- **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
+- **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
+- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum und Tags
+- **Import und Export:** Letterboxd, IMDb, Netflix (CSV) übernehmen; Export als CSV
+- **Regal- und Plakat-Scan:** Regal oder Plakat fotografieren, erkannte Filme mit einem Tipp eintragen
+
+**Statistiken und Entdecken**
+
+- **Eigene Statistiken** mit Diagrammen: Genres, Bewertungen, Laufzeit, Verlauf
+- **Geschmackslandkarte:** der Filmgeschmack als lebendige Landkarte statt Diagramm; Genres wachsen zu Gebieten, Filme werden zu Gebäuden, jedes Gebiet hat eigene Klänge; für jede Person und jede Gruppe
+- **Was schauen wir als Nächstes?** Swipe allein, Gruppen-Match live, Glücksrad, Stimmungs-Picker
+- **Trailer-Feed:** neue Filme in einem senkrechten Trailer-Feed entdecken
+- **Rückblicke:** Monats- und Jahresrückblick als teilbare Karten
+- **Abzeichen** für Meilensteine, z. B. Filme aus sechs Jahrzehnten
+
+**Gruppen**
+
+- **Gruppen:** gründen, per Code beitreten, austreten, mehrere Gruppen
+- **Gruppenstatistiken:** der Admin wählt den Wertungsmodus, alle Filme der Mitglieder oder nur Gruppenfilme
+- **Gruppenvorschläge für alle:** nur Filme, die jedes Mitglied wirklich schauen würde
+- **Geschmacks-Match:** Übereinstimmung in Prozent, Geschmackszwilling
+- **Gruppen-Challenges:** gemeinsame Ziele, z. B. ein Film je Jahrzehnt
+- **Poster-Quiz:** Film am unscharfen Poster erraten, live in der Gruppe
+- **Großbild-Modus:** Match und Quiz groß auf Laptop oder TV, Handys als Fernbedienung; Beitritt per Code, QR-Code oder Knopf
+- **Filme vorschlagen:** Mitglieder schlagen Gruppenfilme vor, Admins nehmen sie auf
+- **Filmabende planen:** Termin, Ort und Film ankündigen; Zu- und Absagen
+- **Gemeinsame Termine finden:** Kalender verbinden (nur frei/belegt) oder freie Abende eintragen; die App schlägt den Abend vor, an dem alle können, und trägt den Filmabend in den eigenen Kalender ein
+
+**Überall**
+
+- **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
+- **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
 
 **Optional**
 
-- KI-Filmvorschläge (Gemini, über das Backend)
-- Filmabende als Events
-- Benachrichtigungen (Server-Sent Events, Web Push)
-- Mitglieder schlagen Gruppenfilme vor, Admins nehmen sie auf
+- **KI-Funktionen** (Gemini, über das Backend): Wünsche als Freitext, Begründungen zu Vorschlägen
+- **Benachrichtigungen:** In-App (Server-Sent Events) und Web Push
 
 ## Technologien
 
@@ -32,6 +62,13 @@ Persönlicher Filmtracker mit Gruppen und Gruppenstatistiken. Dieses Repository 
 | Routing und Zustand | Vue Router, Pinia |
 | Styling und CI | Tailwind CSS (mobile-first) |
 | Diagramme | Chart.js |
+| Geschmackslandkarte | PixiJS (2D-Grafik mit WebGL), Howler.js (Klänge) |
+| Swipe-Gesten | `@vueuse/gesture` bzw. Pointer Events |
+| Texterkennung beim Scan | Tesseract.js (läuft im Browser) |
+| Posterfarben | node-vibrant |
+| QR-Codes | qrcode |
+| Trailer | YouTube IFrame Player (`youtube-nocookie.com`) |
+| Live-Updates | Server-Sent Events (`EventSource`) |
 | HTTP-Client | Axios |
 | PWA | vite-plugin-pwa |
 | Tests | Vitest, Vue Test Utils, Mock Service Worker, Playwright |
@@ -47,7 +84,7 @@ Persönlicher Filmtracker mit Gruppen und Gruppenstatistiken. Dieses Repository 
 ## Schnellstart
 
 ```bash
-git clone https://github.com/<organisation>/movies-r-us-frontend.git
+git clone https://github.com/anidiesdas/movies-r-us-frontend.git
 cd movies-r-us-frontend
 npm install
 cp .env.example .env
@@ -56,16 +93,19 @@ npm run dev
 
 Die App läuft danach unter `http://localhost:5173`. Anfragen an `/api` leitet der Vite-Entwicklungsserver an das Backend weiter (Proxy in `vite.config.ts`).
 
+Für den Großbild-Modus im lokalen Netz (Handy und Laptop im selben WLAN) den Server mit `npm run dev -- --host` starten und `VITE_PUBLIC_APP_URL` auf die IP-Adresse des Laptops setzen, damit der QR-Code auf dem Handy funktioniert. Kamera (Scan) und PWA brauchen auf dem Handy HTTPS; dafür eignet sich z. B. `@vitejs/plugin-basic-ssl`.
+
 ## Umgebungsvariablen
 
 | Variable | Beispiel | Beschreibung |
 |---|---|---|
 | `VITE_API_BASE_URL` | `/api` | Basis-URL der REST-API |
 | `VITE_API_PROXY_TARGET` | `http://localhost:8080` | Ziel des Entwicklungs-Proxys |
+| `VITE_PUBLIC_APP_URL` | `http://192.168.0.10:5173` | Öffentliche Adresse der App, wird in QR-Codes eingebettet |
 | `VITE_USE_MOCKS` | `false` | `true` startet Mock Service Worker statt echtem Backend |
 | `VITE_VAPID_PUBLIC_KEY` | – | Öffentlicher Schlüssel für Web Push (optional) |
 
-Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören **keine Geheimnisse** hinein; API-Schlüssel für TMDB und Gemini liegen ausschließlich im Backend.
+Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören **keine Geheimnisse** hinein; API-Schlüssel für TMDB, Kalender und Gemini liegen ausschließlich im Backend.
 
 ## npm-Skripte
 
@@ -86,22 +126,56 @@ Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören *
 
 ```text
 src/
-├── views/            Seiten: Login, Dashboard, Tracker, Filmdetail, Gruppen, Statistiken
-├── components/       Wiederverwendbare UI-Komponenten
+├── views/              Seiten (eine Gruppe je Fachmodul)
+│   ├── LoginView.vue
+│   ├── OnboardingView.vue      Swipe-Onboarding
+│   ├── HomeView.vue
+│   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
+│   ├── TrailerFeedView.vue
+│   ├── DuelView.vue
+│   ├── TrackerView.vue         Filmliste, Import und Export
+│   ├── ScanView.vue
+│   ├── MovieDetailView.vue
+│   ├── StatsView.vue           Diagramme und Geschmackslandkarte
+│   ├── RecapView.vue
+│   ├── GroupsView.vue
+│   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
+│   ├── ScreenView.vue          Großbild-Ansicht eines Raums
+│   ├── RemoteView.vue          Handy als Fernbedienung
+│   └── ProfileView.vue         Profil, Dienste, Kalender verbinden
+├── components/         Wiederverwendbare UI-Komponenten
 │   ├── FilmCard.vue
 │   ├── RatingStars.vue
 │   ├── StatChart.vue
-│   └── GroupMemberList.vue
-├── stores/           Pinia-Stores: auth, entries, groups, stats
-├── api/              API-Schicht: Axios-Instanz und ein Modul je Ressource
-├── router/           Routen und Login-Guard
-├── assets/brand/     Logo, Maskottchen, Icons
-├── styles/           Globale Styles und Tailwind-Einstieg
+│   ├── GroupMemberList.vue
+│   ├── SwipeCard.vue           ein Film oder eine Filmreihe mit drei Postern
+│   ├── SwipeDeck.vue
+│   ├── DuelPair.vue
+│   ├── LuckyWheel.vue
+│   ├── MoodPicker.vue
+│   ├── TrailerFeed.vue
+│   ├── ProviderList.vue        mit Länderauswahl und JustWatch-Hinweis
+│   ├── TasteMap.vue            PixiJS-Karte mit Klängen
+│   ├── ScanCamera.vue
+│   ├── QuizBoard.vue
+│   ├── RoomQrCode.vue
+│   ├── BadgeGrid.vue
+│   ├── ChallengeProgress.vue
+│   ├── RecapCard.vue
+│   ├── AvailabilityGrid.vue
+│   └── EventCard.vue
+├── composables/        useSwipe, usePosterColors, useEventSource, useCamera
+├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, events, rooms
+├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
+├── router/             Routen und Login-Guard
+├── assets/brand/       Logo, Maskottchen, Icons
+├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
+├── styles/             Globale Styles und Tailwind-Einstieg
 └── main.ts
 tests/
-├── unit/             Vitest und Vue Test Utils
-├── mocks/            Mock-Service-Worker-Handler
-└── e2e/              Playwright
+├── unit/               Vitest und Vue Test Utils
+├── mocks/              Mock-Service-Worker-Handler
+└── e2e/                Playwright
 ```
 
 ## Komponentenarchitektur
@@ -110,8 +184,97 @@ Die Oberfläche ist in Schichten aufgebaut. Jede Schicht spricht nur mit der dar
 
 1. **Views** setzen eine Seite aus Komponenten zusammen und sind an eine Route gebunden.
 2. **UI-Komponenten** sind klein, wiederverwendbar und bekommen Daten über Props; Aktionen melden sie über Events.
-3. **Pinia-Stores** halten den Zustand (angemeldeter Nutzer, Einträge, Gruppen, Statistiken) und rufen die API-Schicht auf.
-4. **API-Schicht** kapselt alle HTTP-Aufrufe. Komponenten rufen Axios nie direkt auf.
+3. **Pinia-Stores** halten den Zustand (angemeldeter Nutzer, Einträge, Gruppen, Statistiken, Swipe-Stapel, Räume) und rufen die API-Schicht auf.
+4. **API-Schicht** kapselt alle HTTP-Aufrufe und SSE-Verbindungen. Komponenten rufen Axios oder `EventSource` nie direkt auf.
+
+Logik, die mehrere Komponenten brauchen (Gesten, Posterfarben, Kamera, Live-Verbindungen), liegt in **Composables**.
+
+## Funktionen im Detail
+
+### Onboarding-Swipe
+
+`SwipeDeck` zeigt einen Stapel `SwipeCard`s, die der `discovery`-Store nachlädt. Gesten:
+
+| Geste | Bedeutung |
+|---|---|
+| rechts | gefällt |
+| links | gefällt nicht |
+| hoch | auf die Watchlist |
+| runter | kein Interesse |
+
+Am Desktop gibt es dieselben Aktionen über die Pfeiltasten und Knöpfe. Eine Karte kann eine ganze **Filmreihe** sein; dann zeigt sie drei Poster nebeneinander, und der Swipe gilt für alle Teile. Ein Fortschrittsbalken zeigt, wie gut das Profil schon ist.
+
+### Duell-Bewertung
+
+Ein eigener Modus, kein Standard: `DuelPair` zeigt zwei gesehene Filme nebeneinander, die Person tippt den besseren an. Die daraus entstehende Rangliste ist im Profil sichtbar.
+
+### Filmfarben
+
+`usePosterColors` liest mit node-vibrant die Hauptfarben eines Posters und setzt sie als CSS-Variablen. Nur die **Detailansicht** eines Films und das **Swipen** nutzen diese Farben (Hintergrund, Akzente); der Rest der App bleibt im einheitlichen Design. Für ausreichenden Kontrast wird die Textfarbe automatisch hell oder dunkel gewählt.
+
+### Streaming-Anbieter
+
+`ProviderList` zeigt Flatrate, Leihen und Kaufen für das eigene Land. Über eine Länderauswahl sieht man, wo ein Film im Ausland läuft, z. B. auf Reisen. Die Daten stammen von JustWatch; der Hinweis „Anbieterdaten von JustWatch“ wird immer mit angezeigt.
+
+### Import und Export
+
+Im Tracker lädt man eine CSV-Datei aus Letterboxd, IMDb oder Netflix hoch. Das Backend ordnet die Zeilen Filmen zu; unsichere Treffer zeigt die App zur Bestätigung an. Der Export lädt alle eigenen Einträge als CSV herunter.
+
+### Regal- und Plakat-Scan
+
+`ScanCamera` nutzt die Kamera des Geräts (oder ein hochgeladenes Foto). **Tesseract.js** erkennt den Text direkt im Browser; das Foto verlässt das Gerät nicht. Nur die erkannten Textzeilen gehen an das Backend, das passende Filme zurückgibt. Die Treffer erscheinen als Liste, ein Tipp trägt einen Film ein.
+
+### Geschmackslandkarte
+
+`TasteMap` zeichnet mit **PixiJS** eine animierte Landkarte statt Balken- und Kuchendiagramm:
+
+- Jedes Genre ist ein **Gebiet**, das mit jedem gesehenen Film wächst.
+- Filme erscheinen als **Gebäude oder Figuren** passend zum Genre, z. B. ein Spukhaus für Horror.
+- Jedes Gebiet hat eigene **Klänge** (Howler.js), z. B. Gruselgeräusche im Horror-Gebiet. Ton ist standardmäßig aus und lässt sich einschalten.
+- Es gibt eine Karte pro Person und eine pro Gruppe.
+
+Für Barrierefreiheit gibt es neben der Karte immer die klassische Statistik als Diagramm und Tabelle.
+
+### Was schauen wir als Nächstes?
+
+- **Swipe allein:** Vorschläge passend zum Profil im gleichen Swipe-Stil wie beim Onboarding.
+- **Gruppen-Match:** Alle Mitglieder swipen live denselben Stapel; wenn alle einen Film mögen, erscheint der Match sofort bei allen (SSE).
+- **Glücksrad:** `LuckyWheel` dreht über die Watchlist oder die Gruppenfilme.
+- **Stimmungs-Picker:** `MoodPicker` bietet Stimmungen wie „leicht“, „spannend“ oder „gruselig“ an und filtert die Vorschläge.
+
+### Trailer-Feed
+
+`TrailerFeed` zeigt Trailer im Vollbild untereinander, wie in Kurzvideo-Apps. Nach oben wischen zeigt den nächsten Trailer, ein Tipp merkt den Film auf der Watchlist. Wie lange ein Trailer läuft und ob er übersprungen wird, meldet die App an das Backend; das fließt ins Geschmacksprofil. Die Trailer laufen über den eingebetteten YouTube-Player im datensparsamen Modus (`youtube-nocookie.com`).
+
+### Gruppenvorschläge für alle
+
+Die Gruppenseite zeigt nur Filme, die laut Profil **jedes** Mitglied wirklich schauen würde. Das Backend berechnet die Auswahl; das Frontend zeigt dazu, auf welchen gemeinsamen Diensten der Film läuft.
+
+### Großbild-Modus
+
+Ein Laptop oder Fernseher wird zur Bühne, die Handys zur Fernbedienung (Prinzip wie bei Kahoot):
+
+1. Am großen Bildschirm einen Raum öffnen (`ScreenView`). Er zeigt einen kurzen **Code** und einen **QR-Code** (`RoomQrCode`).
+2. Handys treten per Code oder QR-Code bei. Gruppenmitglieder sehen den offenen Raum in der App und treten direkt **per Knopf** bei.
+3. Auf dem Handy (`RemoteView`) wird geswipt oder geantwortet; der große Bildschirm zeigt Poster, Ergebnisse und Punkte.
+4. Beide Seiten bleiben über `useEventSource` (SSE) live auf demselben Stand.
+
+Unterstützt werden Gruppen-Match und Poster-Quiz.
+
+### Gamification
+
+- **Poster-Quiz:** `QuizBoard` zeigt ein unscharfes Poster, das langsam schärfer wird; wer zuerst richtig rät, bekommt die meisten Punkte.
+- **Gruppen-Challenges:** `ChallengeProgress` zeigt den gemeinsamen Fortschritt.
+- **Abzeichen:** `BadgeGrid` im Profil; neue Abzeichen erscheinen mit einer kurzen Animation.
+- **Rückblicke:** `RecapCard` erzeugt eine Karte im Hochformat, die sich als Bild speichern oder über die Teilen-Funktion des Handys verschicken lässt.
+
+### Filmabende und gemeinsame Termine
+
+- **Filmabende:** Termin, Ort und Film ankündigen; jede Person sagt für sich zu oder ab.
+- **Kalender verbinden:** Im Profil Google- oder Outlook-Kalender verbinden. Die App liest nur, wann jemand belegt ist; andere Mitglieder sehen nur „frei“ oder „belegt“.
+- **Ohne Kalender:** Freie Abende in `AvailabilityGrid` antippen.
+- **Besten Abend finden:** Die Gruppenseite zeigt die Abende, an denen alle oder die meisten frei sind, und schlägt den besten vor.
+- **In den eigenen Kalender:** Jeder Filmabend lässt sich als `.ics`-Datei speichern oder als Kalender abonnieren.
 
 ## Anbindung an das Backend
 
@@ -119,21 +282,22 @@ Die Oberfläche ist in Schichten aufgebaut. Jede Schicht spricht nur mit der dar
 - Eine zentrale Axios-Instanz in `src/api/client.ts` setzt die Basis-URL und Timeouts.
 - Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an.
 - Ein **Response-Interceptor** behandelt Fehler zentral: `401` führt zum Login, `400` zeigt Validierungsfehler am Formular.
+- **Live-Updates** (Gruppen-Match, Quiz, Großbild-Modus, optional Benachrichtigungen) kommen über Server-Sent Events. `useEventSource` baut die Verbindung auf und verbindet sich nach Abbrüchen neu.
 - Optional erzeugt `npm run api:types` die TypeScript-Typen direkt aus `/q/openapi`, damit Frontend und Backend zusammenpassen.
 
 ## Corporate Identity
 
-Farben, Schriften, Abstände und Radien sind zentral in `tailwind.config.ts` hinterlegt. Logo und Maskottchen liegen in `src/assets/brand/`. Komponenten verwenden nur diese Design-Tokens, keine fest eingetragenen Farbwerte.
+Farben, Schriften, Abstände und Radien sind zentral in `tailwind.config.ts` hinterlegt. Logo und Maskottchen liegen in `src/assets/brand/`. Komponenten verwenden nur diese Design-Tokens, keine fest eingetragenen Farbwerte. Einzige Ausnahme sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
 
 ## PWA
 
-`vite-plugin-pwa` erzeugt Manifest und Service Worker. Die App lässt sich auf Smartphone und Desktop installieren; die Oberfläche wird zwischengespeichert und startet auch bei schwacher Verbindung.
+`vite-plugin-pwa` erzeugt Manifest und Service Worker. Die App lässt sich auf Smartphone und Desktop installieren; die Oberfläche wird zwischengespeichert und startet auch bei schwacher Verbindung. Installiert öffnet sich die App im Vollbild, was Swipen, Trailer-Feed und Fernbedienung im Großbild-Modus angenehmer macht.
 
 ## Tests
 
-- **Unit- und Komponententests:** Vitest und Vue Test Utils prüfen Komponenten und Stores isoliert.
-- **Mock Service Worker:** simuliert die REST-API, sodass Tests und Entwicklung ohne laufendes Backend möglich sind.
-- **End-to-End:** Playwright testet komplette Abläufe (Login, Film eintragen, Gruppe anlegen) in mehreren Browsern und auf Smartphone-Größe.
+- **Unit- und Komponententests:** Vitest und Vue Test Utils prüfen Komponenten und Stores isoliert, z. B. Swipe-Richtungen, Glücksrad und Posterfarben.
+- **Mock Service Worker:** simuliert die REST-API und die SSE-Streams, sodass Tests und Entwicklung ohne laufendes Backend möglich sind.
+- **End-to-End:** Playwright testet komplette Abläufe in mehreren Browsern und auf Smartphone-Größe: Login, Onboarding-Swipe, Film eintragen, CSV-Import, Gruppe anlegen, Filmabend planen. Der Großbild-Modus wird mit zwei Browser-Kontexten getestet (Bildschirm und Handy).
 
 ## Code-Qualität
 
@@ -157,7 +321,7 @@ docker build -t movies-r-us-frontend .
 docker run -p 8081:80 movies-r-us-frontend
 ```
 
-Das Dockerfile baut die App mit Node und liefert `dist/` mit nginx aus. nginx leitet `/api` an das Backend weiter.
+Das Dockerfile baut die App mit Node und liefert `dist/` mit nginx aus. nginx leitet `/api` an das Backend weiter; für die SSE-Endpunkte ist das Puffern ausgeschaltet (`proxy_buffering off;`).
 
 ## Mitarbeit
 
