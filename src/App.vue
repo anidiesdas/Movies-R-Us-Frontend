@@ -15,9 +15,9 @@ import AppHeader from '@/components/AppHeader.vue'
 
 <style scoped>
 .app-shell {
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  min-height: 100dvh;
 }
 
 .app-shell__main {

@@ -4,17 +4,22 @@ Diese Datei ist die eine Stelle, an der alle Regeln für das Frontend stehen. Di
 trotzdem ihre eigenen Konfigurationsdateien. Die Tabelle zeigt, welche Datei welche Regel prüft.
 Was kein Werkzeug prüfen kann, prüfen wir im Review.
 
-| Datei                              | Werkzeug  | Prüft                                                                    |
-| ---------------------------------- | --------- | ------------------------------------------------------------------------ |
-| `.editorconfig`                    | Editor    | Einrückung 2 Leerzeichen, LF, UTF-8, Zeilenende                          |
-| `.prettierrc.json`                 | Prettier  | Formatierung (keine Semikolons, einfache Anführungszeichen, 100 Zeichen) |
-| `eslint.config.ts`                 | ESLint    | Vue- und TypeScript-Regeln, Benennung, Schichten (Abschnitt 2–4)         |
-| `.oxlintrc.json`                   | oxlint    | schnelle Vorprüfung auf häufige Fehler                                   |
-| `.stylelintrc.json`                | Stylelint | BEM, Farben nur als `rgb()` und nur in den Tokens (Abschnitt 5–6)        |
-| `tsconfig*.json`                   | vue-tsc   | strenge Typen                                                            |
-| `.github/workflows/ci.yml`         | GitHub    | führt alles oben bei jedem Pull Request aus                              |
-| `.github/workflows/pr-title.yml`   | GitHub    | Titel des Pull Requests nach Conventional Commits                        |
-| `.github/pull_request_template.md` | GitHub    | Checkliste der Definition of Done                                        |
+| Datei                              | Werkzeug           | Grundlage (Standardpaket)                                                                                                              | Prüft                                                                                                      |
+| ---------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `.editorconfig`                    | Editor             | –                                                                                                                                      | Einrückung 2 Leerzeichen, LF, UTF-8, Zeilenende                                                            |
+| `.prettierrc.json`                 | Prettier           | Prettier-Standard + `prettier-plugin-tailwindcss`                                                                                      | Formatierung (keine Semikolons, einfache Anführungszeichen, 100 Zeichen), Reihenfolge der Tailwind-Klassen |
+| `eslint.config.ts`                 | ESLint             | `@eslint/js` recommended, `eslint-plugin-vue` recommended, `typescript-eslint` strict, `eslint-plugin-vuejs-accessibility` recommended | Vue- und TypeScript-Regeln, Benennung, Schichten, Barrierefreiheit (Abschnitt 2–4, 7)                      |
+| `.oxlintrc.json`                   | oxlint             | Kategorie correctness                                                                                                                  | schnelle Vorprüfung auf häufige Fehler                                                                     |
+| `.stylelintrc.json`                | Stylelint          | `stylelint-config-standard`, `stylelint-config-recommended-vue`, `stylelint-config-recess-order`                                       | BEM, Farben nur als `rgb()` und nur in den Tokens, feste Reihenfolge der CSS-Eigenschaften (Abschnitt 5–6) |
+| `tsconfig*.json`                   | vue-tsc            | `@vue/tsconfig`                                                                                                                        | strenge Typen                                                                                              |
+| `commitlint.config.ts`             | commitlint         | `@commitlint/config-conventional`                                                                                                      | jede Commit-Nachricht nach Conventional Commits                                                            |
+| `.husky/`, `.lintstagedrc.json`    | husky, lint-staged | –                                                                                                                                      | vor jedem Commit: geänderte Dateien prüfen und formatieren; Commit-Nachricht prüfen                        |
+| `.github/workflows/ci.yml`         | GitHub             | –                                                                                                                                      | führt alles oben bei jedem Pull Request aus                                                                |
+| `.github/workflows/pr-title.yml`   | GitHub             | Conventional Commits                                                                                                                   | Titel des Pull Requests                                                                                    |
+| `.github/pull_request_template.md` | GitHub             | –                                                                                                                                      | Checkliste der Definition of Done                                                                          |
+
+Die Git-Hooks richtet `npm install` automatisch ein (Skript `prepare`). Jede Abweichung von einem
+Standardpaket steht kommentiert in der jeweiligen Datei.
 
 Alles auf einmal prüfen: `npm run check`. Automatisch korrigieren: `npm run format`,
 `npm run lint:fix`, `npm run lint:style:fix`.

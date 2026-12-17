@@ -3,16 +3,16 @@
 @import './tokens.css';
 
 html {
-  background-color: var(--color-surface);
-  color: var(--color-text);
   font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms;
     transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
   }
 }
