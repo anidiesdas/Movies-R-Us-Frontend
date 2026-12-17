@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router'
 
 import AppHeader from '@/components/AppHeader.vue'
+import BackendStatus from '@/components/BackendStatus.vue'
 </script>
 
 <template>
@@ -10,6 +11,9 @@ import AppHeader from '@/components/AppHeader.vue'
     <main class="app-shell__main">
       <RouterView />
     </main>
+    <footer class="app-shell__footer">
+      <BackendStatus />
+    </footer>
   </div>
 </template>
 
@@ -23,5 +27,9 @@ import AppHeader from '@/components/AppHeader.vue'
 .app-shell__main {
   flex: 1;
   padding: 1rem;
+}
+
+.app-shell__footer {
+  padding: 0.5rem 1rem;
 }
 </style>

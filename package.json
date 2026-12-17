@@ -27,7 +27,8 @@
     "lint:md": "markdownlint-cli2"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "@fontsource/special-gothic-expanded-one": "^5.3.1",
     "axios": "^1.22.0",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
@@ -81,5 +82,10 @@
   },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

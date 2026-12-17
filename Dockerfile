@@ -9,6 +9,8 @@ RUN npm run build-only
 
 # Stufe 2: dist/ mit nginx ausliefern
 FROM nginx:1.29-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# nginx ersetzt ${BACKEND_URL} beim Start (envsubst aus dem offiziellen Image)
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+ENV BACKEND_URL=http://backend:8080
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

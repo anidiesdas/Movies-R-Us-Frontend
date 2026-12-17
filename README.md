@@ -299,7 +299,10 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 ## Anbindung an das Backend
 
 - Kommunikation über **REST/JSON**; der Vertrag ist die OpenAPI-Spezifikation des Backends (Swagger UI unter `http://localhost:8080/q/swagger-ui`).
-- Eine zentrale Axios-Instanz in `src/api/client.ts` setzt die Basis-URL und Timeouts.
+- **Nur eine Stelle kennt den Host:** `src/config.ts` liest `VITE_API_BASE_URL` (Standard `/api`). `main.ts` erzeugt daraus einmal den HTTP-Client (`src/api/client.ts`) und stellt ihn per **Injection-Token** bereit: `app.provide(API_CLIENT, …)`. Komponenten, Composables und Stores holen ihn mit `useApiClient()` aus `src/api/injection.ts`. Kein anderer Code schreibt eine URL, einen Host oder einen Header selbst.
+- API-Module wie `src/api/status.ts` bekommen den Client als Parameter, z. B. `fetchStatus(client)`. So lassen sie sich ohne Backend testen.
+- Wie die Anfrage beim Backend ankommt: im Dev-Server über den Vite-Proxy (`VITE_API_PROXY_TARGET`), im Container über nginx (`BACKEND_URL`). Beide leiten `/api` weiter, deshalb braucht es im Normalfall kein CORS.
+- Ob die Verbindung steht, zeigt die Fußzeile der App (`BackendStatus`, ruft `GET /api/status`).
 - Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an.
 - Ein **Response-Interceptor** behandelt Fehler zentral: `401` führt zum Login, `400` zeigt Validierungsfehler am Formular.
 - **Live-Updates** (Gruppen-Match, Quiz, Großbild-Modus, optional Benachrichtigungen) kommen über Server-Sent Events. `useEventSource` baut die Verbindung auf und verbindet sich nach Abbrüchen neu.
@@ -315,6 +318,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
 - Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf.
+- Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
 - Einzige Ausnahme von den festen Farben sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
 
 ## PWA
@@ -349,7 +353,7 @@ docker build -t movies-r-us-frontend .
 docker run -p 8081:80 movies-r-us-frontend
 ```
 
-Das Dockerfile baut die App mit Node und liefert `dist/` mit nginx aus. nginx leitet `/api` an das Backend weiter; für die SSE-Endpunkte ist das Puffern ausgeschaltet (`proxy_buffering off;`).
+Das Dockerfile baut die App mit Node und liefert `dist/` mit nginx aus. nginx leitet `/api` an das Backend weiter, Ziel ist die Variable `BACKEND_URL` (Standard `http://backend:8080`, z. B. `docker run -e BACKEND_URL=http://localhost:8080 …`); für die SSE-Endpunkte ist das Puffern ausgeschaltet (`proxy_buffering off;`).
 
 ## Mitarbeit
 

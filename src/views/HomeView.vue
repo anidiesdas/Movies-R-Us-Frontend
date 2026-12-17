@@ -4,7 +4,9 @@ import { de } from '@/i18n/de'
 
 <template>
   <section class="home-view">
-    <h1 class="home-view__title">{{ de.home.title }}</h1>
+    <h1 class="home-view__title">
+      {{ de.home.titlePrefix }} <span class="home-view__brand">{{ de.app.name }}</span>
+    </h1>
     <p class="home-view__intro">{{ de.home.intro }}</p>
   </section>
 </template>
@@ -18,8 +20,11 @@ import { de } from '@/i18n/de'
 
 .home-view__title {
   font-size: 1.75rem;
-  font-weight: 800;
   color: var(--color-primary);
+}
+
+.home-view__brand {
+  font-family: var(--font-brand);
 }
 
 .home-view__intro {
