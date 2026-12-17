@@ -9,14 +9,14 @@
   font-family: 'Toys R Us';
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
   src: url('../assets/fonts/toys-r-us.woff2') format('woff2');
+  font-display: swap;
 }
 
 html {
-  background-color: var(--color-surface);
-  color: var(--color-text);
   font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-surface);
 }
 
 /* Überschriften; die Schrift hat nur eine Stärke, daher kein künstliches Fett */
@@ -31,7 +31,7 @@ h3 {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms;
     transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
   }
 }

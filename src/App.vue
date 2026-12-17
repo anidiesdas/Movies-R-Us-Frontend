@@ -19,9 +19,9 @@ import BackendStatus from '@/components/BackendStatus.vue'
 
 <style scoped>
 .app-shell {
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  min-height: 100dvh;
 }
 
 .app-shell__main {

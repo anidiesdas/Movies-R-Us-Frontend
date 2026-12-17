@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       proxy: {
-        '/api': env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080',
+        '/api': env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
       },
     },
   }

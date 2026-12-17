@@ -8,9 +8,15 @@ import { server } from '@/mocks/node'
 
 const BASE = `${window.location.origin}/api`
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => server.resetHandlers())
-afterAll(() => server.close())
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' })
+})
+afterEach(() => {
+  server.resetHandlers()
+})
+afterAll(() => {
+  server.close()
+})
 
 describe('createApiClient', () => {
   it('nutzt die Basis-URL aus der Konfiguration', async () => {

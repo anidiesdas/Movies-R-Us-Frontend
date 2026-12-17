@@ -85,7 +85,7 @@ Die Reihenfolge ist verbindlich und folgt dem Backend: **erst Konventionen, dann
 
 Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, sondern so umsetzen.**
 
-**Design**
+### Design
 
 - **Markenfarben** (nur über Tokens verwenden, siehe `KONVENTIONEN.md`):
 
@@ -101,20 +101,20 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
 - Schriften: **Rubik** für Fließtext (`--font-sans`), **Special Gothic Expanded One** für Überschriften `h1` bis `h3` (`--font-display`), beide selbst gehostet über Fontsource. Der Name „Movies "R" Us“ steht in der Markenschrift **Toys R Us** (`--font-brand`), selbst gehostet in `src/assets/fonts/toys-r-us.woff2` (ohne Umlaute, nur für den Namen).
 - Posterfarben: Hauptfarbe aus dem `DarkVibrant`-Ton von node-vibrant für den Hintergrund, `Vibrant` für Akzente; Textfarbe nach Kontrast (WCAG AA) hell oder dunkel.
 
-**Gesten**
+### Gesten
 
 - Ein Swipe zählt ab 30 % der Kartenbreite oder bei schneller Bewegung; sonst springt die Karte zurück.
 - Tastatur: Pfeil rechts, links, hoch, runter. Zusätzlich vier Knöpfe unter der Karte.
 - Filmreihen-Karte: drei Poster leicht versetzt nebeneinander, darunter der Name der Reihe.
 
-**Geschmackslandkarte**
+### Geschmackslandkarte
 
 - Gebiete als weiche Flächen auf einer Inselkarte, Fläche proportional zur Zahl gesehener Filme je Genre.
 - Gebäude und Figuren je Genre, z. B. Horror → Spukhaus, Science-Fiction → Raumstation, Western → Saloon, Liebesfilm → Pavillon, Animation → Zirkuszelt, Krimi → Detektivbüro, Dokumentarfilm → Museum, Komödie → Jahrmarkt.
 - Zunächst einfache Formen mit PixiJS Graphics zeichnen. Grafiken und Klänge nur mit freier Lizenz (CC0) oder selbst erstellt; keine geschützten Inhalte.
 - Klänge leise im Hintergrund, beim Antippen eines Gebiets etwas lauter; Ton-Schalter merkt sich die Wahl.
 
-**Großbild-Modus**
+### Großbild-Modus
 
 - Der Bildschirm zeigt Code und QR-Code groß, darunter die beigetretenen Namen.
 - Die Fernbedienung zeigt nur die nötigen Knöpfe (Swipe-Knöpfe beim Match, Antwortfelder beim Quiz).

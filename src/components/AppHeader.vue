@@ -18,12 +18,12 @@ import { de } from '@/i18n/de'
   display: flex;
   align-items: center;
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--color-neutral-300);
   background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-neutral-300);
 }
 
 .app-header__logo {
-  height: 3rem;
   width: auto;
+  height: 3rem;
 }
 </style>

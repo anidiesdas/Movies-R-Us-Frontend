@@ -1,0 +1,23 @@
+// markdownlint mit dem Standardpaket (alle Regeln an), angepasst an unsere Doku
+{
+  "config": {
+    "default": true,
+    // Lange Zeilen und Tabellen sind erlaubt; Prettier bzw. der Editor bricht um
+    "MD013": false,
+    // Gleiche Überschriften in verschiedenen Abschnitten sind erlaubt
+    "MD024": { "siblings_only": true },
+    // Bilder und Hinweise in HTML sind erlaubt
+    "MD033": false,
+    // Tabellen dürfen kompakt geschrieben sein (|---|)
+    "MD060": false,
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    // Die PR-Vorlage beginnt bewusst mit ##, weil GitHub den Titel darüber setzt
+    ".github/pull_request_template.md",
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "playwright-report/**",
+  ],
+}

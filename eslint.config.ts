@@ -1,6 +1,8 @@
 import { globalIgnores } from 'eslint/config'
+import js from '@eslint/js'
 import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import pluginVue from 'eslint-plugin-vue'
+import pluginVueA11y from 'eslint-plugin-vuejs-accessibility'
 import pluginPlaywright from 'eslint-plugin-playwright'
 import pluginVitest from '@vitest/eslint-plugin'
 import pluginOxlint from 'eslint-plugin-oxlint'
@@ -15,8 +17,11 @@ export default defineConfigWithVueTs(
 
   globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', 'public/mockServiceWorker.js']),
 
+  // Standardpakete: ESLint, Vue, TypeScript (streng) und Barrierefreiheit
+  js.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
-  vueTsConfigs.strict,
+  ...pluginVueA11y.configs['flat/recommended'],
+  vueTsConfigs.strictTypeChecked,
 
   {
     name: 'app/conventions',

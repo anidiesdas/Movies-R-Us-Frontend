@@ -1,6 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/stylelintrc.json",
-  "extends": ["stylelint-config-standard", "stylelint-config-recommended-vue"],
+  "extends": [
+    "stylelint-config-standard",
+    "stylelint-config-recommended-vue",
+    "stylelint-config-recess-order"
+  ],
   "rules": {
     "color-no-hex": [
       true,
@@ -29,13 +33,23 @@
         "message": "Klassennamen nach BEM: block__element--modifier in kebab-case (KONVENTIONEN.md, Abschnitt 5)."
       }
     ],
-    "selector-max-id": [0, { "message": "Keine ID-Selektoren; BEM-Klassen verwenden." }],
+    "selector-max-id": [
+      0,
+      {
+        "message": "Keine ID-Selektoren; BEM-Klassen verwenden."
+      }
+    ],
     "selector-max-compound-selectors": 3,
     "selector-max-specificity": "0,3,0",
     "max-nesting-depth": 2,
     "declaration-no-important": true,
     "length-zero-no-unit": true,
-    "value-keyword-case": ["lower", { "camelCaseSvgKeywords": true }],
+    "value-keyword-case": [
+      "lower",
+      {
+        "camelCaseSvgKeywords": true
+      }
+    ],
     "import-notation": "string",
     "at-rule-no-unknown": [
       true,
@@ -53,12 +67,19 @@
         ]
       }
     ],
-    "function-no-unknown": [true, { "ignoreFunctions": ["theme", "--alpha", "--spacing"] }]
+    "function-no-unknown": [
+      true,
+      {
+        "ignoreFunctions": ["theme", "--alpha", "--spacing"]
+      }
+    ]
   },
   "overrides": [
     {
       "files": ["src/styles/tokens.css"],
-      "rules": { "function-disallowed-list": null }
+      "rules": {
+        "function-disallowed-list": null
+      }
     }
   ],
   "ignoreFiles": ["dist/**", "coverage/**", "node_modules/**"]
