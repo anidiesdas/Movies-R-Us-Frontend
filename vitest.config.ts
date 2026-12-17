@@ -11,7 +11,9 @@ export default defineConfig((configEnv) =>
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,vue}'],
-        exclude: ['src/main.ts', 'src/**/__tests__/**'],
+        exclude: ['src/main.ts', 'src/**/__tests__/**', 'src/mocks/**'],
+        // Mindestabdeckung, sonst scheitert die CI (KONVENTIONEN.md, Abschnitt 8)
+        thresholds: { statements: 70, branches: 70, functions: 70, lines: 70 },
       },
     },
   }),

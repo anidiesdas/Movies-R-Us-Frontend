@@ -21,7 +21,7 @@ export default defineConfigWithVueTs(
   js.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
   ...pluginVueA11y.configs['flat/recommended'],
-  vueTsConfigs.strict,
+  vueTsConfigs.strictTypeChecked,
 
   {
     name: 'app/conventions',

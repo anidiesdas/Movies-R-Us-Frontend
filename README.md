@@ -8,7 +8,7 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-**Start und eigene Filme**
+### Start und eigene Filme
 
 - **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
@@ -21,7 +21,7 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 - **Import und Export:** Letterboxd, IMDb, Netflix (CSV) übernehmen; Export als CSV
 - **Regal- und Plakat-Scan:** Regal oder Plakat fotografieren, erkannte Filme mit einem Tipp eintragen
 
-**Statistiken und Entdecken**
+### Statistiken und Entdecken
 
 - **Eigene Statistiken** mit Diagrammen: Genres, Bewertungen, Laufzeit, Verlauf
 - **Geschmackslandkarte:** der Filmgeschmack als lebendige Landkarte statt Diagramm; Genres wachsen zu Gebieten, Filme werden zu Gebäuden, jedes Gebiet hat eigene Klänge; für jede Person und jede Gruppe
@@ -31,7 +31,7 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 - **Abzeichen** für Meilensteine, z. B. Filme aus sechs Jahrzehnten
 - **Level, Avatar und Spielfeld:** eigener Avatar; Erfahrungspunkte und Level schalten Cosmetics frei; der Fortschritt ist ein Spielfeld mit den Highlights der eigenen Film-Timeline
 
-**Gruppen**
+### Gruppen
 
 - **Gruppen:** gründen, per Code beitreten, austreten, mehrere Gruppen
 - **Gruppenstatistiken:** der Admin wählt den Wertungsmodus, alle Filme der Mitglieder oder nur Gruppenfilme
@@ -44,13 +44,13 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 - **Filmabende planen:** Termin, Ort und Film ankündigen; Zu- und Absagen
 - **Gemeinsame Termine finden:** Kalender verbinden (nur frei/belegt) oder freie Abende eintragen; die App schlägt den Abend vor, an dem alle können, und trägt den Filmabend in den eigenen Kalender ein
 
-**Überall**
+### Überall
 
 - **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
 
-**Optional**
+### Optional
 
 - **KI-Funktionen** (Gemini, über das Backend): Wünsche als Freitext, Begründungen zu Vorschlägen
 - **Benachrichtigungen:** In-App (Server-Sent Events) und Web Push
