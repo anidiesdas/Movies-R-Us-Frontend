@@ -64,7 +64,7 @@ Nicht neu diskutieren, sondern so umsetzen:
 
 ## Umsetzungsreihenfolge
 
-Die Reihenfolge ist verbindlich und folgt dem Backend: **erst Konventionen, dann Datenmodell und Schnittstellen, dann die Basics, dann die Features.** Mit Mock Service Worker kann das Frontend vorarbeiten. Jeder Meilenstein ist ein eigener Branch (`feature/m<nr>-<kurzname>`) und Pull Request; es gilt die Definition of Done aus `KONVENTIONEN.md`.
+Die Reihenfolge ist verbindlich und folgt dem Backend: **erst Konventionen, dann Datenmodell und Schnittstellen, dann die Basics, dann die Features.** Mit Mock Service Worker kann das Frontend vorarbeiten. Jeder Meilenstein ist ein eigener Branch (`feature/m<nr>-<inhalt>`, benannt nach dem, was er umsetzt) und Pull Request; es gilt die Definition of Done aus `KONVENTIONEN.md`.
 
 | # | Inhalt | Fertig, wenn |
 |---|---|---|
@@ -129,6 +129,8 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
 ## Arbeitsweise
 
 - **`KONVENTIONEN.md` immer einhalten**; sie wird streng bewertet.
+- **Pull Requests immer als Paket:** Ein Pull Request enthält genau ein zusammenhängendes Thema (ein Meilenstein oder ein Feature) mit Code, Tests und Doku, nichts Fremdes und nichts Halbes.
+- **Branches genau nach dem benennen, was umgesetzt wurde:** `<art>/<inhalt>`, z. B. `feature/m3-watchlist-und-gesehen`, `fix/doppelter-eintrag-409`, `docs/readme-und-claude-md`. Hat sich der Inhalt während der Arbeit verändert, den Branch vor dem Pull Request umbenennen (`git branch -m`, neu pushen, alten Remote-Branch löschen). Keine allgemeinen oder automatisch erzeugten Namen wie `dev`, `update` oder `claude/…`. Details in `KONVENTIONEN.md`, Abschnitt Git.
 - Vor jedem Commit `npm run lint`, `npm run lint:style`, `npm run test` und `npm run build`.
 - Commits im Format Conventional Commits, z. B. `feat(discovery): Swipe-Gesten`.
 - API-Typen möglichst mit `npm run api:types` aus `/q/openapi` erzeugen statt von Hand schreiben.

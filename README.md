@@ -80,7 +80,7 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 
 ## Voraussetzungen
 
-- Node.js 20 LTS oder neuer und npm
+- Node.js 22 LTS (ab 22.18) oder neuer und npm
 - Laufendes Backend (Quarkus) unter `http://localhost:8080` **oder** Mock Service Worker für die Entwicklung ohne Backend
 - Optional: Docker für den Container-Build
 
