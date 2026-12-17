@@ -9,7 +9,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -38,7 +38,7 @@ jobs:
   lint-extra:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Dockerfile prüfen (hadolint)
         uses: hadolint/hadolint-action@v3.5.0
         with:
@@ -52,5 +52,5 @@ jobs:
     runs-on: ubuntu-latest
     needs: [check, lint-extra]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t movies-r-us-frontend .
