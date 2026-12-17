@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import { useId } from 'vue'
+
+import AppIcon from '@/components/AppIcon.vue'
+import { de } from '@/i18n/de'
+
+const props = defineProps<{ label: string; placeholder: string }>()
+
+const model = defineModel<string>({ required: true })
+
+const id = useId()
+</script>
+
+<template>
+  <div class="search-field" role="search">
+    <AppIcon class="search-field__icon" name="search" />
+    <label class="search-field__label" :for="id">
+      <span class="visually-hidden">{{ props.label }}</span>
+      <input
+        :id="id"
+        v-model="model"
+        class="search-field__input"
+        type="search"
+        autocomplete="off"
+        enterkeyhint="search"
+        :placeholder="props.placeholder"
+      />
+    </label>
+    <button
+      v-if="model"
+      type="button"
+      class="search-field__clear"
+      :aria-label="de.home.clearSearch"
+      @click="model = ''"
+    >
+      <AppIcon name="close" :size="18" />
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.search-field__label {
+  display: contents;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search-field__icon {
+  position: absolute;
+  left: 1.125rem;
+  color: var(--color-primary);
+  pointer-events: none;
+}
+
+.search-field__input {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.75rem 3.25rem;
+  font: inherit;
+  font-size: 1.0625rem;
+  color: var(--color-text);
+  appearance: none;
+  background-color: var(--color-surface-raised);
+  border: 2px solid transparent;
+  border-radius: var(--radius-button);
+  box-shadow: var(--shadow-lift);
+}
+
+.search-field__input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.search-field__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-field__clear {
+  position: absolute;
+  right: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+</style>
