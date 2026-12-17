@@ -11,4 +11,9 @@ export const de = {
     title: 'Willkommen bei Movies "R" Us',
     intro: 'Hier entsteht deine Filmliste. Los geht es bald mit dem Swipe-Onboarding.',
   },
+  backendStatus: {
+    checking: 'Verbindung zum Server wird geprüft …',
+    online: 'Mit dem Server verbunden',
+    offline: 'Server nicht erreichbar',
+  },
 } as const
