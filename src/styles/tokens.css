@@ -1,0 +1,51 @@
+/*
+ * Design-Tokens von Movies "R" Us.
+ * Die einzige Datei, in der Farbwerte stehen dürfen (KONVENTIONEN.md, Abschnitt 6).
+ * Farben immer als rgb() in moderner Schreibweise, nie als Hex-Wert.
+ */
+@theme {
+  /* Markenfarben */
+  --color-primary: rgb(15 80 194);
+  --color-neutral: rgb(149 156 168);
+  --color-accent: rgb(255 229 130);
+
+  /* Abstufungen, aus den Markenfarben gemischt */
+  --color-primary-100: color-mix(in sRGB, var(--color-primary) 12%, rgb(255 255 255));
+  --color-primary-300: color-mix(in sRGB, var(--color-primary) 45%, rgb(255 255 255));
+  --color-primary-700: color-mix(in sRGB, var(--color-primary) 80%, rgb(0 0 0));
+  --color-primary-900: color-mix(in sRGB, var(--color-primary) 45%, rgb(0 0 0));
+  --color-neutral-100: color-mix(in sRGB, var(--color-neutral) 15%, rgb(255 255 255));
+  --color-neutral-300: color-mix(in sRGB, var(--color-neutral) 50%, rgb(255 255 255));
+  --color-neutral-700: color-mix(in sRGB, var(--color-neutral) 55%, rgb(0 0 0));
+  --color-neutral-900: color-mix(in sRGB, var(--color-neutral) 20%, rgb(0 0 0));
+  --color-accent-300: color-mix(in sRGB, var(--color-accent) 60%, rgb(255 255 255));
+  --color-accent-700: color-mix(in sRGB, var(--color-accent) 70%, rgb(120 80 0));
+
+  /* Flächen und Text */
+  --color-surface: rgb(255 255 255);
+  --color-surface-muted: var(--color-neutral-100);
+  --color-text: rgb(20 24 33);
+  --color-text-muted: var(--color-neutral-700);
+  --color-on-primary: rgb(255 255 255);
+  --color-on-accent: rgb(20 24 33);
+
+  /* Zustände */
+  --color-success: rgb(31 138 76);
+  --color-danger: rgb(196 43 43);
+
+  /* Schrift */
+  --font-sans: 'Nunito Variable', system-ui, sans-serif;
+
+  /* Radien */
+  --radius-card: 1rem;
+  --radius-button: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: rgb(16 20 30);
+    --color-surface-muted: rgb(28 33 46);
+    --color-text: rgb(236 239 244);
+    --color-text-muted: var(--color-neutral);
+  }
+}

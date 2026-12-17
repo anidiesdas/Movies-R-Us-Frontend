@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json.schemastore.org/stylelintrc.json",
+  "extends": ["stylelint-config-standard", "stylelint-config-recommended-vue"],
+  "rules": {
+    "color-no-hex": [
+      true,
+      {
+        "message": "Farben als rgb() schreiben, nicht als Hex-Wert (KONVENTIONEN.md, Abschnitt 6)."
+      }
+    ],
+    "color-named": [
+      "never",
+      {
+        "message": "Keine Farbnamen wie red oder white; Tokens verwenden (KONVENTIONEN.md, Abschnitt 6)."
+      }
+    ],
+    "color-function-notation": "modern",
+    "color-function-alias-notation": "without-alpha",
+    "alpha-value-notation": "percentage",
+    "function-disallowed-list": [
+      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
+      {
+        "message": "Farbwerte nur in src/styles/tokens.css; hier var(--color-…) verwenden (KONVENTIONEN.md, Abschnitt 6)."
+      }
+    ],
+    "selector-class-pattern": [
+      "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?$",
+      {
+        "message": "Klassennamen nach BEM: block__element--modifier in kebab-case (KONVENTIONEN.md, Abschnitt 5)."
+      }
+    ],
+    "selector-max-id": [0, { "message": "Keine ID-Selektoren; BEM-Klassen verwenden." }],
+    "selector-max-compound-selectors": 3,
+    "selector-max-specificity": "0,3,0",
+    "max-nesting-depth": 2,
+    "declaration-no-important": true,
+    "length-zero-no-unit": true,
+    "value-keyword-case": ["lower", { "camelCaseSvgKeywords": true }],
+    "import-notation": "string",
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "theme",
+          "apply",
+          "utility",
+          "variant",
+          "custom-variant",
+          "source",
+          "reference",
+          "config",
+          "plugin"
+        ]
+      }
+    ],
+    "function-no-unknown": [true, { "ignoreFunctions": ["theme", "--alpha", "--spacing"] }]
+  },
+  "overrides": [
+    {
+      "files": ["src/styles/tokens.css"],
+      "rules": { "function-disallowed-list": null }
+    }
+  ],
+  "ignoreFiles": ["dist/**", "coverage/**", "node_modules/**"]
+}
