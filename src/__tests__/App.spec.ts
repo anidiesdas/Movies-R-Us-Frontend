@@ -25,6 +25,23 @@ describe('App', () => {
     wrapper.unmount()
   })
 
+  it('zeigt Gästen Startseite und Filmdetails ohne Anmeldung', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
+
+    await visit(harness.router, '/')
+    await until(() => wrapper.text().includes(de.home.lists.trending))
+    expect(harness.router.currentRoute.value.name).toBe('home')
+    expect(wrapper.text()).toContain(de.home.guestGreeting)
+    expect(wrapper.text()).toContain(de.nav.register)
+
+    await visit(harness.router, '/movie/157336')
+    await until(() => wrapper.text().includes('Interstellar'))
+    expect(harness.router.currentRoute.value.name).toBe('movie')
+    expect(wrapper.text()).toContain(de.movie.guestTitle)
+    wrapper.unmount()
+  })
+
   it('meldet an und führt zum gemerkten Ziel', async () => {
     const harness = createHarness()
     const wrapper = harness.mount(App)

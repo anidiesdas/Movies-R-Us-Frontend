@@ -21,6 +21,17 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
+  it('begrüßt Gäste und lädt die Listen ohne Anmeldung', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(HomeView)
+    await settle()
+
+    expect(wrapper.text()).toContain(de.home.guestGreeting)
+    expect(wrapper.text()).toContain(de.home.guestCta)
+    expect(wrapper.text()).toContain(de.home.lists.trending)
+    wrapper.unmount()
+  })
+
   it('sucht nach kurzer Pause und zeigt Ergebnisse', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
     const harness = createHarness()

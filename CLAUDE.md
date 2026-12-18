@@ -47,13 +47,13 @@ Nicht neu diskutieren, sondern so umsetzen:
 |---|---|---|
 | `/login`, `/register` | `LoginView` | öffentlich |
 | `/onboarding` | `OnboardingView` | angemeldet; nach der ersten Registrierung automatisch |
-| `/` | `HomeView` | angemeldet |
+| `/` | `HomeView` | öffentlich; Gäste sehen Trends, Suche und einen Hinweis zur Registrierung |
 | `/discover` | `DiscoverView` | angemeldet |
 | `/trailers` | `TrailerFeedView` | angemeldet |
 | `/duel` | `DuelView` | angemeldet |
 | `/list` | `TrackerView` | angemeldet |
 | `/scan` | `ScanView` | angemeldet |
-| `/movie/:tmdbId` | `MovieDetailView` | angemeldet |
+| `/movie/:tmdbId` | `MovieDetailView` | öffentlich; Gruppen und eigene Dienste nur angemeldet |
 | `/stats` | `StatsView` | angemeldet |
 | `/recap/:period` | `RecapView` | angemeldet |
 | `/progress` | `ProgressView` | angemeldet |
@@ -165,4 +165,6 @@ Nach jedem abgeschlossenen Meilenstein hier abhaken.
 - **Logos zugeschnitten:** `logo-wordmark-tight.webp` und `logo-icon-tight.webp` sind die Originale ohne Rand, damit sie in Kopfzeile und Login in der richtigen Größe erscheinen. Farben und Form sind unverändert.
 - **Mocks nur unter `/api/`:** Die Handler-Pfade beginnen mit `*/api/`, damit Mock Service Worker beim Neuladen von `/groups` oder `/profile` nicht die Seite selbst abfängt.
 - **E2E mit Mocks:** Playwright startet `vite --mode e2e` auf Port 5174 (`.env.e2e` mit `VITE_USE_MOCKS=true`); die CI braucht so weder Backend noch TMDB-Schlüssel.
+- **Stöbern ohne Anmeldung:** Startseite und Filmdetails sind wie bei TMDB oder IMDb öffentlich (`meta.public`), das Backend gibt den Katalog ohne JWT heraus. Gäste sehen in der Kopfzeile „Anmelden“ und „Registrieren“; Gruppen und Profil führen weiter zum Login.
+- **Logos ohne Fläche:** Schriftzug und Maskottchen stehen überall direkt auf dem Seitenhintergrund, ohne weiße Platte, Aufkleber, Kreis oder Schatten dahinter. Startseiten-Kopf und Anmeldeseite haben deshalb keinen blauen Hintergrund mehr.
 - **Labels:** Eingabefelder stecken im `<label>` und sind zusätzlich per `for` verknüpft (Regel `vuejs-accessibility/label-has-for`). Knöpfe wie „Passwort anzeigen“ liegen außerhalb des Labels, damit sie nicht zum Namen des Feldes gehören.

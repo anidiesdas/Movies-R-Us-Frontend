@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch, watchEffect } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import CastList from '@/components/CastList.vue'
@@ -20,6 +20,7 @@ const auth = useAuthStore()
 const catalog = useCatalogStore()
 const groups = useGroupsStore()
 const router = useRouter()
+const route = useRoute()
 
 const root = ref<HTMLElement | null>(null)
 const country = ref(auth.user?.country ?? 'DE')
@@ -103,7 +104,7 @@ watch(
 )
 
 onMounted(() => {
-  if (!groups.loaded) {
+  if (auth.isAuthenticated && !groups.loaded) {
     void groups.loadGroups()
   }
 })
@@ -216,8 +217,19 @@ async function addToGroup(): Promise<void> {
             />
           </div>
 
+          <section v-if="!auth.isAuthenticated" class="card movie-detail-view__guest">
+            <h2 class="section-title">{{ de.movie.guestTitle }}</h2>
+            <p>{{ de.movie.guestText }}</p>
+            <RouterLink
+              :to="{ name: 'login', query: { redirect: route.fullPath } }"
+              class="button button--primary"
+            >
+              {{ de.nav.login }}
+            </RouterLink>
+          </section>
+
           <form
-            v-if="adminGroups.length > 0"
+            v-else-if="adminGroups.length > 0"
             class="card movie-detail-view__group"
             @submit.prevent="addToGroup"
           >
@@ -404,7 +416,8 @@ async function addToGroup(): Promise<void> {
   gap: 1.25rem;
 }
 
-.movie-detail-view__group {
+.movie-detail-view__group,
+.movie-detail-view__guest {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;

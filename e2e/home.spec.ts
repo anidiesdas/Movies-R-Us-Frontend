@@ -5,8 +5,7 @@ const EMAIL = 'ani@example.org'
 const PASSWORD = 'geheim-genug-123'
 
 async function signIn(page: Page): Promise<void> {
-  await page.goto('/')
-  await expect(page).toHaveURL(/\/login/)
+  await page.goto('/login')
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
@@ -38,7 +37,25 @@ test('Gruppe gründen und Einladungscode sehen', async ({ page }) => {
   await expect(page.getByText('Einladungscode').first()).toBeVisible()
 })
 
-test('Ohne Anmeldung führt jede Seite zum Login', async ({ page }) => {
+test('Ohne Konto stöbern: Trends, Suche und Filmdetails', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText('Willkommen im Kinosaal!')).toBeVisible()
+  await expect(page.getByText('Gerade angesagt')).toBeVisible()
+
+  await page.getByRole('searchbox', { name: 'Film suchen' }).fill('inter')
+  await page
+    .getByRole('link', { name: /Interstellar/ })
+    .first()
+    .click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Interstellar' })).toBeVisible()
+  await expect(page.getByText('Anbieterdaten von JustWatch')).toBeVisible()
+  await expect(page.getByText('Mehr mit Konto')).toBeVisible()
+})
+
+test('Eigene Seiten führen ohne Anmeldung zum Login', async ({ page }) => {
   await page.goto('/profile')
 
   await expect(page).toHaveURL(/\/login\?redirect=\/profile/)
