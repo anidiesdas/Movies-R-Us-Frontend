@@ -27,18 +27,19 @@
   --color-surface-muted: var(--color-primary-50);
   --color-surface-raised: rgb(255 255 255);
   --color-border: var(--color-neutral-300);
+
+  /* Rand von Eingabefeldern: mindestens 3:1 zum Hintergrund (WCAG 1.4.11) */
+  --color-border-field: color-mix(in sRGB, var(--color-neutral) 80%, rgb(0 0 0));
   --color-text: rgb(20 24 33);
   --color-text-muted: var(--color-neutral-700);
   --color-on-primary: rgb(255 255 255);
   --color-on-accent: rgb(20 24 33);
   --color-link: var(--color-primary);
   --color-focus: var(--color-primary);
+  --color-focus-ring: var(--color-primary-100);
 
   /* Markenblau als Schmuck und Auszeichnung (Play-Dreieck, aktive Tabs, Rollen); im Dunkeln heller */
   --color-brand-ink: var(--color-primary);
-
-  /* Fläche hinter dem Logo: im Hellen unsichtbar, im Dunkeln ein weißer Aufkleber,
-     damit das blaue Logo lesbar bleibt */
 
   /* Weicher Schein unter Tickets und Karten */
   --color-glow: var(--color-primary-100);
@@ -91,6 +92,8 @@
     --color-text-muted: var(--color-neutral);
     --color-link: rgb(132 172 245);
     --color-focus: rgb(132 172 245);
+    --color-focus-ring: rgb(132 172 245 / 30%);
+    --color-border-field: rgb(118 128 150);
     --color-brand-ink: rgb(132 172 245);
     --color-glow: rgb(0 0 0 / 45%);
     --color-success: rgb(88 200 130);

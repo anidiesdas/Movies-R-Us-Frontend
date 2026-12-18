@@ -71,9 +71,11 @@ const id = useId()
   box-shadow: var(--shadow-lift);
 }
 
-.search-field__input:focus {
-  outline: none;
-  border-color: var(--color-accent);
+/* Sichtbarer Fokus mit genug Kontrast; Gelb allein wäre auf Weiß kaum zu sehen */
+.search-field__input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 0;
+  border-color: var(--color-focus);
 }
 
 .search-field__input::-webkit-search-cancel-button {

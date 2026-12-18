@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { useApiClient } from '@/api/injection'
+import { ApiError } from '@/api/errors'
 import * as groupApi from '@/api/group'
 import type { Group, GroupMovie, ScoringMode } from '@/api/types'
 import { de } from '@/i18n/de'
@@ -22,6 +23,8 @@ export const useGroupsStore = defineStore('groups', () => {
   const current = ref<Group | null>(null)
   const currentMovies = ref<GroupMovie[]>([])
   const currentError = ref<string | null>(null)
+  /** HTTP-Status des letzten Fehlers beim Öffnen, z. B. 404 für eine fremde oder gelöschte Gruppe */
+  const currentStatus = ref<number | null>(null)
   const currentLoading = ref(false)
 
   const isAdmin = computed(() => current.value?.myRole === 'ADMIN')
@@ -68,6 +71,7 @@ export const useGroupsStore = defineStore('groups', () => {
   async function open(groupId: number): Promise<void> {
     currentLoading.value = true
     currentError.value = null
+    currentStatus.value = null
     if (current.value?.id !== groupId) {
       current.value = null
       currentMovies.value = []
@@ -81,6 +85,7 @@ export const useGroupsStore = defineStore('groups', () => {
       currentMovies.value = movies
     } catch (caught) {
       currentError.value = messageOf(caught)
+      currentStatus.value = caught instanceof ApiError ? caught.status : null
     } finally {
       currentLoading.value = false
     }
@@ -146,6 +151,7 @@ export const useGroupsStore = defineStore('groups', () => {
     current,
     currentMovies,
     currentError,
+    currentStatus,
     currentLoading,
     isAdmin,
     loadGroups,

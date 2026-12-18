@@ -1,20 +1,27 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import type { Video } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import { useBrokenImages } from '@/composables/useBrokenImages'
 import { de } from '@/i18n/de'
 
-const props = defineProps<{ videos: Video[] }>()
+/**
+ * `previewUrl` ist ein Bild vom eigenen Katalog (z. B. das Hintergrundbild des Films).
+ * Vorschaubilder von YouTube lädt die Komponente bewusst nicht: Vor dem Klick soll keine
+ * Anfrage an YouTube oder Google gehen (CLAUDE.md, Feste Entscheidungen).
+ */
+const props = withDefaults(defineProps<{ videos: Video[]; previewUrl?: string | null }>(), {
+  previewUrl: null,
+})
 
 const selectedKey = ref<string | null>(null)
 const playing = ref(false)
+const images = useBrokenImages()
+const frame = ref<HTMLIFrameElement | null>(null)
 
 const selected = computed(
   () => props.videos.find((video) => video.key === selectedKey.value) ?? props.videos[0] ?? null,
-)
-const thumbnail = computed(() =>
-  selected.value ? `https://i.ytimg.com/vi/${selected.value.key}/hqdefault.jpg` : null,
 )
 /** youtube-nocookie.com und erst nach einem Klick (CLAUDE.md, Feste Entscheidungen) */
 const embedUrl = computed(() =>
@@ -31,9 +38,14 @@ watch(
   },
 )
 
-function choose(key: string): void {
-  selectedKey.value = key
+/** Startet das Video und setzt den Fokus in den Player, damit er nicht im Nichts landet */
+async function play(key?: string): Promise<void> {
+  if (key) {
+    selectedKey.value = key
+  }
   playing.value = true
+  await nextTick()
+  frame.value?.focus()
 }
 </script>
 
@@ -45,6 +57,7 @@ function choose(key: string): void {
       <div class="trailer-player__screen">
         <iframe
           v-if="playing && embedUrl"
+          ref="frame"
           class="trailer-player__frame"
           :src="embedUrl"
           :title="selected.name"
@@ -56,9 +69,15 @@ function choose(key: string): void {
           type="button"
           class="trailer-player__poster"
           :aria-label="de.movie.playTrailer(selected.name)"
-          @click="playing = true"
+          @click="play()"
         >
-          <img v-if="thumbnail" class="trailer-player__thumbnail" :src="thumbnail" alt="" />
+          <img
+            v-if="!images.isBroken(props.previewUrl)"
+            class="trailer-player__thumbnail"
+            :src="props.previewUrl ?? undefined"
+            alt=""
+            @error="images.markBroken(props.previewUrl)"
+          />
           <span class="trailer-player__play">
             <AppIcon name="play" :size="34" />
           </span>
@@ -72,7 +91,7 @@ function choose(key: string): void {
             class="button button--small"
             :class="{ 'button--primary': video.key === selected.key }"
             :aria-pressed="video.key === selected.key"
-            @click="choose(video.key)"
+            @click="play(video.key)"
           >
             {{ video.name }}
           </button>

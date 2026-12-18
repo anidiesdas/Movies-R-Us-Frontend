@@ -212,11 +212,21 @@ a {
   clip-path: inset(50%);
 }
 
+/*
+ * Weniger Bewegung: Übergänge werden kurz, endlose Animationen halten an.
+ * Die Regel mit * gilt nur, wo eine Klasse nichts anderes setzt; Klassen mit eigener
+ * Animation (Platzhalter, Funkeln) schalten sie deshalb selbst ab.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms;
     animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+
+  .skeleton {
+    animation: none;
   }
 }

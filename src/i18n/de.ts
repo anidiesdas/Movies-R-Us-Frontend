@@ -170,6 +170,9 @@ export const de = {
   },
   group: {
     back: 'Alle Gruppen',
+    notFoundTitle: 'Diese Gruppe gibt es nicht.',
+    notFoundText:
+      'Vielleicht wurdest du entfernt, die Gruppe wurde aufgelöst oder der Link ist veraltet.',
     copyCode: 'Code kopieren',
     codeCopied: 'Code kopiert!',
     shareHint: 'Teile den Code mit deinen Leuten. Groß- und Kleinschreibung ist egal.',

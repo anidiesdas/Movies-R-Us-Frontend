@@ -3,18 +3,22 @@ import { RouterLink } from 'vue-router'
 
 import type { MovieSummary } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import { useBrokenImages } from '@/composables/useBrokenImages'
 import { de } from '@/i18n/de'
 
 const props = defineProps<{ movie: MovieSummary }>()
+
+const images = useBrokenImages()
 </script>
 
 <template>
   <article class="spotlight-banner">
     <img
-      v-if="props.movie.backdropUrl"
+      v-if="props.movie.backdropUrl && !images.isBroken(props.movie.backdropUrl)"
       class="spotlight-banner__backdrop"
       :src="props.movie.backdropUrl"
       alt=""
+      @error="images.markBroken(props.movie.backdropUrl)"
     />
     <div class="spotlight-banner__content">
       <p class="spotlight-banner__label">
