@@ -46,3 +46,7 @@ playwright-report/
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Impeccable (Fremdcode, unverändert übernommen)
+.claude/skills/impeccable/scripts/bin/
+.claude/skills/impeccable/scripts/*.verified
