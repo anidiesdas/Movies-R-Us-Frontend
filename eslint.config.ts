@@ -15,7 +15,13 @@ export default defineConfigWithVueTs(
     files: ['**/*.{vue,ts,mts,tsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', 'public/mockServiceWorker.js']),
+  globalIgnores([
+    '**/dist/**',
+    '**/dist-ssr/**',
+    '**/coverage/**',
+    'public/mockServiceWorker.js',
+    '.claude/**',
+  ]),
 
   // Standardpakete: ESLint, Vue, TypeScript (streng) und Barrierefreiheit
   js.configs.recommended,

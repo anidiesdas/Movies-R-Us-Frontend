@@ -19,5 +19,7 @@
     "dist/**",
     "coverage/**",
     "playwright-report/**",
+    // Impeccable-Skill: Fremdcode, unverändert übernommen
+    ".claude/**",
   ],
 }
