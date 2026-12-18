@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import type { MovieListType } from '@/api/types'
 import logoIcon from '@/assets/brand/logo-icon-tight.webp'
@@ -48,10 +49,16 @@ onMounted(loadRows)
       <img class="home-view__mascot" :src="logoIcon" alt="" />
       <h1 class="home-view__title">
         <span class="home-view__greeting">{{
-          de.home.greeting(auth.user?.displayName ?? '')
+          auth.user ? de.home.greeting(auth.user.displayName) : de.home.guestGreeting
         }}</span>
         {{ de.home.question }}
       </h1>
+      <p v-if="!auth.user" class="home-view__guest">
+        {{ de.home.guestHint }}
+        <RouterLink :to="{ name: 'register' }" class="home-view__guest-link">
+          {{ de.home.guestCta }}
+        </RouterLink>
+      </p>
       <SearchField
         v-model="input"
         class="home-view__search"
@@ -112,13 +119,7 @@ onMounted(loadRows)
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding: 2rem 1.25rem 2.25rem;
-  overflow: hidden;
-  color: var(--color-on-primary);
-  background:
-    radial-gradient(circle at 85% 15%, var(--color-primary-300) 0, transparent 45%),
-    var(--color-primary);
-  border-radius: var(--radius-card);
+  padding: 1rem 0 0.5rem;
 }
 
 .home-view__sparkle {
@@ -172,7 +173,17 @@ onMounted(loadRows)
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-brand-ink);
+}
+
+.home-view__guest {
+  position: relative;
+  max-width: 34rem;
+  color: var(--color-text-muted);
+}
+
+.home-view__guest-link {
+  font-weight: 700;
 }
 
 .home-view__search {
@@ -201,23 +212,22 @@ onMounted(loadRows)
 
 @media (width >= 48rem) {
   .home-view__hero {
-    padding: 3rem;
+    padding: 2rem 0 1rem;
   }
 }
 
-/* Am Desktop springt der Wolf rechts ins Bild; auf dem Handy bleibt der Platz der Suche */
+/* Am Desktop steht der Wolf rechts auf dem Seitenhintergrund, auf dem Handy nicht */
 @media (width >= 64rem) {
   .home-view__hero {
-    padding-right: 20rem;
+    padding-right: 16rem;
   }
 
   .home-view__mascot {
     position: absolute;
     right: 3rem;
-    bottom: -1.5rem;
+    bottom: 0;
     display: block;
-    width: 15rem;
-    filter: drop-shadow(0 16px 24px var(--color-scrim));
+    width: 12rem;
   }
 }
 </style>

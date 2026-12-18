@@ -17,7 +17,7 @@ const LINKS: { to: string; label: string; icon: IconName }[] = [
 <template>
   <header class="app-header">
     <div class="app-header__inner">
-      <RouterLink to="/" class="brand-plate app-header__home">
+      <RouterLink to="/" class="app-header__home">
         <img :src="logoWordmark" :alt="de.app.logoAlt" class="app-header__logo" />
       </RouterLink>
       <nav v-if="props.userName" class="app-header__nav" :aria-label="de.nav.label">
@@ -34,6 +34,14 @@ const LINKS: { to: string; label: string; icon: IconName }[] = [
         </RouterLink>
         <RouterLink to="/profile" class="app-header__profile" :aria-label="de.nav.profile">
           <UserAvatar :name="props.userName" size="small" />
+        </RouterLink>
+      </nav>
+      <nav v-else class="app-header__guest" :aria-label="de.nav.label">
+        <RouterLink :to="{ name: 'login' }" class="button button--ghost button--small">
+          {{ de.nav.login }}
+        </RouterLink>
+        <RouterLink :to="{ name: 'register' }" class="button button--primary button--small">
+          {{ de.nav.register }}
         </RouterLink>
       </nav>
     </div>
@@ -61,7 +69,14 @@ const LINKS: { to: string; label: string; icon: IconName }[] = [
 }
 
 .app-header__home {
-  margin-left: -0.5rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.app-header__guest {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .app-header__logo {

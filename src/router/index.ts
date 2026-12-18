@@ -38,12 +38,13 @@ export const routes: RouteRecordRaw[] = [
     props: { mode: 'register' },
     meta: { public: true, bare: true },
   },
-  { path: '/', name: 'home', component: HomeView },
+  { path: '/', name: 'home', component: HomeView, meta: { public: true } },
   {
     path: '/movie/:tmdbId(\\d+)',
     name: 'movie',
     component: () => import('@/views/MovieDetailView.vue'),
     props: toNumberParam('tmdbId'),
+    meta: { public: true },
   },
   { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue') },
   { path: '/groups', name: 'groups', component: () => import('@/views/GroupsView.vue') },
@@ -67,7 +68,10 @@ export function createAppRouter(
 ): Router {
   const router = createRouter({ history, routes })
 
-  /** Angemeldet sein für alles außer den öffentlichen Seiten; Angemeldete sehen kein Login */
+  /**
+   * Startseite und Filmdetails sind wie bei TMDB oder IMDb öffentlich; eigene Daten und Gruppen
+   * brauchen eine Anmeldung. Angemeldete sehen kein Login.
+   */
   router.beforeEach(async (to) => {
     const auth = useAuthStore()
     const signedIn = await auth.restore()

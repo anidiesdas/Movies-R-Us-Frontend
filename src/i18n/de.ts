@@ -15,6 +15,8 @@ export const de = {
     groups: 'Gruppen',
     profile: 'Profil',
     search: 'Suche',
+    login: 'Anmelden',
+    register: 'Registrieren',
   },
   common: {
     loading: 'Lädt …',
@@ -29,6 +31,7 @@ export const de = {
     unknownError: 'Da ist etwas schiefgelaufen.',
   },
   auth: {
+    browseWithout: 'Ohne Anmeldung stöbern',
     loginTitle: 'Willkommen zurück',
     registerTitle: 'Dein Platz im Kinosaal',
     loginIntro: 'Melde dich an und mach da weiter, wo der Abspann lief.',
@@ -56,6 +59,10 @@ export const de = {
   },
   home: {
     greeting: (name: string) => `Hallo, ${name}!`,
+    guestGreeting: 'Willkommen im Kinosaal!',
+    guestHint:
+      'Stöbere ohne Konto durch Filme, Trailer und Anbieter. Mit Konto trägst du Filme ein und teilst sie mit deinen Gruppen.',
+    guestCta: 'Kostenlos registrieren',
     question: 'Was schauen wir heute?',
     searchLabel: 'Film suchen',
     searchPlaceholder: 'Titel, z. B. Interstellar',
@@ -75,6 +82,9 @@ export const de = {
     listEmpty: 'Hier gibt es gerade nichts zu sehen.',
   },
   movie: {
+    guestTitle: 'Mehr mit Konto',
+    guestText:
+      'Melde dich an, um Filme mit deinen Gruppen zu teilen und deine Streamingdienste zu markieren.',
     posterAlt: (title: string) => `Poster von ${title}`,
     noPoster: 'Kein Poster',
     year: 'Jahr',

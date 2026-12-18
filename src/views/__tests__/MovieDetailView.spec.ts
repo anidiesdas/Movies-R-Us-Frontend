@@ -97,4 +97,16 @@ describe('MovieDetailView', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
     wrapper.unmount()
   })
+
+  it('zeigt Gästen Details und Anbieter, statt Gruppen einen Hinweis zur Anmeldung', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(MovieDetailView, { tmdbId: 157336 })
+    await settle()
+
+    expect(wrapper.get('h1').text()).toBe('Interstellar')
+    expect(wrapper.text()).toContain(de.providers.attribution)
+    expect(wrapper.text()).toContain(de.movie.guestTitle)
+    expect(wrapper.text()).not.toContain(de.movie.addToGroup)
+    wrapper.unmount()
+  })
 })

@@ -39,7 +39,6 @@
 
   /* Fläche hinter dem Logo: im Hellen unsichtbar, im Dunkeln ein weißer Aufkleber,
      damit das blaue Logo lesbar bleibt */
-  --color-logo-plate: rgb(255 255 255 / 0%);
 
   /* Weicher Schein unter Tickets und Karten */
   --color-glow: var(--color-primary-100);
@@ -93,7 +92,6 @@
     --color-link: rgb(132 172 245);
     --color-focus: rgb(132 172 245);
     --color-brand-ink: rgb(132 172 245);
-    --color-logo-plate: rgb(255 255 255);
     --color-glow: rgb(0 0 0 / 45%);
     --color-success: rgb(88 200 130);
     --color-danger-text: rgb(255 140 140);

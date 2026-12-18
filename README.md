@@ -10,6 +10,7 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 
 ### Start und eigene Filme
 
+- **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
 - **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
 - **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
@@ -203,7 +204,7 @@ src/
 ├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat; später useSwipe, useEventSource, useCamera
 ├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
-├── router/             Routen und Login-Guard
+├── router/             Routen und Login-Guard (Startseite und Filmdetails öffentlich)
 ├── i18n/               Texte der Oberfläche (de.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo, Maskottchen, Icons
@@ -347,7 +348,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 | Gelb | `rgb(255 229 130)` | `--color-accent` | Hervorhebungen, XP, Abzeichen, Level-Aufstieg |
 
 - Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
-- Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf.
+- Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf. Die Logos stehen immer direkt auf dem Seitenhintergrund, ohne Fläche dahinter.
 - Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
 - Einzige Ausnahme von den festen Farben sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
 - Das Designkonzept „Premiere“ mit Motiven, Typografie und Komponenten beschreibt [docs/designkonzept.md](docs/designkonzept.md).
@@ -360,7 +361,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - **Unit- und Komponententests:** Vitest und Vue Test Utils prüfen Komponenten, Stores und Composables. `src/__tests__/harness.ts` baut den App-Kontext wie `main.ts` auf: echter HTTP-Client, Pinia und Router, die Antworten kommen aus den Mock-Handlern. So testen die Ansichten den ganzen Weg von der Oberfläche bis zur Anfrage.
 - **Mock Service Worker:** simuliert die REST-API und die SSE-Streams, sodass Tests und Entwicklung ohne laufendes Backend möglich sind.
-- **End-to-End:** Playwright testet komplette Abläufe am Desktop und auf dem Pixel 7, bisher Anmeldung, Suche, Filmdetails und Gruppe gründen. Die App läuft dafür im Modus `e2e` (`.env.e2e`) mit Mocks, die CI braucht also kein Backend. Später kommen Onboarding-Swipe, Film eintragen, CSV-Import und Filmabend dazu; den Großbild-Modus testen zwei Browser-Kontexte (Bildschirm und Handy).
+- **End-to-End:** Playwright testet komplette Abläufe am Desktop und auf dem Pixel 7, bisher Stöbern ohne Konto, Anmeldung, Suche, Filmdetails und Gruppe gründen. Die App läuft dafür im Modus `e2e` (`.env.e2e`) mit Mocks, die CI braucht also kein Backend. Später kommen Onboarding-Swipe, Film eintragen, CSV-Import und Filmabend dazu; den Großbild-Modus testen zwei Browser-Kontexte (Bildschirm und Handy).
 
 ## Code-Qualität
 

@@ -65,7 +65,7 @@ async function submit(): Promise<void> {
     </section>
 
     <section class="login-view__panel">
-      <span class="brand-plate login-view__brand">
+      <span class="login-view__brand">
         <img class="login-view__logo" :src="logoWordmark" :alt="de.app.logoAlt" />
       </span>
       <h1 class="login-view__title">
@@ -128,6 +128,9 @@ async function submit(): Promise<void> {
           {{ isRegister ? de.auth.toLogin : de.auth.toRegister }}
         </RouterLink>
       </p>
+      <RouterLink class="login-view__browse" :to="{ name: 'home' }">
+        {{ de.auth.browseWithout }}
+      </RouterLink>
     </section>
   </div>
 </template>
@@ -139,20 +142,15 @@ async function submit(): Promise<void> {
   min-height: 100dvh;
 }
 
-/* Bühne: auf dem Handy ein blaues Band mit Logo-Aufkleber, am Desktop die linke Hälfte */
+/* Bühne: auf dem Handy oben mit Logo, am Desktop links; Logos ohne Fläche dahinter */
 .login-view__stage {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   align-items: flex-start;
-  padding: 1.5rem 1.25rem 3.5rem;
+  padding: 1.5rem 1.25rem 0.5rem;
   overflow: hidden;
-  color: var(--color-on-primary);
-  background:
-    radial-gradient(circle at 20% 20%, var(--color-primary-300) 0, transparent 40%),
-    radial-gradient(circle at 80% 90%, var(--color-primary-900) 0, transparent 50%),
-    var(--color-primary);
 }
 
 .login-view__sparkle {
@@ -192,11 +190,6 @@ async function submit(): Promise<void> {
 
 .login-view__sticker {
   width: 11rem;
-  padding: 0.375rem 0.875rem;
-  background-color: var(--color-on-primary);
-  border-radius: var(--radius-button);
-  box-shadow: var(--shadow-lift);
-  transform: rotate(-3deg);
 }
 
 .login-view__spotlight {
@@ -226,10 +219,10 @@ async function submit(): Promise<void> {
 
 .login-view__point :deep(svg) {
   flex-shrink: 0;
-  color: var(--color-accent);
+  color: var(--color-brand-ink);
 }
 
-/* Formular: auf dem Handy eine Karte, die über das blaue Band ragt */
+/* Formular */
 .login-view__panel {
   position: relative;
   display: flex;
@@ -238,9 +231,7 @@ async function submit(): Promise<void> {
   width: 100%;
   max-width: 28rem;
   padding: 1.75rem 1.25rem 2.5rem;
-  margin: -2rem auto 0;
-  background-color: var(--color-surface);
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  margin: 0 auto;
 }
 
 .login-view__brand {
@@ -293,6 +284,14 @@ async function submit(): Promise<void> {
   font-weight: 700;
 }
 
+.login-view__browse {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
 @media (width >= 56rem) {
   .login-view {
     grid-template-rows: none;
@@ -303,6 +302,7 @@ async function submit(): Promise<void> {
     gap: 1.5rem;
     justify-content: center;
     padding: 3rem;
+    border-right: 1px solid var(--color-border);
   }
 
   .login-view__sparkle--big {
@@ -323,23 +323,15 @@ async function submit(): Promise<void> {
     display: none;
   }
 
-  /* Scheinwerfer hinter dem Maskottchen, damit das blaue „R“ auf Blau sichtbar bleibt */
+  /* Maskottchen ohne Fläche dahinter, direkt auf dem Seitenhintergrund */
   .login-view__spotlight {
     display: grid;
     place-items: center;
     width: min(18rem, 70%);
-    aspect-ratio: 1;
-    background: radial-gradient(
-      circle at 50% 58%,
-      var(--color-on-primary) 0 54%,
-      var(--color-accent) 54.5% 57%,
-      transparent 57.5%
-    );
   }
 
   .login-view__mascot {
     width: 78%;
-    filter: drop-shadow(0 14px 24px var(--color-scrim));
   }
 
   .login-view__claim {
