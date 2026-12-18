@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 
 import { de } from '@/i18n/de'
+import { MOCK_MOVIES } from '@/mocks/data'
 import { server } from '@/mocks/node'
 import { createHarness, db, settle, useMockServer } from '@/__tests__/harness'
 
@@ -107,6 +108,55 @@ describe('MovieDetailView', () => {
     expect(wrapper.text()).toContain(de.providers.attribution)
     expect(wrapper.text()).toContain(de.movie.guestTitle)
     expect(wrapper.text()).not.toContain(de.movie.addToGroup)
+    wrapper.unmount()
+  })
+
+  it('führt ohne vorige Seite mit „Zurück“ zur Startseite statt aus der App', async () => {
+    const harness = createHarness()
+    await harness.router.push('/movie/157336')
+    await harness.router.isReady()
+    const wrapper = harness.mount(MovieDetailView, { tmdbId: 157336 })
+    await settle()
+
+    await wrapper.get('.movie-detail-view__back').trigger('click')
+    await settle()
+
+    expect(harness.router.currentRoute.value.name).toBe('home')
+    wrapper.unmount()
+  })
+
+  it('lädt vor dem Klick nichts von YouTube und nutzt das eigene Hintergrundbild', async () => {
+    const wrapper = await open(157336)
+    const sources = wrapper.findAll('img').map((image) => image.attributes('src') ?? '')
+
+    expect(sources.some((source) => /youtube|ytimg|google/.test(source))).toBe(false)
+    expect(wrapper.find('.trailer-player__thumbnail').attributes('src')).toBe(
+      MOCK_MOVIES[0]?.backdropUrl,
+    )
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('setzt den Fokus nach dem Start in den Trailer', async () => {
+    const wrapper = await open(157336)
+
+    await wrapper.get('.trailer-player__poster').trigger('click')
+    await settle()
+
+    const frame = wrapper.get('iframe')
+    expect(frame.attributes('src')).toContain('youtube-nocookie.com')
+    expect(document.activeElement).toBe(frame.element)
+    wrapper.unmount()
+  })
+
+  it('blendet Bilder aus, die nicht laden', async () => {
+    const wrapper = await open(157336)
+
+    await wrapper.get('.movie-detail-view__poster').trigger('error')
+    await wrapper.get('.trailer-player__thumbnail').trigger('error')
+
+    expect(wrapper.find('.movie-detail-view__poster').exists()).toBe(false)
+    expect(wrapper.find('.trailer-player__thumbnail').exists()).toBe(false)
     wrapper.unmount()
   })
 })

@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import type { Person } from '@/api/types'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { useBrokenImages } from '@/composables/useBrokenImages'
 import { de } from '@/i18n/de'
 
 const props = defineProps<{ people: Person[] }>()
+
+/** Lädt ein Foto nicht, erscheinen die Initialen wie bei Personen ohne Foto */
+const images = useBrokenImages()
 </script>
 
 <template>
@@ -12,11 +16,12 @@ const props = defineProps<{ people: Person[] }>()
     <ul class="cast-list__track">
       <li v-for="person in props.people" :key="person.id" class="cast-list__person">
         <img
-          v-if="person.profileUrl"
+          v-if="!images.isBroken(person.profileUrl)"
           class="cast-list__photo"
-          :src="person.profileUrl"
+          :src="person.profileUrl ?? undefined"
           :alt="de.movie.profileAlt(person.name)"
           loading="lazy"
+          @error="images.markBroken(person.profileUrl)"
         />
         <UserAvatar v-else class="cast-list__photo" :name="person.name" size="large" />
         <span class="cast-list__name">{{ person.name }}</span>

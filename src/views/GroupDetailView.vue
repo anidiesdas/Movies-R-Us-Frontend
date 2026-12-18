@@ -124,9 +124,24 @@ onBeforeUnmount(() => {
       {{ de.group.back }}
     </RouterLink>
 
-    <p v-if="groups.currentError" class="notice notice--error" role="alert">
-      {{ groups.currentError }}
-    </p>
+    <section v-if="groups.currentStatus === 404" class="group-detail-view__not-found">
+      <h1 class="group-detail-view__title">{{ de.group.notFoundTitle }}</h1>
+      <EmptyState :text="de.group.notFoundText">
+        <RouterLink class="button button--primary" :to="{ name: 'groups' }">
+          {{ de.group.back }}
+        </RouterLink>
+      </EmptyState>
+    </section>
+    <div
+      v-else-if="groups.currentError"
+      class="notice notice--error group-detail-view__error"
+      role="alert"
+    >
+      <span>{{ groups.currentError }}</span>
+      <button type="button" class="button button--small" @click="groups.open(props.id)">
+        {{ de.common.retry }}
+      </button>
+    </div>
     <span v-else-if="!group" class="skeleton group-detail-view__placeholder" aria-busy="true" />
 
     <template v-if="group">
@@ -326,6 +341,20 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 0.5rem;
   align-items: flex-start;
+}
+
+.group-detail-view__not-found {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.group-detail-view__error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .group-detail-view__title {

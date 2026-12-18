@@ -129,6 +129,12 @@ onMounted(loadRows)
   animation: home-sparkle 3.2s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .home-view__sparkle {
+    animation: none;
+  }
+}
+
 .home-view__sparkle--big {
   top: 1.5rem;
   right: 1.75rem;

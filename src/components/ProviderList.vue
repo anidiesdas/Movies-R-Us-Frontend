@@ -130,7 +130,7 @@ function sortMineFirst(items: Provider[]): Provider[] {
   font: inherit;
   color: var(--color-text);
   background-color: var(--color-surface-raised);
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-border-field);
   border-radius: var(--radius-button);
 }
 

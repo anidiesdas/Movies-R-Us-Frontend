@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch, watchEffect } from 'vue'
+import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
@@ -7,6 +7,7 @@ import CastList from '@/components/CastList.vue'
 import MovieRow from '@/components/MovieRow.vue'
 import ProviderList from '@/components/ProviderList.vue'
 import TrailerPlayer from '@/components/TrailerPlayer.vue'
+import { useBrokenImages } from '@/composables/useBrokenImages'
 import { formatRuntime } from '@/composables/useFormat'
 import { usePosterColors } from '@/composables/usePosterColors'
 import { de } from '@/i18n/de'
@@ -91,7 +92,7 @@ watch(
 )
 
 /** Bilder, die nicht geladen werden konnten, werden ausgeblendet */
-const brokenImages = reactive(new Set<string>())
+const images = useBrokenImages()
 
 watch(
   adminGroups,
@@ -108,6 +109,18 @@ onMounted(() => {
     void groups.loadGroups()
   }
 })
+
+/**
+ * Zurück innerhalb der App; wer über einen geteilten Link kam, landet auf der Startseite
+ * statt die App zu verlassen. Vue Router merkt sich die vorige Seite in `history.state.back`.
+ */
+function goBack(): void {
+  if (router.options.history.state.back) {
+    router.back()
+  } else {
+    void router.push({ name: 'home' })
+  }
+}
 
 async function addToGroup(): Promise<void> {
   if (groupChoice.value === null) {
@@ -126,11 +139,7 @@ async function addToGroup(): Promise<void> {
 
 <template>
   <article ref="root" class="movie-detail-view">
-    <button
-      type="button"
-      class="button button--ghost movie-detail-view__back"
-      @click="router.back()"
-    >
+    <button type="button" class="button button--ghost movie-detail-view__back" @click="goBack">
       <AppIcon name="back" :size="18" />
       {{ de.common.back }}
     </button>
@@ -145,19 +154,19 @@ async function addToGroup(): Promise<void> {
     <template v-else>
       <header class="movie-detail-view__hero">
         <img
-          v-if="movie.backdropUrl && !brokenImages.has(movie.backdropUrl)"
+          v-if="!images.isBroken(movie.backdropUrl)"
           class="movie-detail-view__backdrop"
-          :src="movie.backdropUrl"
+          :src="movie.backdropUrl ?? undefined"
           alt=""
-          @error="brokenImages.add(movie.backdropUrl)"
+          @error="images.markBroken(movie.backdropUrl)"
         />
         <div class="movie-detail-view__hero-content">
           <img
-            v-if="movie.posterUrl && !brokenImages.has(movie.posterUrl)"
+            v-if="!images.isBroken(movie.posterUrl)"
             class="movie-detail-view__poster"
-            :src="movie.posterUrl"
+            :src="movie.posterUrl ?? undefined"
             :alt="de.movie.posterAlt(movie.title)"
-            @error="brokenImages.add(movie.posterUrl)"
+            @error="images.markBroken(movie.posterUrl)"
           />
           <div class="movie-detail-view__heading">
             <ul class="movie-detail-view__genres">
@@ -202,7 +211,7 @@ async function addToGroup(): Promise<void> {
             <h2 class="section-title">{{ de.movie.overview }}</h2>
             <p class="movie-detail-view__overview">{{ movie.overview ?? de.movie.noOverview }}</p>
           </section>
-          <TrailerPlayer :videos="movie.videos" />
+          <TrailerPlayer :videos="movie.videos" :preview-url="movie.backdropUrl" />
           <CastList :people="movie.cast" />
         </div>
 
@@ -429,7 +438,7 @@ async function addToGroup(): Promise<void> {
   font: inherit;
   color: var(--color-text);
   background-color: var(--color-surface);
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-border-field);
   border-radius: var(--radius-field);
 }
 

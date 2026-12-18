@@ -102,7 +102,7 @@ const describedBy = computed(() =>
   font: inherit;
   color: var(--color-text);
   background-color: var(--color-surface);
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-border-field);
   border-radius: var(--radius-field);
   transition: border-color 150ms ease;
 }
@@ -113,8 +113,8 @@ const describedBy = computed(() =>
 
 .form-field__input:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px var(--color-primary-100);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 4px var(--color-focus-ring);
 }
 
 .form-field--invalid .form-field__input {

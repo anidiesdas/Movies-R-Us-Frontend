@@ -1,6 +1,8 @@
+import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { de } from '@/i18n/de'
+import { server } from '@/mocks/node'
 import { createHarness, db, settle, until, useMockServer, visit } from '@/__tests__/harness'
 
 import App from '../../App.vue'
@@ -123,13 +125,38 @@ describe('GroupDetailView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt fremde Gruppen nicht', async () => {
+  it('bietet bei einem Serverfehler „Nochmal versuchen“ an', async () => {
+    server.use(
+      http.get('*/api/groups/:id', () =>
+        HttpResponse.json(
+          { status: 503, error: 'SERVICE_UNAVAILABLE', message: 'Gerade nicht erreichbar.' },
+          { status: 503 },
+        ),
+      ),
+    )
+    const harness = createHarness()
+    await harness.signIn()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/groups/3')
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Gerade nicht erreichbar.')
+    server.resetHandlers()
+    await buttonByText(wrapper, de.common.retry).trigger('click')
+    await settle()
+
+    expect(wrapper.get('h1').text()).toBe('Filmclub Lichtenberg')
+    wrapper.unmount()
+  })
+
+  it('zeigt fremde Gruppen nicht und erklärt das mit Überschrift und Weg zurück', async () => {
     const harness = createHarness()
     await harness.signIn()
     const wrapper = harness.mount(App)
     await visit(harness.router, '/groups/999')
 
-    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.get('h1').text()).toBe(de.group.notFoundTitle)
+    expect(wrapper.text()).toContain(de.group.notFoundText)
+    expect(wrapper.find('a[href="/groups"].button').exists()).toBe(true)
     wrapper.unmount()
   })
 })

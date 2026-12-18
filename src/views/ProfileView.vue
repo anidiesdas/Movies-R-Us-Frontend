@@ -7,6 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FormField from '@/components/FormField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { useBrokenImages } from '@/composables/useBrokenImages'
 import { COUNTRIES, countryName, formatDate } from '@/composables/useFormat'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { de } from '@/i18n/de'
@@ -18,6 +19,9 @@ const auth = useAuthStore()
 const catalog = useCatalogStore()
 const groups = useGroupsStore()
 const router = useRouter()
+
+/** Logos sind Schmuck neben dem Namen; lädt eines nicht, verschwindet es */
+const images = useBrokenImages()
 
 const profile = reactive({
   displayName: auth.user?.displayName ?? '',
@@ -176,11 +180,12 @@ async function confirmDelete(): Promise<void> {
               @click="toggleService(provider.id)"
             >
               <img
-                v-if="provider.logoUrl"
+                v-if="!images.isBroken(provider.logoUrl)"
                 class="profile-view__service-logo"
-                :src="provider.logoUrl"
+                :src="provider.logoUrl ?? undefined"
                 alt=""
                 loading="lazy"
+                @error="images.markBroken(provider.logoUrl)"
               />
               <span>{{ provider.name }}</span>
               <AppIcon
@@ -343,7 +348,7 @@ async function confirmDelete(): Promise<void> {
   font: inherit;
   color: var(--color-text);
   background-color: var(--color-surface);
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-border-field);
   border-radius: var(--radius-field);
 }
 

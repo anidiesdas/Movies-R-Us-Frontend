@@ -47,7 +47,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="login-view">
+  <main class="login-view">
     <section class="login-view__stage">
       <span class="login-view__sparkle login-view__sparkle--big" aria-hidden="true" />
       <span class="login-view__sparkle login-view__sparkle--small" aria-hidden="true" />
@@ -132,7 +132,7 @@ async function submit(): Promise<void> {
         {{ de.auth.browseWithout }}
       </RouterLink>
     </section>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -158,6 +158,12 @@ async function submit(): Promise<void> {
   background-color: var(--color-accent);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   animation: login-sparkle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-view__sparkle {
+    animation: none;
+  }
 }
 
 .login-view__sparkle--big {
