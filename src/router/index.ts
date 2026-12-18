@@ -46,7 +46,14 @@ export const routes: RouteRecordRaw[] = [
     props: toNumberParam('tmdbId'),
     meta: { public: true },
   },
+  { path: '/list', name: 'list', component: () => import('@/views/TrackerView.vue') },
   { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue') },
+  { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+  {
+    path: '/settings/privacy',
+    name: 'privacy',
+    component: () => import('@/views/PrivacyView.vue'),
+  },
   { path: '/groups', name: 'groups', component: () => import('@/views/GroupsView.vue') },
   {
     path: '/groups/:id(\\d+)',

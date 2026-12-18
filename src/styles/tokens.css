@@ -82,24 +82,28 @@
   --layout-tab-bar-height: 4.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-surface: rgb(11 15 26);
-    --color-surface-muted: rgb(20 26 42);
-    --color-surface-raised: rgb(24 31 50);
-    --color-border: rgb(48 57 80);
-    --color-text: rgb(236 239 244);
-    --color-text-muted: var(--color-neutral);
-    --color-link: rgb(132 172 245);
-    --color-focus: rgb(132 172 245);
-    --color-focus-ring: rgb(132 172 245 / 30%);
-    --color-border-field: rgb(118 128 150);
-    --color-brand-ink: rgb(132 172 245);
-    --color-glow: rgb(0 0 0 / 45%);
-    --color-success: rgb(88 200 130);
-    --color-danger-text: rgb(255 140 140);
-    --color-danger-soft: rgb(240 110 110 / 16%);
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
-    --shadow-lift: 0 2px 4px rgb(0 0 0 / 40%), 0 18px 40px rgb(0 0 0 / 45%);
-  }
+/*
+ * Dunkles Design: `data-theme` an <html> setzt der Einstellungs-Store (Hell, Dunkel oder wie das
+ * System); ein kleines Skript in index.html setzt es schon vor dem ersten Zeichnen.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-surface: rgb(11 15 26);
+  --color-surface-muted: rgb(20 26 42);
+  --color-surface-raised: rgb(24 31 50);
+  --color-border: rgb(48 57 80);
+  --color-text: rgb(236 239 244);
+  --color-text-muted: var(--color-neutral);
+  --color-link: rgb(132 172 245);
+  --color-focus: rgb(132 172 245);
+  --color-focus-ring: rgb(132 172 245 / 30%);
+  --color-border-field: rgb(118 128 150);
+  --color-brand-ink: rgb(132 172 245);
+  --color-glow: rgb(0 0 0 / 45%);
+  --color-success: rgb(88 200 130);
+  --color-danger-text: rgb(255 140 140);
+  --color-danger-soft: rgb(240 110 110 / 16%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 40%), 0 18px 40px rgb(0 0 0 / 45%);
 }

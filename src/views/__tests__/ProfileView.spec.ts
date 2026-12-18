@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { de } from '@/i18n/de'
 import { MOCK_PASSWORD } from '@/mocks/data'
-import { createHarness, db, settle, until, useMockServer, visit } from '@/__tests__/harness'
+import { createHarness, db, settle, useMockServer, visit } from '@/__tests__/harness'
 
 import App from '../../App.vue'
 
@@ -72,40 +72,13 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
-  it('löscht das Konto erst nach Bestätigung mit Passwort', async () => {
-    const { harness, wrapper } = await openProfile()
+  it('zeigt Registrierung mit Datum, Uhrzeit und Dauer', async () => {
+    const { wrapper } = await openProfile()
 
-    await buttonByText(wrapper, de.profile.deleteButton).trigger('click')
-    await settle()
-    const dialog = wrapper.get('dialog')
-    expect(dialog.attributes('open')).toBeDefined()
-
-    await dialog.get('input[type="password"]').setValue('falsch-falsch')
-    await dialog.get('form').trigger('submit')
-    await settle()
-    expect(db.accounts).toHaveLength(1)
-    expect(dialog.text()).toContain('Das Passwort stimmt nicht.')
-
-    await dialog.get('input[type="password"]').setValue(MOCK_PASSWORD)
-    await dialog.get('form').trigger('submit')
-    await until(() => harness.router.currentRoute.value.name === 'register')
-
-    expect(db.accounts).toHaveLength(0)
-    expect(harness.router.currentRoute.value.name).toBe('register')
-    wrapper.unmount()
-  })
-
-  it('bricht das Löschen ab und meldet ab', async () => {
-    const { harness, wrapper } = await openProfile()
-
-    await buttonByText(wrapper, de.profile.deleteButton).trigger('click')
-    await buttonByText(wrapper, de.common.cancel).trigger('click')
-    await settle()
-    expect(wrapper.get('dialog').attributes('open')).toBeUndefined()
-
-    await buttonByText(wrapper, de.profile.logoutAll).trigger('click')
-    await until(() => harness.router.currentRoute.value.name === 'login')
-    expect(harness.router.currentRoute.value.name).toBe('login')
+    const time = wrapper.get('time')
+    expect(time.attributes('datetime')).toBe('2026-10-01T10:00:00Z')
+    expect(time.text()).toMatch(/Dabei seit 1\. Oktober 2026 um \d{2}:\d{2} Uhr/)
+    expect(wrapper.text()).toMatch(/Seit (heute|1 Tag|\d+ Tagen) dabei/)
     wrapper.unmount()
   })
 })

@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
-import AppIcon, { type IconName } from '@/components/AppIcon.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import { de } from '@/i18n/de'
-
-const TABS: { to: string; label: string; icon: IconName; exact: boolean }[] = [
-  { to: '/', label: de.nav.home, icon: 'home', exact: true },
-  { to: '/groups', label: de.nav.groups, icon: 'groups', exact: false },
-  { to: '/profile', label: de.nav.profile, icon: 'user', exact: false },
-]
+import { MAIN_AREAS } from '@/router/areas'
 </script>
 
 <template>
   <nav class="app-tab-bar" :aria-label="de.nav.label">
     <RouterLink
-      v-for="tab in TABS"
+      v-for="tab in MAIN_AREAS"
       :key="tab.to"
       :to="tab.to"
       class="app-tab-bar__tab"
