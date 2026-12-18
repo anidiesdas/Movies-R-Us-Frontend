@@ -4,6 +4,10 @@ import type { ErrorResponse } from '@/api/errors'
 import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
+  Entry,
+  EntryCreateRequest,
+  EntryStatus,
+  EntryUpdateRequest,
   Group,
   GroupMovie,
   MovieDetail,
@@ -188,6 +192,7 @@ const userHandlers = [
         ])
       }
       db.accounts = db.accounts.filter((candidate) => candidate !== account)
+      db.entries.delete(user.id)
       db.groups = db.groups.map((group) => ({
         ...group,
         members: group.members.filter((member) => member.userId !== user.id),
@@ -405,6 +410,154 @@ const groupHandlers = [
   http.put('*/api/groups/:id/proposals/:proposalId', () => problem(501, 'Noch nicht umgesetzt.')),
 ]
 
+const RATING_STEPS = 2
+const MAX_RATING = 5
+const CLOCK_SKEW_MS = 120_000
+
+/** Prüft die Regeln des Backends für Status, Bewertung und Zeitpunkt; liefert die Fehlermeldung */
+function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
+  const watched = input.status === 'WATCHED'
+  if (input.rating !== undefined) {
+    if (!watched) {
+      return 'Bewerten kannst du nur Filme, die du gesehen hast.'
+    }
+    const steps = input.rating * RATING_STEPS
+    if (input.rating < 0.5 || input.rating > MAX_RATING || !Number.isInteger(steps)) {
+      return 'Die Bewertung muss zwischen 0,5 und 5 Sternen in halben Schritten liegen.'
+    }
+  }
+  if (input.watchedAt !== undefined) {
+    if (!watched) {
+      return 'Einen Gesehen-Zeitpunkt gibt es nur bei gesehenen Filmen.'
+    }
+    if (new Date(input.watchedAt).getTime() > Date.now() + CLOCK_SKEW_MS) {
+      return 'Der Gesehen-Zeitpunkt darf nicht in der Zukunft liegen.'
+    }
+  }
+  return null
+}
+
+function normalizeTags(tags: string[] | undefined): string[] {
+  return [...new Set((tags ?? []).map((tag) => tag.trim().toLowerCase()).filter(Boolean))]
+}
+
+function entriesOf(user: User): Entry[] {
+  return db.entries.get(user.id) ?? []
+}
+
+/** Wie im Backend: neueste zuerst, gesehene nach Gesehen-Zeitpunkt, sonst nach dem Speichern */
+function sortKey(entry: Entry): number {
+  return new Date(entry.watchedAt ?? entry.createdAt).getTime()
+}
+
+const entryHandlers = [
+  http.get(
+    '*/api/me/entries',
+    authed(({ request, user }) => {
+      const url = new URL(request.url)
+      const status = url.searchParams.get('status') as EntryStatus | null
+      const tmdbId = url.searchParams.get('tmdbId')
+      const page = Number(url.searchParams.get('page') ?? '0')
+      const size = Number(url.searchParams.get('size') ?? String(PAGE_SIZE))
+      const matching = entriesOf(user)
+        .filter((entry) => !status || entry.status === status)
+        .filter((entry) => !tmdbId || entry.tmdbId === Number(tmdbId))
+        .sort((a, b) => sortKey(b) - sortKey(a) || b.id - a.id)
+      return HttpResponse.json<JsonBodyType>({
+        items: matching.slice(page * size, (page + 1) * size),
+        page,
+        size,
+        total: matching.length,
+      })
+    }),
+  ),
+  http.post(
+    '*/api/me/entries',
+    authed(async ({ request, user }) => {
+      const input = await body<EntryCreateRequest>(request)
+      const movie = findMovie(Number(input.tmdbId))
+      if (!movie) {
+        return notFound()
+      }
+      if (entriesOf(user).some((entry) => entry.tmdbId === movie.tmdbId)) {
+        return problem(409, 'Dieser Film ist bereits in deiner Liste.')
+      }
+      const message = entryProblem(input)
+      if (message) {
+        return problem(400, message)
+      }
+      const now = new Date().toISOString()
+      const watched = input.status === 'WATCHED'
+      const entry: Entry = {
+        id: db.nextId++,
+        tmdbId: movie.tmdbId,
+        status: input.status ?? 'WATCHLIST',
+        rating: input.rating ?? null,
+        watchedAt: watched ? (input.watchedAt ?? now) : null,
+        rewatchCount: 0,
+        tags: normalizeTags(input.tags),
+        version: 0,
+        createdAt: now,
+        updatedAt: now,
+        movie: toSummary(movie),
+      }
+      db.entries.set(user.id, [entry, ...entriesOf(user)])
+      return HttpResponse.json(entry, { status: 201 })
+    }),
+  ),
+  http.put<IdParams>(
+    '*/api/me/entries/:id',
+    authed<IdParams>(async ({ request, params, user }) => {
+      const current = entriesOf(user).find((entry) => entry.id === Number(params.id))
+      if (!current) {
+        return notFound()
+      }
+      const input = await body<EntryUpdateRequest>(request)
+      if (input.version !== current.version) {
+        return problem(
+          409,
+          'Der Eintrag wurde inzwischen auf einem anderen Gerät geändert. Lade ihn neu und versuche es nochmal.',
+        )
+      }
+      const message = entryProblem(input)
+      if (message) {
+        return problem(400, message)
+      }
+      const watched = input.status === 'WATCHED'
+      const updated: Entry = {
+        ...current,
+        status: input.status ?? current.status,
+        rating: input.rating ?? null,
+        watchedAt: watched
+          ? (input.watchedAt ?? current.watchedAt ?? new Date().toISOString())
+          : null,
+        tags: normalizeTags(input.tags),
+        version: current.version + 1,
+        updatedAt: new Date().toISOString(),
+      }
+      db.entries.set(
+        user.id,
+        entriesOf(user).map((entry) => (entry.id === updated.id ? updated : entry)),
+      )
+      return HttpResponse.json(updated)
+    }),
+  ),
+  http.delete<IdParams>(
+    '*/api/me/entries/:id',
+    authed<IdParams>(({ params, user }) => {
+      const id = Number(params.id)
+      if (!entriesOf(user).some((entry) => entry.id === id)) {
+        return notFound()
+      }
+      db.entries.set(
+        user.id,
+        entriesOf(user).filter((entry) => entry.id !== id),
+      )
+      return new HttpResponse(null, { status: 204 })
+    }),
+  ),
+]
+
 export const handlers = [
   http.get('*/api/status', () =>
     HttpResponse.json<ServerStatus>({
@@ -416,5 +569,6 @@ export const handlers = [
   ...authHandlers,
   ...userHandlers,
   ...catalogHandlers,
+  ...entryHandlers,
   ...groupHandlers,
 ]

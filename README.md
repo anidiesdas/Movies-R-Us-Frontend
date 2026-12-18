@@ -8,17 +8,19 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
+Die App hat **drei getrennte Bereiche**, in der Kopfzeile (Desktop) und in der Tab-Leiste (Handy): **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Profil und Einstellungen öffnet ein Menü am Avatar oben rechts: Profil bearbeiten, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
+
 ### Start und eigene Filme
 
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
-- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten
+- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
 - **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
 - **Duell-Bewertung:** Extra-Modus, zwei Filme vergleichen, daraus entsteht eine persönliche Rangliste
 - **Filmsuche** über das Backend (Daten von TMDB) mit Detailansicht
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
-- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum und Tags
+- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum und Uhrzeit des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde
 - **Import und Export:** Letterboxd, IMDb, Netflix (CSV) übernehmen; Export als CSV
 - **Regal- und Plakat-Scan:** Regal oder Plakat fotografieren, erkannte Filme mit einem Tipp eintragen
 
@@ -47,7 +49,8 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 
 ### Überall
 
-- **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen
+- **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen (unter Privatsphäre)
+- **Hell und dunkel:** Design wählbar im Profilmenü und in den App-Einstellungen, standardmäßig wie das System
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
 
@@ -164,7 +167,7 @@ src/
 │   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
 │   ├── TrailerFeedView.vue
 │   ├── DuelView.vue
-│   ├── TrackerView.vue         Filmliste, Import und Export
+│   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Watchlist; später Import und Export
 │   ├── ScanView.vue
 │   ├── MovieDetailView.vue
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
@@ -174,7 +177,9 @@ src/
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
 │   ├── RemoteView.vue          Handy als Fernbedienung
-│   └── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden, Konto löschen
+│   ├── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden
+│   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
+│   └── PrivacyView.vue         Daten, Sitzungen, Konto löschen
 ├── components/         Wiederverwendbare UI-Komponenten
 │   ├── FilmCard.vue
 │   ├── RatingStars.vue
@@ -187,6 +192,8 @@ src/
 │   ├── MoodPicker.vue
 │   ├── TrailerFeed.vue
 │   ├── ProviderList.vue        mit Länderauswahl und JustWatch-Hinweis
+│   ├── ProfileMenu.vue         Menü am Avatar (Profil, Teilen, Privatsphäre, Einstellungen, Design)
+│   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum und Uhrzeit
 │   ├── TasteMap.vue            PixiJS-Karte mit Klängen
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
@@ -201,10 +208,10 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat; später useSwipe, useEventSource, useCamera
-├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, progress, events, rooms
+├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut; später useSwipe, useEventSource, useCamera
+├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
-├── router/             Routen und Login-Guard (Startseite und Filmdetails öffentlich)
+├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche
 ├── i18n/               Texte der Oberfläche (de.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo, Maskottchen, Icons
@@ -218,7 +225,7 @@ e2e/                    Playwright
 docs/                   Designkonzept
 ```
 
-Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `ProfileView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `catalog` und `groups`.
+Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `catalog`, `entries`, `groups` und `settings`.
 
 ## Komponentenarchitektur
 
@@ -350,6 +357,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
 - Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf. Die Logos stehen immer direkt auf dem Seitenhintergrund, ohne Fläche dahinter.
 - Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
+- **Dunkles Design:** `tokens.css` setzt die dunklen Werte unter `:root[data-theme='dark']`. Der Store `settings` setzt `data-theme` nach der Wahl im Profilmenü (Hell, Dunkel, wie das System) und merkt sie sich im `localStorage`; ein kleines Skript in `index.html` setzt es schon vor dem ersten Zeichnen.
 - Einzige Ausnahme von den festen Farben sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
 - Das Designkonzept „Premiere“ mit Motiven, Typografie und Komponenten beschreibt [docs/designkonzept.md](docs/designkonzept.md).
 

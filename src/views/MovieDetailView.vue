@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import CastList from '@/components/CastList.vue'
+import EntryPanel from '@/components/EntryPanel.vue'
 import MovieRow from '@/components/MovieRow.vue'
 import ProviderList from '@/components/ProviderList.vue'
 import TrailerPlayer from '@/components/TrailerPlayer.vue'
@@ -226,6 +227,8 @@ async function addToGroup(): Promise<void> {
             />
           </div>
 
+          <EntryPanel v-if="auth.isAuthenticated" :tmdb-id="props.tmdbId" />
+
           <section v-if="!auth.isAuthenticated" class="card movie-detail-view__guest">
             <h2 class="section-title">{{ de.movie.guestTitle }}</h2>
             <p>{{ de.movie.guestText }}</p>
@@ -238,7 +241,7 @@ async function addToGroup(): Promise<void> {
           </section>
 
           <form
-            v-else-if="adminGroups.length > 0"
+            v-if="auth.isAuthenticated && adminGroups.length > 0"
             class="card movie-detail-view__group"
             @submit.prevent="addToGroup"
           >

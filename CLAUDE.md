@@ -51,7 +51,7 @@ Nicht neu diskutieren, sondern so umsetzen:
 | `/discover` | `DiscoverView` | angemeldet |
 | `/trailers` | `TrailerFeedView` | angemeldet |
 | `/duel` | `DuelView` | angemeldet |
-| `/list` | `TrackerView` | angemeldet |
+| `/list` | `TrackerView` („Meine Filme“) | angemeldet |
 | `/scan` | `ScanView` | angemeldet |
 | `/movie/:tmdbId` | `MovieDetailView` | öffentlich; Gruppen und eigene Dienste nur angemeldet |
 | `/stats` | `StatsView` | angemeldet |
@@ -61,6 +61,8 @@ Nicht neu diskutieren, sondern so umsetzen:
 | `/screen/:code` | `ScreenView` | angemeldet (wer den Raum öffnet) |
 | `/join/:code` | `RemoteView` | öffentlich; Gäste geben nur einen Anzeigenamen ein |
 | `/profile` | `ProfileView` | angemeldet |
+| `/settings` | `SettingsView` (App-Einstellungen) | angemeldet |
+| `/settings/privacy` | `PrivacyView` (Privatsphäre, Sitzungen, Konto löschen) | angemeldet |
 
 ## Umsetzungsreihenfolge
 
@@ -97,7 +99,7 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
 
   Hellere und dunklere Stufen (`primary-100` … `primary-900`) werden aus diesen Farben abgeleitet. Gelb ist auf Weiß zu hell für Text; Text auf Gelb immer dunkel.
 - **Logos** liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen, für Kopfzeile und Login) und `logo-icon.webp` (das „R“ mit Maskottchen, für App-Icon, Favicon und kleine Flächen). Das Maskottchen ist ein Wolf.
-- Helles Design als Standard (passend zum Logo auf Weiß), dunkles Design über die Systemeinstellung.
+- Design wie das System als Standard, hell passend zum Logo auf Weiß; Hell, Dunkel oder System sind im Profilmenü und in den App-Einstellungen wählbar.
 - Schriften: **Rubik** für Fließtext (`--font-sans`), **Special Gothic Expanded One** für Überschriften `h1` bis `h3` (`--font-display`), beide selbst gehostet über Fontsource. Der Name „Movies "R" Us“ steht in der Markenschrift **Toys R Us** (`--font-brand`), selbst gehostet in `src/assets/fonts/toys-r-us.woff2` (ohne Umlaute, nur für den Namen).
 - Posterfarben: Hauptfarbe aus dem `DarkVibrant`-Ton von node-vibrant für den Hintergrund, `Vibrant` für Akzente; Textfarbe nach Kontrast (WCAG AA) hell oder dunkel.
 
@@ -174,3 +176,10 @@ Nach jedem abgeschlossenen Meilenstein hier abhaken.
 - **Ränder und Fokus von Eingabefeldern:** Felder nutzen `--color-border-field` (mindestens 3:1 zum Hintergrund, WCAG 1.4.11); der Fokus nutzt `--color-focus` und `--color-focus-ring`, damit er auch im Dark Mode passt.
 - **Kaputte Bilder:** `useBrokenImages()` merkt sich Bilder, die nicht laden; Ansichten blenden sie aus oder zeigen einen Platzhalter (bei Personen die Initialen) statt des kaputten Bildsymbols.
 - **„Zurück“ in den Filmdetails:** Gibt es keine vorige Seite in der App (`history.state.back`), führt der Knopf zur Startseite, statt die App zu verlassen.
+- **Drei getrennte Bereiche:** Kopfzeile (Desktop) und Tab-Leiste (Handy) zeigen dieselben drei Bereiche aus `src/router/areas.ts`: Entdecken (`/`), Meine Filme (`/list`) und Gruppen (`/groups`). Das Profil ist kein Tab mehr, sondern steckt im Menü am Avatar.
+- **Profilmenü:** `ProfileMenu` folgt dem WAI-ARIA-Muster „Menu Button“ (Pfeiltasten, Pos1, Ende, Escape, Klick außerhalb schließt). Einträge: Profil bearbeiten, Privatsphäre, App-Einstellungen, Teilen, Design (`menuitemradio`) und Abmelden. Teilen nutzt die Web Share API, sonst kopiert es den Link in die Zwischenablage.
+- **Privatsphäre statt Profil:** Sitzungen (abmelden, überall abmelden) und Konto löschen sind aus dem Profil auf `/settings/privacy` umgezogen; das Profil behält Name, Land, Dienste und Passwort. `useSignOut()` meldet an allen Stellen gleich ab und vergisst Gruppen und Filmliste im Speicher.
+- **Dunkles Design per Wahl:** Statt nur `prefers-color-scheme` gilt `:root[data-theme='dark']`. Der Store `settings` (nur auf dem Gerät, `localStorage`-Schlüssel `moviesrus.theme`) löst „wie das System“ selbst auf und folgt Wechseln des Betriebssystems. Ein kleines Skript in `index.html` setzt `data-theme` vor dem ersten Zeichnen, damit nichts hell aufblitzt.
+- **Filmliste mit Zeitpunkt:** Das Backend speichert „gesehen“ mit Datum und Uhrzeit (`watchedAt`); gespeichert am ist `createdAt`. `EntryPanel` in den Filmdetails setzt Filme auf die Watchlist oder als gesehen (`datetime-local`, voreingestellt auf jetzt, nicht in der Zukunft; Bewertung optional). Ein `409` zeigt „Schon in deiner Liste.“ mit „Eintrag öffnen“. Der Store `entries` lädt die Liste seitenweise ganz und rechnet die Zahlen in „Meine Filme“ selbst aus, bis es Statistik-Endpunkte gibt.
+- **Profil mit Registrierungszeitpunkt:** Das Profil zeigt Datum und Uhrzeit der Registrierung (`createdAt`) und „Seit X Tagen dabei“.
+- **Vue Devtools nicht in E2E:** Im Modus `e2e` lädt `vite.config.ts` die Devtools nicht; ihre Leiste lag unten mittig über der Tab-Leiste und fing in Playwright Klicks ab.

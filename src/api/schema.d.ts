@@ -236,20 +236,6 @@ export interface paths {
             'application/json': components['schemas']['CollectionResponse']
           }
         }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
       }
     }
     put?: never
@@ -1003,6 +989,283 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/entries': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Eigene Einträge lesen
+     * @description Neueste zuerst: gesehene Filme nach Gesehen-Zeitpunkt, alle anderen nach dem Zeitpunkt des Speicherns. Mit tmdbId kommt höchstens ein Eintrag zurück.
+     */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Seite, beginnt bei 0 */
+          page?: number
+          /** @description Größe der Seite, Standard 20, höchstens 100 */
+          size?: number
+          /** @description Nur dieser Status */
+          status?: components['schemas']['EntryStatus']
+          /** @description Nur der Eintrag zu diesem Film */
+          tmdbId?: number
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['PageResponseEntryResponse']
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Film eintragen
+     * @description Als gesehen, auf die Watchlist oder abgebrochen. Ohne watchedAt gilt bei gesehenen Filmen der Zeitpunkt des Speicherns.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['EntryCreateRequest']
+        }
+      }
+      responses: {
+        /** @description Eingetragen */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['EntryResponse']
+          }
+        }
+        /** @description Bewertung oder Zeitpunkt ungültig */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description TMDB kennt den Film nicht */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Film ist schon in der Liste */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description TMDB nicht erreichbar */
+        503: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/entries/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Eigenen Eintrag lesen */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigener Eintrag mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    /**
+     * Eintrag ändern
+     * @description Ersetzt Status, Bewertung, Zeitpunkt und Tags. Von der Watchlist auf gesehen bleibt es derselbe Eintrag.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['EntryUpdateRequest']
+        }
+      }
+      responses: {
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigener Eintrag mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Inzwischen auf einem anderen Gerät geändert */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /** Eintrag löschen */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigener Eintrag mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/password': {
     parameters: {
       query?: never
@@ -1100,20 +1363,6 @@ export interface paths {
             'application/json': components['schemas']['MovieSummaryResponse'][]
           }
         }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
       }
     }
     put?: never
@@ -1161,20 +1410,6 @@ export interface paths {
             'application/json': components['schemas']['PageResponseMovieSummaryResponse']
           }
         }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
       }
     }
     put?: never
@@ -1215,20 +1450,6 @@ export interface paths {
           content: {
             'application/json': components['schemas']['MovieDetailResponse']
           }
-        }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
         }
       }
     }
@@ -1277,20 +1498,6 @@ export interface paths {
             'application/json': components['schemas']['ProvidersResponse']
           }
         }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
       }
     }
     put?: never
@@ -1331,20 +1538,6 @@ export interface paths {
           content: {
             'application/json': components['schemas']['Video'][]
           }
-        }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
         }
       }
     }
@@ -1390,20 +1583,6 @@ export interface paths {
           content: {
             'application/json': components['schemas']['Provider'][]
           }
-        }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
         }
       }
     }
@@ -1501,6 +1680,94 @@ export interface components {
       posterUrl?: string
       backdropUrl?: string
       parts?: components['schemas']['MovieSummaryResponse'][]
+    }
+    /**
+     * @description Film eintragen
+     * @example {
+     *       "tmdbId": 157336,
+     *       "status": "WATCHED",
+     *       "rating": 4.5,
+     *       "watchedAt": "2026-12-17T20:15:00Z",
+     *       "tags": [
+     *         "kino",
+     *         "mit freunden"
+     *       ]
+     *     }
+     */
+    EntryCreateRequest: {
+      /** Format: int64 */
+      tmdbId: number
+      status: components['schemas']['EntryStatus']
+      rating?: number
+      watchedAt?: components['schemas']['Instant']
+      tags?: string[]
+    }
+    /**
+     * @description Eintrag der eigenen Filmliste
+     * @example {
+     *       "id": 1,
+     *       "tmdbId": 157336,
+     *       "status": "WATCHED",
+     *       "rating": 4.5,
+     *       "watchedAt": "2026-12-17T20:15:00Z",
+     *       "rewatchCount": 0,
+     *       "tags": [
+     *         "kino"
+     *       ],
+     *       "version": 0,
+     *       "createdAt": "2026-12-17T22:41:09Z",
+     *       "updatedAt": "2026-12-17T22:41:09Z",
+     *       "movie": {
+     *         "tmdbId": 157336,
+     *         "title": "Interstellar",
+     *         "originalTitle": "Interstellar",
+     *         "year": 2014,
+     *         "releaseDate": "2014-11-05",
+     *         "overview": "…",
+     *         "posterUrl": null,
+     *         "backdropUrl": null,
+     *         "voteAverage": 8.4
+     *       }
+     *     }
+     */
+    EntryResponse: {
+      /** Format: int64 */
+      id?: number
+      /** Format: int64 */
+      tmdbId?: number
+      status?: components['schemas']['EntryStatus']
+      rating?: number
+      watchedAt?: components['schemas']['Instant']
+      /** Format: int32 */
+      rewatchCount?: number
+      tags?: string[]
+      /** Format: int64 */
+      version?: number
+      createdAt?: components['schemas']['Instant']
+      updatedAt?: components['schemas']['Instant']
+      movie?: components['schemas']['MovieSummaryResponse']
+    }
+    /** @enum {string} */
+    EntryStatus: 'WATCHED' | 'WATCHLIST' | 'DROPPED'
+    /**
+     * @description Eintrag ändern
+     * @example {
+     *       "status": "WATCHED",
+     *       "rating": 4,
+     *       "watchedAt": "2026-12-17T20:15:00Z",
+     *       "tags": [
+     *         "kino"
+     *       ],
+     *       "version": 0
+     *     }
+     */
+    EntryUpdateRequest: {
+      status: components['schemas']['EntryStatus']
+      rating?: number
+      watchedAt?: components['schemas']['Instant']
+      tags?: string[]
+      /** Format: int64 */
+      version: number
     }
     GenreRef: {
       /** Format: int32 */
@@ -1634,6 +1901,15 @@ export interface components {
       backdropUrl?: string
       /** Format: double */
       voteAverage?: number
+    }
+    PageResponseEntryResponse: {
+      items?: components['schemas']['EntryResponse'][]
+      /** Format: int32 */
+      page?: number
+      /** Format: int32 */
+      size?: number
+      /** Format: int64 */
+      total?: number
     }
     PageResponseMovieSummaryResponse: {
       items?: components['schemas']['MovieSummaryResponse'][]

@@ -31,6 +31,15 @@ const dateFormat = new Intl.DateTimeFormat('de-DE', {
   year: 'numeric',
 })
 
+const dateTimeFormat = new Intl.DateTimeFormat('de-DE', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+const DAY_MS = 86_400_000
+
 /** Name eines Landes auf Deutsch, z. B. `DE` → „Deutschland“ */
 export function countryName(code: string): string {
   return regionNames.of(code) ?? code
@@ -39,6 +48,27 @@ export function countryName(code: string): string {
 /** Datum lang auf Deutsch, z. B. „17. Dezember 2026“ */
 export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso))
+}
+
+/** Datum mit Uhrzeit, z. B. „17. Dezember 2026 um 20:15 Uhr“ */
+export function formatDateTime(iso: string): string {
+  return `${dateTimeFormat.format(new Date(iso))} Uhr`
+}
+
+/** Ganze Tage seit einem Zeitpunkt, nie negativ (z. B. für „Seit 42 Tagen dabei“) */
+export function daysSince(iso: string, now: Date = new Date()): number {
+  return Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / DAY_MS))
+}
+
+/**
+ * Wert für `<input type="datetime-local">` in der Zeitzone des Geräts, z. B. „2026-12-17T20:15“.
+ * Umgekehrt macht `new Date(value).toISOString()` daraus wieder einen Zeitpunkt.
+ */
+export function toDateTimeLocal(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`
 }
 
 /** Laufzeit als „2 Std. 49 Min.“ */

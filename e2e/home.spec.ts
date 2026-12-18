@@ -61,3 +61,37 @@ test('Eigene Seiten führen ohne Anmeldung zum Login', async ({ page }) => {
   await expect(page).toHaveURL(/\/login\?redirect=\/profile/)
   await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
 })
+
+test('Film mit Datum und Uhrzeit als gesehen speichern und in „Meine Filme“ finden', async ({
+  page,
+}) => {
+  await signIn(page)
+  await page.getByRole('searchbox', { name: 'Film suchen' }).fill('inter')
+  await page
+    .getByRole('link', { name: /Interstellar/ })
+    .first()
+    .click()
+
+  await page.getByRole('button', { name: 'Gesehen', exact: true }).click()
+  await page.getByLabel('Wann hast du ihn gesehen?').fill('2026-12-01T21:30')
+  await page.getByRole('button', { name: 'Als gesehen speichern' }).click()
+  await expect(page.getByText('Gesehen am 1. Dezember 2026 um 21:30 Uhr')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Interstellar' })).toBeVisible()
+})
+
+test('Profilmenü: dunkles Design wählen und Privatsphäre öffnen', async ({ page }) => {
+  await signIn(page)
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitemradio', { name: 'Dunkel' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  await page.getByRole('menuitem', { name: 'Privatsphäre' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Privatsphäre' })).toBeVisible()
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
