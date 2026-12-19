@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import { ApiError } from '@/api/errors'
 import AppIcon from '@/components/AppIcon.vue'
-import { formatDateTime, toDateTimeLocal } from '@/composables/useFormat'
+import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
 import { de } from '@/i18n/de'
 import { type EntryChanges, useEntriesStore } from '@/stores/entries'
 
@@ -20,9 +20,9 @@ const busy = ref(false)
 const error = ref<string | null>(null)
 const duplicate = ref(false)
 const formOpen = ref(false)
-const watchedAt = ref('')
+const watchedOn = ref('')
 const rating = ref<number | null>(null)
-const now = ref(toDateTimeLocal(new Date()))
+const today = ref(toDay(new Date()))
 
 watch(
   () => props.tmdbId,
@@ -38,8 +38,8 @@ watch(
 )
 
 function openForm(): void {
-  now.value = toDateTimeLocal(new Date())
-  watchedAt.value = now.value
+  today.value = toDay(new Date())
+  watchedOn.value = today.value
   rating.value = null
   formOpen.value = true
 }
@@ -73,8 +73,7 @@ function addToWatchlist(): void {
 }
 
 function saveWatched(): void {
-  const when = watchedAt.value ? new Date(watchedAt.value).toISOString() : null
-  void save({ status: 'WATCHED', watchedAt: when, rating: rating.value })
+  void save({ status: 'WATCHED', watchedOn: watchedOn.value || null, rating: rating.value })
 }
 
 async function remove(): Promise<void> {
@@ -114,8 +113,8 @@ function formatRating(value: number): string {
         }}
       </p>
       <p class="entry-panel__when">
-        <time v-if="entry.watchedAt" :datetime="entry.watchedAt">
-          {{ de.tracker.watchedAt(formatDateTime(entry.watchedAt)) }}
+        <time v-if="entry.watchedOn" :datetime="entry.watchedOn">
+          {{ de.tracker.watchedOn(formatDay(entry.watchedOn)) }}
         </time>
         <time v-else :datetime="entry.createdAt">
           {{ de.tracker.savedAt(formatDateTime(entry.createdAt)) }}
@@ -155,18 +154,18 @@ function formatRating(value: number): string {
     </div>
 
     <form v-else class="entry-panel__form" @submit.prevent="saveWatched">
-      <label class="entry-panel__field" for="entry-watched-at">
-        <span class="entry-panel__label">{{ de.entry.watchedAtLabel }}</span>
+      <label class="entry-panel__field" for="entry-watched-on">
+        <span class="entry-panel__label">{{ de.entry.watchedOnLabel }}</span>
         <input
-          id="entry-watched-at"
-          v-model="watchedAt"
+          id="entry-watched-on"
+          v-model="watchedOn"
           class="entry-panel__input"
-          type="datetime-local"
-          :max="now"
+          type="date"
+          :max="today"
           required
         />
       </label>
-      <p class="entry-panel__hint">{{ de.entry.watchedAtHint }}</p>
+      <p class="entry-panel__hint">{{ de.entry.watchedOnHint }}</p>
       <label class="entry-panel__field" for="entry-rating">
         <span class="entry-panel__label">{{ de.entry.ratingLabel }}</span>
         <select id="entry-rating" v-model="rating" class="entry-panel__input">

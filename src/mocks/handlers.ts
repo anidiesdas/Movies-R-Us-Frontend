@@ -17,6 +17,8 @@ import type {
   User,
 } from '@/api/types'
 
+import { toDay } from '@/composables/useFormat'
+
 import { db, MOCK_COLLECTION, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
 
 /**
@@ -412,7 +414,11 @@ const groupHandlers = [
 
 const RATING_STEPS = 2
 const MAX_RATING = 5
-const CLOCK_SKEW_MS = 120_000
+
+/** Heutiger Kalendertag wie im Backend, z. B. „2026-12-17“ */
+function today(): string {
+  return toDay(new Date())
+}
 
 /** Prüft die Regeln des Backends für Status, Bewertung und Zeitpunkt; liefert die Fehlermeldung */
 function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
@@ -426,12 +432,12 @@ function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
       return 'Die Bewertung muss zwischen 0,5 und 5 Sternen in halben Schritten liegen.'
     }
   }
-  if (input.watchedAt !== undefined) {
+  if (input.watchedOn !== undefined) {
     if (!watched) {
-      return 'Einen Gesehen-Zeitpunkt gibt es nur bei gesehenen Filmen.'
+      return 'Ein Gesehen-Datum gibt es nur bei gesehenen Filmen.'
     }
-    if (new Date(input.watchedAt).getTime() > Date.now() + CLOCK_SKEW_MS) {
-      return 'Der Gesehen-Zeitpunkt darf nicht in der Zukunft liegen.'
+    if (input.watchedOn > today()) {
+      return 'Das Gesehen-Datum darf nicht in der Zukunft liegen.'
     }
   }
   return null
@@ -447,7 +453,7 @@ function entriesOf(user: User): Entry[] {
 
 /** Wie im Backend: neueste zuerst, gesehene nach Gesehen-Zeitpunkt, sonst nach dem Speichern */
 function sortKey(entry: Entry): number {
-  return new Date(entry.watchedAt ?? entry.createdAt).getTime()
+  return new Date(entry.watchedOn ?? entry.createdAt).getTime()
 }
 
 const entryHandlers = [
@@ -493,7 +499,7 @@ const entryHandlers = [
         tmdbId: movie.tmdbId,
         status: input.status ?? 'WATCHLIST',
         rating: input.rating ?? null,
-        watchedAt: watched ? (input.watchedAt ?? now) : null,
+        watchedOn: watched ? (input.watchedOn ?? today()) : null,
         rewatchCount: 0,
         tags: normalizeTags(input.tags),
         version: 0,
@@ -528,9 +534,7 @@ const entryHandlers = [
         ...current,
         status: input.status ?? current.status,
         rating: input.rating ?? null,
-        watchedAt: watched
-          ? (input.watchedAt ?? current.watchedAt ?? new Date().toISOString())
-          : null,
+        watchedOn: watched ? (input.watchedOn ?? current.watchedOn ?? today()) : null,
         tags: normalizeTags(input.tags),
         version: current.version + 1,
         updatedAt: new Date().toISOString(),

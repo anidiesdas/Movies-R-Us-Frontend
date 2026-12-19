@@ -16,14 +16,14 @@ async function openList(path = '/list') {
 }
 
 describe('TrackerView', () => {
-  it('zeigt gesehene Filme mit Datum, Uhrzeit, Bewertung und Zahlen', async () => {
+  it('zeigt gesehene Filme mit Datum, Bewertung und Zahlen', async () => {
     const { wrapper } = await openList()
 
     expect(wrapper.get('h1').text()).toBe(de.tracker.title)
     const item = wrapper.get('.tracker-view__item')
     expect(item.text()).toContain('Chihiros Reise ins Zauberland')
-    expect(item.get('time').attributes('datetime')).toBe('2026-11-21T20:15:00Z')
-    expect(item.text()).toMatch(/Gesehen am 21\. November 2026 um \d{2}:\d{2} Uhr/)
+    expect(item.get('time').attributes('datetime')).toBe('2026-11-21')
+    expect(item.text()).toContain('Gesehen am 21. November 2026')
     expect(item.text()).toContain(de.tracker.stars(4.5))
     expect(wrapper.get('.tracker-view__stats').text()).toContain('4,5')
     wrapper.unmount()

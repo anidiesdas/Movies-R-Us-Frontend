@@ -7,7 +7,8 @@ import {
   formatDateTime,
   formatRuntime,
   initials,
-  toDateTimeLocal,
+  formatDay,
+  toDay,
 } from '../useFormat'
 
 describe('useFormat', () => {
@@ -44,7 +45,12 @@ describe('useFormat', () => {
     expect(daysSince('2026-12-19T11:00:00Z', now)).toBe(0)
   })
 
-  it('erzeugt Werte für datetime-local in der Zeitzone des Geräts', () => {
-    expect(toDateTimeLocal(new Date(2026, 0, 5, 7, 3))).toBe('2026-01-05T07:03')
+  it('erzeugt Kalendertage in der Zeitzone des Geräts', () => {
+    expect(toDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+  })
+
+  it('liest Kalendertage ohne Zeitzonen-Verschiebung', () => {
+    expect(formatDay('2026-01-01')).toBe('1. Januar 2026')
+    expect(formatDay('2026-12-31')).toBe('31. Dezember 2026')
   })
 })
