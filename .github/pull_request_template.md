@@ -15,7 +15,7 @@
 - [ ] Titel folgt Conventional Commits, z. B. `feat(entry): Film zur Watchlist hinzufügen`
 - [ ] `npm run check` ist grün (Prettier, oxlint, ESLint, Stylelint, Typen, Tests)
 - [ ] Klassen nach BEM, Farben nur über Tokens aus `src/styles/tokens.css`
-- [ ] Texte in `src/i18n/de.ts`, keine festen Texte im Template
+- [ ] Texte in `src/i18n/de.ts` und `src/i18n/en.ts`, keine festen Texte im Template
 - [ ] Bedienbar mit Tastatur, Bilder haben `alt`, Kontrast geprüft
 - [ ] Tests für neue Komponenten, Stores und Composables
 - [ ] Checkliste „Stand“ in der CLAUDE.md aktualisiert
