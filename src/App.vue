@@ -32,7 +32,7 @@ const bare = computed(() => route.meta.bare === true)
   <RouterView v-if="bare" />
   <div v-else class="app-shell" :class="{ 'app-shell--tabbed': auth.isAuthenticated }">
     <a class="app-shell__skip" href="#main">{{ de.app.skipToContent }}</a>
-    <AppHeader :user-name="auth.user?.displayName ?? null" :email="auth.user?.email ?? null" />
+    <AppHeader :user-name="auth.user?.username ?? null" :email="auth.user?.email ?? null" />
     <main id="main" class="app-shell__main" tabindex="-1">
       <RouterView />
     </main>
@@ -42,7 +42,7 @@ const bare = computed(() => route.meta.bare === true)
     </footer>
     <AppTabBar
       v-if="auth.isAuthenticated && auth.user"
-      :user-name="auth.user.displayName"
+      :user-name="auth.user.username"
       :email="auth.user.email"
     />
     <XpToast v-if="auth.isAuthenticated" />

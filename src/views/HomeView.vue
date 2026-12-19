@@ -11,6 +11,7 @@ import MovieRow from '@/components/MovieRow.vue'
 import SearchField from '@/components/SearchField.vue'
 import SpotlightBanner from '@/components/SpotlightBanner.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
+import { atName } from '@/composables/useUsername'
 import { de } from '@/i18n/de'
 import type { PageTarget } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
@@ -59,7 +60,7 @@ onMounted(loadRows)
       <img class="home-view__mascot" :src="logoIcon" alt="" />
       <h1 class="home-view__title">
         <span class="home-view__greeting">{{
-          auth.user ? de.home.greeting(auth.user.displayName) : de.home.guestGreeting
+          auth.user ? de.home.greeting(atName(auth.user.username)) : de.home.guestGreeting
         }}</span>
         {{ de.home.question }}
       </h1>

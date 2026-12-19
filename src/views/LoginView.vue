@@ -6,7 +6,9 @@ import logoIcon from '@/assets/brand/logo-icon-tight.webp'
 import logoWordmark from '@/assets/brand/logo-wordmark-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
 import FormField from '@/components/FormField.vue'
+import UsernameField from '@/components/UsernameField.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { normalizeUsername } from '@/composables/useUsername'
 import { de } from '@/i18n/de'
 import { useAuthStore } from '@/stores/auth'
 
@@ -17,7 +19,7 @@ const route = useRoute()
 const router = useRouter()
 const errors = useFormErrors()
 
-const form = reactive({ email: '', password: '', displayName: '' })
+const form = reactive({ email: '', password: '', username: '' })
 const busy = ref(false)
 
 const isRegister = computed(() => props.mode === 'register')
@@ -37,7 +39,7 @@ async function submit(): Promise<void> {
   errors.reset()
   try {
     if (isRegister.value) {
-      await auth.register({ ...form })
+      await auth.register({ ...form, username: normalizeUsername(form.username) })
     } else {
       await auth.login({ email: form.email, password: form.password })
     }
@@ -98,15 +100,10 @@ async function submit(): Promise<void> {
           required
           :error="errors.field('email')"
         />
-        <FormField
+        <UsernameField
           v-if="isRegister"
-          v-model="form.displayName"
-          :label="de.auth.displayName"
-          autocomplete="nickname"
-          :hint="de.auth.displayNameHint"
-          :maxlength="30"
-          required
-          :error="errors.field('displayName')"
+          v-model="form.username"
+          :error="errors.field('username')"
         />
         <FormField
           v-model="form.password"

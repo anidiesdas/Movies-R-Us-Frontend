@@ -72,7 +72,7 @@ export type Member = Strict<Schemas['MemberResponse']>
 export type Group = Omit<Strict<Schemas['GroupResponse']>, 'members'> & { members: Member[] }
 export type GroupMovie = Nullable<
   Omit<Strict<Schemas['GroupMovieResponse']>, 'movie'>,
-  'addedByUserId' | 'addedByName'
+  'addedByUserId' | 'addedByUsername'
 > & { movie: MovieSummary | null }
 
 export type EntryStatus = Schemas['EntryStatus']

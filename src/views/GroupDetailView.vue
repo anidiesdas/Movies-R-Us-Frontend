@@ -11,6 +11,7 @@ import MovieCard from '@/components/MovieCard.vue'
 import SearchField from '@/components/SearchField.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { atName } from '@/composables/useUsername'
 import { de } from '@/i18n/de'
 import { DEMO_ROOM_CODE } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
@@ -227,8 +228,8 @@ onBeforeUnmount(() => {
             <span v-else class="card group-detail-view__missing">{{
               de.group.movieUnavailable
             }}</span>
-            <span v-if="entry.addedByName" class="group-detail-view__meta">
-              {{ de.group.addedBy(entry.addedByName) }}
+            <span v-if="entry.addedByUsername" class="group-detail-view__meta">
+              {{ de.group.addedBy(atName(entry.addedByUsername)) }}
             </span>
             <button
               v-if="groups.isAdmin"
@@ -303,7 +304,7 @@ onBeforeUnmount(() => {
     <ConfirmDialog
       :open="memberToRemove !== null"
       :title="de.group.removeDialogTitle"
-      :text="de.group.removeDialogText(memberToRemove?.displayName ?? '')"
+      :text="de.group.removeDialogText(memberToRemove ? atName(memberToRemove.username) : '')"
       :confirm-label="de.group.removeDialogTitle"
       danger
       :busy="busy"

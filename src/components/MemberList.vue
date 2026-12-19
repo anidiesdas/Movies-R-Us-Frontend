@@ -2,6 +2,7 @@
 import type { Member } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { atName } from '@/composables/useUsername'
 import { de } from '@/i18n/de'
 
 const props = defineProps<{ members: Member[]; myUserId: number; canManage: boolean }>()
@@ -12,9 +13,9 @@ const emit = defineEmits<{ remove: [member: Member] }>()
 <template>
   <ul class="member-list">
     <li v-for="member in props.members" :key="member.userId" class="member-list__item">
-      <UserAvatar :name="member.displayName" />
+      <UserAvatar :name="member.username" />
       <span class="member-list__name">
-        {{ member.displayName }}
+        {{ atName(member.username) }}
         <span v-if="member.userId === props.myUserId" class="member-list__you">
           ({{ de.group.you }})
         </span>
@@ -26,7 +27,7 @@ const emit = defineEmits<{ remove: [member: Member] }>()
         v-if="props.canManage && member.userId !== props.myUserId"
         type="button"
         class="button button--ghost button--small member-list__remove"
-        :aria-label="de.group.removeMember(member.displayName)"
+        :aria-label="de.group.removeMember(atName(member.username))"
         @click="emit('remove', member)"
       >
         <AppIcon name="close" :size="18" />

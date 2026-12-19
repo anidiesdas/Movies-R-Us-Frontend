@@ -14,7 +14,7 @@ describe('HomeView', () => {
     const wrapper = harness.mount(HomeView)
     await settle()
 
-    expect(wrapper.text()).toContain(de.home.greeting('Ani'))
+    expect(wrapper.text()).toContain(de.home.greeting('@ani'))
     expect(wrapper.text()).toContain(de.home.spotlight)
     expect(wrapper.text()).toContain(de.home.lists.trending)
     expect(wrapper.findAll('a[href="/movie/157336"]').length).toBeGreaterThan(1)

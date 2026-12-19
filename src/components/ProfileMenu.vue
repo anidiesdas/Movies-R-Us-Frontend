@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useSignOut } from '@/composables/useSignOut'
+import { atName } from '@/composables/useUsername'
 import { de } from '@/i18n/de'
 import { THEME_PREFERENCES, type ThemePreference, useSettingsStore } from '@/stores/settings'
 
@@ -197,7 +198,7 @@ async function logout(): Promise<void> {
       <div class="profile-menu__identity" role="presentation">
         <UserAvatar :name="props.userName" size="small" />
         <div class="profile-menu__who">
-          <span class="profile-menu__name">{{ props.userName }}</span>
+          <span class="profile-menu__name">{{ atName(props.userName) }}</span>
           <span class="profile-menu__email">{{ props.email }}</span>
         </div>
       </div>

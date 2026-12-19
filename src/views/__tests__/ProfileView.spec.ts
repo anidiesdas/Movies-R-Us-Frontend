@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { de } from '@/i18n/de'
 import { MOCK_PASSWORD } from '@/mocks/data'
-import { createHarness, db, settle, useMockServer, visit } from '@/__tests__/harness'
+import { createHarness, db, settle, until, useMockServer, visit } from '@/__tests__/harness'
 
 import App from '../../App.vue'
 
@@ -25,10 +25,10 @@ function buttonByText(wrapper: Awaited<ReturnType<typeof openProfile>>['wrapper'
 }
 
 describe('ProfileView', () => {
-  it('speichert Anzeigename, Land und Streamingdienste', async () => {
+  it('speichert Nutzername, Land und Streamingdienste', async () => {
     const { wrapper } = await openProfile()
 
-    await wrapper.get('input[autocomplete="nickname"]').setValue('Ani K.')
+    await wrapper.get('input[autocomplete="username"]').setValue('Ani.K')
     await wrapper.get('select').setValue('AT')
     await settle()
     await buttonByText(wrapper, 'Disney Plus').trigger('click')
@@ -36,7 +36,7 @@ describe('ProfileView', () => {
     await settle()
 
     expect(db.accounts[0]?.user).toMatchObject({
-      displayName: 'Ani K.',
+      username: 'ani.k',
       country: 'AT',
       streamingServices: [8, 337],
     })
@@ -44,14 +44,45 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt Feldfehler beim Profil', async () => {
+  it('zeigt Regeln des Nutzernamens schon beim Tippen', async () => {
     const { wrapper } = await openProfile()
+    const input = wrapper.get('input[autocomplete="username"]')
 
-    await wrapper.get('input[autocomplete="nickname"]').setValue('A')
+    await input.setValue('a')
+    expect(wrapper.text()).toContain(de.username.length)
+    await input.setValue('jürgen')
+    expect(wrapper.text()).toContain(de.username.characters)
+    await input.setValue('.ani')
+    expect(wrapper.text()).toContain(de.username.dots)
+    await input.setValue('@ani')
+    expect(wrapper.text()).toContain(de.username.noAt)
+    wrapper.unmount()
+  })
+
+  it('meldet einen vergebenen Nutzernamen, der eigene gilt als frei', async () => {
+    db.accounts.push({
+      user: {
+        id: 2,
+        email: 'mika@example.org',
+        username: 'mika.k',
+        country: 'DE',
+        streamingServices: [],
+        createdAt: '2026-10-05T18:00:00Z',
+      },
+      password: MOCK_PASSWORD,
+    })
+    const { wrapper } = await openProfile()
+    const input = wrapper.get('input[autocomplete="username"]')
+
+    await input.setValue('ANI')
+    await until(() => wrapper.text().includes(de.username.available))
+
+    await input.setValue('Mika.K')
+    await until(() => wrapper.text().includes(de.username.taken))
+
     await wrapper.findAll('form')[0]?.trigger('submit')
     await settle()
-
-    expect(wrapper.text()).toContain('Der Anzeigename braucht 2 bis 30 Zeichen.')
+    expect(db.accounts[0]?.user.username).toBe('ani')
     wrapper.unmount()
   })
 

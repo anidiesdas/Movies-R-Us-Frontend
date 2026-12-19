@@ -25,7 +25,7 @@ const MAX_FACES = 4
             v-for="member in props.group.members.slice(0, MAX_FACES)"
             :key="member.userId"
             class="group-ticket__face"
-            :name="member.displayName"
+            :name="member.username"
             size="small"
           />
         </span>

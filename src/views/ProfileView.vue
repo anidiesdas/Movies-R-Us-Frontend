@@ -5,10 +5,12 @@ import { RouterLink } from 'vue-router'
 import type { Provider } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import FormField from '@/components/FormField.vue'
+import UsernameField from '@/components/UsernameField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import { COUNTRIES, countryName, daysSince, formatDateTime } from '@/composables/useFormat'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { atName, normalizeUsername } from '@/composables/useUsername'
 import { de } from '@/i18n/de'
 import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
@@ -20,7 +22,7 @@ const catalog = useCatalogStore()
 const images = useBrokenImages()
 
 const profile = reactive({
-  displayName: auth.user?.displayName ?? '',
+  username: auth.user?.username ?? '',
   country: auth.user?.country ?? 'DE',
   streamingServices: [...(auth.user?.streamingServices ?? [])],
 })
@@ -66,7 +68,7 @@ async function saveProfile(): Promise<void> {
   profileSaved.value = false
   profileErrors.reset()
   try {
-    await auth.updateProfile({ ...profile })
+    await auth.updateProfile({ ...profile, username: normalizeUsername(profile.username) })
     profileSaved.value = true
   } catch (error) {
     profileErrors.capture(error)
@@ -96,7 +98,7 @@ async function savePassword(): Promise<void> {
   <div v-if="auth.user" class="profile-view">
     <header class="profile-view__header">
       <div class="profile-view__avatar">
-        <UserAvatar :name="auth.user.displayName" size="large" />
+        <UserAvatar :name="auth.user.username" size="large" />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="profile-view__edit-avatar"
@@ -107,7 +109,7 @@ async function savePassword(): Promise<void> {
         </RouterLink>
       </div>
       <div>
-        <h1 class="profile-view__name">{{ auth.user.displayName }}</h1>
+        <h1 class="profile-view__name">{{ atName(auth.user.username) }}</h1>
         <p class="profile-view__meta">{{ auth.user.email }}</p>
         <p class="profile-view__meta">
           <time :datetime="auth.user.createdAt">
@@ -122,12 +124,10 @@ async function savePassword(): Promise<void> {
 
     <form class="card profile-view__section" @submit.prevent="saveProfile">
       <h2 class="section-title">{{ de.profile.detailsTitle }}</h2>
-      <FormField
-        v-model="profile.displayName"
-        :label="de.auth.displayName"
-        autocomplete="nickname"
-        :maxlength="30"
-        :error="profileErrors.field('displayName')"
+      <UsernameField
+        v-model="profile.username"
+        :own="auth.user.username"
+        :error="profileErrors.field('username')"
       />
       <div class="profile-view__field">
         <label class="profile-view__field" for="profile-country">

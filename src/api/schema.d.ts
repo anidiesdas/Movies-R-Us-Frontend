@@ -246,6 +246,59 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/cosmetics': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Cosmetics lesen
+     * @description Starter-Set ist immer frei, Level-Belohnungen ab ihrem Level.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['CosmeticResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/groups': {
     parameters: {
       query?: never
@@ -897,7 +950,10 @@ export interface paths {
         }
       }
     }
-    /** Anzeigename, Land und eigene Streamingdienste ändern */
+    /**
+     * Nutzername, Land und eigene Streamingdienste ändern
+     * @description 409, wenn eine andere Person den Nutzernamen schon hat.
+     */
     put: {
       parameters: {
         query?: never
@@ -984,6 +1040,107 @@ export interface paths {
         }
       }
     }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/avatar': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Eigenen Avatar lesen
+     * @description 404, solange noch kein Avatar gespeichert ist.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarResponse']
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    /**
+     * Avatar zusammenstellen
+     * @description Ein Teil je Kategorie, Zubehör freiwillig. Nur freigeschaltete Teile; der erste Avatar bringt einmalig 25 XP (xpAwarded).
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AvatarRequest']
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -1100,75 +1257,6 @@ export interface paths {
         }
         /** @description Film ist schon in der Liste */
         409: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description TMDB nicht erreichbar */
-        503: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/me/entries/collection': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Filmreihe als gesehen markieren
-     * @description Ein Eintrag je erschienenem Teil. Vorhandene Einträge werden nicht doppelt angelegt: Watchlist wechselt auf gesehen, schon gesehene bleiben unverändert.
-     */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': components['schemas']['CollectionWatchedRequest']
-        }
-      }
-      responses: {
-        /** @description Datum in der Zukunft */
-        400: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description TMDB kennt die Filmreihe nicht */
-        404: {
           headers: {
             [name: string]: unknown
           }
@@ -1742,6 +1830,53 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/people/search': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Personen suchen
+     * @description Schauspiel, Regie und weitere Bereiche von TMDB. Suchbegriffe unter 2 Zeichen liefern eine leere Seite. Je Person bis zu drei bekannte Filme.
+     */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Seite, beginnt bei 0 */
+          page?: number
+          /**
+           * @description Suchbegriff
+           * @example Nolan
+           */
+          q?: string
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['PageResponsePersonSummaryResponse']
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/providers': {
     parameters: {
       query?: never
@@ -1823,6 +1958,106 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/users/search': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Personen nach Nutzernamen suchen
+     * @description Findet Nutzernamen, die den Begriff enthalten; Namen mit diesem Anfang zuerst. Unter 2 Zeichen oder mit unerlaubten Zeichen eine leere Liste. Liefert nur Nutzernamen, keine E-Mail.
+     */
+    get: {
+      parameters: {
+        query?: {
+          /**
+           * @description Suchbegriff
+           * @example ani
+           */
+          q?: string
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['UserSummaryResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/username-available': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Prüfen, ob ein Nutzername frei ist
+     * @description Nutzernamen sind eindeutig. Erlaubt sind Buchstaben ohne Umlaute, Zahlen, Punkt und Unterstrich (3 bis 30 Zeichen); ungültige Namen gelten als nicht frei.
+     */
+    get: {
+      parameters: {
+        query?: {
+          username?: string
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['UsernameAvailabilityResponse']
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1844,13 +2079,13 @@ export interface components {
      * @example {
      *       "email": "ani@example.org",
      *       "password": "popcorn-und-kino",
-     *       "displayName": "Ani"
+     *       "username": "ani.kino"
      *     }
      */
     AuthRegisterRequest: {
       email: string
       password: string
-      displayName: string
+      username: string
     }
     AuthTokenResponse: {
       accessToken?: string
@@ -1858,6 +2093,47 @@ export interface components {
       refreshToken?: string
       refreshTokenExpiresAt?: components['schemas']['Instant']
       user?: components['schemas']['UserResponse']
+    }
+    /**
+     * @description Avatar zusammenstellen
+     * @example {
+     *       "parts": {
+     *         "BASE": "base_round",
+     *         "SKIN_TONE": "skin_3",
+     *         "HAIR": "hair_curly",
+     *         "OUTFIT": "outfit_hoodie",
+     *         "BACKGROUND": "background_cinema",
+     *         "FRAME": "frame_simple"
+     *       }
+     *     }
+     */
+    AvatarRequest: {
+      parts: {
+        [key: string]: string
+      }
+    }
+    /**
+     * @description Eigener Avatar
+     * @example {
+     *       "parts": {
+     *         "BASE": "base_round",
+     *         "SKIN_TONE": "skin_3",
+     *         "HAIR": "hair_curly",
+     *         "OUTFIT": "outfit_hoodie",
+     *         "BACKGROUND": "background_cinema",
+     *         "FRAME": "frame_simple"
+     *       },
+     *       "updatedAt": "2026-12-19T15:00:00Z",
+     *       "xpAwarded": 25
+     *     }
+     */
+    AvatarResponse: {
+      parts?: {
+        [key: string]: string
+      }
+      updatedAt?: components['schemas']['Instant']
+      /** Format: int32 */
+      xpAwarded?: number
     }
     CollectionRef: {
       /** Format: int64 */
@@ -1874,43 +2150,28 @@ export interface components {
       backdropUrl?: string
       parts?: components['schemas']['MovieSummaryResponse'][]
     }
+    /** @enum {string} */
+    CosmeticCategory:
+      'BASE' | 'SKIN_TONE' | 'HAIR' | 'OUTFIT' | 'ACCESSORY' | 'BACKGROUND' | 'FRAME'
     /**
-     * @description Filmreihe als gesehen markieren
+     * @description Cosmetic mit Freischaltstatus
      * @example {
-     *       "collectionId": 10,
-     *       "watchedOn": null
+     *       "key": "hair_popcorn_bun",
+     *       "category": "HAIR",
+     *       "rarity": "COMMON",
+     *       "unlockType": "LEVEL",
+     *       "unlockValue": 5,
+     *       "unlocked": false
      *     }
      */
-    CollectionWatchedRequest: {
-      /** Format: int64 */
-      collectionId: number
-      watchedOn?: components['schemas']['LocalDate']
-    }
-    /**
-     * @description Filmreihe als gesehen markiert
-     * @example {
-     *       "collectionId": 10,
-     *       "name": "Star Wars Collection",
-     *       "created": 1,
-     *       "updated": 1,
-     *       "unchanged": 0,
-     *       "skipped": 1,
-     *       "entries": []
-     *     }
-     */
-    CollectionWatchedResponse: {
-      /** Format: int64 */
-      collectionId?: number
-      name?: string
+    CosmeticResponse: {
+      key?: string
+      category?: components['schemas']['CosmeticCategory']
+      rarity?: components['schemas']['Rarity']
+      unlockType?: components['schemas']['UnlockType']
       /** Format: int32 */
-      created?: number
-      /** Format: int32 */
-      updated?: number
-      /** Format: int32 */
-      unchanged?: number
-      /** Format: int32 */
-      skipped?: number
-      entries?: components['schemas']['EntryResponse'][]
+      unlockValue?: number
+      unlocked?: boolean
     }
     /**
      * @description Film eintragen
@@ -2032,7 +2293,7 @@ export interface components {
       tmdbId?: number
       /** Format: int64 */
       addedByUserId?: number
-      addedByName?: string
+      addedByUsername?: string
       addedAt?: components['schemas']['Instant']
       movie?: components['schemas']['MovieSummaryResponse']
     }
@@ -2047,7 +2308,7 @@ export interface components {
      *       "members": [
      *         {
      *           "userId": 1,
-     *           "displayName": "Ani",
+     *           "username": "ani.kino",
      *           "role": "ADMIN",
      *           "joinedAt": "2026-12-17T10:00:00Z"
      *         }
@@ -2075,6 +2336,11 @@ export interface components {
      * @example 2022-03-10T16:15:50Z
      */
     Instant: string
+    KnownFor: {
+      /** Format: int64 */
+      tmdbId?: number
+      title?: string
+    }
     /**
      * Format: date
      * @example 2022-03-10
@@ -2083,7 +2349,7 @@ export interface components {
     MemberResponse: {
       /** Format: int64 */
       userId?: number
-      displayName?: string
+      username?: string
       role?: components['schemas']['GroupRole']
       joinedAt?: components['schemas']['Instant']
     }
@@ -2163,12 +2429,44 @@ export interface components {
       /** Format: int64 */
       total?: number
     }
+    PageResponsePersonSummaryResponse: {
+      items?: components['schemas']['PersonSummaryResponse'][]
+      /** Format: int32 */
+      page?: number
+      /** Format: int32 */
+      size?: number
+      /** Format: int64 */
+      total?: number
+    }
     Person: {
       /** Format: int64 */
       id?: number
       name?: string
       role?: string
       profileUrl?: string
+    }
+    /**
+     * @description Kurzform einer Person
+     * @example {
+     *       "tmdbId": 525,
+     *       "name": "Christopher Nolan",
+     *       "department": "Directing",
+     *       "profileUrl": "https://image.tmdb.org/t/p/w185/nolan.jpg",
+     *       "knownFor": [
+     *         {
+     *           "tmdbId": 157336,
+     *           "title": "Interstellar"
+     *         }
+     *       ]
+     *     }
+     */
+    PersonSummaryResponse: {
+      /** Format: int64 */
+      tmdbId?: number
+      name?: string
+      department?: string
+      profileUrl?: string
+      knownFor?: components['schemas']['KnownFor'][]
     }
     /**
      * @description Erfahrungspunkte, Level und Spielfeld
@@ -2220,12 +2518,16 @@ export interface components {
       attribution?: string
     }
     /** @enum {string} */
+    Rarity: 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
+    /** @enum {string} */
     ScoringMode: 'ALL_MOVIES' | 'GROUP_MOVIES'
     StatusResponse: {
       name?: string
       version?: string
       time?: components['schemas']['Instant']
     }
+    /** @enum {string} */
+    UnlockType: 'STARTER' | 'LEVEL' | 'BADGE' | 'CHALLENGE'
     UserDeleteRequest: {
       password: string
     }
@@ -2238,7 +2540,7 @@ export interface components {
      * @example {
      *       "id": 1,
      *       "email": "ani@example.org",
-     *       "displayName": "Ani",
+     *       "username": "ani.kino",
      *       "country": "DE",
      *       "streamingServices": [
      *         8,
@@ -2251,15 +2553,38 @@ export interface components {
       /** Format: int64 */
       id?: number
       email?: string
-      displayName?: string
+      username?: string
       country?: string
       streamingServices?: number[]
       createdAt?: components['schemas']['Instant']
     }
+    /**
+     * @description Öffentliche Kurzform einer Person
+     * @example {
+     *       "id": 7,
+     *       "username": "ani.kino"
+     *     }
+     */
+    UserSummaryResponse: {
+      /** Format: int64 */
+      id?: number
+      username?: string
+    }
     UserUpdateRequest: {
-      displayName: string
+      username: string
       country: string
       streamingServices: number[]
+    }
+    /**
+     * @description Ob ein Nutzername frei ist
+     * @example {
+     *       "username": "ani.kino",
+     *       "available": true
+     *     }
+     */
+    UsernameAvailabilityResponse: {
+      username?: string
+      available?: boolean
     }
     Video: {
       key?: string

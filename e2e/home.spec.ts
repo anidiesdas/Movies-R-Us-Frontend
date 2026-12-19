@@ -9,7 +9,7 @@ async function signIn(page: Page): Promise<void> {
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, Ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
 }
 
 test('Anmelden, Film suchen und Details öffnen', async ({ page }) => {

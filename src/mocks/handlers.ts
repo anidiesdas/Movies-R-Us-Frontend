@@ -21,6 +21,7 @@ import type {
 } from '@/api/types'
 
 import { toDay } from '@/composables/useFormat'
+import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 
 import { db, MOCK_COLLECTION, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
 
@@ -104,10 +105,29 @@ type IdParams = { id: string }
 type GroupMovieParams = { id: string; tmdbId: string }
 type MemberParams = { id: string; userId: string }
 
+const USERNAME_TAKEN = 'Dieser Nutzername ist schon vergeben.'
+
+/** Wie im Backend: vergeben ist ein Name auch in anderer Schreibweise, außer für einen selbst */
+function usernameTaken(username: string, ownId?: number): boolean {
+  return db.accounts.some(
+    (account) => account.user.username === username && account.user.id !== ownId,
+  )
+}
+
+/** Prüft einen Nutzernamen; liefert die passende Fehlerantwort oder `null` */
+function usernameError(username: string, ownId?: number) {
+  const message = usernameProblem(username)
+  if (message) {
+    return problem(400, 'Bitte prüfe deine Eingaben.', [{ field: 'username', message }])
+  }
+  return usernameTaken(username, ownId) ? problem(409, USERNAME_TAKEN) : null
+}
+
 const authHandlers = [
   http.post('*/api/auth/register', async ({ request }) => {
-    const input = await body<{ email: string; password: string; displayName: string }>(request)
+    const input = await body<{ email: string; password: string; username: string }>(request)
     const email = (input.email ?? '').trim().toLowerCase()
+    const username = normalizeUsername(input.username ?? '')
     if (db.accounts.some((account) => account.user.email === email)) {
       return problem(409, 'Diese E-Mail ist schon registriert.', [
         { field: 'email', message: 'Diese E-Mail ist schon registriert.' },
@@ -118,10 +138,14 @@ const authHandlers = [
         { field: 'password', message: 'Mindestens 10 Zeichen.' },
       ])
     }
+    const invalid = usernameError(username)
+    if (invalid) {
+      return invalid
+    }
     const user: User = {
       id: db.nextId++,
       email,
-      displayName: input.displayName ?? '',
+      username,
       country: 'DE',
       streamingServices: [],
       createdAt: new Date().toISOString(),
@@ -150,6 +174,13 @@ const authHandlers = [
 ]
 
 const userHandlers = [
+  http.get('*/api/users/username-available', ({ request }) => {
+    const username = normalizeUsername(new URL(request.url).searchParams.get('username') ?? '')
+    return HttpResponse.json({
+      username,
+      available: usernameProblem(username) === null && !usernameTaken(username),
+    })
+  }),
   http.get(
     '*/api/me',
     authed(({ user }) => HttpResponse.json(user)),
@@ -158,14 +189,13 @@ const userHandlers = [
     '*/api/me',
     authed(async ({ request, user }) => {
       const input = await body<User>(request)
-      const name = (input.displayName ?? '').trim()
-      if (name.length < 2 || name.length > 30) {
-        return problem(400, 'Bitte prüfe deine Eingaben.', [
-          { field: 'displayName', message: 'Der Anzeigename braucht 2 bis 30 Zeichen.' },
-        ])
+      const username = normalizeUsername(input.username ?? '')
+      const invalid = usernameError(username, user.id)
+      if (invalid) {
+        return invalid
       }
       Object.assign(user, {
-        displayName: name,
+        username,
         country: input.country ?? user.country,
         streamingServices: input.streamingServices ?? user.streamingServices,
       })
@@ -284,7 +314,7 @@ const groupHandlers = [
       if (!group.members.some((member) => member.userId === user.id)) {
         group.members.push({
           userId: user.id,
-          displayName: user.displayName,
+          username: user.username,
           role: 'MEMBER',
           joinedAt: new Date().toISOString(),
         })
@@ -309,7 +339,7 @@ const groupHandlers = [
         inviteCode: inviteCode(),
         scoringMode: 'ALL_MOVIES',
         myRole: 'ADMIN',
-        members: [{ userId: user.id, displayName: user.displayName, role: 'ADMIN', joinedAt: now }],
+        members: [{ userId: user.id, username: user.username, role: 'ADMIN', joinedAt: now }],
         createdAt: now,
       }
       db.groups.push(group)
@@ -387,7 +417,7 @@ const groupHandlers = [
       const entry: GroupMovie = {
         tmdbId: movie.tmdbId,
         addedByUserId: user.id,
-        addedByName: user.displayName,
+        addedByUsername: user.username,
         addedAt: new Date().toISOString(),
         movie: toSummary(movie),
       }
