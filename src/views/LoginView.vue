@@ -25,7 +25,11 @@ const expired = computed(() => route.query.expired === '1')
 
 function redirectTarget(): string {
   const redirect = route.query.redirect
-  return typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/'
+  if (typeof redirect === 'string' && redirect.startsWith('/')) {
+    return redirect
+  }
+  // Nach der ersten Registrierung kommt die Checkliste, sonst die Startseite
+  return isRegister.value ? '/onboarding' : '/'
 }
 
 async function submit(): Promise<void> {
@@ -51,7 +55,9 @@ async function submit(): Promise<void> {
     <section class="login-view__stage">
       <span class="login-view__sparkle login-view__sparkle--big" aria-hidden="true" />
       <span class="login-view__sparkle login-view__sparkle--small" aria-hidden="true" />
-      <img class="login-view__sticker" :src="logoWordmark" :alt="de.app.logoAlt" />
+      <RouterLink to="/" class="login-view__home" :aria-label="de.app.homeLink">
+        <img class="login-view__sticker" :src="logoWordmark" alt="" />
+      </RouterLink>
       <span class="login-view__spotlight">
         <img class="login-view__mascot" :src="logoIcon" alt="" />
       </span>
@@ -66,7 +72,9 @@ async function submit(): Promise<void> {
 
     <section class="login-view__panel">
       <span class="login-view__brand">
-        <img class="login-view__logo" :src="logoWordmark" :alt="de.app.logoAlt" />
+        <RouterLink to="/" class="login-view__home" :aria-label="de.app.homeLink">
+          <img class="login-view__logo" :src="logoWordmark" alt="" />
+        </RouterLink>
       </span>
       <h1 class="login-view__title">
         {{ isRegister ? de.auth.registerTitle : de.auth.loginTitle }}
@@ -192,6 +200,16 @@ async function submit(): Promise<void> {
     opacity: 60%;
     transform: scale(0.7) rotate(20deg);
   }
+}
+
+.login-view__home {
+  display: inline-flex;
+  border-radius: var(--radius-card);
+}
+
+.login-view__home:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 4px;
 }
 
 .login-view__sticker {

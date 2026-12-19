@@ -95,3 +95,25 @@ test('Profilmenü: dunkles Design wählen und Privatsphäre öffnen', async ({ p
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
+
+test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async ({ page }) => {
+  await signIn(page)
+
+  await page.goto('/list')
+  await page.getByRole('link', { name: 'Avatar bearbeiten' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
+  await expect(page.getByText('Kommt in Meilenstein 8')).toBeVisible()
+
+  await page
+    .getByRole('navigation', { name: 'Weiter zu' })
+    .getByRole('link', { name: 'Meine Filme' })
+    .click()
+  await page.getByRole('link', { name: 'Statistiken' }).click()
+  await expect(page).toHaveURL(/\/stats$/)
+  await page.getByRole('radio', { name: '4 Wochen' }).check()
+  await expect(page.getByRole('radio', { name: '4 Wochen' })).toBeChecked()
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await expect(page).toHaveURL(/\/avatar$/)
+})

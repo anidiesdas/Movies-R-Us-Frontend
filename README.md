@@ -162,7 +162,8 @@ Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören *
 src/
 ├── views/              Seiten (eine Gruppe je Fachmodul)
 │   ├── LoginView.vue
-│   ├── OnboardingView.vue      Swipe-Onboarding
+│   ├── OnboardingView.vue      Checkliste nach der Registrierung (Avatar, Import oder Swipe)
+│   ├── OnboardingSwipeView.vue Swipe in vier Richtungen
 │   ├── HomeView.vue
 │   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
 │   ├── TrailerFeedView.vue
@@ -173,6 +174,8 @@ src/
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
 │   ├── RecapView.vue
 │   ├── ProgressView.vue        Spielfeld mit Level und Timeline
+│   ├── AvatarView.vue          Avatar ändern (Profilmenü, Stift in „Meine Filme“)
+│   ├── ImportView.vue          Import und Export
 │   ├── GroupsView.vue
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
@@ -199,7 +202,7 @@ src/
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeGrid.vue
-│   ├── AvatarView.vue          zeichnet einen Avatar aus seinen Teilen
+│   ├── AvatarFigure.vue        zeichnet einen Avatar aus seinen Teilen
 │   ├── AvatarEditor.vue        Teile auswählen, gesperrte Cosmetics mit Hinweis
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
@@ -227,6 +230,10 @@ docs/                   Designkonzept
 
 Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `catalog`, `entries`, `groups` und `settings`.
 
+## Seitenplan
+
+Wie die Seiten zueinander liegen und über welche Knöpfe man sie erreicht, steht als Diagramm und Tabelle in [`docs/seitenplan.md`](docs/seitenplan.md). Noch nicht gebaute Seiten zeigen einen Platzhalter mit Plan und Links, damit sich alle Wege schon durchklicken lassen.
+
 ## Komponentenarchitektur
 
 Die Oberfläche ist in Schichten aufgebaut. Jede Schicht spricht nur mit der darunterliegenden:
@@ -246,10 +253,10 @@ Logik, die mehrere Komponenten brauchen (Gesten, Posterfarben, Kamera, Live-Verb
 
 | Geste | Bedeutung |
 |---|---|
-| rechts | gefällt |
-| links | gefällt nicht |
-| hoch | auf die Watchlist |
-| runter | kein Interesse |
+| rechts | gesehen, hat gefallen |
+| links | gesehen, hat nicht gefallen |
+| hoch | nicht gesehen, auf die Watchlist |
+| runter | nicht gesehen, kein Interesse |
 
 Am Desktop gibt es dieselben Aktionen über die Pfeiltasten und Knöpfe. Eine Karte kann eine ganze **Filmreihe** sein; dann zeigt sie drei Poster nebeneinander, und der Swipe gilt für alle Teile. Ein Fortschrittsbalken zeigt, wie gut das Profil schon ist.
 
