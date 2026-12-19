@@ -83,10 +83,6 @@ export type Entry = Nullable<
 export type EntryCreateRequest = Schemas['EntryCreateRequest']
 export type EntryUpdateRequest = Schemas['EntryUpdateRequest']
 export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
-export type CollectionWatchedRequest = Schemas['CollectionWatchedRequest']
-export type CollectionWatched = Omit<Strict<Schemas['CollectionWatchedResponse']>, 'entries'> & {
-  entries: Entry[]
-}
 
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */

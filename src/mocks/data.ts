@@ -193,6 +193,8 @@ export interface MockDb {
   groupMovies: Map<number, GroupMovie[]>
   /** Filmliste je Person (Schlüssel: User-ID) */
   entries: Map<number, Entry[]>
+  /** Erfahrungspunkte, die nicht aus der Filmliste kommen (z. B. erster Avatar) */
+  bonusXp: Map<number, number>
   nextId: number
 }
 
@@ -259,6 +261,7 @@ function initialDb(): MockDb {
     groups: [group],
     groupMovies: new Map([[group.id, shelf]]),
     entries: new Map([[ani.id, entries]]),
+    bonusXp: new Map(),
     nextId: 100,
   }
 }

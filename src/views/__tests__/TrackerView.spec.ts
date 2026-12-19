@@ -72,10 +72,29 @@ describe('TrackerView', () => {
     await wrapper
       .get(`[aria-label="${de.tracker.remove('Chihiros Reise ins Zauberland')}"]`)
       .trigger('click')
+    expect(db.entries.get(1)?.some((entry) => entry.id === 11)).toBe(true)
+    await wrapper.get('.confirm-dialog__body').trigger('submit')
     await settle()
 
     expect(db.entries.get(1)?.some((entry) => entry.id === 11)).toBe(false)
     expect(wrapper.text()).toContain(de.tracker.empty.WATCHED)
+    wrapper.unmount()
+  })
+
+  it('zeigt Level und XP und meldet „+2 XP“ nach „nochmal gesehen“', async () => {
+    const { wrapper } = await openList()
+    // Chihiro: gesehen (10) und bewertet (5)
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 15))
+
+    const button = wrapper
+      .findAll('button')
+      .find((candidate) => candidate.text().includes(de.entry.rewatch))
+    await button?.trigger('click')
+    await settle()
+
+    expect(wrapper.text()).toContain(de.entry.rewatchCount(1))
+    expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(2))
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 17))
     wrapper.unmount()
   })
 })

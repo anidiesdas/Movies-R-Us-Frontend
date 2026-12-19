@@ -38,6 +38,7 @@ export type IconName =
   | 'calendar'
   | 'swap'
   | 'qr'
+  | 'repeat'
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 })
 
@@ -58,6 +59,12 @@ const PATHS: Record<IconName, string[]> = {
   plus: ['M12 5v14', 'M5 12h14'],
   copy: ['M9 9h10v11H9z', 'M5 15V4h10'],
   check: ['m5 12.5 4.5 4.5L19 7.5'],
+  repeat: [
+    'M4 12a8 8 0 0 1 13.7-5.6L20 8.5',
+    'M20 4v4.5h-4.5',
+    'M20 12a8 8 0 0 1-13.7 5.6L4 15.5',
+    'M4 20v-4.5h4.5',
+  ],
   close: ['M6 6l12 12', 'M18 6 6 18'],
   trash: ['M4 7h16', 'M9.5 7V4.5h5V7', 'M6.5 7l1 13h9l1-13', 'M10.5 11v5.5', 'M13.5 11v5.5'],
   logout: ['M14 4h5v16h-5', 'M10 8l-4 4 4 4', 'M6 12h10'],

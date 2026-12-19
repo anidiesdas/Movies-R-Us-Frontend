@@ -77,7 +77,7 @@ describe('MovieDetailView', () => {
   it('fügt den Film einer eigenen Gruppe hinzu', async () => {
     const wrapper = await open(157336)
 
-    await wrapper.get('form').trigger('submit')
+    await wrapper.get('.movie-detail-view__group').trigger('submit')
     await settle()
 
     expect(db.groupMovies.get(3)?.map((entry) => entry.tmdbId)).toContain(157336)
@@ -225,6 +225,93 @@ describe('MovieDetailView', () => {
     expect(wrapper.text()).toContain(de.entry.duplicate)
     expect(wrapper.text()).toContain(de.entry.openEntry)
     expect(wrapper.get('.entry-panel').text()).toContain(de.entry.onWatchlist)
+    wrapper.unmount()
+  })
+
+  it('trägt „nochmal gesehen“ ein und zählt mit', async () => {
+    const wrapper = await open(129)
+
+    await buttonWith(wrapper, de.entry.rewatch).trigger('click')
+    await settle()
+
+    const stored = db.entries.get(1)?.find((entry) => entry.tmdbId === 129)
+    expect(stored?.rewatchCount).toBe(1)
+    expect(stored?.version).toBe(1)
+    expect(wrapper.get('.entry-panel').text()).toContain(de.entry.rewatchCount(1))
+    expect(wrapper.text()).toContain(de.entry.rewatchDone)
+    wrapper.unmount()
+  })
+
+  it('bearbeitet Bewertung und Tags; Tags werden klein und ohne doppelte gespeichert', async () => {
+    const wrapper = await open(129)
+
+    await buttonWith(wrapper, de.entry.edit).trigger('click')
+    expect(wrapper.get<HTMLInputElement>('#entry-tags').element.value).toBe('kino')
+    await wrapper.get('#entry-rating').setValue('3')
+    await wrapper.get('#entry-tags').setValue(' Kino, Mit Freunden, kino ')
+    await wrapper.get('.entry-panel__form').trigger('submit')
+    await settle()
+
+    const stored = db.entries.get(1)?.find((entry) => entry.tmdbId === 129)
+    expect(stored?.rating).toBe(3)
+    expect(stored?.tags).toEqual(['kino', 'mit freunden'])
+    wrapper.unmount()
+  })
+
+  it('verhindert zu viele Tags schon vor dem Speichern', async () => {
+    const wrapper = await open(129)
+
+    await buttonWith(wrapper, de.entry.edit).trigger('click')
+    await wrapper.get('#entry-tags').setValue('a,b,c,d,e,f,g,h,i,j,k')
+
+    expect(wrapper.text()).toContain(de.entry.tagsTooMany)
+    expect(wrapper.get('.entry-panel__form [type="submit"]').attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('setzt einen gesehenen Film zurück auf die Watchlist, ohne Bewertung', async () => {
+    const wrapper = await open(129)
+
+    await buttonWith(wrapper, de.entry.edit).trigger('click')
+    await wrapper.get('#entry-status').setValue('WATCHLIST')
+    expect(wrapper.find('#entry-rating').exists()).toBe(false)
+    await wrapper.get('.entry-panel__form').trigger('submit')
+    await settle()
+
+    const stored = db.entries.get(1)?.find((entry) => entry.tmdbId === 129)
+    expect(stored?.status).toBe('WATCHLIST')
+    expect(stored?.rating).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('lädt neu, wenn ein anderes Gerät den Eintrag inzwischen geändert hat', async () => {
+    const wrapper = await open(129)
+    const stored = db.entries.get(1)?.find((entry) => entry.tmdbId === 129)
+    if (stored) {
+      stored.version = 5
+    }
+
+    await buttonWith(wrapper, de.entry.rewatch).trigger('click')
+    await settle()
+
+    expect(wrapper.text()).toContain(de.entry.conflict)
+    await buttonWith(wrapper, de.entry.rewatch).trigger('click')
+    await settle()
+    expect(db.entries.get(1)?.find((entry) => entry.tmdbId === 129)?.rewatchCount).toBe(1)
+    wrapper.unmount()
+  })
+
+  it('fragt vor dem Entfernen nach', async () => {
+    const wrapper = await open(129)
+
+    await buttonWith(wrapper, de.entry.remove).trigger('click')
+    expect(db.entries.get(1)?.some((entry) => entry.tmdbId === 129)).toBe(true)
+    expect(wrapper.text()).toContain(de.entry.removeText('Chihiros Reise ins Zauberland'))
+    await wrapper.get('.confirm-dialog__body').trigger('submit')
+    await settle()
+
+    expect(db.entries.get(1)?.some((entry) => entry.tmdbId === 129)).toBe(false)
+    expect(wrapper.get('.entry-panel').text()).toContain(de.entry.addWatchlist)
     wrapper.unmount()
   })
 })

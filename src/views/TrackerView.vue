@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import type { Entry, EntryStatus } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
@@ -12,9 +13,11 @@ import { de } from '@/i18n/de'
 import { lastMonth, type PageTarget } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
 import { useEntriesStore } from '@/stores/entries'
+import { useProgressStore } from '@/stores/progress'
 
 const entries = useEntriesStore()
 const auth = useAuthStore()
+const progress = useProgressStore()
 
 /** Weitere Seiten rund um die eigenen Filme (Gerüst, siehe Seitenplan) */
 const TOOLS: PageTarget[] = [
@@ -98,8 +101,22 @@ function markWatched(entry: Entry): void {
   void run(entry, () => entries.update(entry, { status: 'WATCHED', watchedOn: toDay(new Date()) }))
 }
 
-function remove(entry: Entry): void {
-  void run(entry, () => entries.remove(entry))
+function rewatch(entry: Entry): void {
+  void run(entry, () => entries.rewatch(entry))
+}
+
+/** Eintrag, dessen Löschen gerade bestätigt werden soll */
+const toRemove = ref<Entry | null>(null)
+
+async function confirmRemove(): Promise<void> {
+  const entry = toRemove.value
+  if (!entry) {
+    return
+  }
+  await run(entry, () => entries.remove(entry))
+  if (actionError.value === null) {
+    toRemove.value = null
+  }
 }
 
 function formatRating(value: number): string {
@@ -126,7 +143,11 @@ function formatRating(value: number): string {
         <p class="tracker-view__intro">{{ de.tracker.intro }}</p>
         <RouterLink :to="{ name: 'progress' }" class="tracker-view__level">
           <AppIcon name="trophy" :size="16" />
-          {{ de.tracker.level }}
+          {{
+            progress.progress
+              ? de.xp.badge(progress.progress.level, progress.progress.xp)
+              : de.tracker.level
+          }}
         </RouterLink>
       </div>
     </header>
@@ -259,6 +280,10 @@ function formatRating(value: number): string {
               <AppIcon name="star" :size="16" />
               <span>{{ de.tracker.stars(entry.rating) }}</span>
             </p>
+            <p v-if="entry.rewatchCount > 0" class="tracker-view__when">
+              <AppIcon name="repeat" :size="16" />
+              {{ de.entry.rewatchCount(entry.rewatchCount) }}
+            </p>
             <ul v-if="entry.tags.length > 0" class="tracker-view__tags">
               <li v-for="tag in entry.tags" :key="tag" class="chip">{{ tag }}</li>
             </ul>
@@ -276,11 +301,22 @@ function formatRating(value: number): string {
               {{ de.entry.markWatched }}
             </button>
             <button
+              v-if="entry.status === 'WATCHED'"
+              type="button"
+              class="button button--small"
+              :disabled="busyId !== null"
+              @click="rewatch(entry)"
+            >
+              <AppIcon name="repeat" :size="16" />
+              {{ de.entry.rewatch }}
+            </button>
+            <button
               type="button"
               class="button button--small button--ghost"
               :aria-label="de.tracker.remove(titleOf(entry))"
+              :title="de.tracker.remove(titleOf(entry))"
               :disabled="busyId !== null"
-              @click="remove(entry)"
+              @click="toRemove = entry"
             >
               <AppIcon name="trash" :size="16" />
             </button>
@@ -288,6 +324,18 @@ function formatRating(value: number): string {
         </li>
       </ul>
     </section>
+
+    <ConfirmDialog
+      :open="toRemove !== null"
+      :title="de.entry.removeTitle"
+      :text="de.entry.removeText(toRemove ? titleOf(toRemove) : '')"
+      :confirm-label="de.entry.removeConfirm"
+      danger
+      :busy="busyId !== null"
+      :error="toRemove ? actionError : null"
+      @confirm="confirmRemove"
+      @cancel="toRemove = null"
+    />
   </div>
 </template>
 

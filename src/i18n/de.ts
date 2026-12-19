@@ -337,16 +337,6 @@ export const de = {
       ],
       period: (period: string) => `Zeitraum: ${period}`,
     },
-    progress: {
-      title: 'Fortschritt und Abzeichen',
-      intro: 'Level, Spielfeld und alles, was du schon erreicht hast.',
-      planned: [
-        'Level und Erfahrungspunkte mit Spielfeld und zehn Welten',
-        'Abzeichen mit Fortschritt („noch 3 Filme“)',
-        'Timeline mit deinen Highlights',
-        'Freigeschaltete Cosmetics für deinen Avatar',
-      ],
-    },
     avatar: {
       title: 'Dein Avatar',
       intro: 'Stell dir deine Figur zusammen.',
@@ -404,6 +394,56 @@ export const de = {
     remove: 'Aus der Liste entfernen',
     duplicate: 'Schon in deiner Liste.',
     openEntry: 'Eintrag öffnen',
+    edit: 'Bearbeiten',
+    saveChanges: 'Änderungen speichern',
+    rewatch: 'Nochmal gesehen',
+    rewatchDone: 'Eingetragen: Du hast ihn nochmal gesehen.',
+    rewatchCount: (count: number) =>
+      count === 1 ? '1-mal nochmal gesehen' : `${String(count)}-mal nochmal gesehen`,
+    statusLabel: 'Status',
+    tagsLabel: 'Tags',
+    tagsHint: 'Mit Komma trennen, z. B. kino, mit freunden. Höchstens 10.',
+    tagsTooMany: 'Höchstens 10 Tags.',
+    tagsTooLong: 'Ein Tag darf höchstens 30 Zeichen haben.',
+    conflict:
+      'Der Eintrag wurde inzwischen geändert. Wir haben ihn neu geladen, versuch es nochmal.',
+    removeTitle: 'Aus der Liste entfernen?',
+    removeText: (title: string) =>
+      `„${title}“ verschwindet aus deiner Liste. Die Erfahrungspunkte dafür werden wieder abgezogen.`,
+    removeConfirm: 'Entfernen',
+  },
+  xp: {
+    gained: (points: number) => `+${String(points)} XP`,
+    levelUp: (level: number) => `Level ${String(level)} erreicht!`,
+    dismiss: 'Meldung schließen',
+    badge: (level: number, xp: number) => `Level ${String(level)} · ${String(xp)} XP`,
+  },
+  progress: {
+    title: 'Fortschritt',
+    intro:
+      'Für jeden Film, jede Bewertung und mehr gibt es Erfahrungspunkte. Ohne Druck: Es gibt keine Ranglisten.',
+    level: (level: number) => `Level ${String(level)}`,
+    xpTotal: (xp: number) => `${xp.toLocaleString('de-DE')} XP insgesamt`,
+    toNext: (missing: number, level: number) =>
+      `Noch ${missing.toLocaleString('de-DE')} XP bis Level ${String(level)}`,
+    maxLevel: 'Höchstes Level erreicht. Glückwunsch!',
+    barLabel: 'Fortschritt bis zum nächsten Level',
+    world: (number: number, name: string) => `Welt ${String(number)}: ${name}`,
+    boardLabel: (name: string) => `Spielfeld der Welt ${name}`,
+    field: (level: number) => `Feld ${String(level)}`,
+    fieldDone: 'geschafft',
+    fieldCurrent: 'du bist hier',
+    fieldOpen: 'noch offen',
+    rewardField: 'Belohnungsfeld',
+    howTitle: 'So bekommst du XP',
+    how: [
+      { action: 'Film als gesehen eintragen', points: 10 },
+      { action: 'Film bewerten', points: 5 },
+      { action: 'Film nochmal gesehen', points: 2 },
+      { action: 'Avatar erstellen (einmalig)', points: 25 },
+    ],
+    later: 'Abzeichen, Timeline und Challenges kommen in Meilenstein 8.',
+    error: 'Fortschritt konnte nicht geladen werden.',
   },
   profile: {
     title: 'Mein Profil',

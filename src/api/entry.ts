@@ -1,7 +1,5 @@
 import type { ApiClient } from './client'
 import type {
-  CollectionWatched,
-  CollectionWatchedRequest,
   Entry,
   EntryCreateRequest,
   EntryRewatchRequest,
@@ -52,14 +50,5 @@ export async function rewatchEntry(
   request: EntryRewatchRequest,
 ): Promise<Entry> {
   const response = await client.post<Entry>(`${ENTRIES}/${String(id)}/rewatch`, request)
-  return response.data
-}
-
-/** Alle erschienenen Teile einer Filmreihe als gesehen markieren */
-export async function markCollectionWatched(
-  client: ApiClient,
-  request: CollectionWatchedRequest,
-): Promise<CollectionWatched> {
-  const response = await client.post<CollectionWatched>(`${ENTRIES}/collection`, request)
   return response.data
 }
