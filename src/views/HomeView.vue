@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import type { MovieListType } from '@/api/types'
 import logoIcon from '@/assets/brand/logo-icon-tight.webp'
+import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MovieCard from '@/components/MovieCard.vue'
 import MovieRow from '@/components/MovieRow.vue'
@@ -11,10 +12,19 @@ import SearchField from '@/components/SearchField.vue'
 import SpotlightBanner from '@/components/SpotlightBanner.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { de } from '@/i18n/de'
+import type { PageTarget } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
 import { MIN_QUERY_LENGTH, useCatalogStore } from '@/stores/catalog'
 
 const auth = useAuthStore()
+
+/** Weitere Wege zum nächsten Film (Gerüst, siehe Seitenplan) */
+const DISCOVER_MODES: PageTarget[] = [
+  { name: 'discover', icon: 'swap' },
+  { name: 'trailers', icon: 'play' },
+  { name: 'duel', icon: 'star' },
+  { name: 'scan', icon: 'camera' },
+]
 const catalog = useCatalogStore()
 
 /** Reihen der Startseite; „trending“ liefert zusätzlich den Film im Rampenlicht */
@@ -66,6 +76,21 @@ onMounted(loadRows)
         :placeholder="de.home.searchPlaceholder"
       />
     </section>
+
+    <nav v-if="auth.user" class="home-view__modes" :aria-label="de.discoverModes.label">
+      <h2 class="section-title">{{ de.discoverModes.title }}</h2>
+      <div class="home-view__mode-list">
+        <RouterLink
+          v-for="mode in DISCOVER_MODES"
+          :key="mode.name"
+          :to="{ name: mode.name }"
+          class="home-view__mode"
+        >
+          <AppIcon :name="mode.icon" :size="26" />
+          {{ de.pageLinks[mode.name] }}
+        </RouterLink>
+      </div>
+    </nav>
 
     <section v-if="searching" class="home-view__results" aria-live="polite">
       <h2 class="section-title">{{ de.home.searchResults(input.trim()) }}</h2>
@@ -235,5 +260,41 @@ onMounted(loadRows)
     display: block;
     width: 12rem;
   }
+}
+
+.home-view__modes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.home-view__mode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.home-view__mode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-height: 5.5rem;
+  padding: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  background-color: var(--color-surface-muted);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.home-view__mode:hover {
+  border-color: var(--color-primary);
+}
+
+.home-view__mode:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 </style>

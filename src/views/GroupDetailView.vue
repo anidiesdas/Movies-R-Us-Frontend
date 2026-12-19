@@ -12,6 +12,7 @@ import SearchField from '@/components/SearchField.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { de } from '@/i18n/de'
+import { DEMO_ROOM_CODE } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
 import { MIN_QUERY_LENGTH, useCatalogStore } from '@/stores/catalog'
 import { useGroupsStore } from '@/stores/groups'
@@ -282,6 +283,21 @@ onBeforeUnmount(() => {
           </fieldset>
         </section>
       </div>
+
+      <section class="card group-detail-view__plans" aria-labelledby="group-plans-title">
+        <h2 id="group-plans-title" class="section-title">{{ de.groupPlans.title }}</h2>
+        <ul class="group-detail-view__plan-list">
+          <li v-for="item in de.groupPlans.items" :key="item">{{ item }}</li>
+        </ul>
+        <p class="group-detail-view__meta">{{ de.groupPlans.screenHint }}</p>
+        <RouterLink
+          class="button button--primary group-detail-view__screen"
+          :to="{ name: 'screen', params: { code: DEMO_ROOM_CODE } }"
+        >
+          <AppIcon name="qr" :size="18" />
+          {{ de.groupPlans.screen }}
+        </RouterLink>
+      </section>
     </template>
 
     <ConfirmDialog
@@ -480,6 +496,18 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 1rem;
   align-items: stretch;
+}
+
+.group-detail-view__plans {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.group-detail-view__plan-list {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
 }
 
 .group-detail-view__modes {
