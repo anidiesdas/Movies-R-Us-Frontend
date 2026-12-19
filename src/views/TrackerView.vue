@@ -7,7 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { formatDateTime } from '@/composables/useFormat'
+import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
 import { de } from '@/i18n/de'
 import { lastMonth, type PageTarget } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
@@ -95,9 +95,7 @@ async function run(entry: Entry, action: () => Promise<unknown>): Promise<void> 
 }
 
 function markWatched(entry: Entry): void {
-  void run(entry, () =>
-    entries.update(entry, { status: 'WATCHED', watchedAt: new Date().toISOString() }),
-  )
+  void run(entry, () => entries.update(entry, { status: 'WATCHED', watchedOn: toDay(new Date()) }))
 }
 
 function remove(entry: Entry): void {
@@ -250,8 +248,8 @@ function formatRating(value: number): string {
             </h2>
             <p class="tracker-view__when">
               <AppIcon name="clock" :size="16" />
-              <time v-if="entry.watchedAt" :datetime="entry.watchedAt">
-                {{ de.tracker.watchedAt(formatDateTime(entry.watchedAt)) }}
+              <time v-if="entry.watchedOn" :datetime="entry.watchedOn">
+                {{ de.tracker.watchedOn(formatDay(entry.watchedOn)) }}
               </time>
               <time v-else :datetime="entry.createdAt">
                 {{ de.tracker.savedAt(formatDateTime(entry.createdAt)) }}

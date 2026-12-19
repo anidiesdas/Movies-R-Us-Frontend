@@ -62,9 +62,7 @@ test('Eigene Seiten führen ohne Anmeldung zum Login', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
 })
 
-test('Film mit Datum und Uhrzeit als gesehen speichern und in „Meine Filme“ finden', async ({
-  page,
-}) => {
+test('Film mit Datum als gesehen speichern und in „Meine Filme“ finden', async ({ page }) => {
   await signIn(page)
   await page.getByRole('searchbox', { name: 'Film suchen' }).fill('inter')
   await page
@@ -73,9 +71,9 @@ test('Film mit Datum und Uhrzeit als gesehen speichern und in „Meine Filme“ 
     .click()
 
   await page.getByRole('button', { name: 'Gesehen', exact: true }).click()
-  await page.getByLabel('Wann hast du ihn gesehen?').fill('2026-12-01T21:30')
+  await page.getByLabel('Wann hast du ihn gesehen?').fill('2026-12-01')
   await page.getByRole('button', { name: 'Als gesehen speichern' }).click()
-  await expect(page.getByText('Gesehen am 1. Dezember 2026 um 21:30 Uhr')).toBeVisible()
+  await expect(page.getByText('Gesehen am 1. Dezember 2026')).toBeVisible()
 
   await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()

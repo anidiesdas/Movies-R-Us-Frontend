@@ -86,7 +86,7 @@ export const de = {
   movie: {
     guestTitle: 'Mehr mit Konto',
     guestText:
-      'Melde dich an, um Filme mit Datum und Uhrzeit zu speichern, sie mit deinen Gruppen zu teilen und deine Streamingdienste zu markieren.',
+      'Melde dich an, um gesehene Filme mit Datum zu speichern, sie mit deinen Gruppen zu teilen und deine Streamingdienste zu markieren.',
     posterAlt: (title: string) => `Poster von ${title}`,
     noPoster: 'Kein Poster',
     year: 'Jahr',
@@ -187,7 +187,7 @@ export const de = {
     editAvatar: 'Avatar bearbeiten',
     level: 'Level und Abzeichen ansehen',
     toolsLabel: 'Mehr zu deinen Filmen',
-    watchedAt: (when: string) => `Gesehen am ${when}`,
+    watchedOn: (when: string) => `Gesehen am ${when}`,
     savedAt: (when: string) => `Gespeichert am ${when}`,
     movieUnavailable: 'Film gerade nicht verfügbar',
     remove: (title: string) => `${title} aus der Liste entfernen`,
@@ -391,8 +391,8 @@ export const de = {
     title: 'In deiner Liste',
     addWatchlist: 'Auf die Watchlist',
     addWatched: 'Gesehen',
-    watchedAtLabel: 'Wann hast du ihn gesehen?',
-    watchedAtHint: 'Datum und Uhrzeit, voreingestellt auf jetzt.',
+    watchedOnLabel: 'Wann hast du ihn gesehen?',
+    watchedOnHint: 'Voreingestellt auf heute.',
     saveWatched: 'Als gesehen speichern',
     ratingLabel: 'Deine Bewertung',
     ratingNone: 'Ohne Bewertung',

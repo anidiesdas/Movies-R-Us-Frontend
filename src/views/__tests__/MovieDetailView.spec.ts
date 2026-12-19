@@ -171,22 +171,22 @@ describe('MovieDetailView', () => {
     wrapper.unmount()
   })
 
-  it('speichert „gesehen“ mit gewähltem Datum, Uhrzeit und Bewertung', async () => {
+  it('speichert „gesehen“ mit gewähltem Datum und Bewertung', async () => {
     const wrapper = await open(157336)
 
     await buttonWith(wrapper, de.entry.addWatched).trigger('click')
-    const input = wrapper.get<HTMLInputElement>('#entry-watched-at')
-    expect(input.element.value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-    await input.setValue('2026-12-01T21:30')
+    const input = wrapper.get<HTMLInputElement>('#entry-watched-on')
+    expect(input.element.value).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    await input.setValue('2026-12-01')
     await wrapper.get('#entry-rating').setValue('4')
     await wrapper.get('.entry-panel__form').trigger('submit')
     await settle()
 
     const stored = db.entries.get(1)?.find((entry) => entry.tmdbId === 157336)
     expect(stored?.status).toBe('WATCHED')
-    expect(stored?.watchedAt).toBe(new Date('2026-12-01T21:30').toISOString())
+    expect(stored?.watchedOn).toBe('2026-12-01')
     expect(stored?.rating).toBe(4)
-    expect(wrapper.get('.entry-panel').text()).toMatch(/Gesehen am 1\. Dezember 2026 um 21:30 Uhr/)
+    expect(wrapper.get('.entry-panel').text()).toMatch(/Gesehen am 1\. Dezember 2026/)
     wrapper.unmount()
   })
 
@@ -209,7 +209,7 @@ describe('MovieDetailView', () => {
         tmdbId: 157336,
         status: 'WATCHLIST',
         rating: null,
-        watchedAt: null,
+        watchedOn: null,
         rewatchCount: 0,
         tags: [],
         version: 0,
