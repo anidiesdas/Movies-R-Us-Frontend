@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
 import { ApiError } from '@/api/errors'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 /**
  * Fehler eines Formulars: eine allgemeine Meldung und Meldungen je Feld aus dem `fields`-Teil des
@@ -22,7 +22,7 @@ export function useFormErrors() {
       fields.value = Object.fromEntries(error.fields.map((field) => [field.field, field.message]))
       message.value = error.fields.length > 0 ? null : error.message
     } else {
-      message.value = de.common.unknownError
+      message.value = t.common.unknownError
     }
   }
 

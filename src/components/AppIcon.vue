@@ -39,6 +39,7 @@ export type IconName =
   | 'swap'
   | 'qr'
   | 'repeat'
+  | 'globe'
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 })
 
@@ -59,6 +60,12 @@ const PATHS: Record<IconName, string[]> = {
   plus: ['M12 5v14', 'M5 12h14'],
   copy: ['M9 9h10v11H9z', 'M5 15V4h10'],
   check: ['m5 12.5 4.5 4.5L19 7.5'],
+  globe: [
+    'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
+    'M3.5 9h17',
+    'M3.5 15h17',
+    'M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3Z',
+  ],
   repeat: [
     'M4 12a8 8 0 0 1 13.7-5.6L20 8.5',
     'M20 4v4.5h-4.5',

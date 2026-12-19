@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue'
 
 import AppIcon from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -73,7 +73,7 @@ const describedBy = computed(() =>
       v-if="props.type === 'password'"
       type="button"
       class="form-field__toggle"
-      :aria-label="revealed ? de.auth.hidePassword : de.auth.showPassword"
+      :aria-label="revealed ? t.auth.hidePassword : t.auth.showPassword"
       :aria-pressed="revealed"
       @click="revealed = !revealed"
     >

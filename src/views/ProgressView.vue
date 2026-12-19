@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
 /** Jede Welt hat zehn Felder; jedes fünfte ist ein Belohnungsfeld (Backend-CLAUDE.md) */
@@ -15,7 +15,7 @@ const error = ref<string | null>(null)
 
 onMounted(() => {
   progress.load().catch(() => {
-    error.value = de.progress.error
+    error.value = t.progress.error
   })
 })
 
@@ -50,18 +50,18 @@ const fields = computed(() => {
 
 function stateText(state: 'done' | 'current' | 'open'): string {
   return state === 'done'
-    ? de.progress.fieldDone
+    ? t.progress.fieldDone
     : state === 'current'
-      ? de.progress.fieldCurrent
-      : de.progress.fieldOpen
+      ? t.progress.fieldCurrent
+      : t.progress.fieldOpen
 }
 </script>
 
 <template>
   <div class="progress-view">
     <header class="progress-view__header">
-      <h1>{{ de.progress.title }}</h1>
-      <p class="progress-view__intro">{{ de.progress.intro }}</p>
+      <h1>{{ t.progress.title }}</h1>
+      <p class="progress-view__intro">{{ t.progress.intro }}</p>
     </header>
 
     <p v-if="error" class="notice notice--error" role="alert">{{ error }}</p>
@@ -70,13 +70,13 @@ function stateText(state: 'done' | 'current' | 'open'): string {
       <section class="card progress-view__level" aria-labelledby="progress-level">
         <p id="progress-level" class="progress-view__number">
           <AppIcon name="trophy" :size="28" />
-          {{ de.progress.level(current.level) }}
+          {{ t.progress.level(current.level) }}
         </p>
-        <p class="progress-view__xp">{{ de.progress.xpTotal(current.xp) }}</p>
+        <p class="progress-view__xp">{{ t.progress.xpTotal(current.xp) }}</p>
         <div
           class="progress-view__bar"
           role="progressbar"
-          :aria-label="de.progress.barLabel"
+          :aria-label="t.progress.barLabel"
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="percent"
@@ -86,17 +86,17 @@ function stateText(state: 'done' | 'current' | 'open'): string {
         <p class="progress-view__next">
           {{
             current.nextLevelXp === null
-              ? de.progress.maxLevel
-              : de.progress.toNext(current.nextLevelXp - current.xp, current.level + 1)
+              ? t.progress.maxLevel
+              : t.progress.toNext(current.nextLevelXp - current.xp, current.level + 1)
           }}
         </p>
       </section>
 
       <section class="card progress-view__world" aria-labelledby="progress-world">
         <h2 id="progress-world" class="section-title">
-          {{ de.progress.world(current.worldNumber, current.worldName) }}
+          {{ t.progress.world(current.worldNumber, current.worldName) }}
         </h2>
-        <ol class="progress-view__board" :aria-label="de.progress.boardLabel(current.worldName)">
+        <ol class="progress-view__board" :aria-label="t.progress.boardLabel(current.worldName)">
           <li
             v-for="field in fields"
             :key="field.level"
@@ -110,8 +110,8 @@ function stateText(state: 'done' | 'current' | 'open'): string {
             <span class="progress-view__field-number">{{ field.level }}</span>
             <AppIcon v-if="field.reward" name="sparkle" :size="16" />
             <span class="visually-hidden">
-              {{ de.progress.field(field.level) }}, {{ stateText(field.state) }}
-              <template v-if="field.reward">, {{ de.progress.rewardField }}</template>
+              {{ t.progress.field(field.level) }}, {{ stateText(field.state) }}
+              <template v-if="field.reward">, {{ t.progress.rewardField }}</template>
             </span>
           </li>
         </ol>
@@ -119,17 +119,17 @@ function stateText(state: 'done' | 'current' | 'open'): string {
     </template>
 
     <section class="card" aria-labelledby="progress-how">
-      <h2 id="progress-how" class="section-title">{{ de.progress.howTitle }}</h2>
+      <h2 id="progress-how" class="section-title">{{ t.progress.howTitle }}</h2>
       <ul class="progress-view__how">
-        <li v-for="item in de.progress.how" :key="item.action" class="progress-view__how-item">
+        <li v-for="item in t.progress.how" :key="item.action" class="progress-view__how-item">
           <span>{{ item.action }}</span>
-          <strong class="progress-view__points">{{ de.xp.gained(item.points) }}</strong>
+          <strong class="progress-view__points">{{ t.xp.gained(item.points) }}</strong>
         </li>
       </ul>
-      <p class="progress-view__later">{{ de.progress.later }}</p>
+      <p class="progress-view__later">{{ t.progress.later }}</p>
       <RouterLink :to="{ name: 'avatar' }" class="button">
         <AppIcon name="user" :size="18" />
-        {{ de.tracker.editAvatar }}
+        {{ t.tracker.editAvatar }}
       </RouterLink>
     </section>
   </div>

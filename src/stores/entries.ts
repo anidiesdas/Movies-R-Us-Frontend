@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 import * as entryApi from '@/api/entry'
 import { useApiClient } from '@/api/injection'
 import type { Entry, EntryStatus } from '@/api/types'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
 /** So viele Einträge holt eine Anfrage; das Backend erlaubt höchstens 100 */
@@ -27,7 +27,7 @@ export interface EntryStats {
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : de.common.unknownError
+  return error instanceof Error ? error.message : t.common.unknownError
 }
 
 /** Zeitpunkt, nach dem die Liste sortiert ist: gesehen, sonst gespeichert (wie im Backend) */

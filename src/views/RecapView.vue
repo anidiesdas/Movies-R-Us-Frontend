@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import PagePlaceholder from '@/components/PagePlaceholder.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{ period: string }>()
 </script>
 
 <template>
   <PagePlaceholder page="recap">
-    <p class="card recap-view__period">{{ de.pages.recap.period(props.period) }}</p>
+    <p class="card recap-view__period">{{ t.pages.recap.period(props.period) }}</p>
   </PagePlaceholder>
 </template>
 

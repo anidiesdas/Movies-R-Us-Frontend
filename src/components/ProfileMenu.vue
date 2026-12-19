@@ -1,12 +1,21 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useSignOut } from '@/composables/useSignOut'
 import { atName } from '@/composables/useUsername'
-import { de } from '@/i18n/de'
+import { locale, LOCALES, type Locale, setLocale, t } from '@/i18n'
 import { THEME_PREFERENCES, type ThemePreference, useSettingsStore } from '@/stores/settings'
 
 const props = withDefaults(
@@ -32,13 +41,13 @@ const root = useTemplateRef<HTMLElement>('root')
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 const panel = useTemplateRef<HTMLElement>('panel')
 
-const LINKS: { to: string; label: string; icon: IconName }[] = [
-  { to: '/profile', label: de.menu.editProfile, icon: 'edit' },
-  { to: '/avatar', label: de.menu.avatar, icon: 'user' },
-  { to: '/progress', label: de.menu.progress, icon: 'trophy' },
-  { to: '/settings/privacy', label: de.menu.privacy, icon: 'shield' },
-  { to: '/settings', label: de.menu.settings, icon: 'settings' },
-]
+const LINKS = computed<{ to: string; label: string; icon: IconName }[]>(() => [
+  { to: '/profile', label: t.menu.editProfile, icon: 'edit' },
+  { to: '/avatar', label: t.menu.avatar, icon: 'user' },
+  { to: '/progress', label: t.menu.progress, icon: 'trophy' },
+  { to: '/settings/privacy', label: t.menu.privacy, icon: 'shield' },
+  { to: '/settings', label: t.menu.settings, icon: 'settings' },
+])
 const THEME_ICONS: Record<ThemePreference, IconName> = {
   light: 'sun',
   dark: 'moon',
@@ -137,24 +146,28 @@ function announce(message: string): void {
 /** Web Share API auf dem Handy, sonst den Link in die Zwischenablage */
 async function share(): Promise<void> {
   close()
-  const data = { title: de.menu.shareTitle, text: de.menu.shareText, url: window.location.origin }
+  const data = { title: t.menu.shareTitle, text: t.menu.shareText, url: window.location.origin }
   try {
     if (typeof navigator.share === 'function') {
       await navigator.share(data)
       return
     }
     await navigator.clipboard.writeText(`${data.text} ${data.url}`)
-    announce(de.menu.linkCopied)
+    announce(t.menu.linkCopied)
   } catch (error) {
     // Abbrechen im Teilen-Dialog ist kein Fehler
     if (!(error instanceof DOMException && error.name === 'AbortError')) {
-      announce(de.menu.shareFailed)
+      announce(t.menu.shareFailed)
     }
   }
 }
 
 function chooseTheme(preference: ThemePreference): void {
   settings.setTheme(preference)
+}
+
+function chooseLanguage(value: Locale): void {
+  setLocale(value)
 }
 
 async function logout(): Promise<void> {
@@ -172,7 +185,7 @@ async function logout(): Promise<void> {
       aria-haspopup="menu"
       :aria-expanded="open"
       :aria-controls="panelId"
-      :aria-label="de.menu.open"
+      :aria-label="t.menu.open"
       @click="toggle"
       @keydown="onTriggerKeydown"
     >
@@ -192,7 +205,7 @@ async function logout(): Promise<void> {
       class="profile-menu__panel"
       role="menu"
       tabindex="-1"
-      :aria-label="de.menu.label"
+      :aria-label="t.menu.label"
       @keydown="onMenuKeydown"
     >
       <div class="profile-menu__identity" role="presentation">
@@ -223,12 +236,12 @@ async function logout(): Promise<void> {
           @click="share"
         >
           <AppIcon name="share" :size="18" />
-          {{ de.menu.share }}
+          {{ t.menu.share }}
         </button>
       </div>
 
-      <div class="profile-menu__group" role="group" :aria-label="de.menu.theme">
-        <span class="profile-menu__heading" aria-hidden="true">{{ de.menu.theme }}</span>
+      <div class="profile-menu__group" role="group" :aria-label="t.menu.theme">
+        <span class="profile-menu__heading" aria-hidden="true">{{ t.menu.theme }}</span>
         <button
           v-for="preference in THEME_PREFERENCES"
           :key="preference"
@@ -241,13 +254,33 @@ async function logout(): Promise<void> {
           @click="chooseTheme(preference)"
         >
           <AppIcon :name="THEME_ICONS[preference]" :size="18" />
-          {{ de.theme[preference] }}
+          {{ t.theme[preference] }}
           <AppIcon
             v-if="settings.theme === preference"
             name="check"
             :size="16"
             class="profile-menu__check"
           />
+        </button>
+      </div>
+
+      <div class="profile-menu__group" role="group" :aria-label="t.menu.language">
+        <span class="profile-menu__heading" aria-hidden="true">{{ t.menu.language }}</span>
+        <button
+          v-for="option in LOCALES"
+          :key="option"
+          type="button"
+          class="profile-menu__item"
+          :class="{ 'profile-menu__item--checked': locale === option }"
+          role="menuitemradio"
+          :aria-checked="locale === option"
+          :lang="option"
+          tabindex="-1"
+          @click="chooseLanguage(option)"
+        >
+          <AppIcon name="globe" :size="18" />
+          {{ t.language[option] }}
+          <AppIcon v-if="locale === option" name="check" :size="16" class="profile-menu__check" />
         </button>
       </div>
 
@@ -260,7 +293,7 @@ async function logout(): Promise<void> {
           @click="logout"
         >
           <AppIcon name="logout" :size="18" />
-          {{ de.menu.logout }}
+          {{ t.menu.logout }}
         </button>
       </div>
     </div>

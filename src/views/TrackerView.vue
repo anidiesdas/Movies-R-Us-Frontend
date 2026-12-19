@@ -9,7 +9,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { lastMonth, type PageTarget } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
 import { useEntriesStore } from '@/stores/entries'
@@ -79,7 +79,7 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
 }
 
 function titleOf(entry: Entry): string {
-  return entry.movie?.title ?? de.tracker.movieUnavailable
+  return entry.movie?.title ?? t.tracker.movieUnavailable
 }
 
 async function run(entry: Entry, action: () => Promise<unknown>): Promise<void> {
@@ -91,7 +91,7 @@ async function run(entry: Entry, action: () => Promise<unknown>): Promise<void> 
   try {
     await action()
   } catch (error) {
-    actionError.value = error instanceof Error ? error.message : de.common.unknownError
+    actionError.value = error instanceof Error ? error.message : t.common.unknownError
   } finally {
     busyId.value = null
   }
@@ -132,27 +132,27 @@ function formatRating(value: number): string {
         <RouterLink
           :to="{ name: 'avatar' }"
           class="tracker-view__edit-avatar"
-          :aria-label="de.tracker.editAvatar"
-          :title="de.tracker.editAvatar"
+          :aria-label="t.tracker.editAvatar"
+          :title="t.tracker.editAvatar"
         >
           <AppIcon name="edit" :size="18" />
         </RouterLink>
       </div>
       <div class="tracker-view__heading">
-        <h1 class="tracker-view__page-title">{{ de.tracker.title }}</h1>
-        <p class="tracker-view__intro">{{ de.tracker.intro }}</p>
+        <h1 class="tracker-view__page-title">{{ t.tracker.title }}</h1>
+        <p class="tracker-view__intro">{{ t.tracker.intro }}</p>
         <RouterLink :to="{ name: 'progress' }" class="tracker-view__level">
           <AppIcon name="trophy" :size="16" />
           {{
             progress.progress
-              ? de.xp.badge(progress.progress.level, progress.progress.xp)
-              : de.tracker.level
+              ? t.xp.badge(progress.progress.level, progress.progress.xp)
+              : t.tracker.level
           }}
         </RouterLink>
       </div>
     </header>
 
-    <nav class="tracker-view__tools" :aria-label="de.tracker.toolsLabel">
+    <nav class="tracker-view__tools" :aria-label="t.tracker.toolsLabel">
       <RouterLink
         v-for="tool in TOOLS"
         :key="tool.name"
@@ -160,36 +160,36 @@ function formatRating(value: number): string {
         class="button tracker-view__tool"
       >
         <AppIcon :name="tool.icon" :size="18" />
-        {{ de.pageLinks[tool.name] }}
+        {{ t.pageLinks[tool.name] }}
       </RouterLink>
     </nav>
 
-    <section class="tracker-view__stats" :aria-label="de.tracker.stats.label">
+    <section class="tracker-view__stats" :aria-label="t.tracker.stats.label">
       <dl class="tracker-view__stat">
-        <dt>{{ de.tracker.stats.watched }}</dt>
+        <dt>{{ t.tracker.stats.watched }}</dt>
         <dd>{{ entries.stats.watched }}</dd>
       </dl>
       <dl class="tracker-view__stat">
-        <dt>{{ de.tracker.stats.thisYear(year) }}</dt>
+        <dt>{{ t.tracker.stats.thisYear(year) }}</dt>
         <dd>{{ entries.stats.watchedThisYear }}</dd>
       </dl>
       <dl class="tracker-view__stat">
-        <dt>{{ de.tracker.stats.watchlist }}</dt>
+        <dt>{{ t.tracker.stats.watchlist }}</dt>
         <dd>{{ entries.stats.watchlist }}</dd>
       </dl>
       <dl class="tracker-view__stat tracker-view__stat--accent">
-        <dt>{{ de.tracker.stats.average }}</dt>
+        <dt>{{ t.tracker.stats.average }}</dt>
         <dd>
           {{
             entries.stats.averageRating === null
-              ? de.tracker.stats.noRating
+              ? t.tracker.stats.noRating
               : formatRating(entries.stats.averageRating)
           }}
         </dd>
       </dl>
     </section>
 
-    <div class="tracker-view__tabs" role="tablist" :aria-label="de.tracker.tabsLabel">
+    <div class="tracker-view__tabs" role="tablist" :aria-label="t.tracker.tabsLabel">
       <button
         v-for="(tab, index) in visibleTabs"
         :id="`tracker-tab-${tab}`"
@@ -205,7 +205,7 @@ function formatRating(value: number): string {
         @click="select(tab)"
         @keydown="onTabKeydown($event, index)"
       >
-        {{ de.tracker.tabs[tab] }}
+        {{ t.tracker.tabs[tab] }}
         <span class="tracker-view__count">{{ listOf[tab]().length }}</span>
       </button>
     </div>
@@ -219,21 +219,21 @@ function formatRating(value: number): string {
       <p v-if="entries.error" class="notice notice--error" role="alert">
         {{ entries.error }}
         <button type="button" class="button button--small" @click="entries.loadAll()">
-          {{ de.common.retry }}
+          {{ t.common.retry }}
         </button>
       </p>
       <p v-if="actionError" class="notice notice--error" role="alert">{{ actionError }}</p>
 
       <ul v-if="entries.loading && !entries.loaded" class="tracker-view__list" aria-busy="true">
         <li v-for="index in 3" :key="index" class="tracker-view__item skeleton">
-          <span class="tracker-view__skeleton-line">{{ de.common.loading }}</span>
+          <span class="tracker-view__skeleton-line">{{ t.common.loading }}</span>
         </li>
       </ul>
 
-      <EmptyState v-else-if="shown.length === 0 && !entries.error" :text="de.tracker.empty[active]">
+      <EmptyState v-else-if="shown.length === 0 && !entries.error" :text="t.tracker.empty[active]">
         <RouterLink to="/" class="button button--primary">
           <AppIcon name="compass" :size="18" />
-          {{ de.tracker.discover }}
+          {{ t.tracker.discover }}
         </RouterLink>
       </EmptyState>
 
@@ -270,19 +270,19 @@ function formatRating(value: number): string {
             <p class="tracker-view__when">
               <AppIcon name="clock" :size="16" />
               <time v-if="entry.watchedOn" :datetime="entry.watchedOn">
-                {{ de.tracker.watchedOn(formatDay(entry.watchedOn)) }}
+                {{ t.tracker.watchedOn(formatDay(entry.watchedOn)) }}
               </time>
               <time v-else :datetime="entry.createdAt">
-                {{ de.tracker.savedAt(formatDateTime(entry.createdAt)) }}
+                {{ t.tracker.savedAt(formatDateTime(entry.createdAt)) }}
               </time>
             </p>
             <p v-if="entry.rating !== null" class="tracker-view__rating">
               <AppIcon name="star" :size="16" />
-              <span>{{ de.tracker.stars(entry.rating) }}</span>
+              <span>{{ t.tracker.stars(entry.rating) }}</span>
             </p>
             <p v-if="entry.rewatchCount > 0" class="tracker-view__when">
               <AppIcon name="repeat" :size="16" />
-              {{ de.entry.rewatchCount(entry.rewatchCount) }}
+              {{ t.entry.rewatchCount(entry.rewatchCount) }}
             </p>
             <ul v-if="entry.tags.length > 0" class="tracker-view__tags">
               <li v-for="tag in entry.tags" :key="tag" class="chip">{{ tag }}</li>
@@ -298,7 +298,7 @@ function formatRating(value: number): string {
               @click="markWatched(entry)"
             >
               <AppIcon name="check" :size="16" />
-              {{ de.entry.markWatched }}
+              {{ t.entry.markWatched }}
             </button>
             <button
               v-if="entry.status === 'WATCHED'"
@@ -308,13 +308,13 @@ function formatRating(value: number): string {
               @click="rewatch(entry)"
             >
               <AppIcon name="repeat" :size="16" />
-              {{ de.entry.rewatch }}
+              {{ t.entry.rewatch }}
             </button>
             <button
               type="button"
               class="button button--small button--ghost"
-              :aria-label="de.tracker.remove(titleOf(entry))"
-              :title="de.tracker.remove(titleOf(entry))"
+              :aria-label="t.tracker.remove(titleOf(entry))"
+              :title="t.tracker.remove(titleOf(entry))"
               :disabled="busyId !== null"
               @click="toRemove = entry"
             >
@@ -327,9 +327,9 @@ function formatRating(value: number): string {
 
     <ConfirmDialog
       :open="toRemove !== null"
-      :title="de.entry.removeTitle"
-      :text="de.entry.removeText(toRemove ? titleOf(toRemove) : '')"
-      :confirm-label="de.entry.removeConfirm"
+      :title="t.entry.removeTitle"
+      :text="t.entry.removeText(toRemove ? titleOf(toRemove) : '')"
+      :confirm-label="t.entry.removeConfirm"
       danger
       :busy="busyId !== null"
       :error="toRemove ? actionError : null"

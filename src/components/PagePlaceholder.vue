@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { PAGE_PLANS, type PlannedPage } from '@/router/sitemap'
 
 /**
@@ -13,7 +13,7 @@ import { PAGE_PLANS, type PlannedPage } from '@/router/sitemap'
 const props = defineProps<{ page: PlannedPage }>()
 
 const plan = computed(() => PAGE_PLANS[props.page])
-const text = computed(() => de.pages[props.page])
+const text = computed(() => t.pages[props.page])
 </script>
 
 <template>
@@ -26,13 +26,13 @@ const text = computed(() => de.pages[props.page])
         <h1 class="page-placeholder__title">{{ text.title }}</h1>
         <p class="page-placeholder__intro">{{ text.intro }}</p>
       </div>
-      <span class="page-placeholder__badge">{{ de.placeholder.badge(plan.milestone) }}</span>
+      <span class="page-placeholder__badge">{{ t.placeholder.badge(plan.milestone) }}</span>
     </header>
 
     <slot />
 
     <section class="card page-placeholder__section" aria-labelledby="placeholder-planned">
-      <h2 id="placeholder-planned" class="section-title">{{ de.placeholder.plannedTitle }}</h2>
+      <h2 id="placeholder-planned" class="section-title">{{ t.placeholder.plannedTitle }}</h2>
       <ul class="page-placeholder__planned">
         <li v-for="item in text.planned" :key="item" class="page-placeholder__item">
           <AppIcon name="sparkle" :size="16" />
@@ -41,8 +41,8 @@ const text = computed(() => de.pages[props.page])
       </ul>
     </section>
 
-    <nav class="page-placeholder__section" :aria-label="de.placeholder.linksTitle">
-      <h2 class="section-title">{{ de.placeholder.linksTitle }}</h2>
+    <nav class="page-placeholder__section" :aria-label="t.placeholder.linksTitle">
+      <h2 class="section-title">{{ t.placeholder.linksTitle }}</h2>
       <div class="page-placeholder__links">
         <RouterLink
           v-for="link in plan.links"
@@ -51,7 +51,7 @@ const text = computed(() => de.pages[props.page])
           class="button page-placeholder__link"
         >
           <AppIcon :name="link.icon" :size="18" />
-          {{ de.pageLinks[link.name] }}
+          {{ t.pageLinks[link.name] }}
         </RouterLink>
       </div>
     </nav>

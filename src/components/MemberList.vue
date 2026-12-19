@@ -3,7 +3,7 @@ import type { Member } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { atName } from '@/composables/useUsername'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{ members: Member[]; myUserId: number; canManage: boolean }>()
 
@@ -17,17 +17,17 @@ const emit = defineEmits<{ remove: [member: Member] }>()
       <span class="member-list__name">
         {{ atName(member.username) }}
         <span v-if="member.userId === props.myUserId" class="member-list__you">
-          ({{ de.group.you }})
+          ({{ t.group.you }})
         </span>
       </span>
       <span class="chip member-list__role" :class="{ 'chip--accent': member.role === 'ADMIN' }">
-        {{ de.groups.roles[member.role] }}
+        {{ t.groups.roles[member.role] }}
       </span>
       <button
         v-if="props.canManage && member.userId !== props.myUserId"
         type="button"
         class="button button--ghost button--small member-list__remove"
-        :aria-label="de.group.removeMember(atName(member.username))"
+        :aria-label="t.group.removeMember(atName(member.username))"
         @click="emit('remove', member)"
       >
         <AppIcon name="close" :size="18" />

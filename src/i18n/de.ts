@@ -32,6 +32,28 @@ export const de = {
     rating: (value: number) => `${value.toFixed(1).replace('.', ',')} von 10`,
     unknownError: 'Da ist etwas schiefgelaufen.',
   },
+  format: {
+    runtime: (hours: number, minutes: number) =>
+      hours === 0
+        ? `${String(minutes)} Min.`
+        : minutes === 0
+          ? `${String(hours)} Std.`
+          : `${String(hours)} Std. ${String(minutes)} Min.`,
+    dateTime: (date: string, time: string) => `${date} um ${time} Uhr`,
+  },
+  language: {
+    label: 'Sprache',
+    de: 'Deutsch',
+    en: 'English',
+  },
+  dateField: {
+    placeholder: 'TT.MM.JJJJ',
+    hint: 'Format TT.MM.JJJJ, z. B. 17.12.2026',
+    today: 'Heute',
+    yesterday: 'Gestern',
+    invalid: 'Bitte ein Datum im Format TT.MM.JJJJ eingeben.',
+    future: 'Das Datum darf nicht in der Zukunft liegen.',
+  },
   auth: {
     browseWithout: 'Ohne Anmeldung stöbern',
     loginTitle: 'Willkommen zurück',
@@ -141,6 +163,7 @@ export const de = {
     privacy: 'Privatsphäre',
     settings: 'App-Einstellungen',
     theme: 'Design',
+    language: 'Sprache',
     logout: 'Abmelden',
     shareTitle: 'Movies "R" Us',
     shareText: 'Tracke deine Filme und schau sie mit deinen Leuten: Komm zu Movies "R" Us!',
@@ -158,7 +181,7 @@ export const de = {
     themeTitle: 'Design',
     themeIntro: 'Hell, dunkel oder automatisch wie dein Gerät.',
     languageTitle: 'Sprache',
-    languageText: 'Movies "R" Us gibt es bisher nur auf Deutsch.',
+    languageText: 'Gilt für alle Texte, Datum und Zahlen. Meldungen vom Server kommen auf Deutsch.',
     aboutTitle: 'Über die App',
     aboutText: 'Studienprojekt der HTW Berlin. Filmdaten von TMDB, Anbieterdaten von JustWatch.',
   },
@@ -391,7 +414,6 @@ export const de = {
     addWatchlist: 'Auf die Watchlist',
     addWatched: 'Gesehen',
     watchedOnLabel: 'Wann hast du ihn gesehen?',
-    watchedOnHint: 'Voreingestellt auf heute.',
     saveWatched: 'Als gesehen speichern',
     ratingLabel: 'Deine Bewertung',
     ratingNone: 'Ohne Bewertung',

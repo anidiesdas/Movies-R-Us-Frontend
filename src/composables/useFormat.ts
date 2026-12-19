@@ -1,3 +1,5 @@
+import { intlLocale, locale, t } from '@/i18n'
+
 /** Länder, die im Profil zur Auswahl stehen (ISO 3166-1); TMDB kennt für sie Streaming-Anbieter */
 export const COUNTRIES = [
   'DE',
@@ -24,44 +26,86 @@ export const COUNTRIES = [
   'JP',
 ] as const
 
-const regionNames = new Intl.DisplayNames(['de'], { type: 'region' })
-const dateFormat = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
-
-const dateTimeFormat = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
 const DAY_MS = 86_400_000
 
-/** Name eines Landes auf Deutsch, z. B. `DE` → „Deutschland“ */
-export function countryName(code: string): string {
-  return regionNames.of(code) ?? code
+/** Formate je Sprache, einmal erzeugt; `Intl` ist teuer */
+const formatters = new Map<
+  string,
+  { region: Intl.DisplayNames; date: Intl.DateTimeFormat; time: Intl.DateTimeFormat }
+>()
+
+function current() {
+  const tag = intlLocale()
+  let entry = formatters.get(tag)
+  if (!entry) {
+    entry = {
+      region: new Intl.DisplayNames([tag], { type: 'region' }),
+      // Zweistellig: deutsch `17.12.2026`, britisches Englisch `17/12/2026`
+      date: new Intl.DateTimeFormat(tag, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+      time: new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit' }),
+    }
+    formatters.set(tag, entry)
+  }
+  return entry
 }
 
-/** Datum lang auf Deutsch, z. B. „17. Dezember 2026“ */
+/** Name eines Landes in der aktuellen Sprache, z. B. `DE` → „Deutschland“ bzw. „Germany“ */
+export function countryName(code: string): string {
+  return current().region.of(code) ?? code
+}
+
+/** Sortiert Texte nach den Regeln der aktuellen Sprache (Umlaute an der richtigen Stelle) */
+export function compareText(a: string, b: string): number {
+  return a.localeCompare(b, intlLocale())
+}
+
+/** Datum eines Zeitpunkts, z. B. „17.12.2026“ bzw. „17/12/2026“ */
 export function formatDate(iso: string): string {
-  return dateFormat.format(new Date(iso))
+  return current().date.format(new Date(iso))
+}
+
+/** Kalendertag (`2026-12-17`) als Ortszeit gelesen, damit er nicht auf den Vortag rutscht */
+export function parseDay(day: string): Date {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year ?? 0, (month ?? 1) - 1, date ?? 1)
+}
+
+/** Kalendertag ohne Uhrzeit, z. B. „17.12.2026“ bzw. „17/12/2026“ */
+export function formatDay(day: string): string {
+  return current().date.format(parseDay(day))
+}
+
+/** Datum mit Uhrzeit, z. B. „17.12.2026 um 20:15 Uhr“ bzw. „17/12/2026 at 20:15“ */
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso)
+  return t.format.dateTime(current().date.format(date), current().time.format(date))
+}
+
+/** Trennzeichen beim Eintippen eines Datums: deutsch Punkt, englisch Schrägstrich */
+export function daySeparator(): string {
+  return locale.value === 'en' ? '/' : '.'
+}
+
+/** Kalendertag zum Bearbeiten, z. B. `2026-12-07` → „07.12.2026“ bzw. „07/12/2026“ */
+export function dayToInput(day: string): string {
+  const [year, month, date] = day.split('-')
+  return year && month && date ? [date, month, year].join(daySeparator()) : ''
 }
 
 /**
- * Kalendertag ohne Uhrzeit (`2026-12-17`) lang auf Deutsch. Der Tag wird als Ortszeit gelesen,
- * damit er nicht durch die Zeitzone auf den Vortag rutscht.
+ * Liest ein eingetipptes Datum (Tag, Monat, Jahr; Punkt, Schrägstrich oder Bindestrich) und
+ * liefert den Kalendertag `2026-12-07` oder `null`, wenn es den Tag nicht gibt (z. B. 31.02.).
  */
-export function formatDay(day: string): string {
-  const [year, month, date] = day.split('-').map(Number)
-  return dateFormat.format(new Date(year ?? 0, (month ?? 1) - 1, date ?? 1))
-}
-
-/** Datum mit Uhrzeit, z. B. „17. Dezember 2026 um 20:15 Uhr“ */
-export function formatDateTime(iso: string): string {
-  return `${dateTimeFormat.format(new Date(iso))} Uhr`
+export function inputToDay(text: string): string | null {
+  const match = /^\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4})\s*$/.exec(text)
+  if (!match) {
+    return null
+  }
+  const [date, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])]
+  const parsed = new Date(year, month - 1, date)
+  const valid =
+    parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === date
+  return valid ? toDay(parsed) : null
 }
 
 /** Ganze Tage seit einem Zeitpunkt, nie negativ (z. B. für „Seit 42 Tagen dabei“) */
@@ -75,14 +119,9 @@ export function toDay(date: Date): string {
   return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-/** Laufzeit als „2 Std. 49 Min.“ */
+/** Laufzeit als „2 Std. 49 Min.“ bzw. „2 h 49 min“ */
 export function formatRuntime(minutes: number): string {
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  if (hours === 0) {
-    return `${String(rest)} Min.`
-  }
-  return rest === 0 ? `${String(hours)} Std.` : `${String(hours)} Std. ${String(rest)} Min.`
+  return t.format.runtime(Math.floor(minutes / 60), minutes % 60)
 }
 
 /** Initialen für Avatare, z. B. „Ani Kira“ → „AK“ */

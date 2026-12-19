@@ -3,14 +3,14 @@ import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import ProfileMenu from '@/components/ProfileMenu.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { MAIN_AREAS } from '@/router/areas'
 
 const props = defineProps<{ userName: string; email: string }>()
 </script>
 
 <template>
-  <nav class="app-tab-bar" :aria-label="de.nav.label">
+  <nav class="app-tab-bar" :aria-label="t.nav.label">
     <RouterLink
       v-for="tab in MAIN_AREAS"
       :key="tab.to"
@@ -18,8 +18,8 @@ const props = defineProps<{ userName: string; email: string }>()
       class="app-tab-bar__tab"
       :active-class="tab.exact ? '' : 'app-tab-bar__tab--active'"
       :exact-active-class="tab.exact ? 'app-tab-bar__tab--active' : ''"
-      :aria-label="tab.label"
-      :title="tab.label"
+      :aria-label="t.nav[tab.label]"
+      :title="t.nav[tab.label]"
     >
       <AppIcon :name="tab.icon" :size="26" />
     </RouterLink>

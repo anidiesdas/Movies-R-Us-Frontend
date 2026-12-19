@@ -1,50 +1,51 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import PagePlaceholder from '@/components/PagePlaceholder.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
-const t = de.onboarding
+const text = computed(() => t.onboarding)
 </script>
 
 <template>
   <PagePlaceholder page="onboarding">
     <section class="card onboarding-view__checklist" aria-labelledby="onboarding-steps">
-      <h2 id="onboarding-steps" class="section-title">{{ t.stepsTitle }}</h2>
+      <h2 id="onboarding-steps" class="section-title">{{ text.stepsTitle }}</h2>
       <ol class="onboarding-view__steps">
         <li class="onboarding-view__step">
           <span class="onboarding-view__number" aria-hidden="true">1</span>
           <div class="onboarding-view__body">
-            <h3 class="onboarding-view__step-title">{{ t.avatarTitle }}</h3>
-            <p class="onboarding-view__text">{{ t.avatarText }}</p>
+            <h3 class="onboarding-view__step-title">{{ text.avatarTitle }}</h3>
+            <p class="onboarding-view__text">{{ text.avatarText }}</p>
             <RouterLink :to="{ name: 'avatar' }" class="button button--primary">
               <AppIcon name="user" :size="18" />
-              {{ t.avatarAction }}
+              {{ text.avatarAction }}
             </RouterLink>
           </div>
         </li>
         <li class="onboarding-view__step">
           <span class="onboarding-view__number" aria-hidden="true">2</span>
           <div class="onboarding-view__body">
-            <h3 class="onboarding-view__step-title">{{ t.tasteTitle }}</h3>
-            <p class="onboarding-view__text">{{ t.tasteText }}</p>
+            <h3 class="onboarding-view__step-title">{{ text.tasteTitle }}</h3>
+            <p class="onboarding-view__text">{{ text.tasteText }}</p>
             <div class="onboarding-view__choices">
               <RouterLink :to="{ name: 'import' }" class="button">
                 <AppIcon name="upload" :size="18" />
-                {{ t.importAction }}
+                {{ text.importAction }}
               </RouterLink>
-              <span class="onboarding-view__or">{{ t.or }}</span>
+              <span class="onboarding-view__or">{{ text.or }}</span>
               <RouterLink :to="{ name: 'onboarding-swipe' }" class="button">
                 <AppIcon name="swap" :size="18" />
-                {{ t.swipeAction }}
+                {{ text.swipeAction }}
               </RouterLink>
             </div>
           </div>
         </li>
       </ol>
       <RouterLink :to="{ name: 'home' }" class="button button--ghost onboarding-view__skip">
-        {{ t.skip }}
+        {{ text.skip }}
       </RouterLink>
     </section>
   </PagePlaceholder>

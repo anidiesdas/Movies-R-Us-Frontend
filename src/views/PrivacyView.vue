@@ -7,7 +7,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FormField from '@/components/FormField.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useSignOut } from '@/composables/useSignOut'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -44,14 +44,14 @@ async function confirmDelete(): Promise<void> {
 <template>
   <div class="privacy-view">
     <header class="privacy-view__header">
-      <h1 class="privacy-view__title">{{ de.privacy.title }}</h1>
-      <p class="privacy-view__intro">{{ de.privacy.intro }}</p>
+      <h1 class="privacy-view__title">{{ t.privacy.title }}</h1>
+      <p class="privacy-view__intro">{{ t.privacy.intro }}</p>
     </header>
 
     <section class="card privacy-view__section">
-      <h2 class="section-title">{{ de.privacy.dataTitle }}</h2>
+      <h2 class="section-title">{{ t.privacy.dataTitle }}</h2>
       <ul class="privacy-view__points">
-        <li v-for="point in de.privacy.dataPoints" :key="point" class="privacy-view__point">
+        <li v-for="point in t.privacy.dataPoints" :key="point" class="privacy-view__point">
           <AppIcon name="shield" :size="18" class="privacy-view__point-icon" />
           {{ point }}
         </li>
@@ -59,36 +59,36 @@ async function confirmDelete(): Promise<void> {
     </section>
 
     <section class="card privacy-view__section">
-      <h2 class="section-title">{{ de.profile.sessionsTitle }}</h2>
-      <p class="privacy-view__hint">{{ de.profile.sessionsIntro }}</p>
+      <h2 class="section-title">{{ t.profile.sessionsTitle }}</h2>
+      <p class="privacy-view__hint">{{ t.profile.sessionsIntro }}</p>
       <div class="privacy-view__buttons">
         <button type="button" class="button" @click="signOut(false)">
           <AppIcon name="logout" :size="18" />
-          {{ de.profile.logout }}
+          {{ t.profile.logout }}
         </button>
         <button type="button" class="button" @click="signOut(true)">
           <AppIcon name="devices" :size="18" />
-          {{ de.profile.logoutAll }}
+          {{ t.profile.logoutAll }}
         </button>
       </div>
     </section>
 
     <section class="card privacy-view__section privacy-view__danger">
-      <h2 class="section-title section-title--danger">{{ de.profile.dangerTitle }}</h2>
-      <p class="privacy-view__hint">{{ de.profile.dangerIntro }}</p>
+      <h2 class="section-title section-title--danger">{{ t.profile.dangerTitle }}</h2>
+      <p class="privacy-view__hint">{{ t.profile.dangerIntro }}</p>
       <div class="privacy-view__buttons">
         <button type="button" class="button button--danger" @click="openDelete">
           <AppIcon name="trash" :size="18" />
-          {{ de.profile.deleteButton }}
+          {{ t.profile.deleteButton }}
         </button>
       </div>
     </section>
 
     <ConfirmDialog
       :open="deleteOpen"
-      :title="de.profile.deleteDialogTitle"
-      :text="de.profile.deleteDialogText"
-      :confirm-label="de.profile.deleteConfirm"
+      :title="t.profile.deleteDialogTitle"
+      :text="t.profile.deleteDialogText"
+      :confirm-label="t.profile.deleteConfirm"
       danger
       :busy="deleteBusy"
       :error="deleteErrors.message.value"
@@ -97,7 +97,7 @@ async function confirmDelete(): Promise<void> {
     >
       <FormField
         v-model="deletePassword"
-        :label="de.auth.password"
+        :label="t.auth.password"
         type="password"
         autocomplete="current-password"
         :error="deleteErrors.field('password')"
