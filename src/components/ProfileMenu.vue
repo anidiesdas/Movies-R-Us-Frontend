@@ -13,6 +13,7 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { useAvatarStore } from '@/stores/avatar'
 import { useSignOut } from '@/composables/useSignOut'
 import { atName } from '@/composables/useUsername'
 import { locale, LOCALES, type Locale, setLocale, t } from '@/i18n'
@@ -27,6 +28,8 @@ const props = withDefaults(
   }>(),
   { placement: 'down' },
 )
+
+const avatar = useAvatarStore()
 
 /** Eigene ID je Menü, weil Kopfzeile und Tab-Leiste je eines haben */
 const panelId = useId()
@@ -189,7 +192,7 @@ async function logout(): Promise<void> {
       @click="toggle"
       @keydown="onTriggerKeydown"
     >
-      <UserAvatar :name="props.userName" size="small" />
+      <UserAvatar :name="props.userName" :parts="avatar.parts" size="small" />
       <AppIcon
         v-if="props.placement === 'down'"
         name="chevron-down"
@@ -209,7 +212,7 @@ async function logout(): Promise<void> {
       @keydown="onMenuKeydown"
     >
       <div class="profile-menu__identity" role="presentation">
-        <UserAvatar :name="props.userName" size="small" />
+        <UserAvatar :name="props.userName" :parts="avatar.parts" size="small" />
         <div class="profile-menu__who">
           <span class="profile-menu__name">{{ atName(props.userName) }}</span>
           <span class="profile-menu__email">{{ props.email }}</span>

@@ -19,7 +19,6 @@ export type PlannedPage =
   | 'scan'
   | 'stats'
   | 'recap'
-  | 'avatar'
   | 'import'
   | 'screen'
   | 'remote'
@@ -88,7 +87,6 @@ export const PAGE_PLANS: Record<PlannedPage, PagePlan> = {
     links: [TO_LIST, target('recap', 'sparkle', { period: lastMonth() }), TO_PROGRESS],
   },
   recap: { area: 'myMovies', milestone: 9, icon: 'sparkle', links: [TO_STATS] },
-  avatar: { area: 'profile', milestone: 8, icon: 'user', links: [TO_PROGRESS, TO_LIST] },
   import: { area: 'myMovies', milestone: 4, icon: 'upload', links: [TO_LIST] },
   screen: {
     area: 'room',
@@ -125,6 +123,7 @@ export const NAVIGATION: Record<string, string[]> = {
   movie: ['list', 'home'],
   profile: ['avatar', 'privacy'],
   progress: ['avatar', 'list'],
+  avatar: ['onboarding', 'progress'],
 }
 
 /** Kopfzeile und Profilmenü sind auf allen Seiten erreichbar */
@@ -140,7 +139,6 @@ export const PLANNED_ROUTES: Record<PlannedPage, string> = {
   scan: 'scan',
   stats: 'stats',
   recap: 'recap',
-  avatar: 'avatar',
   import: 'import',
   screen: 'screen',
   remote: 'join',

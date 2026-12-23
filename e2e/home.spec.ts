@@ -110,18 +110,40 @@ test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page 
   await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
 })
 
+test('Avatar erstellen: Frisur wählen, speichern, +25 XP und Avatar im Menü', async ({ page }) => {
+  await signIn(page)
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
+  // Die scrollbare Kategorie-Leiste darf die Seite am Handy nicht breiter machen
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBe(0)
+
+  await page.locator('label', { hasText: 'Frisur' }).click()
+  await page.locator('label', { hasText: 'Locken' }).click()
+  await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Avatar speichern' }).click()
+
+  await expect(page.getByText('Avatar gespeichert.')).toBeVisible()
+  await expect(page.getByText('+25 XP')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Profilmenü öffnen' }).locator('svg.avatar-figure').first(),
+  ).toBeAttached()
+})
+
 test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async ({ page }) => {
   await signIn(page)
 
   await page.goto('/list')
   await page.getByRole('link', { name: 'Avatar bearbeiten' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
-  await expect(page.getByText('Kommt in Meilenstein 8')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Avatar speichern' })).toBeVisible()
 
-  await page
-    .getByRole('navigation', { name: 'Weiter zu' })
-    .getByRole('link', { name: 'Meine Filme' })
-    .click()
+  // Kopfzeile am Desktop, Tab-Leiste am Handy: jeweils der sichtbare Link
+  await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).first().click()
   await page.getByRole('link', { name: 'Statistiken' }).click()
   await expect(page).toHaveURL(/\/stats$/)
   await page.getByRole('radio', { name: '4 Wochen' }).check()

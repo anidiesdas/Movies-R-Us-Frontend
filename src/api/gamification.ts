@@ -1,8 +1,34 @@
 import type { ApiClient } from './client'
-import type { Progress } from './types'
+import { ApiError } from './errors'
+import type { Avatar, AvatarParts, Cosmetic, Progress } from './types'
 
 /** Eigene Erfahrungspunkte, Level und Platz auf dem Spielfeld */
 export async function fetchProgress(client: ApiClient): Promise<Progress> {
   const response = await client.get<Progress>('/me/progress')
+  return response.data
+}
+
+/** Eigener Avatar; `null`, solange noch keiner gespeichert ist (Backend antwortet `404`) */
+export async function fetchAvatar(client: ApiClient): Promise<Avatar | null> {
+  try {
+    const response = await client.get<Avatar>('/me/avatar')
+    return response.data
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null
+    }
+    throw error
+  }
+}
+
+/** Avatar speichern; der erste bringt einmalig XP (`xpAwarded`) */
+export async function saveAvatar(client: ApiClient, parts: AvatarParts): Promise<Avatar> {
+  const response = await client.put<Avatar>('/me/avatar', { parts })
+  return response.data
+}
+
+/** Alle Teile mit Freischaltstatus für die angemeldete Person */
+export async function fetchCosmetics(client: ApiClient): Promise<Cosmetic[]> {
+  const response = await client.get<Cosmetic[]>('/cosmetics')
   return response.data
 }

@@ -7,6 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { useAvatarStore } from '@/stores/avatar'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
 import { t } from '@/i18n'
@@ -17,6 +18,7 @@ import { useProgressStore } from '@/stores/progress'
 
 const entries = useEntriesStore()
 const auth = useAuthStore()
+const avatar = useAvatarStore()
 const progress = useProgressStore()
 
 /** Weitere Seiten rund um die eigenen Filme (Gerüst, siehe Seitenplan) */
@@ -128,7 +130,7 @@ function formatRating(value: number): string {
   <div class="tracker-view">
     <header class="tracker-view__header">
       <div v-if="auth.user" class="tracker-view__me">
-        <UserAvatar :name="auth.user.username" size="large" />
+        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="tracker-view__edit-avatar"

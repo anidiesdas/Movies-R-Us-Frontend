@@ -8,18 +8,26 @@ import BackendStatus from '@/components/BackendStatus.vue'
 import XpToast from '@/components/XpToast.vue'
 import { locale, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
+import { useAvatarStore } from '@/stores/avatar'
 import { useProgressStore } from '@/stores/progress'
 
 const auth = useAuthStore()
 const route = useRoute()
 const progress = useProgressStore()
+const avatar = useAvatarStore()
 
-/** Fortschritt laden, sobald jemand angemeldet ist; so kann „+10 XP“ den Unterschied zeigen */
+/**
+ * Fortschritt und Avatar laden, sobald jemand angemeldet ist; so kann „+10 XP“ den Unterschied
+ * zeigen und Menü und Tab-Leiste zeigen den eigenen Avatar statt der Initialen
+ */
 watch(
   () => auth.isAuthenticated,
   (signedIn) => {
     if (signedIn && progress.progress === null) {
       void progress.refresh()
+    }
+    if (signedIn) {
+      void avatar.ensureLoaded()
     }
   },
   { immediate: true },
