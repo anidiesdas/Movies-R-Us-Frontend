@@ -34,7 +34,7 @@
     "node-vibrant": "^4.0.4",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
-    "vue-router": "^5.6.1"
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
