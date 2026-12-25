@@ -71,7 +71,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 | Styling und CI | Tailwind CSS (mobile-first), eigene Klassen nach BEM, Farben als `rgb()` |
 | Diagramme | Chart.js |
 | Geschmackslandkarte und Spielfeld | PixiJS (2D-Grafik mit WebGL), Howler.js (Klänge) |
-| Avatar | 16 Ebenen in einem SVG: Figur und Teile als Bilder (WebP) auf einer gemeinsamen Leinwand, Haut und Haare per SVG-Filter gefärbt; Hintergrund, Aura, Rahmen und Status-Bubble als SVG |
+| Avatar | 17 Ebenen in einem SVG: Figur und Teile als Bilder (WebP) auf einer gemeinsamen Leinwand, Haut und Haare per SVG-Filter gefärbt; Hintergrund, Aura, Rahmen und Status-Bubble als SVG |
 | Swipe-Gesten | `@vueuse/gesture` bzw. Pointer Events |
 | Texterkennung beim Scan | Tesseract.js (läuft im Browser) |
 | Posterfarben | node-vibrant |
@@ -208,7 +208,7 @@ src/
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeGrid.vue
-│   ├── AvatarFigure.vue        zeichnet einen Avatar in 16 Ebenen, ganz oder als Kopf-Ausschnitt
+│   ├── AvatarFigure.vue        zeichnet einen Avatar in 17 Ebenen, ganz oder als Kopf-Ausschnitt
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
 │   ├── LevelBadge.vue          Level und XP-Fortschritt
@@ -330,7 +330,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 ### Level, Avatar und Spielfeld
 
-- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar in 16 Ebenen zusammen: eine Figur im 2D-Stil, Augen, Nase, Mund, Schuhe, Kleidung, Frisur, Haare hinten, Zubehör, Hintergrund, Rahmen und mehr. Unter „Körper“ und „Nase“ wählt man eine von sechs Hautfarben, unter „Frisur“ und „Haare hinten“ eine von acht Haarfarben und unter „Augen“ eine von neun Augenfarben; die App färbt Figur, Nase, Haare und Iris damit ein. Augen (Größe, Höhe, Abstand), Nase und Mund (je Größe, Höhe) stellt man mit Schiebereglern in drei Stufen ein. Farbvarianten derselben Kleidung sind eine Kachel mit Farbkreisen darüber, etwa „Pulli & Jeans“. Haare hinten wählt man getrennt von der Frisur; kurze Frisuren sperren sie. Jede Auswahl zeigt nur das Teil selbst, ohne Figur; „Zufällig“ würfelt aus den freigeschalteten Teilen und den Farben. Die Vorschau ist groß und steht am Handy über der Auswahl; die Kacheln zeigen nur das Teil, ohne Namen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (Titel und Voraussetzung des Meilensteins, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“). Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar aus Bildern und SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert.
+- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar in 17 Ebenen zusammen: eine Figur im 2D-Stil, Augenbrauen in der Haarfarbe, Augen, Nase, Mund, Schuhe, Kleidung, Frisur, Haare hinten, Zubehör, Hintergrund, Rahmen und mehr. Unter „Körper“ und „Nase“ wählt man eine von sechs Hautfarben, unter „Frisur“ und „Haare hinten“ eine von acht Haarfarben und unter „Augen“ eine von neun Augenfarben; die App färbt Figur, Nase, Haare und Iris damit ein. Augen (Größe, Höhe, Abstand), Nase und Mund (je Größe, Höhe) stellt man mit Schiebereglern in drei Stufen ein. Farbvarianten derselben Kleidung sind eine Kachel mit Farbkreisen darüber, etwa „Pulli & Jeans“. Haare hinten wählt man getrennt von der Frisur; kurze Frisuren sperren sie. Jede Auswahl zeigt nur das Teil selbst, ohne Figur; „Zufällig“ würfelt aus den freigeschalteten Teilen und den Farben. Die Vorschau ist groß und steht am Handy über der Auswahl; die Kacheln zeigen nur das Teil, ohne Namen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (Titel und Voraussetzung des Meilensteins, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“). Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar aus Bildern und SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.

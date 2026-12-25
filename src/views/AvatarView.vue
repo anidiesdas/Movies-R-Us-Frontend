@@ -86,9 +86,9 @@ const tiles = computed(() => {
   })
 })
 
-/** Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“ und „Haare hinten“, Augenfarbe unter „Augen“ */
+/** Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“, „Haare hinten“ und „Augenbrauen“, Augenfarbe unter „Augen“ */
 const SKIN_CATEGORIES: CosmeticCategory[] = ['BODY', 'NOSE']
-const HAIR_CATEGORIES: CosmeticCategory[] = ['HAIR_FRONT', 'HAIR_BACK']
+const HAIR_CATEGORIES: CosmeticCategory[] = ['HAIR_FRONT', 'HAIR_BACK', 'EYEBROWS']
 const showsSkin = computed(() => SKIN_CATEGORIES.includes(category.value))
 const showsHair = computed(() => HAIR_CATEGORIES.includes(category.value))
 const showsEyes = computed(() => category.value === 'FACE')

@@ -301,6 +301,20 @@ const MOUTH_SHAPES = [
   'sad',
 ]
 
+/** Zehn Augenbrauen in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
+const BROW_SHAPES = [
+  'block',
+  'soft',
+  'thin',
+  'angry',
+  'raised',
+  'worried',
+  'stern',
+  'flat',
+  'skeptical',
+  'bushy',
+]
+
 type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, milestone?: string]
 
 /**
@@ -316,6 +330,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
   ...MOUTH_SHAPES.map((shape): CosmeticSeed => [`mouth_${shape}`, 'MOUTH']),
   ...['hook', 'dot', 'arch', 'u', 'curve'].map((shape): CosmeticSeed => [`nose_${shape}`, 'NOSE']),
+  ...BROW_SHAPES.map((shape): CosmeticSeed => [`brows_${shape}`, 'EYEBROWS']),
   ...[
     'outfit_sweater_blue_jeans',
     'outfit_sweater_light_blue_jeans',

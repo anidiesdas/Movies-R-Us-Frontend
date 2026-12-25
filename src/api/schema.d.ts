@@ -3068,6 +3068,7 @@ export interface components {
       | 'HAIR_BACK'
       | 'BODY'
       | 'FACE'
+      | 'EYEBROWS'
       | 'NOSE'
       | 'MOUTH'
       | 'SHOES'
@@ -3343,7 +3344,16 @@ export interface components {
       scoringMode: components['schemas']['ScoringMode']
     }
     /** @enum {string} */
-    HairColor: 'BLACK' | 'DARK_BROWN' | 'CHESTNUT' | 'BLOND' | 'GINGER' | 'PINK' | 'TEAL' | 'SILVER'
+    HairColor:
+      | 'BLACK'
+      | 'DARK_BROWN'
+      | 'CHESTNUT'
+      | 'LIGHT_BROWN'
+      | 'BLOND'
+      | 'GINGER'
+      | 'PINK'
+      | 'TEAL'
+      | 'SILVER'
     /**
      * Format: date-time
      * @example 2022-03-10T16:15:50Z

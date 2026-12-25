@@ -100,10 +100,10 @@ describe('AvatarView', () => {
     await pick(wrapper, 'avatar-category-NOSE')
     expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_2').element.checked).toBe(true)
 
-    // Acht Haarfarben unter „Frisur“ und „Haare hinten“, die Frisuren gibt es nur einmal
+    // Neun Haarfarben unter „Frisur“, „Haare hinten“ und „Augenbrauen“, die Frisuren gibt es nur einmal
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     expect(wrapper.text()).toContain(de.avatar.hairColor)
-    expect(swatches()).toHaveLength(8)
+    expect(swatches()).toHaveLength(9)
     expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-DARK_BROWN').element.checked).toBe(
       true,
     )
@@ -114,6 +114,13 @@ describe('AvatarView', () => {
     expect(floods()).toContain('var(--color-avatar-hair-teal)')
     await pick(wrapper, 'avatar-category-HAIR_BACK')
     expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-TEAL').element.checked).toBe(true)
+    await pick(wrapper, 'avatar-category-EYEBROWS')
+    expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-TEAL').element.checked).toBe(true)
+    expect(wrapper.find('#avatar-part-brows_bushy').exists()).toBe(true)
+    const browTile = wrapper.findAll('label[for="avatar-part-brows_bushy"] feFlood')
+    expect(browTile.map((flood) => flood.attributes('style')).join()).toContain(
+      'var(--color-avatar-hair-teal)',
+    )
     // Neun Augenfarben unter „Augen“; Vorschau und Kacheln zeigen die gewählte
     await pick(wrapper, 'avatar-category-FACE')
     expect(wrapper.text()).toContain(de.avatar.eyeColor)

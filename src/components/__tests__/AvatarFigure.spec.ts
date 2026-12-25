@@ -13,6 +13,7 @@ const PARTS = {
   HAIR_BACK: 'hair_back_long',
   BODY: 'body_base',
   FACE: 'eyes_wide',
+  EYEBROWS: 'brows_soft',
   NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_green',
@@ -52,6 +53,7 @@ describe('AvatarFigure', () => {
       'HAIR_BACK',
       'BODY',
       'FACE',
+      'EYEBROWS',
       'NOSE',
       'MOUTH',
       'SHOES',
@@ -82,6 +84,29 @@ describe('AvatarFigure', () => {
     expect(flood(filterOf('HAIR_FRONT'))).toContain('var(--color-avatar-hair-teal)')
     expect(wrapper.get('[data-layer="OUTFIT"]').attributes('filter')).toBeUndefined()
     expect(wrapper.get('[data-layer="MOUTH"]').attributes('filter')).toBeUndefined()
+  })
+
+  it('färbt die Augenbrauen mit der Haarfarbe und verschiebt sie mit den Augen', () => {
+    const brows = (settings: Partial<FaceSettings>) => {
+      const wrapper = mount(AvatarFigure, {
+        props: { parts: PARTS, hairColor: 'LIGHT_BROWN', face: faceOf(settings) },
+      })
+      const halves = wrapper.findAll('[data-layer="EYEBROWS"] > g')
+      const id = /url\(#(.+)\)/.exec(halves[0]?.get('image').attributes('filter') ?? '')?.[1]
+      return {
+        transforms: halves.map((half) => half.attributes('transform')),
+        href: halves[0]?.get('image').attributes('href'),
+        flood: wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style'),
+      }
+    }
+
+    expect(brows({}).transforms).toEqual(['translate(0 0)', 'translate(0 0)'])
+    expect(brows({}).href).toContain('brows-soft')
+    expect(brows({}).flood).toContain('var(--color-avatar-hair-light-brown)')
+    expect(brows({ eyeHeight: 3 }).transforms[0]).toBe('translate(0 -8)')
+    expect(brows({ eyeSpacing: 3 }).transforms).toEqual(['translate(-7 0)', 'translate(7 0)'])
+    // Größe der Augen ändert die Brauen nicht
+    expect(brows({ eyeSize: 3 }).transforms[0]).toBe('translate(0 0)')
   })
 
   it('färbt die Iris der Augen mit der Augenfarbe, die Linien nicht', () => {
