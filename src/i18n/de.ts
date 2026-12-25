@@ -248,7 +248,7 @@ export const de = {
     savedAt: (when: string) => `Gespeichert am ${when}`,
     movieUnavailable: 'Film gerade nicht verfügbar',
     remove: (title: string) => `${title} aus der Liste entfernen`,
-    stars: (value: number) => `${value.toFixed(1).replace('.', ',')} von 5 Sternen`,
+    points: (value: number) => `${String(value).replace('.', ',')} von 10 Punkten`,
   },
   onboarding: {
     stepsTitle: 'Deine Checkliste',
@@ -350,7 +350,7 @@ export const de = {
       planned: [
         'Zwei gesehene Filme nebeneinander, du wählst den besseren',
         'Rangliste nach Elo-Wertung',
-        'Extra-Modus neben den Sternen, kein Ersatz dafür',
+        'Extra-Modus neben den Punkten, kein Ersatz dafür',
       ],
     },
     scan: {
@@ -433,7 +433,8 @@ export const de = {
     saveWatched: 'Als gesehen speichern',
     ratingLabel: 'Deine Bewertung',
     ratingNone: 'Ohne Bewertung',
-    rate: (value: number) => `${value.toFixed(1).replace('.', ',')} Sterne`,
+    rate: (value: number) =>
+      value === 1 ? '1 Punkt' : `${String(value).replace('.', ',')} Punkte`,
     onWatchlist: 'Auf deiner Watchlist',
     watched: 'Gesehen',
     dropped: 'Abgebrochen',

@@ -24,8 +24,8 @@ describe('TrackerView', () => {
     expect(item.text()).toContain('Chihiros Reise ins Zauberland')
     expect(item.get('time').attributes('datetime')).toBe('2026-11-21')
     expect(item.text()).toContain('Gesehen am 21.11.2026')
-    expect(item.text()).toContain(de.tracker.stars(4.5))
-    expect(wrapper.get('.tracker-view__stats').text()).toContain('4,5')
+    expect(item.text()).toContain(de.tracker.points(9))
+    expect(wrapper.get('.tracker-view__stats').text()).toContain('9,0')
     wrapper.unmount()
   })
 

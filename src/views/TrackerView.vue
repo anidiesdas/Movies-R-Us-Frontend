@@ -287,8 +287,7 @@ function formatRating(value: number): string {
               </time>
             </p>
             <p v-if="entry.rating !== null" class="tracker-view__rating">
-              <AppIcon name="star" :size="16" />
-              <span>{{ t.tracker.stars(entry.rating) }}</span>
+              {{ t.tracker.points(entry.rating) }}
             </p>
             <p v-if="entry.rewatchCount > 0" class="tracker-view__when">
               <AppIcon name="repeat" :size="16" />

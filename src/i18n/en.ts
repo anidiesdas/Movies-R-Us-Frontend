@@ -250,7 +250,7 @@ export const en: Messages = {
     savedAt: (when: string) => `Saved on ${when}`,
     movieUnavailable: 'Movie currently unavailable',
     remove: (title: string) => `Remove ${title} from your list`,
-    stars: (value: number) => `${value.toFixed(1)} out of 5 stars`,
+    points: (value: number) => `${String(value)} out of 10 points`,
   },
   onboarding: {
     stepsTitle: 'Your checklist',
@@ -350,7 +350,7 @@ export const en: Messages = {
       planned: [
         'Two watched movies side by side, you pick the better one',
         'Ranking by Elo rating',
-        'An extra mode next to stars, not a replacement',
+        'An extra mode next to points, not a replacement',
       ],
     },
     scan: {
@@ -433,7 +433,7 @@ export const en: Messages = {
     saveWatched: 'Save as watched',
     ratingLabel: 'Your rating',
     ratingNone: 'No rating',
-    rate: (value: number) => `${value.toFixed(1)} stars`,
+    rate: (value: number) => (value === 1 ? '1 point' : `${String(value)} points`),
     onWatchlist: 'On your watchlist',
     watched: 'Watched',
     dropped: 'Dropped',

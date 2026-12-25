@@ -21,7 +21,7 @@ describe('Filmlisten-Store', () => {
 
     expect(entries.watched.map((entry) => entry.tmdbId)).toEqual([129])
     expect(entries.watchlist.map((entry) => entry.tmdbId)).toEqual([496243])
-    expect(entries.stats).toMatchObject({ watched: 1, watchlist: 1, averageRating: 4.5 })
+    expect(entries.stats).toMatchObject({ watched: 1, watchlist: 1, averageRating: 9 })
   })
 
   it('speichert gesehene Filme mit Datum', async () => {

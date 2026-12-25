@@ -539,7 +539,7 @@ const groupHandlers = [
 ]
 
 const RATING_STEPS = 2
-const MAX_RATING = 5
+const MAX_RATING = 10
 
 /** Heutiger Kalendertag wie im Backend, z. B. „2026-12-17“ */
 function today(): string {
@@ -554,8 +554,8 @@ function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
       return 'Bewerten kannst du nur Filme, die du gesehen hast.'
     }
     const steps = input.rating * RATING_STEPS
-    if (input.rating < 0.5 || input.rating > MAX_RATING || !Number.isInteger(steps)) {
-      return 'Die Bewertung muss zwischen 0,5 und 5 Sternen in halben Schritten liegen.'
+    if (input.rating < 0 || input.rating > MAX_RATING || !Number.isInteger(steps)) {
+      return 'Die Bewertung muss zwischen 0 und 10 Punkten in halben Schritten liegen.'
     }
   }
   if (input.watchedOn !== undefined) {
@@ -792,7 +792,7 @@ function statsOf(userId: number, level: number): MilestoneStats {
     level,
     special: {
       FIRST_REWATCH: watched.filter((entry) => entry.rewatchCount > 0).length,
-      HALF_STAR: watched.filter((entry) => entry.rating === 0.5).length,
+      ZERO_POINTS: watched.filter((entry) => entry.rating === 0).length,
     },
   }
 }

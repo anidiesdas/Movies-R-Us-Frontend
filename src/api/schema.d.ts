@@ -3190,7 +3190,7 @@ export interface components {
      * @example {
      *       "tmdbId": 157336,
      *       "status": "WATCHED",
-     *       "rating": 4.5,
+     *       "rating": 8.5,
      *       "watchedOn": "2026-12-17",
      *       "tags": [
      *         "kino",
@@ -3212,7 +3212,7 @@ export interface components {
      *       "id": 1,
      *       "tmdbId": 157336,
      *       "status": "WATCHED",
-     *       "rating": 4.5,
+     *       "rating": 8.5,
      *       "watchedOn": "2026-12-17",
      *       "rewatchCount": 0,
      *       "tags": [
@@ -3269,7 +3269,7 @@ export interface components {
      * @description Eintrag ändern
      * @example {
      *       "status": "WATCHED",
-     *       "rating": 4,
+     *       "rating": 8.5,
      *       "watchedOn": "2026-12-17",
      *       "tags": [
      *         "kino"

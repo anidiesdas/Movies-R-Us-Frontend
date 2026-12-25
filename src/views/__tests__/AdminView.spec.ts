@@ -69,7 +69,7 @@ describe('Verwaltung', () => {
   it('sperrt Regel und Zielwert von Meilensteinen aus dem Google Sheet', async () => {
     const { wrapper } = await openAdmin()
 
-    expect(wrapper.get('[data-key="HALF_STAR"]').text()).toContain(de.admin.milestones.hidden)
+    expect(wrapper.get('[data-key="ZERO_POINTS"]').text()).toContain(de.admin.milestones.hidden)
     await wrapper
       .get('[data-key="FIRST_REWATCH"]')
       .findAll('button')

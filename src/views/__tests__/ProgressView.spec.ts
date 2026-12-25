@@ -84,7 +84,7 @@ describe('ProgressView', () => {
     const own = db.entries.get(1) ?? []
     db.entries.set(
       1,
-      own.map((entry) => (entry.status === 'WATCHED' ? { ...entry, rating: 0.5 } : entry)),
+      own.map((entry) => (entry.status === 'WATCHED' ? { ...entry, rating: 0 } : entry)),
     )
     const wrapper = await open()
 

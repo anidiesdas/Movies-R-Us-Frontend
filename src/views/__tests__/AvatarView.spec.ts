@@ -354,7 +354,7 @@ describe('AvatarView', () => {
     db.entries.set(1, [])
     const ticket = db.cosmetics.find((cosmetic) => cosmetic.key === 'hand_ticket_stub')
     if (ticket) {
-      ticket.milestoneKey = 'HALF_STAR'
+      ticket.milestoneKey = 'ZERO_POINTS'
     }
     const { wrapper } = await open()
 
