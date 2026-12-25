@@ -4,6 +4,9 @@ import type { ErrorResponse } from '@/api/errors'
 import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
+  Avatar,
+  AvatarParts,
+  Cosmetic,
   Entry,
   EntryCreateRequest,
   EntryRewatchRequest,
@@ -23,7 +26,7 @@ import type {
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 
-import { db, MOCK_COLLECTION, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
+import { db, MOCK_COLLECTION, MOCK_COSMETICS, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -228,6 +231,8 @@ const userHandlers = [
       }
       db.accounts = db.accounts.filter((candidate) => candidate !== account)
       db.entries.delete(user.id)
+      db.avatars.delete(user.id)
+      db.bonusXp.delete(user.id)
       db.groups = db.groups.map((group) => ({
         ...group,
         members: group.members.filter((member) => member.userId !== user.id),
@@ -644,7 +649,7 @@ const WORLDS: { world: World; name: string }[] = [
 ]
 const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
-const XP = { watched: 10, rated: 5, rewatch: 2 }
+const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25 }
 
 /** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
 function xpForLevel(level: number): number {
@@ -682,10 +687,78 @@ export function progressOf(userId: number): Progress {
   }
 }
 
+/** Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level */
+function cosmeticsFor(userId: number): Cosmetic[] {
+  const { level } = progressOf(userId)
+  return MOCK_COSMETICS.map((cosmetic) => ({
+    ...cosmetic,
+    unlocked:
+      cosmetic.unlockType === 'STARTER' ||
+      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)),
+  }))
+}
+
+const REQUIRED_CATEGORIES = ['BASE', 'SKIN_TONE', 'HAIR', 'OUTFIT', 'BACKGROUND', 'FRAME'] as const
+
+/** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
+function avatarProblem(userId: number, parts: AvatarParts): string | null {
+  if (REQUIRED_CATEGORIES.some((category) => !parts[category])) {
+    return 'Bitte wähle für jede Kategorie ein Teil.'
+  }
+  const available = cosmeticsFor(userId)
+  for (const [category, key] of Object.entries(parts)) {
+    const cosmetic = available.find((candidate) => candidate.key === key)
+    if (!cosmetic) {
+      return 'Dieses Teil gibt es nicht.'
+    }
+    if (cosmetic.category !== category) {
+      return 'Dieses Teil passt nicht in diese Kategorie.'
+    }
+    if (!cosmetic.unlocked) {
+      return 'Dieses Teil ist noch nicht freigeschaltet.'
+    }
+  }
+  return null
+}
+
 const gamificationHandlers = [
   http.get(
     '*/api/me/progress',
     authed(({ user }) => HttpResponse.json(progressOf(user.id))),
+  ),
+  http.get(
+    '*/api/cosmetics',
+    authed(({ user }) => HttpResponse.json(cosmeticsFor(user.id))),
+  ),
+  http.get(
+    '*/api/me/avatar',
+    authed(({ user }) => {
+      const avatar = db.avatars.get(user.id)
+      return avatar
+        ? HttpResponse.json({ ...avatar, xpAwarded: 0 })
+        : problem(404, 'Du hast noch keinen Avatar.')
+    }),
+  ),
+  http.put(
+    '*/api/me/avatar',
+    authed(async ({ request, user }) => {
+      const parts = (await body<{ parts: AvatarParts }>(request)).parts ?? {}
+      const invalid = avatarProblem(user.id, parts)
+      if (invalid) {
+        return problem(400, invalid)
+      }
+      const first = !db.avatars.has(user.id)
+      if (first) {
+        db.bonusXp.set(user.id, (db.bonusXp.get(user.id) ?? 0) + XP.avatar)
+      }
+      const avatar: Avatar = {
+        parts,
+        updatedAt: new Date().toISOString(),
+        xpAwarded: first ? XP.avatar : 0,
+      }
+      db.avatars.set(user.id, avatar)
+      return HttpResponse.json(avatar)
+    }),
   ),
 ]
 

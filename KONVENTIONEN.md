@@ -140,7 +140,9 @@ die Klasse Utilities wiederverwenden.
 - Farbwerte stehen **nur** in `src/styles/tokens.css`. Überall sonst `var(--color-…)` oder die
   passende Tailwind-Klasse (`bg-primary`, `text-neutral-700`). Stylelint meldet jeden Verstoß.
 - Text auf Gelb ist immer dunkel (`--color-on-accent`), nie weiß. Text auf Blau nutzt `--color-on-primary`.
-- Hell ist Standard, Dunkel folgt der Systemeinstellung. Neue Tokens brauchen beide Werte.
+- Hell ist Standard, Dunkel folgt der Systemeinstellung. Neue Tokens brauchen beide Werte. Ausnahme
+  sind die Farben der gezeichneten Avatar-Figur (`--color-avatar-*`): Sie gehören zur Zeichnung
+  und bleiben in beiden Designs gleich.
 - Schriften nur über Tokens: `--font-sans` (Rubik) für Text, `--font-display` (Special Gothic Expanded One) für Überschriften, `--font-brand` (Toys R Us) nur für den Namen der App. Keine weiteren Schriften.
 
 ## 7. Barrierefreiheit

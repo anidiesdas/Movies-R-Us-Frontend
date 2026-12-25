@@ -1,5 +1,7 @@
 import type {
+  Avatar,
   Collection,
+  Cosmetic,
   Entry,
   Group,
   GroupMovie,
@@ -181,6 +183,51 @@ export const MOCK_PROVIDERS: Provider[] = [
   { id: 2, name: 'Apple TV', logoUrl: null },
 ]
 
+type MockCosmetic = Omit<Cosmetic, 'unlocked'>
+
+const starter = (key: string, category: Cosmetic['category']): MockCosmetic => ({
+  key,
+  category,
+  rarity: 'COMMON',
+  unlockType: 'STARTER',
+  unlockValue: null,
+})
+
+/** Alle Cosmetics wie in der Backend-Migration V7: Starter-Set und erste Level-Belohnungen */
+export const MOCK_COSMETICS: MockCosmetic[] = [
+  ...['base_round', 'base_oval', 'base_square'].map((key) => starter(key, 'BASE')),
+  ...[1, 2, 3, 4, 5, 6].map((tone) => starter(`skin_${String(tone)}`, 'SKIN_TONE')),
+  ...['hair_short', 'hair_long', 'hair_curly', 'hair_bun', 'hair_buzz', 'hair_ponytail'].map(
+    (key) => starter(key, 'HAIR'),
+  ),
+  ...['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher'].map((key) =>
+    starter(key, 'OUTFIT'),
+  ),
+  ...['background_cinema', 'background_night_sky'].map((key) => starter(key, 'BACKGROUND')),
+  starter('frame_simple', 'FRAME'),
+  {
+    key: 'hair_popcorn_bun',
+    category: 'HAIR',
+    rarity: 'COMMON',
+    unlockType: 'LEVEL',
+    unlockValue: 5,
+  },
+  {
+    key: 'frame_gold_reel',
+    category: 'FRAME',
+    rarity: 'RARE',
+    unlockType: 'LEVEL',
+    unlockValue: 10,
+  },
+  {
+    key: 'background_drive_in',
+    category: 'BACKGROUND',
+    rarity: 'RARE',
+    unlockType: 'LEVEL',
+    unlockValue: 11,
+  },
+]
+
 interface MockAccount {
   user: User
   password: string
@@ -195,6 +242,8 @@ export interface MockDb {
   entries: Map<number, Entry[]>
   /** Erfahrungspunkte, die nicht aus der Filmliste kommen (z. B. erster Avatar) */
   bonusXp: Map<number, number>
+  /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
+  avatars: Map<number, Avatar>
   nextId: number
 }
 
@@ -262,6 +311,7 @@ function initialDb(): MockDb {
     groupMovies: new Map([[group.id, shelf]]),
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
+    avatars: new Map(),
     nextId: 100,
   }
 }

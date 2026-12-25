@@ -40,6 +40,7 @@ export type IconName =
   | 'qr'
   | 'repeat'
   | 'globe'
+  | 'lock'
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 })
 
@@ -66,6 +67,7 @@ const PATHS: Record<IconName, string[]> = {
     'M3.5 15h17',
     'M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3Z',
   ],
+  lock: ['M6 11h12v9.5H6Z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
   repeat: [
     'M4 12a8 8 0 0 1 13.7-5.6L20 8.5',
     'M20 4v4.5h-4.5',

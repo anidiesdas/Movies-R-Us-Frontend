@@ -88,6 +88,15 @@ export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
 
+export type CosmeticCategory = Schemas['CosmeticCategory']
+export type Rarity = Schemas['Rarity']
+export type UnlockType = Schemas['UnlockType']
+/** Teil für den Avatar; `unlockValue` ist das Level, ab dem es frei ist (bei Starter-Teilen `null`) */
+export type Cosmetic = Nullable<Strict<Schemas['CosmeticResponse']>, 'unlockValue'>
+/** Ein Teil je Kategorie, Zubehör freiwillig */
+export type AvatarParts = Partial<Record<CosmeticCategory, string>>
+export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts'> & { parts: AvatarParts }
+
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const
 export type MovieListType = (typeof MOVIE_LISTS)[number]

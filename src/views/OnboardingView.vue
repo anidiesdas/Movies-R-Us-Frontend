@@ -19,7 +19,10 @@ const text = computed(() => t.onboarding)
           <div class="onboarding-view__body">
             <h3 class="onboarding-view__step-title">{{ text.avatarTitle }}</h3>
             <p class="onboarding-view__text">{{ text.avatarText }}</p>
-            <RouterLink :to="{ name: 'avatar' }" class="button button--primary">
+            <RouterLink
+              :to="{ name: 'avatar', query: { from: 'onboarding' } }"
+              class="button button--primary"
+            >
               <AppIcon name="user" :size="18" />
               {{ text.avatarAction }}
             </RouterLink>
