@@ -2,7 +2,7 @@
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
-import { t } from '@/i18n'
+import { localName, t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
 /** Kurze Meldung „+10 XP“ nach einer Aktion, mit neuem Level und neuen Abzeichen */
@@ -20,13 +20,13 @@ const progress = useProgressStore()
         {{ t.xp.levelUp(progress.levelUp) }}
       </span>
       <RouterLink
-        v-for="key in progress.newBadges"
-        :key="key"
+        v-for="badge in progress.newBadges"
+        :key="badge.key"
         :to="{ name: 'progress', hash: '#badges' }"
         class="xp-toast__badge"
       >
         <AppIcon name="trophy" :size="16" />
-        {{ t.badges.earnedToast(t.badges.items[key].name) }}
+        {{ t.badges.earnedToast(localName(badge)) }}
       </RouterLink>
       <button
         type="button"

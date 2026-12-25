@@ -7,6 +7,7 @@ import {
   type RouterHistory,
 } from 'vue-router'
 
+import { useAdminStore } from '@/stores/admin'
 import { useAuthStore } from '@/stores/auth'
 import HomeView from '@/views/HomeView.vue'
 
@@ -16,6 +17,8 @@ declare module 'vue-router' {
     public?: boolean
     /** Ohne Kopfzeile und Navigation (Anmeldeseiten) */
     bare?: boolean
+    /** Verwaltung: ohne Kopfzeile der App, mit eigenem Zugang statt eines Kontos */
+    admin?: boolean
   }
 }
 
@@ -100,6 +103,18 @@ export const routes: RouteRecordRaw[] = [
     meta: { public: true },
   },
   {
+    path: '/admin/login',
+    name: 'admin-login',
+    component: () => import('@/views/AdminLoginView.vue'),
+    meta: { public: true, admin: true },
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('@/views/AdminView.vue'),
+    meta: { public: true, admin: true },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),
@@ -118,6 +133,14 @@ export function createAppRouter(
    * brauchen eine Anmeldung. Angemeldete sehen kein Login.
    */
   router.beforeEach(async (to) => {
+    // Die Verwaltung hat ihren eigenen Zugang; ein Konto der App spielt dort keine Rolle
+    if (to.meta.admin) {
+      const admin = useAdminStore()
+      if (to.name === 'admin' && !admin.isAuthenticated) {
+        return { name: 'admin-login' }
+      }
+      return to.name === 'admin-login' && admin.isAuthenticated ? { name: 'admin' } : true
+    }
     const auth = useAuthStore()
     const signedIn = await auth.restore()
     if (!signedIn && !to.meta.public) {

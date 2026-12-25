@@ -61,9 +61,9 @@ describe('ProgressView', () => {
     expect(groups).toEqual(['Filme', 'Vielfalt', 'Momente', 'Gemeinsam'])
     const first = wrapper.findAll('.badge-card')[0]
     expect(first?.classes()).toContain('badge-card--earned')
-    expect(first?.text()).toContain(de.badges.items.FIRST_MOVIE.name)
+    expect(first?.text()).toContain('Erster Film')
     const ten = wrapper.findAll('.badge-card').find((card) => card.text().includes('10 Filme'))
-    expect(ten?.text()).toContain(de.badges.items.MOVIES_10.how)
+    expect(ten?.text()).toContain(de.milestones.text('MOVIES_WATCHED', 10))
     expect(ten?.text()).toContain(de.badges.progress(1, 10))
     expect(ten?.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
     expect(ten?.text()).toContain(de.badges.reward(de.avatar.parts.outfit_usher_vest ?? ''))
@@ -73,9 +73,7 @@ describe('ProgressView', () => {
   it('zeigt Abzeichen für spätere Funktionen als „Kommt bald“ ohne Balken', async () => {
     const wrapper = await open()
 
-    const quiz = wrapper
-      .findAll('.badge-card')
-      .find((card) => card.text().includes(de.badges.items.FIRST_QUIZ_WIN.name))
+    const quiz = wrapper.findAll('.badge-card').find((card) => card.text().includes('Posterprofi'))
     expect(quiz?.classes()).toContain('badge-card--soon')
     expect(quiz?.text()).toContain(de.badges.comingSoon)
     expect(quiz?.find('[role="progressbar"]').exists()).toBe(false)
@@ -94,9 +92,7 @@ describe('ProgressView', () => {
     db.entries.set(1, [...own, copy(157336, 901), copy(120, 902)])
     const wrapper = await open()
 
-    const marathon = wrapper
-      .findAll('.badge-card')
-      .find((card) => card.text().includes(de.badges.items.MARATHON.name))
+    const marathon = wrapper.findAll('.badge-card').find((card) => card.text().includes('Marathon'))
     expect(marathon?.classes()).toContain('badge-card--earned')
     wrapper.unmount()
   })

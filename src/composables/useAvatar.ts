@@ -1,5 +1,6 @@
 import type { AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
 import { t } from '@/i18n'
+import { uploadedImages } from '@/composables/useAvatarImages'
 
 /** Ebenen von hinten nach vorne, wie `AvatarFigure` sie zeichnet (Backend: `CosmeticCategory`) */
 export const LAYERS: CosmeticCategory[] = [
@@ -209,9 +210,9 @@ export const DEFAULT_PARTS = {
 
 type DefaultCategory = keyof typeof DEFAULT_PARTS
 
-/** Ob es für ein Teil schon eine Grafik gibt */
+/** Ob es für ein Teil schon eine Grafik gibt, in der App oder hochgeladen */
 export function hasArtwork(category: CosmeticCategory, key: string): boolean {
-  return DRAWN_PARTS[category]?.includes(key) ?? false
+  return (DRAWN_PARTS[category]?.includes(key) ?? false) || key in uploadedImages.value
 }
 
 /** Teil, das gezeichnet wird: das gewählte, wenn bekannt, sonst das Standardteil der Kategorie */

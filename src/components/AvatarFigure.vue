@@ -6,17 +6,28 @@ import {
   DEFAULT_FACE,
   DEFAULT_PARTS,
   drawnPart,
+  LAYERS,
   type FaceSettings,
   optionalPart,
   skinTone,
 } from '@/composables/useAvatar'
-import { BODIES, FACES, MOUTHS, NOSES, OUTFITS, SHOES } from '@/composables/useAvatarImages'
+import {
+  BODIES,
+  FACES,
+  MOUTHS,
+  NOSES,
+  OUTFITS,
+  SHOES,
+  uploadedImages,
+} from '@/composables/useAvatarImages'
 
 /**
  * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Der Körper ist eine
  * 3D-Figur als Bild (432 × 576), je Hautfarbe ein eigenes Bild; Hintergrund, Aura, Rahmen und
  * Status-Bubble sind SVG. Mit `crop="head"` zeigt die Figur nur den Kopf in einem Kreis, für
- * kleine Avatare in Menü und Tab-Leiste. Farben kommen aus den Tokens `--color-avatar-*`.
+ * kleine Avatare in Menü und Tab-Leiste. Farben kommen aus den Tokens `--color-avatar-*`. Ein in der
+ * Verwaltung hochgeladenes Bild ersetzt die Zeichnung seiner Ebene und liegt wie die Kleidung genau auf
+ * der Figur; die Regler für Augen, Nase und Mund verschieben nur die Bilder der App.
  */
 const props = withDefaults(
   defineProps<{
@@ -41,13 +52,39 @@ const background = computed(() => drawnPart(props.parts, 'BACKGROUND'))
 const body = computed(() => drawnPart(props.parts, 'BODY'))
 const aura = computed(() => optionalPart(props.parts, 'AURA'))
 const frame = computed(() => optionalPart(props.parts, 'FRAME'))
-const bodyImage = computed(() => BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY])
+/** Hochgeladene Bilder der gewählten Teile je Ebene */
+const uploads = computed(() => {
+  const result: Partial<Record<CosmeticCategory, string>> = {}
+  for (const layer of LAYERS) {
+    const key = props.parts[layer]
+    const url = key === undefined ? undefined : uploadedImages.value[key]
+    if (url) {
+      result[layer] = url
+    }
+  }
+  return result
+})
+/** Ebenen, die es nur als hochgeladenes Bild gibt, in Zeichenreihenfolge über der Kleidung */
+const UPLOAD_ONLY: CosmeticCategory[] = [
+  'HAND_ITEM',
+  'HAIR_FRONT',
+  'FACE_ACCESSORY',
+  'HEADWEAR',
+  'PET',
+]
+/** Lage eines Bildes, das genau auf die Figur passt */
+const FULL = { x: 0, y: 0, width: 432, height: 576, preserveAspectRatio: 'xMidYMid meet' }
+const bodyImage = computed(
+  () => uploads.value.BODY ?? BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY],
+)
 /** Schuhe liegen unter der Kleidung, damit die Hose darüber fällt */
 const shoesImage = computed(() => {
   const shoes = optionalPart(props.parts, 'SHOES')
-  return shoes ? (SHOES[shoes] ?? null) : null
+  return uploads.value.SHOES ?? (shoes ? (SHOES[shoes] ?? null) : null)
 })
-const outfitImage = computed(() => OUTFITS[drawnPart(props.parts, 'OUTFIT')] ?? null)
+const outfitImage = computed(
+  () => uploads.value.OUTFIT ?? OUTFITS[drawnPart(props.parts, 'OUTFIT')] ?? null,
+)
 const status = computed(() => optionalPart(props.parts, 'STATUS'))
 
 /**
@@ -235,7 +272,13 @@ const POPCORN = [
 
     <g :clip-path="`url(#${clipId})`">
       <!-- Ebene 1: Hintergrund (Raster 120 × 160) -->
-      <g v-if="shows('BACKGROUND')" transform="scale(3.6)" data-layer="BACKGROUND">
+      <image
+        v-if="shows('BACKGROUND') && uploads.BACKGROUND"
+        data-layer="BACKGROUND"
+        :href="uploads.BACKGROUND"
+        v-bind="FULL"
+      />
+      <g v-else-if="shows('BACKGROUND')" transform="scale(3.6)" data-layer="BACKGROUND">
         <g v-if="background === 'background_night_sky'">
           <rect class="avatar-figure__night" width="120" height="160" />
           <circle class="avatar-figure__moon" cx="92" cy="26" r="10" />
@@ -291,7 +334,13 @@ const POPCORN = [
       </g>
 
       <!-- Ebene 2: Aura -->
-      <g v-if="shows('AURA') && aura === 'aura_sparkle'" data-layer="AURA">
+      <image
+        v-if="shows('AURA') && uploads.AURA"
+        data-layer="AURA"
+        :href="uploads.AURA"
+        v-bind="FULL"
+      />
+      <g v-else-if="shows('AURA') && aura === 'aura_sparkle'" data-layer="AURA">
         <ellipse class="avatar-figure__aura" cx="216" cy="300" rx="160" ry="240" />
         <path
           v-for="([x, y, size], index) in SPARKLES"
@@ -302,18 +351,22 @@ const POPCORN = [
       </g>
 
       <!-- Ebenen 3–11: Haare hinten, Körper, Gesicht, Kleidung, Hand-Item, Frisur, Brille,
-           Kopfbedeckung und Begleiter. Bisher gibt es Bilder für die Figur, Augen, Münder und Kleidung. -->
+           Kopfbedeckung und Begleiter. Die App hat Bilder für Figur, Augen, Nasen, Münder, Schuhe und
+           Kleidung; die übrigen Ebenen zeichnet sie, sobald die Verwaltung ein Bild hochgeladen hat. -->
       <image
-        v-if="shows('BODY')"
-        data-layer="BODY"
-        :href="bodyImage"
-        x="0"
-        y="0"
-        width="432"
-        height="576"
-        preserveAspectRatio="xMidYMid meet"
+        v-if="shows('HAIR_BACK') && uploads.HAIR_BACK"
+        data-layer="HAIR_BACK"
+        :href="uploads.HAIR_BACK"
+        v-bind="FULL"
       />
-      <g v-if="shows('FACE') && faceImage" data-layer="FACE">
+      <image v-if="shows('BODY')" data-layer="BODY" :href="bodyImage" v-bind="FULL" />
+      <image
+        v-if="shows('FACE') && uploads.FACE"
+        data-layer="FACE"
+        :href="uploads.FACE"
+        v-bind="FULL"
+      />
+      <g v-else-if="shows('FACE') && faceImage" data-layer="FACE">
         <svg
           v-for="half in eyeHalves"
           :key="half.side"
@@ -327,7 +380,13 @@ const POPCORN = [
         </svg>
       </g>
       <image
-        v-if="shows('NOSE') && noseImage"
+        v-if="shows('NOSE') && uploads.NOSE"
+        data-layer="NOSE"
+        :href="uploads.NOSE"
+        v-bind="FULL"
+      />
+      <image
+        v-else-if="shows('NOSE') && noseImage"
         data-layer="NOSE"
         :href="noseImage"
         :x="nose.x"
@@ -336,7 +395,13 @@ const POPCORN = [
         :height="nose.width"
       />
       <image
-        v-if="shows('MOUTH') && mouthImage"
+        v-if="shows('MOUTH') && uploads.MOUTH"
+        data-layer="MOUTH"
+        :href="uploads.MOUTH"
+        v-bind="FULL"
+      />
+      <image
+        v-else-if="shows('MOUTH') && mouthImage"
         data-layer="MOUTH"
         :href="mouthImage"
         :x="mouth.x"
@@ -348,26 +413,36 @@ const POPCORN = [
         v-if="shows('SHOES') && shoesImage"
         data-layer="SHOES"
         :href="shoesImage"
-        x="0"
-        y="0"
-        width="432"
-        height="576"
-        preserveAspectRatio="xMidYMid meet"
+        v-bind="FULL"
       />
       <image
         v-if="shows('OUTFIT') && outfitImage"
         data-layer="OUTFIT"
         :href="outfitImage"
-        x="0"
-        y="0"
-        width="432"
-        height="576"
-        preserveAspectRatio="xMidYMid meet"
+        v-bind="FULL"
       />
+      <template v-for="layer in UPLOAD_ONLY" :key="layer">
+        <image
+          v-if="shows(layer) && uploads[layer]"
+          :data-layer="layer"
+          :href="uploads[layer]"
+          v-bind="FULL"
+        />
+      </template>
     </g>
 
     <!-- Ebene 12: Rahmen -->
-    <g v-if="shows('FRAME') && frame" data-layer="FRAME" :style="{ '--frame-scale': frameWidth }">
+    <image
+      v-if="shows('FRAME') && uploads.FRAME"
+      data-layer="FRAME"
+      :href="uploads.FRAME"
+      v-bind="FULL"
+    />
+    <g
+      v-else-if="shows('FRAME') && frame"
+      data-layer="FRAME"
+      :style="{ '--frame-scale': frameWidth }"
+    >
       <circle
         v-if="head"
         class="avatar-figure__frame"
@@ -412,8 +487,14 @@ const POPCORN = [
     </g>
 
     <!-- Ebene 13: Status-Bubble -->
+    <image
+      v-if="shows('STATUS') && uploads.STATUS"
+      data-layer="STATUS"
+      :href="uploads.STATUS"
+      v-bind="FULL"
+    />
     <g
-      v-if="shows('STATUS') && status === 'status_popcorn'"
+      v-else-if="shows('STATUS') && status === 'status_popcorn'"
       data-layer="STATUS"
       :transform="head ? 'translate(262 58) scale(0.55)' : 'translate(312 22)'"
     >

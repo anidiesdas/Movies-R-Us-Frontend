@@ -1,4 +1,4 @@
-import type { BadgeKey } from '@/api/types'
+import type { MilestoneType } from '@/api/types'
 
 /**
  * Alle Texte der Oberfläche an einer Stelle (KONVENTIONEN.md, Abschnitt 1).
@@ -514,68 +514,47 @@ export const de = {
     earnedToast: (name: string) => `Abzeichen: ${name}`,
     hiddenLater: 'Versteckte Erfolge kommen später dazu.',
     error: 'Abzeichen konnten nicht geladen werden.',
-    items: {
-      FIRST_MOVIE: {
-        name: 'Erster Film',
-        milestone: '1 Film gesehen',
-        how: 'Trag deinen ersten Film als gesehen ein.',
-      },
-      MOVIES_10: {
-        name: '10 Filme',
-        milestone: '10 Filme gesehen',
-        how: 'Sieh 10 verschiedene Filme.',
-      },
-      MOVIES_50: {
-        name: '50 Filme',
-        milestone: '50 Filme gesehen',
-        how: 'Sieh 50 verschiedene Filme.',
-      },
-      MOVIES_100: {
-        name: '100 Filme',
-        milestone: '100 Filme gesehen',
-        how: 'Sieh 100 verschiedene Filme.',
-      },
-      MOVIES_500: {
-        name: '500 Filme',
-        milestone: '500 Filme gesehen',
-        how: 'Sieh 500 verschiedene Filme.',
-      },
-      SIX_DECADES: {
-        name: 'Zeitreise',
-        milestone: '6 Jahrzehnte gesehen',
-        how: 'Sieh Filme aus sechs verschiedenen Jahrzehnten.',
-      },
-      TEN_GENRES: {
-        name: 'Allesgucker',
-        milestone: '10 Genres gesehen',
-        how: 'Sieh Filme aus zehn verschiedenen Genres.',
-      },
-      MARATHON: {
-        name: 'Marathon',
-        milestone: '3 Filme an einem Tag gesehen',
-        how: 'Sieh drei Filme an einem Tag.',
-      },
-      COLLECTION_COMPLETE: {
-        name: 'Reihe komplett',
-        milestone: '1 Filmreihe komplett gesehen',
-        how: 'Sieh alle erschienenen Teile einer Filmreihe, z. B. alle Avengers-Filme.',
-      },
-      ONBOARDING_DONE: {
-        name: 'Gut gestartet',
-        milestone: 'Onboarding abgeschlossen',
-        how: 'Schließ das Onboarding ab.',
-      },
-      FIRST_MOVIE_NIGHT: {
-        name: 'Erster Filmabend',
-        milestone: '1 Filmabend beigetreten',
-        how: 'Sei bei einem Filmabend dabei.',
-      },
-      FIRST_QUIZ_WIN: {
-        name: 'Posterprofi',
-        milestone: '1 Poster-Quiz gewonnen',
-        how: 'Gewinn ein Poster-Quiz.',
-      },
-    } as Record<BadgeKey, { name: string; milestone: string; how: string }>,
+  },
+  milestones: {
+    types: {
+      MOVIES_WATCHED: 'Filme gesehen',
+      MOVIES_RATED: 'Filme bewertet',
+      DECADES_WATCHED: 'Jahrzehnte gesehen',
+      GENRES_WATCHED: 'Genres gesehen',
+      MOVIES_ON_ONE_DAY: 'Filme an einem Tag',
+      COLLECTIONS_COMPLETED: 'Filmreihen komplett',
+      LEVEL_REACHED: 'Level erreicht',
+      ONBOARDING_FINISHED: 'Onboarding abgeschlossen',
+      MOVIE_NIGHTS_JOINED: 'Filmabenden beigetreten',
+      QUIZZES_WON: 'Poster-Quiz gewonnen',
+    } as Record<MilestoneType, string>,
+    /** Meilenstein nach dem Muster Zahl, Subjekt, Partizip, z. B. „100 Filme gesehen“ */
+    text: (type: MilestoneType, target: number): string => {
+      const n = String(target)
+      const one = target === 1
+      switch (type) {
+        case 'MOVIES_WATCHED':
+          return `${n} ${one ? 'Film' : 'Filme'} gesehen`
+        case 'MOVIES_RATED':
+          return `${n} ${one ? 'Film' : 'Filme'} bewertet`
+        case 'DECADES_WATCHED':
+          return `${n} ${one ? 'Jahrzehnt' : 'Jahrzehnte'} gesehen`
+        case 'GENRES_WATCHED':
+          return `${n} ${one ? 'Genre' : 'Genres'} gesehen`
+        case 'MOVIES_ON_ONE_DAY':
+          return `${n} ${one ? 'Film' : 'Filme'} an einem Tag gesehen`
+        case 'COLLECTIONS_COMPLETED':
+          return `${n} ${one ? 'Filmreihe' : 'Filmreihen'} komplett gesehen`
+        case 'LEVEL_REACHED':
+          return `Level ${n} erreicht`
+        case 'ONBOARDING_FINISHED':
+          return 'Onboarding abgeschlossen'
+        case 'MOVIE_NIGHTS_JOINED':
+          return `${n} ${one ? 'Filmabend' : 'Filmabenden'} beigetreten`
+        case 'QUIZZES_WON':
+          return `${n} Poster-Quiz gewonnen`
+      }
+    },
   },
   avatar: {
     title: 'Dein Avatar',
@@ -627,8 +606,6 @@ export const de = {
     artworkLater: 'Grafik folgt',
     none: 'Ohne',
     locked: 'Gesperrt',
-    unlockLevel: (level: number) => `Level ${String(level)} erreicht`,
-    unlockBadge: 'Abzeichen erhalten',
     unlockChallenge: '1 Challenge geschafft',
     unlockable: (milestone: string) => `Freischaltbar: ${milestone}`,
     rarity: {
@@ -826,6 +803,92 @@ export const de = {
   },
   footer: {
     tmdb: 'Filmdaten von TMDB. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.',
+  },
+  admin: {
+    title: 'Verwaltung',
+    loginIntro:
+      'Hier pflegt das Team Meilensteine, Abzeichen und Cosmetics. Der Zugang ist kein normales Konto.',
+    email: 'E-Mail',
+    password: 'Passwort',
+    submit: 'Anmelden',
+    submitting: 'Wird angemeldet …',
+    expired: 'Deine Sitzung in der Verwaltung ist abgelaufen. Bitte melde dich neu an.',
+    logout: 'Abmelden',
+    backToApp: 'Zur App',
+    tabsLabel: 'Bereiche der Verwaltung',
+    tabs: { milestones: 'Meilensteine', cosmetics: 'Cosmetics' },
+    loading: 'Wird geladen …',
+    loadError: 'Die Verwaltung konnte nicht geladen werden.',
+    retry: 'Nochmal versuchen',
+    saved: 'Gespeichert.',
+    save: 'Speichern',
+    saving: 'Wird gespeichert …',
+    cancel: 'Abbrechen',
+    edit: 'Bearbeiten',
+    create: 'Anlegen',
+    on: 'An',
+    off: 'Aus',
+    toggle: (name: string) => `${name} anbieten`,
+    moveUp: (name: string) => `${name} nach oben`,
+    moveDown: (name: string) => `${name} nach unten`,
+    key: 'Schlüssel',
+    nameDe: 'Name auf Deutsch',
+    nameEn: 'Name auf Englisch',
+    milestones: {
+      intro:
+        'Ein Meilenstein ist eine Regel mit Zielwert, z. B. „100 Filme gesehen“. Mit Gruppe und Namen wird er ein Abzeichen (25 XP). Teile verbindest du unter „Cosmetics“.',
+      add: 'Neuer Meilenstein',
+      keyHint: 'Großbuchstaben, Ziffern und _, z. B. MOVIES_250. Bleibt danach fest.',
+      type: 'Regel',
+      target: 'Zielwert',
+      badge: 'Ist ein Abzeichen',
+      category: 'Gruppe',
+      badgeLabel: 'Abzeichen',
+      notAvailable: 'Regel kommt später',
+      reachedBy: (count: number) => `${String(count)}× erreicht`,
+      rewards: (names: string) => `Schaltet frei: ${names}`,
+      noRewards: 'Schaltet noch kein Teil frei',
+      delete: 'Löschen',
+      deleteTitle: (key: string) => `Meilenstein ${key} löschen?`,
+      deleteText:
+        'Das geht nur, solange ihn niemand erreicht hat und kein Teil an ihm hängt. Sonst schalte ihn aus.',
+    },
+    cosmetics: {
+      intro:
+        'Die Teile jeder Ebene stehen in der Reihenfolge, in der der Avatar-Editor sie zeigt. Ausgeschaltete Teile bietet die App nicht mehr an; wer sie trägt, behält sie.',
+      add: 'Neues Teil',
+      keyHint:
+        'Kleinbuchstaben, Ziffern und _, vorne die Ebene, z. B. headwear_director_cap. Bleibt danach fest.',
+      category: 'Ebene',
+      rarity: 'Seltenheit',
+      unlockType: 'Freischaltung',
+      milestone: 'Meilenstein',
+      chooseMilestone: 'Meilenstein wählen',
+      unlockTypes: {
+        STARTER: 'Starter-Set',
+        MILESTONE: 'Meilenstein',
+        CHALLENGE: 'Challenge',
+      } as Record<string, string>,
+      rarities: {
+        COMMON: 'Gewöhnlich',
+        RARE: 'Selten',
+        EPIC: 'Episch',
+        LEGENDARY: 'Legendär',
+      } as Record<string, string>,
+      image: 'Bild',
+      imageHint: 'WebP oder PNG, höchstens 2 MB, 432 × 576 Pixel, genau passend auf die Figur.',
+      upload: (name: string) => `Bild für ${name} hochladen`,
+      removeImage: (name: string) => `Bild von ${name} entfernen`,
+      appImage: 'aus der App',
+      uploaded: 'hochgeladen',
+      tooLarge: 'Das Bild darf höchstens 2 MB groß sein.',
+      uploadShort: 'Bild hochladen',
+      removeImageShort: 'Bild entfernen',
+      preview: (name: string) => `Vorschau: ${name}`,
+      challengeLocked: 'Gesperrt bis zu den Challenges',
+      count: (count: number) => `${String(count)} Teile`,
+      wrongType: 'Bitte ein Bild als WebP oder PNG wählen.',
+    },
   },
   notFound: {
     title: 'Diese Szene wurde rausgeschnitten.',

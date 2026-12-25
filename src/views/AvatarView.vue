@@ -7,7 +7,6 @@ import AppIcon from '@/components/AppIcon.vue'
 import AvatarFigure from '@/components/AvatarFigure.vue'
 import AvatarPart from '@/components/AvatarPart.vue'
 import {
-  cosmeticName,
   DEFAULT_FACE,
   DEFAULT_PARTS,
   EYE_SETTINGS,
@@ -84,7 +83,7 @@ const tiles = computed(() => {
 /** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“ */
 function tileName(key: string): string {
   const family = variantFamily(key)
-  return family ? (t.avatar.families[family.family] ?? cosmeticName(key)) : cosmeticName(key)
+  return family ? (t.avatar.families[family.family] ?? store.nameOf(key)) : store.nameOf(key)
 }
 
 /** Farbkreise über den Kacheln, wenn das gewählte Teil Farbvarianten hat */
@@ -125,13 +124,10 @@ function choose(key: string | null): void {
 
 /** Meilenstein, der das Teil freischaltet, z. B. „100 Filme gesehen“ oder „Level 5 erreicht“ */
 function milestoneText(cosmetic: Cosmetic): string {
-  if (cosmetic.unlockType === 'LEVEL' && cosmetic.unlockValue !== null) {
-    return t.avatar.unlockLevel(cosmetic.unlockValue)
+  if (cosmetic.milestone !== null) {
+    return t.milestones.text(cosmetic.milestone.type, cosmetic.milestone.target)
   }
-  if (cosmetic.unlockType === 'BADGE' && cosmetic.unlockBadge !== null) {
-    return t.badges.items[cosmetic.unlockBadge].milestone
-  }
-  return cosmetic.unlockType === 'CHALLENGE' ? t.avatar.unlockChallenge : t.avatar.unlockBadge
+  return t.avatar.unlockChallenge
 }
 
 function shuffle(): void {
@@ -360,7 +356,7 @@ const statusText = computed(() => {
               'avatar-view__color--locked': !variant.unlocked,
             }"
             :for="`avatar-color-${variant.key}`"
-            :title="cosmeticName(variant.key)"
+            :title="store.nameOf(variant.key)"
           >
             <input
               :id="`avatar-color-${variant.key}`"
@@ -369,7 +365,7 @@ const statusText = computed(() => {
               :name="`avatar-color-${category}`"
               :checked="draft[category] === variant.key"
               :disabled="!variant.unlocked"
-              :aria-label="cosmeticName(variant.key)"
+              :aria-label="store.nameOf(variant.key)"
               @change="choose(variant.key)"
             />
             <span

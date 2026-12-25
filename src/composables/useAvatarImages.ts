@@ -1,3 +1,5 @@
+import { shallowRef } from 'vue'
+
 import type { CosmeticCategory } from '@/api/types'
 
 /** Bilder nach Dateiname mit `_` statt `-`, z. B. `body_3` für `body-3.webp` */
@@ -65,7 +67,37 @@ const SOURCES: Partial<
  * Nasen erscheinen in der Hautfarbe `tone` der gewählten Figur.
  */
 export function partImage(category: CosmeticCategory, key: string, tone = 3): PartImage | null {
+  const uploaded = uploadedImages.value[key]
+  if (uploaded) {
+    return { href: uploaded, ...FIGURE, viewBox: UPLOAD_VIEWBOX[category] ?? '0 0 432 576' }
+  }
   const source = SOURCES[category]
   const href = source?.images[category === 'NOSE' ? `${key}_${String(tone)}` : key]
   return source && href ? { href, ...source.size, viewBox: source.viewBox } : null
+}
+
+/**
+ * In der Verwaltung hochgeladene Bilder je Teil, z. B. `{ hair_curly: 'https://…/image?v=…' }`. Sie
+ * passen wie Körper und Kleidung genau auf die Figur (432 × 576) und gehen den Bildern der App vor.
+ * Der Avatar-Store setzt sie, sobald er die Teile geladen hat.
+ */
+export const uploadedImages = shallowRef<Record<string, string>>({})
+
+export function setUploadedImages(images: Record<string, string>): void {
+  uploadedImages.value = images
+}
+
+/** Ausschnitt eines hochgeladenen Bildes in der Auswahl: Kopf-Teile am Kopf, sonst wie die App */
+const HEAD = '106 40 220 240'
+const UPLOAD_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
+  BODY: SOURCES.BODY?.viewBox,
+  SHOES: SOURCES.SHOES?.viewBox,
+  OUTFIT: SOURCES.OUTFIT?.viewBox,
+  FACE: HEAD,
+  NOSE: HEAD,
+  MOUTH: HEAD,
+  HAIR_BACK: HEAD,
+  HAIR_FRONT: HEAD,
+  FACE_ACCESSORY: HEAD,
+  HEADWEAR: HEAD,
 }

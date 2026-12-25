@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Cosmetic } from '@/api/types'
 import { setLocale } from '@/i18n'
 
-import { partImage } from '../useAvatarImages'
+import { partImage, setUploadedImages } from '../useAvatarImages'
 import {
   cosmeticName,
   DEFAULT_PARTS,
@@ -18,9 +18,13 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
   key,
   category,
   rarity: 'COMMON',
-  unlockType: unlocked ? 'STARTER' : 'LEVEL',
-  unlockValue: unlocked ? null : 5,
-  unlockBadge: null,
+  unlockType: unlocked ? 'STARTER' : 'MILESTONE',
+  milestone: unlocked
+    ? null
+    : { key: 'LEVEL_5', type: 'LEVEL_REACHED', target: 5, nameDe: null, nameEn: null },
+  nameDe: key,
+  nameEn: key,
+  imageUrl: null,
   unlocked,
 })
 
@@ -36,6 +40,19 @@ describe('useAvatar', () => {
     expect(optionalPart({ PET: 'pet_cat' }, 'PET')).toBeNull()
     expect(optionalPart({}, 'FRAME')).toBeNull()
     expect(hasArtwork('HAIR_FRONT', 'hair_short')).toBe(false)
+  })
+
+  it('zeichnet Teile mit hochgeladenem Bild und zeigt es in der Auswahl', () => {
+    setUploadedImages({ hair_short: 'https://example.org/hair.webp' })
+    expect(hasArtwork('HAIR_FRONT', 'hair_short')).toBe(true)
+    expect(optionalPart({ HAIR_FRONT: 'hair_short' }, 'HAIR_FRONT')).toBe('hair_short')
+    expect(partImage('HAIR_FRONT', 'hair_short')).toMatchObject({
+      href: 'https://example.org/hair.webp',
+      width: 432,
+      height: 576,
+    })
+    setUploadedImages({})
+    expect(partImage('HAIR_FRONT', 'hair_short')).toBeNull()
   })
 
   it('nennt Teile in der Sprache der App, unbekannte mit Schlüssel', () => {

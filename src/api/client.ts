@@ -19,8 +19,14 @@ export interface ApiClientOptions {
   onSessionExpired?: () => void
 }
 
-/** Anfragen an diese Pfade lösen bei `401` keine Erneuerung aus (sonst Endlosschleife) */
-const AUTH_PATH = /^\/?auth\//
+/**
+ * Anfragen an diese Pfade lösen bei `401` keine Erneuerung aus: Anmeldung (sonst Endlosschleife) und
+ * Verwaltung (eigenes Token ohne Refresh-Token)
+ */
+const AUTH_PATH = /^\/?(auth|admin)\//
+
+/** Verwaltung: eigenes Token statt des Tokens der angemeldeten Person */
+const ADMIN_PATH = /^\/?admin\//
 
 function isErrorResponse(data: unknown): data is ErrorResponse {
   return typeof data === 'object' && data !== null && 'status' in data && 'message' in data
@@ -67,7 +73,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   client.interceptors.request.use((config) => {
     const token = options.getAccessToken?.()
-    if (token) {
+    // Die Verwaltung schickt ihr eigenes Token mit; das der angemeldeten Person gehört nicht dazu
+    if (token && !ADMIN_PATH.test(config.url ?? '')) {
       config.headers.set('Authorization', `Bearer ${token}`)
       sentWith.set(config, token)
     }

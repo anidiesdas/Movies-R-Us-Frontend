@@ -95,15 +95,47 @@ export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
-export type BadgeKey = Schemas['BadgeKey']
 export type BadgeCategory = Schemas['BadgeCategory']
-export type Badge = Nullable<Strict<Schemas['BadgeResponse']>, 'earnedAt' | 'detail' | 'reward'>
+/** Regel eines Meilensteins; mit dem Zielwert ergibt sie z. B. „100 Filme gesehen“ */
+export type MilestoneType = Schemas['MilestoneType']
+/** Abzeichen mit Fortschritt; Namen kommen aus der Verwaltung */
+export type Badge = Nullable<Strict<Schemas['BadgeResponse']>, 'earnedAt' | 'detail'>
+/** Meilenstein in Kurzform; Namen haben nur Abzeichen */
+export type MilestoneSummary = Nullable<
+  Strict<Schemas['MilestoneSummaryResponse']>,
+  'nameDe' | 'nameEn'
+>
 
 export type CosmeticCategory = Schemas['CosmeticCategory']
 export type Rarity = Schemas['Rarity']
 export type UnlockType = Schemas['UnlockType']
-/** Teil für den Avatar; `unlockValue` ist das Level, ab dem es frei ist (bei Starter-Teilen `null`) */
-export type Cosmetic = Nullable<Strict<Schemas['CosmeticResponse']>, 'unlockValue' | 'unlockBadge'>
+/**
+ * Teil für den Avatar; `milestone` schaltet es frei (bei Starter-Teilen `null`), `imageUrl` ist ein
+ * in der Verwaltung hochgeladenes Bild (sonst zeichnet die App ihr eigenes)
+ */
+export type Cosmetic = Omit<
+  Nullable<Strict<Schemas['CosmeticResponse']>, 'imageUrl'>,
+  'milestone'
+> & {
+  milestone: MilestoneSummary | null
+}
+
+/** Zugang zur Verwaltung; ohne Refresh-Token */
+export type AdminToken = Strict<Schemas['AdminTokenResponse']>
+/** Meilenstein in der Verwaltung, auch ausgeschaltet */
+export type AdminMilestone = Nullable<
+  Strict<Schemas['MilestoneAdminResponse']>,
+  'badgeCategory' | 'nameDe' | 'nameEn'
+>
+export type MilestoneCreateRequest = Schemas['MilestoneCreateRequest']
+export type MilestoneUpdateRequest = Schemas['MilestoneUpdateRequest']
+/** Cosmetic in der Verwaltung, auch ausgeschaltet */
+export type AdminCosmetic = Nullable<
+  Strict<Schemas['CosmeticAdminResponse']>,
+  'milestoneKey' | 'imageUrl'
+>
+export type CosmeticCreateRequest = Schemas['CosmeticCreateRequest']
+export type CosmeticUpdateRequest = Schemas['CosmeticUpdateRequest']
 /** Ein Teil je Kategorie, Zubehör freiwillig */
 export type AvatarParts = Partial<Record<CosmeticCategory, string>>
 export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> & {

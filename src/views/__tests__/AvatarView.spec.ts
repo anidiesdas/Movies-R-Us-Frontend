@@ -231,7 +231,7 @@ describe('AvatarView', () => {
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun')
-    const hint = de.avatar.unlockable(de.avatar.unlockLevel(5))
+    const hint = de.avatar.unlockable(de.milestones.text('LEVEL_REACHED', 5))
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(hint)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').attributes('role')).toBe('tooltip')

@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 
 import * as gamificationApi from '@/api/gamification'
 import { useApiClient } from '@/api/injection'
-import type { Badge, BadgeKey, Progress } from '@/api/types'
+import type { Badge, Progress } from '@/api/types'
 
 /** So lange bleibt die Meldung „+10 XP“ sichtbar */
 const GAIN_VISIBLE_MS = 3500
@@ -22,7 +22,7 @@ export const useProgressStore = defineStore('progress', () => {
   /** Neues Level, wenn die letzte Aktion eins gebracht hat */
   const levelUp = ref<number | null>(null)
   /** Abzeichen, die die letzte Aktion gebracht hat */
-  const newBadges = ref<BadgeKey[]>([])
+  const newBadges = ref<Badge[]>([])
   let hideTimer: ReturnType<typeof setTimeout> | undefined
 
   async function load(): Promise<Progress> {
@@ -51,7 +51,7 @@ export const useProgressStore = defineStore('progress', () => {
       const fresh =
         earnedBefore === null
           ? []
-          : list.filter((badge) => badge.earned && !earnedBefore.has(badge.key)).map((b) => b.key)
+          : list.filter((badge) => badge.earned && !earnedBefore.has(badge.key))
       if (gain > 0 || fresh.length > 0) {
         lastGain.value = gain > 0 ? gain : null
         levelUp.value = after.level > before.level ? after.level : null
@@ -90,7 +90,7 @@ export const useProgressStore = defineStore('progress', () => {
   }
 })
 
-function earnedKeys(list: Badge[] | null): Set<BadgeKey> | null {
+function earnedKeys(list: Badge[] | null): Set<string> | null {
   return list === null
     ? null
     : new Set(list.filter((badge) => badge.earned).map((badge) => badge.key))

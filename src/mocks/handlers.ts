@@ -1,15 +1,13 @@
 import { http, HttpResponse, type JsonBodyType } from 'msw'
 
-import type { ErrorResponse } from '@/api/errors'
 import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
   Avatar,
   AvatarParts,
   Badge,
-  BadgeCategory,
-  BadgeKey,
   Cosmetic,
+  CosmeticCategory,
   Entry,
   EntryCreateRequest,
   EntryRewatchRequest,
@@ -17,6 +15,8 @@ import type {
   EntryUpdateRequest,
   Group,
   GroupMovie,
+  MilestoneSummary,
+  MilestoneType,
   MovieDetail,
   Page,
   PersonSummary,
@@ -38,7 +38,19 @@ import {
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 
-import { db, MOCK_COLLECTION, MOCK_COSMETICS, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
+import { adminHandlers } from './adminHandlers'
+import {
+  db,
+  MOCK_COLLECTION,
+  MOCK_MOVIES,
+  MOCK_PROVIDERS,
+  type MockCosmetic,
+  rewardsOf,
+  sortedCosmetics,
+  sortedMilestones,
+  toSummary,
+} from './data'
+import { body, problem } from './http'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -53,13 +65,6 @@ const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
 const MAX_USER_RESULTS = 20
-
-function problem(status: number, message: string, fields?: ErrorResponse['fields']) {
-  return HttpResponse.json<ErrorResponse>(
-    { status, error: String(status), message, path: '', ...(fields ? { fields } : {}) },
-    { status },
-  )
-}
 
 const notFound = () => problem(404, 'Nicht gefunden.')
 const unauthorized = () => problem(401, 'Bitte melde dich an.')
@@ -79,14 +84,6 @@ function currentUser(request: Request): User | null {
   const header = request.headers.get('Authorization') ?? ''
   const id = Number(header.replace(`Bearer ${ACCESS_PREFIX}`, ''))
   return db.accounts.find((account) => account.user.id === id)?.user ?? null
-}
-
-async function body<T>(request: Request): Promise<Partial<T>> {
-  try {
-    return (await request.json()) as Partial<T>
-  } catch {
-    return {}
-  }
 }
 
 /** Antwort nur für Angemeldete; sonst 401 wie das Backend */
@@ -735,120 +732,108 @@ const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
 const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25, badge: 25 }
 
-/** Abzeichen wie `BadgeKey` im Backend: Gruppe, Ziel und ob es sich schon verdienen lässt */
-const BADGES: { key: BadgeKey; category: BadgeCategory; goal: number; available: boolean }[] = [
-  { key: 'FIRST_MOVIE', category: 'MOVIES', goal: 1, available: true },
-  { key: 'MOVIES_10', category: 'MOVIES', goal: 10, available: true },
-  { key: 'MOVIES_50', category: 'MOVIES', goal: 50, available: true },
-  { key: 'MOVIES_100', category: 'MOVIES', goal: 100, available: true },
-  { key: 'MOVIES_500', category: 'MOVIES', goal: 500, available: true },
-  { key: 'SIX_DECADES', category: 'VARIETY', goal: 6, available: true },
-  { key: 'TEN_GENRES', category: 'VARIETY', goal: 10, available: true },
-  { key: 'MARATHON', category: 'MOMENTS', goal: 3, available: true },
-  { key: 'COLLECTION_COMPLETE', category: 'MOMENTS', goal: 1, available: true },
-  { key: 'ONBOARDING_DONE', category: 'MOMENTS', goal: 1, available: false },
-  { key: 'FIRST_MOVIE_NIGHT', category: 'SOCIAL', goal: 1, available: false },
-  { key: 'FIRST_QUIZ_WIN', category: 'SOCIAL', goal: 1, available: false },
-]
+/** Regeln, die sich schon verdienen lassen (`MilestoneType.available()` im Backend) */
+const UNAVAILABLE: MilestoneType[] = ['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON']
 
-/** Stand eines Abzeichens: bisher, Ziel und bei Filmreihen deren Name */
-interface BadgeProgress {
+/** Zahlen, aus denen die Meilensteine ihren Fortschritt lesen (`MilestoneRules.Stats`) */
+interface MilestoneStats {
+  watched: number
+  rated: number
+  decades: number
+  genres: number
+  bestDay: number
+  /** Gesehene und erschienene Teile der Beispiel-Filmreihe */
+  collectionSeen: number
+  collectionParts: number
+  level: number
+}
+
+/** Stand eines Meilensteins: bisher, Ziel und bei Filmreihen deren Name */
+interface MilestoneProgress {
   progress: number
   goal: number
   detail: string | null
 }
 
-/** Rechnet wie `BadgeRules` im Backend aus der Filmliste und den Beispielfilmen */
-function badgeProgress(userId: number): Map<BadgeKey, BadgeProgress> {
+function statsOf(userId: number, level: number): MilestoneStats {
   const watched = (db.entries.get(userId) ?? []).filter((entry) => entry.status === 'WATCHED')
   const facts = watched
     .map((entry) => MOCK_MOVIES.find((movie) => movie.tmdbId === entry.tmdbId))
     .filter((movie) => movie !== undefined)
-  const decades = new Set(
-    facts
-      .map((movie) => movie.releaseDate)
-      .filter((date) => date !== null)
-      .map((date) => Math.floor(Number(date.slice(0, 4)) / 10)),
-  ).size
-  const genres = new Set(facts.flatMap((movie) => movie.genres.map((genre) => genre.id))).size
   const perDay = new Map<string, number>()
   for (const entry of watched) {
     if (entry.watchedOn !== null) {
       perDay.set(entry.watchedOn, (perDay.get(entry.watchedOn) ?? 0) + 1)
     }
   }
-  const bestDay = Math.max(0, ...perDay.values())
   const parts = MOCK_COLLECTION.parts.map((part) => part.tmdbId)
-  const seenParts = parts.filter((id) => watched.some((entry) => entry.tmdbId === id)).length
-  const collection: BadgeProgress =
-    parts.length >= 2 && seenParts > 0
-      ? { progress: seenParts, goal: parts.length, detail: MOCK_COLLECTION.name }
-      : { progress: 0, goal: 1, detail: null }
-
-  const values: Partial<Record<BadgeKey, number>> = {
-    FIRST_MOVIE: watched.length,
-    MOVIES_10: watched.length,
-    MOVIES_50: watched.length,
-    MOVIES_100: watched.length,
-    MOVIES_500: watched.length,
-    SIX_DECADES: decades,
-    TEN_GENRES: genres,
-    MARATHON: bestDay,
+  return {
+    watched: watched.length,
+    rated: watched.filter((entry) => entry.rating !== null).length,
+    decades: new Set(
+      facts
+        .map((movie) => movie.releaseDate)
+        .filter((date) => date !== null)
+        .map((date) => Math.floor(Number(date.slice(0, 4)) / 10)),
+    ).size,
+    genres: new Set(facts.flatMap((movie) => movie.genres.map((genre) => genre.id))).size,
+    bestDay: Math.max(0, ...perDay.values()),
+    collectionSeen: parts.filter((id) => watched.some((entry) => entry.tmdbId === id)).length,
+    collectionParts: parts.length,
+    level,
   }
-  return new Map(
-    BADGES.map(({ key, goal }) => [
-      key,
-      key === 'COLLECTION_COMPLETE'
-        ? collection
-        : { progress: Math.min(values[key] ?? 0, goal), goal, detail: null },
-    ]),
-  )
 }
 
-/** Verleiht erreichte Abzeichen und gibt die erhaltenen mit Zeitpunkt zurück */
-function syncBadges(userId: number): Map<string, string> {
-  const earned = db.badges.get(userId) ?? new Map<string, string>()
-  const progress = badgeProgress(userId)
-  for (const badge of BADGES) {
-    const value = progress.get(badge.key)
-    if (badge.available && value && value.progress >= value.goal && !earned.has(badge.key)) {
-      earned.set(badge.key, new Date().toISOString())
-    }
-  }
-  db.badges.set(userId, earned)
-  return earned
-}
-
-/** Antwort von `GET /api/me/badges` */
-function badgesOf(userId: number): Badge[] {
-  const earned = syncBadges(userId)
-  const progress = badgeProgress(userId)
-  return BADGES.map(({ key, category, available }) => {
-    const value = progress.get(key) ?? { progress: 0, goal: 1, detail: null }
-    const earnedAt = earned.get(key) ?? null
-    return {
-      key,
-      category,
-      earned: earnedAt !== null,
-      earnedAt,
-      progress: earnedAt === null ? value.progress : value.goal,
-      goal: value.goal,
-      detail: value.detail,
-      available,
-      reward: MOCK_COSMETICS.find((cosmetic) => cosmetic.unlockBadge === key)?.key ?? null,
-    }
+/** Rechnet wie `MilestoneRules.progress` im Backend */
+function milestoneProgress(
+  type: MilestoneType,
+  target: number,
+  stats: MilestoneStats,
+): MilestoneProgress {
+  const plain = (value: number): MilestoneProgress => ({
+    progress: Math.min(value, target),
+    goal: target,
+    detail: null,
   })
+  switch (type) {
+    case 'MOVIES_WATCHED':
+      return plain(stats.watched)
+    case 'MOVIES_RATED':
+      return plain(stats.rated)
+    case 'DECADES_WATCHED':
+      return plain(stats.decades)
+    case 'GENRES_WATCHED':
+      return plain(stats.genres)
+    case 'MOVIES_ON_ONE_DAY':
+      return plain(stats.bestDay)
+    case 'LEVEL_REACHED':
+      return plain(stats.level)
+    case 'COLLECTIONS_COMPLETED': {
+      const complete = stats.collectionParts >= 2 && stats.collectionSeen === stats.collectionParts
+      if (target > 1) {
+        return plain(complete ? 1 : 0)
+      }
+      return stats.collectionParts >= 2 && stats.collectionSeen > 0
+        ? {
+            progress: stats.collectionSeen,
+            goal: stats.collectionParts,
+            detail: MOCK_COLLECTION.name,
+          }
+        : { progress: 0, goal: 1, detail: null }
+    }
+    default:
+      return plain(0)
+  }
 }
 
-/** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
-function xpForLevel(level: number): number {
-  return 50 * level * (level - 1)
+function reached(value: MilestoneProgress): boolean {
+  return value.progress >= value.goal
 }
 
-/** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
-export function progressOf(userId: number): Progress {
+/** XP aus der Filmliste und den übrigen Gutschriften, ohne Abzeichen */
+function baseXp(userId: number): number {
   const entries = db.entries.get(userId) ?? []
-  const xp =
+  return (
     entries.reduce(
       (sum, entry) =>
         sum +
@@ -856,13 +841,80 @@ export function progressOf(userId: number): Progress {
         (entry.rating === null ? 0 : XP.rated) +
         entry.rewatchCount * XP.rewatch,
       0,
-    ) +
-    (db.bonusXp.get(userId) ?? 0) +
-    syncBadges(userId).size * XP.badge
+    ) + (db.bonusXp.get(userId) ?? 0)
+  )
+}
+
+/** XP gibt es nur für Meilensteine, die Abzeichen sind */
+function badgeXp(earned: Map<string, string>): number {
+  const badges = db.milestones.filter((milestone) => milestone.badgeCategory !== null)
+  return badges.filter((milestone) => earned.has(milestone.key)).length * XP.badge
+}
+
+/**
+ * Verleiht erreichte Meilensteine (eingeschaltet und schon verfügbar) und gibt alle erreichten
+ * mit Zeitpunkt zurück; wie im Backend auch die, die kein Abzeichen sind
+ */
+function syncBadges(userId: number): Map<string, string> {
+  const earned = db.badges.get(userId) ?? new Map<string, string>()
+  const stats = statsOf(userId, levelFor(baseXp(userId) + badgeXp(earned)))
+  for (const milestone of db.milestones) {
+    if (
+      milestone.enabled &&
+      !UNAVAILABLE.includes(milestone.type) &&
+      !earned.has(milestone.key) &&
+      reached(milestoneProgress(milestone.type, milestone.target, stats))
+    ) {
+      earned.set(milestone.key, new Date().toISOString())
+    }
+  }
+  db.badges.set(userId, earned)
+  return earned
+}
+
+/** Antwort von `GET /api/me/badges`: eingeschaltete Abzeichen in der Reihenfolge der Verwaltung */
+function badgesOf(userId: number): Badge[] {
+  const earned = syncBadges(userId)
+  const stats = statsOf(userId, progressOf(userId).level)
+  return sortedMilestones()
+    .filter((milestone) => milestone.badgeCategory !== null && milestone.enabled)
+    .map((milestone) => {
+      const value = milestoneProgress(milestone.type, milestone.target, stats)
+      const earnedAt = earned.get(milestone.key) ?? null
+      return {
+        key: milestone.key,
+        category: milestone.badgeCategory ?? 'MOVIES',
+        type: milestone.type,
+        nameDe: milestone.nameDe ?? milestone.key,
+        nameEn: milestone.nameEn ?? milestone.key,
+        earned: earnedAt !== null,
+        earnedAt,
+        progress: earnedAt === null ? value.progress : value.goal,
+        goal: value.goal,
+        detail: value.detail,
+        available: !UNAVAILABLE.includes(milestone.type),
+        rewards: rewardsOf(milestone.key),
+      }
+    })
+}
+
+/** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
+function xpForLevel(level: number): number {
+  return 50 * level * (level - 1)
+}
+
+function levelFor(xp: number): number {
   let level = 1
   while (level < MAX_LEVEL && xpForLevel(level + 1) <= xp) {
     level++
   }
+  return level
+}
+
+/** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
+export function progressOf(userId: number): Progress {
+  const xp = baseXp(userId) + badgeXp(syncBadges(userId))
+  const level = levelFor(xp)
   const worldIndex = Math.floor((level - 1) / LEVELS_PER_WORLD)
   const world = WORLDS[worldIndex] ?? WORLDS[0]
   return {
@@ -878,22 +930,52 @@ export function progressOf(userId: number): Progress {
   }
 }
 
-/**
- * Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level,
- * Abzeichen-Teile mit ihrem Abzeichen
- */
+/** Kurzform eines Meilensteins für `CosmeticResponse.milestone` */
+function milestoneSummary(key: string | null): MilestoneSummary | null {
+  const milestone = db.milestones.find((candidate) => candidate.key === key)
+  return milestone
+    ? {
+        key: milestone.key,
+        type: milestone.type,
+        target: milestone.target,
+        nameDe: milestone.nameDe,
+        nameEn: milestone.nameEn,
+      }
+    : null
+}
+
+/** Freigeschaltet wie `AvatarService.unlocked`: Starter immer, sonst mit dem Meilenstein */
+function isUnlocked(cosmetic: MockCosmetic, level: number, earned: Map<string, string>): boolean {
+  if (cosmetic.unlockType === 'STARTER') {
+    return true
+  }
+  const milestone = db.milestones.find((candidate) => candidate.key === cosmetic.milestoneKey)
+  if (cosmetic.unlockType !== 'MILESTONE' || !milestone) {
+    return false
+  }
+  return (
+    earned.has(milestone.key) ||
+    (milestone.enabled && milestone.type === 'LEVEL_REACHED' && level >= milestone.target)
+  )
+}
+
+/** Eingeschaltete Cosmetics mit Freischaltstatus wie `GET /api/cosmetics` im Backend */
 function cosmeticsFor(userId: number): Cosmetic[] {
   const { level } = progressOf(userId)
   const earned = db.badges.get(userId) ?? new Map<string, string>()
-  return MOCK_COSMETICS.map((cosmetic) => ({
-    ...cosmetic,
-    unlocked:
-      cosmetic.unlockType === 'STARTER' ||
-      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)) ||
-      (cosmetic.unlockType === 'BADGE' &&
-        cosmetic.unlockBadge !== null &&
-        earned.has(cosmetic.unlockBadge)),
-  }))
+  return sortedCosmetics()
+    .filter((cosmetic) => cosmetic.enabled)
+    .map((cosmetic) => ({
+      key: cosmetic.key,
+      category: cosmetic.category,
+      rarity: cosmetic.rarity,
+      unlockType: cosmetic.unlockType,
+      milestone: milestoneSummary(cosmetic.milestoneKey),
+      nameDe: cosmetic.nameDe,
+      nameEn: cosmetic.nameEn,
+      imageUrl: cosmetic.imageUrl,
+      unlocked: isUnlocked(cosmetic, level, earned),
+    }))
 }
 
 const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'OUTFIT', 'HAIR_FRONT'] as const
@@ -904,9 +986,14 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
     return 'Bitte wähle für jede Kategorie ein Teil.'
   }
   const available = cosmeticsFor(userId)
+  const worn = db.avatars.get(userId)?.parts ?? {}
   for (const [category, key] of Object.entries(parts)) {
     const cosmetic = available.find((candidate) => candidate.key === key)
     if (!cosmetic) {
+      // Ausgeschaltete Teile darf behalten, wer sie schon trägt
+      if (worn[category as CosmeticCategory] === key) {
+        continue
+      }
       return 'Dieses Teil gibt es nicht.'
     }
     if (cosmetic.category !== category) {
@@ -988,4 +1075,5 @@ export const handlers = [
   ...entryHandlers,
   ...groupHandlers,
   ...gamificationHandlers,
+  ...adminHandlers,
 ]

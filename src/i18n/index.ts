@@ -69,3 +69,9 @@ export function intlLocale(): string {
 export const t: Messages = new Proxy({} as Messages, {
   get: (_target, key) => MESSAGES[locale.value][key as keyof Messages],
 })
+
+/** Name in der aktuellen Sprache, z. B. eines Abzeichens oder Cosmetics aus der Verwaltung */
+export function localName(item: { nameDe: string | null; nameEn: string | null }): string {
+  const name = locale.value === 'en' ? item.nameEn : item.nameDe
+  return name ?? item.nameDe ?? item.nameEn ?? ''
+}

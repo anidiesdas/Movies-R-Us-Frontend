@@ -2,9 +2,17 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import * as gamificationApi from '@/api/gamification'
-import { useApiClient } from '@/api/injection'
+import { useApiClient, useAppConfig } from '@/api/injection'
+import { backendUrl } from '@/api/urls'
 import type { Avatar, AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
-import { type FaceSettings, faceOf, REQUIRED_CATEGORIES } from '@/composables/useAvatar'
+import {
+  cosmeticName,
+  type FaceSettings,
+  faceOf,
+  REQUIRED_CATEGORIES,
+} from '@/composables/useAvatar'
+import { setUploadedImages } from '@/composables/useAvatarImages'
+import { localName } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
 /** Kategorien in der Reihenfolge des Editors: erst die Figur, dann Haare, Kleidung und Extras */
@@ -33,6 +41,7 @@ export const OPTIONAL_CATEGORIES: CosmeticCategory[] = AVATAR_CATEGORIES.filter(
 /** Eigener Avatar und die Teile, aus denen er sich zusammensetzen lässt */
 export const useAvatarStore = defineStore('avatar', () => {
   const client = useApiClient()
+  const config = useAppConfig()
   const progress = useProgressStore()
 
   const avatar = ref<Avatar | null>(null)
@@ -43,7 +52,22 @@ export const useAvatarStore = defineStore('avatar', () => {
   const parts = computed<AvatarParts | null>(() => avatar.value?.parts ?? null)
   const face = computed<FaceSettings>(() => faceOf(avatar.value?.face))
 
-  /** Teile je Kategorie, freigeschaltete zuerst, sonst in der Reihenfolge des Backends */
+  /** In der Verwaltung hochgeladene Bilder je Teil, als vollständige Adresse beim Backend */
+  const images = computed<Record<string, string>>(() =>
+    Object.fromEntries(
+      cosmetics.value
+        .filter((cosmetic) => cosmetic.imageUrl !== null)
+        .map((cosmetic) => [cosmetic.key, backendUrl(cosmetic.imageUrl ?? '', config.apiBaseUrl)]),
+    ),
+  )
+
+  /** Name eines Teils aus der Verwaltung in der aktuellen Sprache, sonst aus den Texten der App */
+  function nameOf(key: string): string {
+    const cosmetic = cosmetics.value.find((candidate) => candidate.key === key)
+    return cosmetic ? localName(cosmetic) || cosmeticName(key) : cosmeticName(key)
+  }
+
+  /** Teile je Kategorie, freigeschaltete zuerst, sonst in der Reihenfolge der Verwaltung */
   const byCategory = computed(() => {
     const groups = new Map<CosmeticCategory, Cosmetic[]>()
     for (const cosmetic of cosmetics.value) {
@@ -64,20 +88,20 @@ export const useAvatarStore = defineStore('avatar', () => {
     return avatar.value
   }
 
-  /** Lädt den Avatar einmal; Fehler bleiben still, dann zeigt die App weiter die Initialen */
+  /**
+   * Lädt den Avatar und die Teile (für hochgeladene Bilder) einmal; Fehler bleiben still, dann
+   * zeigt die App weiter die Initialen bzw. ihre eigenen Bilder
+   */
   async function ensureLoaded(): Promise<void> {
     if (loaded.value) {
       return
     }
-    try {
-      await load()
-    } catch {
-      // Avatar ist Beiwerk: ohne ihn zeigt die App die Initialen
-    }
+    await Promise.allSettled([load(), cosmetics.value.length > 0 ? null : loadCosmetics()])
   }
 
   async function loadCosmetics(): Promise<Cosmetic[]> {
     cosmetics.value = await gamificationApi.fetchCosmetics(client)
+    setUploadedImages(images.value)
     return cosmetics.value
   }
 
@@ -95,6 +119,7 @@ export const useAvatarStore = defineStore('avatar', () => {
     avatar.value = null
     loaded.value = false
     cosmetics.value = []
+    setUploadedImages({})
   }
 
   return {
@@ -104,6 +129,8 @@ export const useAvatarStore = defineStore('avatar', () => {
     parts,
     face,
     byCategory,
+    images,
+    nameOf,
     load,
     ensureLoaded,
     loadCosmetics,

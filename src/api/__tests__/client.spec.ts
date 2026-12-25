@@ -142,4 +142,31 @@ describe('Erneuerung der Sitzung', () => {
     expect(error).toMatchObject({ status: 401 })
     expect(refreshSession).not.toHaveBeenCalled()
   })
+
+  it('lässt das Token der Verwaltung stehen und erneuert dort keine Sitzung', async () => {
+    let header: string | null = null
+    server.use(
+      http.get(`${BASE}/admin/milestones`, ({ request }) => {
+        header = request.headers.get('Authorization')
+        return HttpResponse.json(
+          { status: 401, error: '401', message: 'Bitte anmelden.', path: '' },
+          { status: 401 },
+        )
+      }),
+    )
+    const refreshSession = vi.fn<() => Promise<boolean>>(() => Promise.resolve(true))
+    const client = createApiClient({
+      baseUrl: BASE,
+      getAccessToken: () => 'nutzer',
+      refreshSession,
+    })
+
+    const error = await client
+      .get('/admin/milestones', { headers: { Authorization: 'Bearer verwaltung' } })
+      .catch((e: unknown) => e)
+
+    expect(header).toBe('Bearer verwaltung')
+    expect(error).toMatchObject({ status: 401 })
+    expect(refreshSession).not.toHaveBeenCalled()
+  })
 })

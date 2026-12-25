@@ -33,7 +33,8 @@ watch(
   { immediate: true },
 )
 
-const bare = computed(() => route.meta.bare === true)
+/** Anmeldeseiten und Verwaltung stehen ohne Kopfzeile und Navigation der App */
+const bare = computed(() => route.meta.bare === true || route.meta.admin === true)
 </script>
 
 <template>

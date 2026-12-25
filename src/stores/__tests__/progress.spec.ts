@@ -23,11 +23,11 @@ describe('Fortschritts-Store', () => {
     db.entries.set(1, own)
     await progress.refresh()
 
-    expect(progress.newBadges).toEqual(['FIRST_MOVIE'])
+    expect(progress.newBadges.map((badge) => badge.key)).toEqual(['FIRST_MOVIE'])
     // 10 gesehen + 5 bewertet + 25 für das Abzeichen
     expect(progress.lastGain).toBe(40)
     const toast = mount(XpToast, { global: { plugins: [harness.pinia, harness.router] } })
-    expect(toast.text()).toContain(de.badges.earnedToast(de.badges.items.FIRST_MOVIE.name))
+    expect(toast.text()).toContain(de.badges.earnedToast('Erster Film'))
     expect(toast.get('a').attributes('href')).toBe('/progress#badges')
     toast.unmount()
   })

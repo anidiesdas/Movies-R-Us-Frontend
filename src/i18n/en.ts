@@ -1,3 +1,5 @@
+import type { MilestoneType } from '@/api/types'
+
 import type { Messages } from './messages'
 
 /**
@@ -511,67 +513,45 @@ export const en: Messages = {
     earnedToast: (name: string) => `Badge: ${name}`,
     hiddenLater: 'Hidden achievements will be added later.',
     error: 'Badges couldn’t be loaded.',
-    items: {
-      FIRST_MOVIE: {
-        name: 'First movie',
-        milestone: '1 movie watched',
-        how: 'Log your first movie as watched.',
-      },
-      MOVIES_10: {
-        name: '10 movies',
-        milestone: '10 movies watched',
-        how: 'Watch 10 different movies.',
-      },
-      MOVIES_50: {
-        name: '50 movies',
-        milestone: '50 movies watched',
-        how: 'Watch 50 different movies.',
-      },
-      MOVIES_100: {
-        name: '100 movies',
-        milestone: '100 movies watched',
-        how: 'Watch 100 different movies.',
-      },
-      MOVIES_500: {
-        name: '500 movies',
-        milestone: '500 movies watched',
-        how: 'Watch 500 different movies.',
-      },
-      SIX_DECADES: {
-        name: 'Time traveller',
-        milestone: '6 decades watched',
-        how: 'Watch movies from six different decades.',
-      },
-      TEN_GENRES: {
-        name: 'Omnivore',
-        milestone: '10 genres watched',
-        how: 'Watch movies from ten different genres.',
-      },
-      MARATHON: {
-        name: 'Marathon',
-        milestone: '3 movies watched in one day',
-        how: 'Watch three movies in one day.',
-      },
-      COLLECTION_COMPLETE: {
-        name: 'Series complete',
-        milestone: '1 series watched completely',
-        how: 'Watch every released part of a series, e.g. all Avengers movies.',
-      },
-      ONBOARDING_DONE: {
-        name: 'Off to a good start',
-        milestone: 'Onboarding finished',
-        how: 'Finish the onboarding.',
-      },
-      FIRST_MOVIE_NIGHT: {
-        name: 'First movie night',
-        milestone: '1 movie night joined',
-        how: 'Join a movie night.',
-      },
-      FIRST_QUIZ_WIN: {
-        name: 'Poster pro',
-        milestone: '1 poster quiz won',
-        how: 'Win a poster quiz.',
-      },
+  },
+  milestones: {
+    types: {
+      MOVIES_WATCHED: 'Movies watched',
+      MOVIES_RATED: 'Movies rated',
+      DECADES_WATCHED: 'Decades watched',
+      GENRES_WATCHED: 'Genres watched',
+      MOVIES_ON_ONE_DAY: 'Movies in one day',
+      COLLECTIONS_COMPLETED: 'Film series completed',
+      LEVEL_REACHED: 'Level reached',
+      ONBOARDING_FINISHED: 'Onboarding completed',
+      MOVIE_NIGHTS_JOINED: 'Movie nights joined',
+      QUIZZES_WON: 'Poster quizzes won',
+    },
+    text: (type: MilestoneType, target: number): string => {
+      const n = String(target)
+      const one = target === 1
+      switch (type) {
+        case 'MOVIES_WATCHED':
+          return `${n} ${one ? 'movie' : 'movies'} watched`
+        case 'MOVIES_RATED':
+          return `${n} ${one ? 'movie' : 'movies'} rated`
+        case 'DECADES_WATCHED':
+          return `${n} ${one ? 'decade' : 'decades'} watched`
+        case 'GENRES_WATCHED':
+          return `${n} ${one ? 'genre' : 'genres'} watched`
+        case 'MOVIES_ON_ONE_DAY':
+          return `${n} ${one ? 'movie' : 'movies'} watched in one day`
+        case 'COLLECTIONS_COMPLETED':
+          return `${n} film series fully watched`
+        case 'LEVEL_REACHED':
+          return `Level ${n} reached`
+        case 'ONBOARDING_FINISHED':
+          return 'Onboarding completed'
+        case 'MOVIE_NIGHTS_JOINED':
+          return `${n} movie ${one ? 'night' : 'nights'} joined`
+        case 'QUIZZES_WON':
+          return `${n} poster ${one ? 'quiz' : 'quizzes'} won`
+      }
     },
   },
   avatar: {
@@ -624,8 +604,6 @@ export const en: Messages = {
     artworkLater: 'Artwork coming soon',
     none: 'None',
     locked: 'Locked',
-    unlockLevel: (level: number) => `Level ${String(level)} reached`,
-    unlockBadge: 'Badge earned',
     unlockChallenge: '1 challenge completed',
     unlockable: (milestone: string) => `Unlockable: ${milestone}`,
     rarity: {
@@ -819,6 +797,83 @@ export const en: Messages = {
   },
   footer: {
     tmdb: 'Movie data by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
+  },
+  admin: {
+    title: 'Admin',
+    loginIntro:
+      'This is where the team manages milestones, badges and cosmetics. This login is not a regular account.',
+    email: 'Email',
+    password: 'Password',
+    submit: 'Sign in',
+    submitting: 'Signing in …',
+    expired: 'Your admin session has expired. Please sign in again.',
+    logout: 'Sign out',
+    backToApp: 'Back to the app',
+    tabsLabel: 'Admin sections',
+    tabs: { milestones: 'Milestones', cosmetics: 'Cosmetics' },
+    loading: 'Loading …',
+    loadError: 'The admin area could not be loaded.',
+    retry: 'Try again',
+    saved: 'Saved.',
+    save: 'Save',
+    saving: 'Saving …',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    create: 'Create',
+    on: 'On',
+    off: 'Off',
+    toggle: (name: string) => `Offer ${name}`,
+    moveUp: (name: string) => `Move ${name} up`,
+    moveDown: (name: string) => `Move ${name} down`,
+    key: 'Key',
+    nameDe: 'Name in German',
+    nameEn: 'Name in English',
+    milestones: {
+      intro:
+        'A milestone is a rule with a target, e.g. “100 movies watched”. With a group and names it becomes a badge (25 XP). Link items under “Cosmetics”.',
+      add: 'New milestone',
+      keyHint: 'Capital letters, digits and _, e.g. MOVIES_250. Cannot be changed later.',
+      type: 'Rule',
+      target: 'Target',
+      badge: 'Is a badge',
+      category: 'Group',
+      badgeLabel: 'Badge',
+      notAvailable: 'Rule coming later',
+      reachedBy: (count: number) => `Reached ${String(count)}×`,
+      rewards: (names: string) => `Unlocks: ${names}`,
+      noRewards: 'Unlocks no item yet',
+      delete: 'Delete',
+      deleteTitle: (key: string) => `Delete milestone ${key}?`,
+      deleteText:
+        'Only possible while nobody has reached it and no item is linked. Otherwise switch it off.',
+    },
+    cosmetics: {
+      intro:
+        'Items of each layer are listed in the order the avatar editor shows them. Switched-off items are no longer offered; anyone wearing one keeps it.',
+      add: 'New item',
+      keyHint:
+        'Lower-case letters, digits and _, layer first, e.g. headwear_director_cap. Cannot be changed later.',
+      category: 'Layer',
+      rarity: 'Rarity',
+      unlockType: 'Unlock',
+      milestone: 'Milestone',
+      chooseMilestone: 'Choose a milestone',
+      unlockTypes: { STARTER: 'Starter set', MILESTONE: 'Milestone', CHALLENGE: 'Challenge' },
+      rarities: { COMMON: 'Common', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary' },
+      image: 'Image',
+      imageHint: 'WebP or PNG, at most 2 MB, 432 × 576 pixels, exactly fitting the figure.',
+      upload: (name: string) => `Upload image for ${name}`,
+      removeImage: (name: string) => `Remove image of ${name}`,
+      appImage: 'from the app',
+      uploaded: 'uploaded',
+      tooLarge: 'The image must be at most 2 MB.',
+      uploadShort: 'Upload image',
+      removeImageShort: 'Remove image',
+      preview: (name: string) => `Preview: ${name}`,
+      challengeLocked: 'Locked until challenges',
+      count: (count: number) => `${String(count)} items`,
+      wrongType: 'Please choose a WebP or PNG image.',
+    },
   },
   notFound: {
     title: 'This scene was cut.',
