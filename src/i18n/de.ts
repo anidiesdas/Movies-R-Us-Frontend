@@ -634,7 +634,9 @@ export const de = {
     none: 'Ohne',
     locked: 'Gesperrt',
     unlockChallenge: '1 Challenge geschafft',
-    unlockable: (milestone: string) => `Freischaltbar: ${milestone}`,
+    /** „Schalte „Erster Film – 1 Film gesehen“ frei“; ohne Titel (z. B. Level) nur die Voraussetzung */
+    unlockable: (requirement: string, title: string | null = null) =>
+      title ? `Schalte „${title} – ${requirement}“ frei` : `Schalte „${requirement}“ frei`,
     rarity: {
       COMMON: 'Gewöhnlich',
       RARE: 'Selten',

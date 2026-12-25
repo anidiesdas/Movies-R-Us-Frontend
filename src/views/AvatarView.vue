@@ -36,7 +36,7 @@ import {
   variantFamily,
   withoutBlockedHairBack,
 } from '@/composables/useAvatar'
-import { t } from '@/i18n'
+import { localName, t } from '@/i18n'
 import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores/avatar'
 
 /** XP für den ersten Avatar (Backend: `moviesrus.xp.avatar-created`) */
@@ -164,6 +164,12 @@ function milestoneText(cosmetic: Cosmetic): string {
     return t.milestones.text(cosmetic.milestone.type, cosmetic.milestone.target)
   }
   return t.avatar.unlockChallenge
+}
+
+/** Hinweis am Schloss: Titel und Voraussetzung, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“ */
+function unlockHint(cosmetic: Cosmetic): string {
+  const title = cosmetic.milestone === null ? '' : localName(cosmetic.milestone)
+  return t.avatar.unlockable(milestoneText(cosmetic), title === '' ? null : title)
 }
 
 function shuffle(): void {
@@ -577,7 +583,7 @@ const statusText = computed(() => {
               <button
                 type="button"
                 class="avatar-view__lock"
-                :aria-label="t.avatar.unlockable(milestoneText(cosmetic))"
+                :aria-label="unlockHint(cosmetic)"
                 :aria-expanded="openLock === cosmetic.key"
                 :aria-controls="`avatar-lock-${cosmetic.key}`"
                 @click="toggleLock(cosmetic.key)"
@@ -586,7 +592,7 @@ const statusText = computed(() => {
                 <AppIcon name="lock" :size="14" />
               </button>
               <span :id="`avatar-lock-${cosmetic.key}`" class="avatar-view__tooltip" role="tooltip">
-                {{ t.avatar.unlockable(milestoneText(cosmetic)) }}
+                {{ unlockHint(cosmetic) }}
               </span>
             </template>
           </div>

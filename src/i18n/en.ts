@@ -632,7 +632,8 @@ export const en: Messages = {
     none: 'None',
     locked: 'Locked',
     unlockChallenge: '1 challenge completed',
-    unlockable: (milestone: string) => `Unlockable: ${milestone}`,
+    unlockable: (requirement: string, title: string | null = null) =>
+      title ? `Unlock “${title} – ${requirement}”` : `Unlock “${requirement}”`,
     rarity: {
       COMMON: 'Common',
       RARE: 'Rare',

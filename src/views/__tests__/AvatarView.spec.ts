@@ -321,7 +321,7 @@ describe('AvatarView', () => {
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun')
-    const hint = de.avatar.unlockable(de.milestones.text('LEVEL_REACHED', 5))
+    const hint = 'Schalte „Level 5 erreicht“ frei'
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(hint)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').attributes('role')).toBe('tooltip')
@@ -345,7 +345,7 @@ describe('AvatarView', () => {
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hand_ticket_stub')
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(
-      de.avatar.unlockable('1 Film gesehen'),
+      'Schalte „Erster Film – 1 Film gesehen“ frei',
     )
     wrapper.unmount()
   })
