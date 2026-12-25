@@ -74,7 +74,7 @@ const SOURCES: Partial<
   SHOES: { images: SHOES, size: FIGURE, viewBox: '146 409 140 140' },
   OUTFIT: { images: OUTFITS, size: FIGURE, viewBox: '85 223 260 260' },
   HAIR_FRONT: { images: HAIRS, size: FIGURE, viewBox: '101 -2 230 230' },
-  HAIR_BACK: { images: HAIR_BACKS, size: FIGURE, viewBox: '-14 60 460 460' },
+  HAIR_BACK: { images: HAIR_BACKS, size: FIGURE, viewBox: '33 54 366 366' },
 }
 
 /**
