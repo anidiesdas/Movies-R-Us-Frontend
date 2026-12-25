@@ -5,12 +5,25 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import type { Entry, EntryStatus } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import { formatDateTime } from '@/composables/useFormat'
 import { de } from '@/i18n/de'
+import { lastMonth, type PageTarget } from '@/router/sitemap'
+import { useAuthStore } from '@/stores/auth'
 import { useEntriesStore } from '@/stores/entries'
 
 const entries = useEntriesStore()
+const auth = useAuthStore()
+
+/** Weitere Seiten rund um die eigenen Filme (Gerüst, siehe Seitenplan) */
+const TOOLS: PageTarget[] = [
+  { name: 'stats', icon: 'chart' },
+  { name: 'progress', icon: 'trophy' },
+  { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
+  { name: 'import', icon: 'upload' },
+  { name: 'duel', icon: 'star' },
+]
 const route = useRoute()
 const router = useRouter()
 const images = useBrokenImages()
@@ -99,9 +112,38 @@ function formatRating(value: number): string {
 <template>
   <div class="tracker-view">
     <header class="tracker-view__header">
-      <h1 class="tracker-view__page-title">{{ de.tracker.title }}</h1>
-      <p class="tracker-view__intro">{{ de.tracker.intro }}</p>
+      <div v-if="auth.user" class="tracker-view__me">
+        <UserAvatar :name="auth.user.displayName" size="large" />
+        <RouterLink
+          :to="{ name: 'avatar' }"
+          class="tracker-view__edit-avatar"
+          :aria-label="de.tracker.editAvatar"
+          :title="de.tracker.editAvatar"
+        >
+          <AppIcon name="edit" :size="18" />
+        </RouterLink>
+      </div>
+      <div class="tracker-view__heading">
+        <h1 class="tracker-view__page-title">{{ de.tracker.title }}</h1>
+        <p class="tracker-view__intro">{{ de.tracker.intro }}</p>
+        <RouterLink :to="{ name: 'progress' }" class="tracker-view__level">
+          <AppIcon name="trophy" :size="16" />
+          {{ de.tracker.level }}
+        </RouterLink>
+      </div>
     </header>
+
+    <nav class="tracker-view__tools" :aria-label="de.tracker.toolsLabel">
+      <RouterLink
+        v-for="tool in TOOLS"
+        :key="tool.name"
+        :to="{ name: tool.name, params: tool.params }"
+        class="button tracker-view__tool"
+      >
+        <AppIcon :name="tool.icon" :size="18" />
+        {{ de.pageLinks[tool.name] }}
+      </RouterLink>
+    </nav>
 
     <section class="tracker-view__stats" :aria-label="de.tracker.stats.label">
       <dl class="tracker-view__stat">
@@ -260,8 +302,58 @@ function formatRating(value: number): string {
 
 .tracker-view__header {
   display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.tracker-view__heading {
+  display: flex;
   flex-direction: column;
+  gap: 0.375rem;
+}
+
+.tracker-view__me {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tracker-view__edit-avatar {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+}
+
+.tracker-view__level {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--color-link);
+}
+
+.tracker-view__edit-avatar:focus-visible,
+.tracker-view__level:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.tracker-view__tools {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.tracker-view__tool {
+  text-decoration: none;
 }
 
 .tracker-view__page-title {

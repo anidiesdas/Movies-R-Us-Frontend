@@ -46,7 +46,8 @@ Nicht neu diskutieren, sondern so umsetzen:
 | Pfad | View | Zugriff |
 |---|---|---|
 | `/login`, `/register` | `LoginView` | öffentlich |
-| `/onboarding` | `OnboardingView` | angemeldet; nach der ersten Registrierung automatisch |
+| `/onboarding` | `OnboardingView` (Checkliste) | angemeldet; nach der ersten Registrierung automatisch |
+| `/onboarding/swipe` | `OnboardingSwipeView` | angemeldet |
 | `/` | `HomeView` | öffentlich; Gäste sehen Trends, Suche und einen Hinweis zur Registrierung |
 | `/discover` | `DiscoverView` | angemeldet |
 | `/trailers` | `TrailerFeedView` | angemeldet |
@@ -55,8 +56,10 @@ Nicht neu diskutieren, sondern so umsetzen:
 | `/scan` | `ScanView` | angemeldet |
 | `/movie/:tmdbId` | `MovieDetailView` | öffentlich; Gruppen und eigene Dienste nur angemeldet |
 | `/stats` | `StatsView` | angemeldet |
-| `/recap/:period` | `RecapView` | angemeldet |
-| `/progress` | `ProgressView` | angemeldet |
+| `/recap/:period` | `RecapView` (`2026-11` oder `2026`) | angemeldet |
+| `/progress` | `ProgressView` (Fortschritt und Abzeichen) | angemeldet |
+| `/avatar` | `AvatarView` (Avatar ändern) | angemeldet |
+| `/import` | `ImportView` (Import und Export) | angemeldet |
 | `/groups`, `/groups/:id` | `GroupsView`, `GroupDetailView` | angemeldet, Gruppe nur für Mitglieder |
 | `/screen/:code` | `ScreenView` | angemeldet (wer den Raum öffnet) |
 | `/join/:code` | `RemoteView` | öffentlich; Gäste geben nur einen Anzeigenamen ein |
@@ -177,9 +180,10 @@ Nach jedem abgeschlossenen Meilenstein hier abhaken.
 - **Kaputte Bilder:** `useBrokenImages()` merkt sich Bilder, die nicht laden; Ansichten blenden sie aus oder zeigen einen Platzhalter (bei Personen die Initialen) statt des kaputten Bildsymbols.
 - **„Zurück“ in den Filmdetails:** Gibt es keine vorige Seite in der App (`history.state.back`), führt der Knopf zur Startseite, statt die App zu verlassen.
 - **Drei getrennte Bereiche:** Kopfzeile (Desktop) und Tab-Leiste (Handy) zeigen dieselben drei Bereiche aus `src/router/areas.ts`: Entdecken (`/`), Meine Filme (`/list`) und Gruppen (`/groups`). Das Profil ist kein Tab mehr, sondern steckt im Menü am Avatar.
-- **Profilmenü:** `ProfileMenu` folgt dem WAI-ARIA-Muster „Menu Button“ (Pfeiltasten, Pos1, Ende, Escape, Klick außerhalb schließt). Einträge: Profil bearbeiten, Privatsphäre, App-Einstellungen, Teilen, Design (`menuitemradio`) und Abmelden. Teilen nutzt die Web Share API, sonst kopiert es den Link in die Zwischenablage.
+- **Profilmenü:** `ProfileMenu` folgt dem WAI-ARIA-Muster „Menu Button“ (Pfeiltasten, Pos1, Ende, Escape, Klick außerhalb schließt). Einträge: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (`menuitemradio`) und Abmelden. Teilen nutzt die Web Share API, sonst kopiert es den Link in die Zwischenablage.
 - **Privatsphäre statt Profil:** Sitzungen (abmelden, überall abmelden) und Konto löschen sind aus dem Profil auf `/settings/privacy` umgezogen; das Profil behält Name, Land, Dienste und Passwort. `useSignOut()` meldet an allen Stellen gleich ab und vergisst Gruppen und Filmliste im Speicher.
 - **Dunkles Design per Wahl:** Statt nur `prefers-color-scheme` gilt `:root[data-theme='dark']`. Der Store `settings` (nur auf dem Gerät, `localStorage`-Schlüssel `moviesrus.theme`) löst „wie das System“ selbst auf und folgt Wechseln des Betriebssystems. Ein kleines Skript in `index.html` setzt `data-theme` vor dem ersten Zeichnen, damit nichts hell aufblitzt.
 - **Filmliste mit Zeitpunkt:** Das Backend speichert „gesehen“ mit Datum und Uhrzeit (`watchedAt`); gespeichert am ist `createdAt`. `EntryPanel` in den Filmdetails setzt Filme auf die Watchlist oder als gesehen (`datetime-local`, voreingestellt auf jetzt, nicht in der Zukunft; Bewertung optional). Ein `409` zeigt „Schon in deiner Liste.“ mit „Eintrag öffnen“. Der Store `entries` lädt die Liste seitenweise ganz und rechnet die Zahlen in „Meine Filme“ selbst aus, bis es Statistik-Endpunkte gibt.
 - **Profil mit Registrierungszeitpunkt:** Das Profil zeigt Datum und Uhrzeit der Registrierung (`createdAt`) und „Seit X Tagen dabei“.
 - **Vue Devtools nicht in E2E:** Im Modus `e2e` lädt `vite.config.ts` die Devtools nicht; ihre Leiste lag unten mittig über der Tab-Leiste und fing in Playwright Klicks ab.
+- **Gerüst mit Seitenplan:** Alle Routen der Tabelle oben bestehen. Noch nicht gebaute Seiten zeigen `PagePlaceholder` mit Plan, Meilenstein und Links „Weiter zu“; die Wege stehen in `src/router/sitemap.ts`, als Diagramm in `docs/seitenplan.md`, und ein Test prüft, dass jede Route von der Startseite aus erreichbar ist. Der Avatar lässt sich über das Profilmenü („Avatar ändern“), den Stift am Avatar in „Meine Filme“ und im Profil ändern. Die Statistiken (stats.fm-artig mit Zeitraum und Kategorie) erreicht man aus „Meine Filme“. Nach der Registrierung öffnet sich das Onboarding (Avatar, dann Import oder Swipe), wenn kein anderes Ziel ansteht. Ein Klick aufs Logo führt auch auf der Anmeldeseite zur Startseite. Der Großbild-Raum hat bis Meilenstein 7 den Beispielcode `KINO42`.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import type { Provider } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
@@ -94,7 +95,17 @@ async function savePassword(): Promise<void> {
 <template>
   <div v-if="auth.user" class="profile-view">
     <header class="profile-view__header">
-      <UserAvatar :name="auth.user.displayName" size="large" />
+      <div class="profile-view__avatar">
+        <UserAvatar :name="auth.user.displayName" size="large" />
+        <RouterLink
+          :to="{ name: 'avatar' }"
+          class="profile-view__edit-avatar"
+          :aria-label="de.menu.avatar"
+          :title="de.menu.avatar"
+        >
+          <AppIcon name="edit" :size="18" />
+        </RouterLink>
+      </div>
       <div>
         <h1 class="profile-view__name">{{ auth.user.displayName }}</h1>
         <p class="profile-view__meta">{{ auth.user.email }}</p>
@@ -236,6 +247,30 @@ async function savePassword(): Promise<void> {
 /* Gelber Ring wie das Funkeln im Logo */
 .profile-view__header :deep(.user-avatar) {
   box-shadow: 0 0 0 4px var(--color-accent);
+}
+
+.profile-view__avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profile-view__edit-avatar {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+}
+
+.profile-view__edit-avatar:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .profile-view__name {

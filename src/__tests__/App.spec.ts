@@ -73,7 +73,7 @@ describe('App', () => {
     wrapper.unmount()
   })
 
-  it('registriert ein neues Konto', async () => {
+  it('registriert ein neues Konto und startet das Onboarding', async () => {
     const harness = createHarness()
     const wrapper = harness.mount(App)
     await visit(harness.router, '/register')
@@ -88,7 +88,7 @@ describe('App', () => {
     await wrapper.get('form').trigger('submit')
     await settle()
 
-    expect(harness.router.currentRoute.value.name).toBe('home')
+    expect(harness.router.currentRoute.value.name).toBe('onboarding')
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('mock-refresh-100')
     wrapper.unmount()
   })

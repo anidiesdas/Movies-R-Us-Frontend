@@ -22,6 +22,8 @@ const panel = useTemplateRef<HTMLElement>('panel')
 
 const LINKS: { to: string; label: string; icon: IconName }[] = [
   { to: '/profile', label: de.menu.editProfile, icon: 'edit' },
+  { to: '/avatar', label: de.menu.avatar, icon: 'user' },
+  { to: '/progress', label: de.menu.progress, icon: 'trophy' },
   { to: '/settings/privacy', label: de.menu.privacy, icon: 'shield' },
   { to: '/settings', label: de.menu.settings, icon: 'settings' },
 ]
