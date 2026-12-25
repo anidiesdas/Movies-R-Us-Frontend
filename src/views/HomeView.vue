@@ -238,6 +238,7 @@ onMounted(loadRows)
               :parts="user.id === auth.user?.id ? avatar.parts : null"
               :skin-tone="avatar.skinTone"
               :hair-color="avatar.hairColor"
+              :eye-color="avatar.eyeColor"
               :face="avatar.face"
             />
             <span class="home-view__username">{{ atName(user.username) }}</span>

@@ -2941,6 +2941,7 @@ export interface components {
       }
       skinTone: components['schemas']['SkinTone']
       hairColor: components['schemas']['HairColor']
+      eyeColor: components['schemas']['EyeColor']
       face?: components['schemas']['AvatarFace']
     }
     /**
@@ -2972,6 +2973,7 @@ export interface components {
       }
       skinTone?: components['schemas']['SkinTone']
       hairColor?: components['schemas']['HairColor']
+      eyeColor?: components['schemas']['EyeColor']
       face?: components['schemas']['AvatarFace']
       updatedAt?: components['schemas']['Instant']
       /** Format: int32 */
@@ -3324,6 +3326,17 @@ export interface components {
       members?: components['schemas']['MemberResponse'][]
       createdAt?: components['schemas']['Instant']
     }
+    /** @enum {string} */
+    EyeColor:
+      | 'BLACK'
+      | 'GREY'
+      | 'LIGHT_BLUE'
+      | 'DARK_BLUE'
+      | 'LIGHT_GREEN'
+      | 'DARK_GREEN'
+      | 'LIGHT_BROWN'
+      | 'DARK_BROWN'
+      | 'RED'
     /** @enum {string} */
     GroupRole: 'ADMIN' | 'MEMBER'
     GroupSettingsRequest: {

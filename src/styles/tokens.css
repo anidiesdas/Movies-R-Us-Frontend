@@ -111,8 +111,8 @@
 }
 
 /*
- * Haut- und Haarfarben des Avatars. Sie stehen nicht in @theme, weil die App ihre Namen erst zur
- * Laufzeit zusammensetzt (`skinColorVar()`, `hairColorVar()`) und Tailwind unbenutzte Variablen aus
+ * Haut-, Haar- und Augenfarben des Avatars. Sie stehen nicht in @theme, weil die App ihre Namen erst zur
+ * Laufzeit zusammensetzt (`skinColorVar()`, `hairColorVar()`, `eyeColorVar()`) und Tailwind unbenutzte Variablen aus
  * @theme entfernt. Im dunklen Design bleiben sie gleich, weil sie zur Zeichnung gehören.
  */
 :root {
@@ -130,6 +130,15 @@
   --color-avatar-hair-pink: rgb(244 170 179);
   --color-avatar-hair-teal: rgb(99 185 186);
   --color-avatar-hair-silver: rgb(224 224 224);
+  --color-avatar-eye-black: rgb(42 42 44);
+  --color-avatar-eye-grey: rgb(140 148 158);
+  --color-avatar-eye-light-blue: rgb(120 180 230);
+  --color-avatar-eye-dark-blue: rgb(37 76 160);
+  --color-avatar-eye-light-green: rgb(128 196 112);
+  --color-avatar-eye-dark-green: rgb(42 112 62);
+  --color-avatar-eye-light-brown: rgb(184 128 72);
+  --color-avatar-eye-dark-brown: rgb(98 60 34);
+  --color-avatar-eye-red: rgb(211 45 45);
 }
 
 /*

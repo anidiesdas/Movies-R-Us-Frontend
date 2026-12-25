@@ -7,11 +7,13 @@ import { imageOf, setUploadedImages } from '../useAvatarImages'
 import {
   backgroundPart,
   cosmeticName,
+  DEFAULT_EYE_COLOR,
   DEFAULT_FACE,
   DEFAULT_HAIR_COLOR,
   DEFAULT_PARTS,
   DEFAULT_SKIN_TONE,
   draftOf,
+  eyeColorVar,
   hairColorVar,
   hasArtwork,
   optionalPart,
@@ -71,6 +73,8 @@ describe('useAvatar', () => {
     expect(skinColorVar('SKIN_6')).toBe('var(--color-avatar-skin-6)')
     expect(hairColorVar('DARK_BROWN')).toBe('var(--color-avatar-hair-dark-brown)')
     expect(hairColorVar('TEAL')).toBe('var(--color-avatar-hair-teal)')
+    expect(eyeColorVar('LIGHT_BLUE')).toBe('var(--color-avatar-eye-light-blue)')
+    expect(eyeColorVar('RED')).toBe('var(--color-avatar-eye-red)')
   })
 
   it('nennt Teile in der Sprache der App, unbekannte mit Schlüssel', () => {
@@ -85,22 +89,25 @@ describe('useAvatar', () => {
       parts: DEFAULT_PARTS,
       skinTone: DEFAULT_SKIN_TONE,
       hairColor: DEFAULT_HAIR_COLOR,
+      eyeColor: DEFAULT_EYE_COLOR,
       face: DEFAULT_FACE,
     })
     const avatar: Avatar = {
       parts: { BODY: 'body_base' },
       skinTone: 'SKIN_5',
       hairColor: 'PINK',
+      eyeColor: 'LIGHT_GREEN',
       face: { ...DEFAULT_FACE, eyeSize: 3 },
       updatedAt: '2026-12-25T10:00:00Z',
       xpAwarded: 0,
     }
     const draft = draftOf(avatar)
 
-    expect(draft).toMatchObject({ skinTone: 'SKIN_5', hairColor: 'PINK' })
+    expect(draft).toMatchObject({ skinTone: 'SKIN_5', hairColor: 'PINK', eyeColor: 'LIGHT_GREEN' })
     expect(draft.face.eyeSize).toBe(3)
     expect(sameDraft(draft, draftOf(avatar))).toBe(true)
     expect(sameDraft(draft, { ...draft, hairColor: 'TEAL' })).toBe(false)
+    expect(sameDraft(draft, { ...draft, eyeColor: 'RED' })).toBe(false)
     expect(sameDraft(draft, { ...draft, face: { ...draft.face, mouthSize: 1 } })).toBe(false)
   })
 
@@ -120,6 +127,7 @@ describe('useAvatar', () => {
     expect(next.parts.PET).toBe('pet_cat')
     expect(next.skinTone).toBe('SKIN_6')
     expect(next.hairColor).toBe('SILVER')
+    expect(next.eyeColor).toBe('RED')
   })
 
   it('lässt Haare hinten nur zu Frisuren zu, die sie nicht sperren', () => {

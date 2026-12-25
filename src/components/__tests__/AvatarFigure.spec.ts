@@ -84,12 +84,33 @@ describe('AvatarFigure', () => {
     expect(wrapper.get('[data-layer="MOUTH"]').attributes('filter')).toBeUndefined()
   })
 
+  it('färbt die Iris der Augen mit der Augenfarbe, die Linien nicht', () => {
+    const wrapper = mount(AvatarFigure, { props: { parts: PARTS, eyeColor: 'LIGHT_BLUE' } })
+    const iris = wrapper.findAll('[data-layer="FACE"] [data-iris]')
+    const id = /url\(#(.+)\)/.exec(iris[0]?.attributes('filter') ?? '')?.[1]
+
+    // Eine Iris je Augenhälfte, über den Linien
+    expect(iris).toHaveLength(2)
+    expect(iris[0]?.attributes('href')).toContain('eyes-wide-iris')
+    expect(wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style')).toContain(
+      'var(--color-avatar-eye-light-blue)',
+    )
+    const half = wrapper.get('[data-layer="FACE"] g')
+    expect(half.findAll('image').at(-1)?.attributes('data-iris')).toBeDefined()
+  })
+
+  it('zeichnet geschlossene Augen ohne Iris', () => {
+    const wrapper = mount(AvatarFigure, { props: { parts: { ...PARTS, FACE: 'eyes_happy' } } })
+    expect(wrapper.find('[data-iris]').exists()).toBe(false)
+  })
+
   it('färbt ohne Angabe mit den Standardfarben', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
     const styles = wrapper.findAll('feFlood').map((flood) => flood.attributes('style'))
 
     expect(styles.join()).toContain('var(--color-avatar-skin-3)')
     expect(styles.join()).toContain('var(--color-avatar-hair-dark-brown)')
+    expect(styles.join()).toContain('var(--color-avatar-eye-dark-brown)')
   })
 
   it('ist ohne Beschriftung für Screenreader ausgeblendet, mit Beschriftung ein Bild', () => {

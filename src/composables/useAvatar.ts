@@ -3,6 +3,7 @@ import type {
   AvatarParts,
   Cosmetic,
   CosmeticCategory,
+  EyeColor,
   HairColor,
   SkinTone,
 } from '@/api/types'
@@ -54,6 +55,19 @@ export const HAIR_COLORS: HairColor[] = [
   'SILVER',
 ]
 
+/** Augenfarben in der Reihenfolge der Farbkreise; Farbwerte als `--color-avatar-eye-red` usw. */
+export const EYE_COLORS: EyeColor[] = [
+  'BLACK',
+  'GREY',
+  'LIGHT_BLUE',
+  'DARK_BLUE',
+  'LIGHT_GREEN',
+  'DARK_GREEN',
+  'LIGHT_BROWN',
+  'DARK_BROWN',
+  'RED',
+]
+
 /** Farbe zum Färben, als Token, z. B. `var(--color-avatar-skin-3)` */
 export function skinColorVar(tone: SkinTone): string {
   return `var(--color-avatar-skin-${tone.replace('SKIN_', '')})`
@@ -61,6 +75,10 @@ export function skinColorVar(tone: SkinTone): string {
 
 export function hairColorVar(color: HairColor): string {
   return `var(--color-avatar-hair-${color.toLowerCase().replace('_', '-')})`
+}
+
+export function eyeColorVar(color: EyeColor): string {
+  return `var(--color-avatar-eye-${color.toLowerCase().replace('_', '-')})`
 }
 
 /** Ebenen, die die App färbt: Körper und Nase mit der Hautfarbe, Frisur und Haare hinten mit der Haarfarbe */
@@ -74,6 +92,7 @@ export const TINTED_LAYERS: Partial<Record<CosmeticCategory, 'skin' | 'hair'>> =
 /** Farben eines neuen Avatars */
 export const DEFAULT_SKIN_TONE: SkinTone = 'SKIN_3'
 export const DEFAULT_HAIR_COLOR: HairColor = 'DARK_BROWN'
+export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_BROWN'
 
 /**
  * Augen, Nase und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
@@ -199,11 +218,12 @@ export const DEFAULT_PARTS = {
   FRAME: 'frame_simple',
 } as const satisfies AvatarParts
 
-/** Alles, was gespeichert wird: Teile, Haut- und Haarfarbe und die Stufen des Gesichts */
+/** Alles, was gespeichert wird: Teile, Haut-, Haar- und Augenfarbe und die Stufen des Gesichts */
 export interface AvatarDraft {
   parts: AvatarParts
   skinTone: SkinTone
   hairColor: HairColor
+  eyeColor: EyeColor
   face: FaceSettings
 }
 
@@ -213,6 +233,7 @@ export function draftOf(avatar: Avatar | null): AvatarDraft {
     parts: avatar ? { ...avatar.parts } : { ...DEFAULT_PARTS },
     skinTone: avatar?.skinTone ?? DEFAULT_SKIN_TONE,
     hairColor: avatar?.hairColor ?? DEFAULT_HAIR_COLOR,
+    eyeColor: avatar?.eyeColor ?? DEFAULT_EYE_COLOR,
     face: faceOf(avatar?.face),
   }
 }
@@ -254,7 +275,7 @@ export function withoutBlockedHairBack(cosmetics: Cosmetic[], parts: AvatarParts
 }
 
 /**
- * Zufälliger Avatar aus den freigeschalteten Teilen mit zufälliger Haut- und Haarfarbe; freiwillige Ebenen
+ * Zufälliger Avatar aus den freigeschalteten Teilen mit zufälliger Haut-, Haar- und Augenfarbe; freiwillige Ebenen
  * bleiben wie sie sind, nur die Haare hinten fallen weg, wenn die neue Frisur sie sperrt
  */
 export function randomDraft(
@@ -275,6 +296,7 @@ export function randomDraft(
     parts: withoutBlockedHairBack(cosmetics, parts),
     skinTone: SKIN_TONES[Math.floor(random() * SKIN_TONES.length)] ?? current.skinTone,
     hairColor: HAIR_COLORS[Math.floor(random() * HAIR_COLORS.length)] ?? current.hairColor,
+    eyeColor: EYE_COLORS[Math.floor(random() * EYE_COLORS.length)] ?? current.eyeColor,
   }
 }
 
@@ -290,6 +312,7 @@ export function sameDraft(a: AvatarDraft, b: AvatarDraft): boolean {
     sameParts(a.parts, b.parts) &&
     a.skinTone === b.skinTone &&
     a.hairColor === b.hairColor &&
+    a.eyeColor === b.eyeColor &&
     FACE_SETTINGS.every((setting) => a.face[setting] === b.face[setting])
   )
 }

@@ -1,4 +1,4 @@
-import type { HairColor, MilestoneType } from '@/api/types'
+import type { EyeColor, HairColor, MilestoneType } from '@/api/types'
 
 /**
  * Alle Texte der Oberfläche an einer Stelle (KONVENTIONEN.md, Abschnitt 1).
@@ -609,6 +609,18 @@ export const de = {
       TEAL: 'Teal',
       SILVER: 'Silber-Weiß',
     } as Record<HairColor, string>,
+    eyeColor: 'Augenfarbe',
+    eyeColors: {
+      BLACK: 'Schwarz',
+      GREY: 'Grau',
+      LIGHT_BLUE: 'Hellblau',
+      DARK_BLUE: 'Dunkelblau',
+      LIGHT_GREEN: 'Hellgrün',
+      DARK_GREEN: 'Dunkelgrün',
+      LIGHT_BROWN: 'Hellbraun',
+      DARK_BROWN: 'Dunkelbraun',
+      RED: 'Rot',
+    } as Record<EyeColor, string>,
     skinTone: 'Hautfarbe',
     skinTones: (step: number) => `Hautfarbe ${String(step)} von 6`,
     hairBackBlocked:
@@ -895,7 +907,8 @@ export const de = {
         LEGENDARY: 'Legendär',
       } as Record<string, string>,
       image: 'Bild',
-      imageHint: 'WebP oder PNG, höchstens 2 MB, 432 × 576 Pixel, genau passend auf die Figur.',
+      imageHint:
+        'WebP oder PNG, höchstens 2 MB, im Format 3:4 (z. B. 864 × 1152 Pixel), genau passend auf die Figur.',
       upload: (name: string) => `Bild für ${name} hochladen`,
       removeImage: (name: string) => `Bild von ${name} entfernen`,
       appImage: 'aus der App',

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import type { AvatarParts, CosmeticCategory, HairColor, SkinTone } from '@/api/types'
+import type { AvatarParts, CosmeticCategory, EyeColor, HairColor, SkinTone } from '@/api/types'
 import {
   backgroundPart,
+  DEFAULT_EYE_COLOR,
   DEFAULT_FACE,
   DEFAULT_HAIR_COLOR,
   DEFAULT_SKIN_TONE,
+  eyeColorVar,
   type FaceSettings,
   hairColorVar,
   optionalPart,
@@ -17,6 +19,7 @@ import {
   CANVAS,
   HEAD_VIEWBOX,
   imageOf,
+  irisImageOf,
   PART_VIEWBOX,
   skinImageOf,
 } from '@/composables/useAvatarImages'
@@ -25,7 +28,7 @@ import {
  * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Hintergrund, Aura, Rahmen und
  * Status-Bubble sind SVG; alle anderen Ebenen sind Bilder des Teams oder aus der Verwaltung, die auf
  * derselben Leinwand liegen (3:4, hier 432 × 576). Körper und Nase färbt ein SVG-Filter mit der
- * Hautfarbe, Frisur und Haare hinten mit der Haarfarbe: Er multipliziert jedes Pixel mit der Farbe, so
+ * Hautfarbe, Frisur und Haare hinten mit der Haarfarbe, die Iris der Augen mit der Augenfarbe: Er multipliziert jedes Pixel mit der Farbe, so
  * werden weiße Flächen zur Farbe, graue Schatten zu dunkleren Tönen und schwarze Linien bleiben schwarz.
  * Mit `crop="head"` zeigt die Figur nur den Kopf in einem Kreis, für kleine Avatare in Menü und
  * Tab-Leiste. Farben kommen aus den Tokens `--color-avatar-*`.
@@ -35,18 +38,27 @@ const props = withDefaults(
     parts: AvatarParts
     skinTone?: SkinTone | null
     hairColor?: HairColor | null
+    eyeColor?: EyeColor | null
     face?: FaceSettings | null
     label?: string | null
     crop?: 'full' | 'head'
     /** Nur diese Ebene zeichnen, im Ausschnitt dieser Ebene, z. B. ein Teil allein für den Editor */
     only?: CosmeticCategory | null
   }>(),
-  { skinTone: null, hairColor: null, face: null, label: null, crop: 'full', only: null },
+  {
+    skinTone: null,
+    hairColor: null,
+    eyeColor: null,
+    face: null,
+    label: null,
+    crop: 'full',
+    only: null,
+  },
 )
 
 const id = useId()
 const clipId = `avatar-clip-${id}`
-const tintIds = { skin: `avatar-skin-${id}`, hair: `avatar-hair-${id}` }
+const tintIds = { skin: `avatar-skin-${id}`, hair: `avatar-hair-${id}`, eye: `avatar-eye-${id}` }
 const eyeClipIds = { left: `avatar-eye-left-${id}`, right: `avatar-eye-right-${id}` }
 function shows(layer: CosmeticCategory): boolean {
   return props.only === null || props.only === layer
@@ -63,6 +75,7 @@ const viewBox = computed(() => {
 const tints = computed(() => ({
   skin: skinColorVar(props.skinTone ?? DEFAULT_SKIN_TONE),
   hair: hairColorVar(props.hairColor ?? DEFAULT_HAIR_COLOR),
+  eye: eyeColorVar(props.eyeColor ?? DEFAULT_EYE_COLOR),
 }))
 function filterOf(layer: CosmeticCategory): string | undefined {
   const tint = TINTED_LAYERS[layer]
@@ -86,6 +99,8 @@ const images = computed(() => {
 })
 /** Hautfarbene Teile der Augen, z. B. Lider; unter den Linien der Augen gezeichnet */
 const eyeSkin = computed(() => skinImageOf(props.parts.FACE))
+/** Iris der Augen, über den Linien mit der Augenfarbe gefärbt */
+const eyeIris = computed(() => irisImageOf(props.parts.FACE))
 /** Bildebenen zwischen Körper und Rahmen in Zeichenreihenfolge; Augen zeichnet die Vorlage eigens */
 const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
 const FRONT: CosmeticCategory[] = [
@@ -406,6 +421,14 @@ const POPCORN = [
             v-bind="FULL"
           />
           <image :href="images.FACE" :clip-path="half.clip" v-bind="FULL" />
+          <image
+            v-if="eyeIris"
+            :href="eyeIris"
+            :clip-path="half.clip"
+            :filter="`url(#${tintIds.eye})`"
+            data-iris
+            v-bind="FULL"
+          />
         </g>
       </g>
       <template v-for="layer in FRONT" :key="layer">

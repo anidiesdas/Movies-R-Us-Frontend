@@ -5,6 +5,7 @@ import type {
   AuthTokens,
   Avatar,
   AvatarParts,
+  EyeColor,
   HairColor,
   Badge,
   Cosmetic,
@@ -35,6 +36,7 @@ import {
   FACE_STEP_MAX,
   FACE_STEP_MIN,
   type FaceSettings,
+  EYE_COLORS,
   faceOf,
   HAIR_COLORS,
   SKIN_TONES,
@@ -1044,6 +1046,7 @@ const gamificationHandlers = [
         parts: AvatarParts
         skinTone?: SkinTone
         hairColor?: HairColor
+        eyeColor?: EyeColor
         face?: Partial<FaceSettings>
       }>(request)
       const parts = sent.parts ?? {}
@@ -1051,12 +1054,15 @@ const gamificationHandlers = [
       if (invalid) {
         return problem(400, invalid)
       }
-      const { skinTone, hairColor } = sent
+      const { skinTone, hairColor, eyeColor } = sent
       if (!skinTone || !SKIN_TONES.includes(skinTone)) {
         return problem(400, 'Bitte wähle eine Hautfarbe.')
       }
       if (!hairColor || !HAIR_COLORS.includes(hairColor)) {
         return problem(400, 'Bitte wähle eine Haarfarbe.')
+      }
+      if (!eyeColor || !EYE_COLORS.includes(eyeColor)) {
+        return problem(400, 'Bitte wähle eine Augenfarbe.')
       }
       const face = faceOf(sent.face)
       if (
@@ -1074,6 +1080,7 @@ const gamificationHandlers = [
         parts,
         skinTone,
         hairColor,
+        eyeColor,
         face,
         updatedAt: new Date().toISOString(),
         xpAwarded: first ? XP.avatar : 0,

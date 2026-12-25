@@ -607,6 +607,18 @@ export const en: Messages = {
       TEAL: 'Teal',
       SILVER: 'Silver white',
     },
+    eyeColor: 'Eye colour',
+    eyeColors: {
+      BLACK: 'Black',
+      GREY: 'Grey',
+      LIGHT_BLUE: 'Light blue',
+      DARK_BLUE: 'Dark blue',
+      LIGHT_GREEN: 'Light green',
+      DARK_GREEN: 'Dark green',
+      LIGHT_BROWN: 'Light brown',
+      DARK_BROWN: 'Dark brown',
+      RED: 'Red',
+    },
     skinTone: 'Skin tone',
     skinTones: (step: number) => `Skin tone ${String(step)} of 6`,
     hairBackBlocked:
@@ -880,7 +892,8 @@ export const en: Messages = {
       unlockTypes: { STARTER: 'Starter set', MILESTONE: 'Milestone', CHALLENGE: 'Challenge' },
       rarities: { COMMON: 'Common', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary' },
       image: 'Image',
-      imageHint: 'WebP or PNG, at most 2 MB, 432 × 576 pixels, exactly fitting the figure.',
+      imageHint:
+        'WebP or PNG, at most 2 MB, in 3:4 format (e.g. 864 × 1152 pixels), exactly fitting the figure.',
       upload: (name: string) => `Upload image for ${name}`,
       removeImage: (name: string) => `Remove image of ${name}`,
       appImage: 'from the app',

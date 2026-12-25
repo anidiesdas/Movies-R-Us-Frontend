@@ -55,6 +55,17 @@ export function skinImageOf(key: string | undefined): string | null {
   return APP_IMAGES[`${key}_skin`] ?? null
 }
 
+/**
+ * Iris eines Augenpaars, die die App mit der Augenfarbe färbt: ein Bild `<schlüssel>-iris.webp` neben dem
+ * Teil, weiß und im Schatten des Lids grau. Wie bei `skinImageOf` entfällt sie bei hochgeladenen Bildern.
+ */
+export function irisImageOf(key: string | undefined): string | null {
+  if (key === undefined || uploadedImages.value[key]) {
+    return null
+  }
+  return APP_IMAGES[`${key}_iris`] ?? null
+}
+
 /** Ausschnitt rund um den Kopf, auch für den kleinen Avatar in Menü und Tab-Leiste */
 export const HEAD_VIEWBOX = '96 40 240 240'
 

@@ -28,7 +28,7 @@ export async function fetchAvatar(client: ApiClient): Promise<Avatar | null> {
   }
 }
 
-/** Avatar speichern: Teile, Haut- und Haarfarbe, Gesicht; der erste bringt einmalig XP (`xpAwarded`) */
+/** Avatar speichern: Teile, Haut-, Haar- und Augenfarbe, Gesicht; der erste bringt einmalig XP (`xpAwarded`) */
 export async function saveAvatar(client: ApiClient, draft: AvatarDraft): Promise<Avatar> {
   const response = await client.put<Avatar>('/me/avatar', draft)
   return response.data
