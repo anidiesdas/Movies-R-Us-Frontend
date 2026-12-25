@@ -190,7 +190,7 @@ export function variantFamily(key: string | undefined): VariantFamily | null {
 export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
   BODY: 'body_base',
-  FACE: 'eyes_dot',
+  FACE: 'eyes_wide',
   NOSE: 'nose_round',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_black',

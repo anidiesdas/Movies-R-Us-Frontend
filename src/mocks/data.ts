@@ -274,7 +274,19 @@ const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
 /** Kurze Frisuren sperren die Haare hinten (V14, V15) */
 const SHORT_HAIR = /^hair_(shaggy|quiff|swept|wavy)$/
 
-const EYE_SHAPES = ['dot', 'happy', 'wink', 'sparkle', 'sleepy', 'hearts', 'wide', 'worried']
+/** Zehn Augenpaare in der Reihenfolge des Design-Bogens */
+const EYE_SHAPES = [
+  'annoyed',
+  'lashes',
+  'happy',
+  'wink',
+  'sparkle',
+  'sleepy',
+  'bored',
+  'wide',
+  'skeptical',
+  'fierce',
+]
 const MOUTH_SHAPES = ['smile', 'laugh', 'neutral', 'surprised', 'smirk', 'sad', 'tongue', 'cat']
 
 type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, milestone?: string]
@@ -289,7 +301,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['hair_back_long', 'HAIR_BACK'],
   ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
   ['body_base', 'BODY'],
-  ...[...EYE_SHAPES, 'fierce', 'skeptical'].map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
+  ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
   ...MOUTH_SHAPES.map((shape): CosmeticSeed => [`mouth_${shape}`, 'MOUTH']),
   ['nose_round', 'NOSE'],
   ['nose_oval', 'NOSE'],

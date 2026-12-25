@@ -175,7 +175,7 @@ describe('AvatarView', () => {
     expect(wrapper.get('#avatar-slider-eyeSpacing').attributes('aria-valuetext')).toBe(
       settings.eyeSpacing.less,
     )
-    await pick(wrapper, 'avatar-part-eyes_hearts')
+    await pick(wrapper, 'avatar-part-eyes_sparkle')
     await pick(wrapper, 'avatar-category-NOSE')
     expect(wrapper.text()).toContain(de.avatar.face.noseTitle)
     expect(wrapper.findAll('.avatar-view__slider-label').map((label) => label.text())).toEqual([
@@ -193,7 +193,7 @@ describe('AvatarView', () => {
     await settle()
 
     expect(db.avatars.get(1)).toMatchObject({
-      parts: { FACE: 'eyes_hearts', NOSE: 'nose_oval', MOUTH: 'mouth_tongue' },
+      parts: { FACE: 'eyes_sparkle', NOSE: 'nose_oval', MOUTH: 'mouth_tongue' },
       face: {
         eyeHeight: 3,
         eyeSpacing: 1,
@@ -260,7 +260,7 @@ describe('AvatarView', () => {
       parts: {
         BACKGROUND: 'background_night_sky',
         BODY: 'body_base',
-        FACE: 'eyes_dot',
+        FACE: 'eyes_wide',
         OUTFIT: 'outfit_usher',
         HAIR_FRONT: 'hair_short',
         FRAME: 'frame_simple',
@@ -371,7 +371,7 @@ describe('AvatarView', () => {
       parts: {
         BACKGROUND: 'background_cinema',
         BODY: 'body_base',
-        FACE: 'eyes_dot',
+        FACE: 'eyes_wide',
         OUTFIT: 'outfit_hoodie',
         HAIR_FRONT: 'hair_popcorn_bun',
         FRAME: 'frame_simple',

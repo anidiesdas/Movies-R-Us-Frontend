@@ -2920,7 +2920,7 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_dot",
+     *         "FACE": "eyes_wide",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_parted",
@@ -2949,7 +2949,7 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_dot",
+     *         "FACE": "eyes_wide",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_parted",
