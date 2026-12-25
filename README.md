@@ -70,7 +70,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 | Styling und CI | Tailwind CSS (mobile-first), eigene Klassen nach BEM, Farben als `rgb()` |
 | Diagramme | Chart.js |
 | Geschmackslandkarte und Spielfeld | PixiJS (2D-Grafik mit WebGL), Howler.js (Klänge) |
-| Avatar | Geschichtete SVG-Teile als Vue-Komponenten |
+| Avatar | 13 Ebenen in einem SVG: 3D-Figuren und Kleidung als Bilder (WebP), Hintergrund, Aura, Rahmen und Status-Bubble als SVG |
 | Swipe-Gesten | `@vueuse/gesture` bzw. Pointer Events |
 | Texterkennung beim Scan | Tesseract.js (läuft im Browser) |
 | Posterfarben | node-vibrant |
@@ -205,7 +205,7 @@ src/
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeGrid.vue
-│   ├── AvatarFigure.vue        zeichnet einen Avatar aus seinen Teilen (SVG)
+│   ├── AvatarFigure.vue        zeichnet einen Avatar in 13 Ebenen, ganz oder als Kopf-Ausschnitt
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
 │   ├── LevelBadge.vue          Level und XP-Fortschritt

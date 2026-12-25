@@ -34,7 +34,7 @@ const variant = computed(() => {
     :class="`user-avatar--${props.size}`"
     aria-hidden="true"
   >
-    <AvatarFigure :parts="props.parts" />
+    <AvatarFigure :parts="props.parts" crop="head" />
   </span>
   <span
     v-else

@@ -41,24 +41,29 @@ describe('AvatarView', () => {
     expect(wrapper.text()).toContain(de.avatar.suggestion)
     expect(wrapper.text()).toContain(de.avatar.firstXpHint(25))
     expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe(de.avatar.previewLabel)
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-base_round').element.checked).toBe(true)
-    // Zubehör gibt es durch die Abzeichen; es ist freiwillig und startet mit „Ohne“
-    await pick(wrapper, 'avatar-category-ACCESSORY')
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-none-ACCESSORY').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-figure-female').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-tone-3').element.checked).toBe(true)
+    // Freiwillige Ebenen wie „In der Hand“ starten mit „Ohne“
+    await pick(wrapper, 'avatar-category-HAND_ITEM')
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-none-HAND_ITEM').element.checked).toBe(true)
     wrapper.unmount()
   })
 
   it('speichert die Auswahl und gibt beim ersten Mal 25 XP', async () => {
     const { harness, wrapper } = await open()
 
-    await pick(wrapper, 'avatar-category-HAIR')
+    await pick(wrapper, 'avatar-category-HAIR_FRONT')
     await pick(wrapper, 'avatar-part-hair_curly')
-    await pick(wrapper, 'avatar-category-SKIN_TONE')
-    await pick(wrapper, 'avatar-part-skin_5')
+    await pick(wrapper, 'avatar-category-BODY')
+    await pick(wrapper, 'avatar-figure-male')
+    await pick(wrapper, 'avatar-tone-5')
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)?.parts).toMatchObject({ HAIR: 'hair_curly', SKIN_TONE: 'skin_5' })
+    expect(db.avatars.get(1)?.parts).toMatchObject({
+      HAIR_FRONT: 'hair_curly',
+      BODY: 'body_male_5',
+    })
     expect(db.bonusXp.get(1)).toBe(25)
     expect(wrapper.text()).toContain(de.avatar.saved)
     expect(useProgressStore(harness.pinia).lastGain).toBe(25)
@@ -69,11 +74,11 @@ describe('AvatarView', () => {
   it('gibt beim zweiten Speichern keine XP und kann Änderungen verwerfen', async () => {
     db.avatars.set(1, {
       parts: {
-        BASE: 'base_oval',
-        SKIN_TONE: 'skin_2',
-        HAIR: 'hair_bun',
-        OUTFIT: 'outfit_usher',
         BACKGROUND: 'background_night_sky',
+        BODY: 'body_male_2',
+        FACE: 'face_friendly',
+        OUTFIT: 'outfit_usher',
+        HAIR_FRONT: 'hair_short',
         FRAME: 'frame_simple',
       },
       updatedAt: '2026-12-19T15:00:00Z',
@@ -81,17 +86,18 @@ describe('AvatarView', () => {
     })
     const { harness, wrapper } = await open()
 
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-base_oval').element.checked).toBe(true)
-    await pick(wrapper, 'avatar-part-base_square')
+    expect(wrapper.get<HTMLInputElement>('#avatar-figure-male').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-tone-2').element.checked).toBe(true)
+    await pick(wrapper, 'avatar-figure-female')
     expect(wrapper.text()).toContain(de.avatar.unsaved)
     const undo = wrapper.findAll('button').find((b) => b.text() === de.avatar.undo)
     await undo?.trigger('click')
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-base_oval').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-figure-male').element.checked).toBe(true)
 
-    await pick(wrapper, 'avatar-part-base_square')
+    await pick(wrapper, 'avatar-figure-female')
     await saveButton(wrapper).trigger('click')
     await settle()
-    expect(db.avatars.get(1)?.parts.BASE).toBe('base_square')
+    expect(db.avatars.get(1)?.parts.BODY).toBe('body_female_2')
     expect(db.bonusXp.get(1)).toBeUndefined()
     expect(useProgressStore(harness.pinia).lastGain).toBeNull()
     wrapper.unmount()
@@ -100,7 +106,7 @@ describe('AvatarView', () => {
   it('sperrt Teile über dem eigenen Level und nennt das Level', async () => {
     const { wrapper } = await open()
 
-    await pick(wrapper, 'avatar-category-HAIR')
+    await pick(wrapper, 'avatar-category-HAIR_FRONT')
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun')
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(de.avatar.unlockLevel(5))
@@ -111,10 +117,10 @@ describe('AvatarView', () => {
     db.entries.set(1, [])
     const { wrapper } = await open()
 
-    await pick(wrapper, 'avatar-category-ACCESSORY')
-    const locked = wrapper.get<HTMLInputElement>('#avatar-part-accessory_ticket_stub')
+    await pick(wrapper, 'avatar-category-HAND_ITEM')
+    const locked = wrapper.get<HTMLInputElement>('#avatar-part-hand_ticket_stub')
     expect(locked.element.disabled).toBe(true)
-    expect(wrapper.get('#avatar-lock-accessory_ticket_stub').text()).toBe(
+    expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(
       de.avatar.unlockNamedBadge(de.badges.items.FIRST_MOVIE.name),
     )
     wrapper.unmount()
@@ -124,13 +130,13 @@ describe('AvatarView', () => {
     const { wrapper } = await open()
 
     // ani hat einen gesehenen Film und damit „Erster Film“
-    await pick(wrapper, 'avatar-category-ACCESSORY')
-    expect(
-      wrapper.get<HTMLInputElement>('#avatar-part-accessory_ticket_stub').element.disabled,
-    ).toBe(false)
-    expect(
-      wrapper.get<HTMLInputElement>('#avatar-part-accessory_popcorn_bucket').element.disabled,
-    ).toBe(true)
+    await pick(wrapper, 'avatar-category-HAND_ITEM')
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-hand_ticket_stub').element.disabled).toBe(
+      false,
+    )
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-hand_popcorn_bucket').element.disabled).toBe(
+      true,
+    )
     wrapper.unmount()
   })
 
@@ -138,7 +144,7 @@ describe('AvatarView', () => {
     db.bonusXp.set(1, 1000)
     const { wrapper } = await open()
 
-    await pick(wrapper, 'avatar-category-HAIR')
+    await pick(wrapper, 'avatar-category-HAIR_FRONT')
     expect(wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun').element.disabled).toBe(
       false,
     )
@@ -153,11 +159,11 @@ describe('AvatarView', () => {
     // Popcorn-Dutt gab es ab Level 5; nach gelöschten Einträgen ist die Person wieder Level 1
     db.avatars.set(1, {
       parts: {
-        BASE: 'base_round',
-        SKIN_TONE: 'skin_3',
-        HAIR: 'hair_popcorn_bun',
-        OUTFIT: 'outfit_hoodie',
         BACKGROUND: 'background_cinema',
+        BODY: 'body_female_3',
+        FACE: 'face_friendly',
+        OUTFIT: 'outfit_hoodie',
+        HAIR_FRONT: 'hair_popcorn_bun',
         FRAME: 'frame_simple',
       },
       updatedAt: '2026-12-19T15:00:00Z',
@@ -165,11 +171,11 @@ describe('AvatarView', () => {
     })
     const { wrapper } = await open()
 
-    await pick(wrapper, 'avatar-part-base_oval')
+    await pick(wrapper, 'avatar-figure-male')
     await saveButton(wrapper).trigger('click')
     await settle()
     expect(wrapper.get('[role="alert"]').text()).toBe('Dieses Teil ist noch nicht freigeschaltet.')
-    expect(db.avatars.get(1)?.parts.BASE).toBe('base_round')
+    expect(db.avatars.get(1)?.parts.BODY).toBe('body_female_3')
     wrapper.unmount()
   })
 

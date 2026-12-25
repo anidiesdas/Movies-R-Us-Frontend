@@ -2,77 +2,163 @@
 import { computed, useId } from 'vue'
 
 import type { AvatarParts } from '@/api/types'
-import { drawnPart } from '@/composables/useAvatar'
+import { bodyVariant, DEFAULT_PARTS, drawnPart, optionalPart } from '@/composables/useAvatar'
 
 /**
- * Zeichnet den Avatar aus seinen Teilen als SVG (viewBox 120 × 120). Das Backend speichert nur
- * die Auswahl je Kategorie; wie ein Teil aussieht, steht allein hier. Farben kommen aus den
- * Tokens `--color-avatar-*`.
+ * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Der Körper ist eine
+ * 3D-Figur als Bild (432 × 576), je Hautfarbe ein eigenes Bild; Hintergrund, Aura, Rahmen und
+ * Status-Bubble sind SVG. Mit `crop="head"` zeigt die Figur nur den Kopf in einem Kreis, für
+ * kleine Avatare in Menü und Tab-Leiste. Farben kommen aus den Tokens `--color-avatar-*`.
  */
-const props = withDefaults(defineProps<{ parts: AvatarParts; label?: string | null }>(), {
-  label: null,
-})
+const props = withDefaults(
+  defineProps<{ parts: AvatarParts; label?: string | null; crop?: 'full' | 'head' }>(),
+  { label: null, crop: 'full' },
+)
+
+/** Bilder nach Dateiname mit `_` statt `-`, z. B. `body_female_3` für `body-female-3.webp` */
+function byName(files: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(files).map(([path, url]) => [
+      (path.split('/').pop() ?? '').replace('.webp', '').replace(/-/g, '_'),
+      url,
+    ]),
+  )
+}
+
+/** Figuren, je Hautfarbe ein Bild */
+const BODIES = byName(
+  import.meta.glob<string>('@/assets/avatar/body/*.webp', { eager: true, import: 'default' }),
+)
+/** Kleidung, je Figur ein Bild, z. B. `outfit_sweater_blue_jeans_male` */
+const OUTFITS = byName(
+  import.meta.glob<string>('@/assets/avatar/outfit/*.webp', { eager: true, import: 'default' }),
+)
 
 const clipId = `avatar-clip-${useId()}`
+const head = computed(() => props.crop === 'head')
+const viewBox = computed(() => (head.value ? '106 56 220 220' : '0 0 432 576'))
 
-const base = computed(() => drawnPart(props.parts, 'BASE'))
-const skin = computed(() => drawnPart(props.parts, 'SKIN_TONE').replace('_', '-'))
-const hair = computed(() => drawnPart(props.parts, 'HAIR'))
-const outfit = computed(() => drawnPart(props.parts, 'OUTFIT'))
 const background = computed(() => drawnPart(props.parts, 'BACKGROUND'))
-const frame = computed(() => drawnPart(props.parts, 'FRAME'))
-
-/** Halbe Breite und Oberkante des Kopfes je Grundform; Ohren und Frisur richten sich danach */
-const HEAD = {
-  base_round: { halfWidth: 27, top: 30 },
-  base_oval: { halfWidth: 23, top: 26 },
-  base_square: { halfWidth: 27, top: 30 },
-} as const
-
-const head = computed(() => HEAD[base.value as keyof typeof HEAD])
-/** Frisuren sind für einen Kopf mit Oberkante 30 gezeichnet und rutschen mit ihm mit */
-const hairShift = computed(() => `translate(0 ${String(head.value.top - 30)})`)
-
-/** Löcher der Filmrolle im goldenen Rahmen, gleichmäßig auf dem Ring verteilt */
-const REEL_HOLES = Array.from({ length: 8 }, (_, index) => {
-  const angle = (index * Math.PI) / 4 + Math.PI / 8
-  return { x: 60 + 55 * Math.cos(angle), y: 60 + 55 * Math.sin(angle) }
+const body = computed(() => drawnPart(props.parts, 'BODY'))
+const aura = computed(() => optionalPart(props.parts, 'AURA'))
+const frame = computed(() => optionalPart(props.parts, 'FRAME'))
+const bodyImage = computed(() => BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY])
+const outfitImage = computed(() => {
+  const figure = bodyVariant(body.value)?.figure ?? 'female'
+  return OUTFITS[`${drawnPart(props.parts, 'OUTFIT')}_${figure}`] ?? null
 })
+const status = computed(() => optionalPart(props.parts, 'STATUS'))
 
-/** Locken als Kreise um den Oberkopf */
-const CURLS = [
-  [35, 46],
-  [38, 34],
-  [47, 26],
-  [60, 23],
-  [73, 26],
-  [82, 34],
-  [85, 46],
+/** Kreis für den Kopf-Ausschnitt, abgerundetes Rechteck für die ganze Figur */
+const CIRCLE = { cx: 216, cy: 166, r: 106 }
+const RECT = { x: 10, y: 10, width: 412, height: 556, rx: 36 }
+
+/** Punkte gleichmäßig auf dem Rahmen, z. B. für die Löcher einer Filmrolle */
+function framePoints(count: number): { x: number; y: number }[] {
+  if (head.value) {
+    return Array.from({ length: count }, (_, index) => {
+      const angle = (index * 2 * Math.PI) / count + Math.PI / count
+      return {
+        x: CIRCLE.cx + CIRCLE.r * Math.cos(angle),
+        y: CIRCLE.cy + CIRCLE.r * Math.sin(angle),
+      }
+    })
+  }
+  const points: { x: number; y: number }[] = []
+  const left = RECT.x
+  const right = RECT.x + RECT.width
+  const top = RECT.y
+  const bottom = RECT.y + RECT.height
+  const across = Math.round(count / 7)
+  const down = Math.round((count - 2 * across) / 2)
+  for (let index = 0; index < across; index++) {
+    const x = left + RECT.rx + ((index + 0.5) * (RECT.width - 2 * RECT.rx)) / across
+    points.push({ x, y: top }, { x, y: bottom })
+  }
+  for (let index = 0; index < down; index++) {
+    const y = top + RECT.rx + ((index + 0.5) * (RECT.height - 2 * RECT.rx)) / down
+    points.push({ x: left, y }, { x: right, y })
+  }
+  return points
+}
+
+const holes = computed(() => framePoints(head.value ? 10 : 22))
+
+/** Lorbeerblätter auf der unteren Hälfte des Rahmens, gedreht entlang der Kante */
+const laurel = computed(() =>
+  framePoints(head.value ? 16 : 28)
+    .filter((point) => point.y > (head.value ? CIRCLE.cy : 300))
+    .map((point) => ({
+      ...point,
+      angle: (Math.atan2(point.y - 300, point.x - 216) * 180) / Math.PI + 90,
+    })),
+)
+
+/** Stern oben auf dem Rahmen */
+const starTop = computed(() => (head.value ? CIRCLE.cy - CIRCLE.r : RECT.y))
+function starPath(cx: number, cy: number, outer: number): string {
+  return Array.from({ length: 10 }, (_, index) => {
+    const radius = index % 2 === 0 ? outer : outer * 0.45
+    const angle = (index * Math.PI) / 5 - Math.PI / 2
+    return `${index === 0 ? 'M' : 'L'}${String(cx + radius * Math.cos(angle))} ${String(cy + radius * Math.sin(angle))}`
+  }).join(' ')
+}
+
+const frameWidth = computed(() => (head.value ? 0.5 : 1))
+
+/** Funkeln der Aura als vierzackige Sterne */
+const SPARKLES = [
+  [86, 150, 18],
+  [350, 120, 22],
+  [70, 330, 14],
+  [366, 300, 16],
+  [120, 70, 12],
+  [312, 420, 12],
 ] as const
+function sparklePath(x: number, y: number, size: number): string {
+  const inner = size * 0.25
+  return `M${String(x)} ${String(y - size)} L${String(x + inner)} ${String(y - inner)} L${String(x + size)} ${String(y)} L${String(x + inner)} ${String(y + inner)} L${String(x)} ${String(y + size)} L${String(x - inner)} ${String(y + inner)} L${String(x - size)} ${String(y)} L${String(x - inner)} ${String(y - inner)} Z`
+}
 
-const POPCORN = [
-  [52, 20],
-  [60, 15],
-  [68, 20],
-  [56, 25],
-  [64, 25],
-] as const
-
+/** Sterne der Hintergründe im Raster 120 × 160 */
 const STARS = [
   [18, 22],
   [34, 12],
   [14, 60],
   [106, 62],
   [78, 10],
-  [24, 88],
+  [24, 98],
+  [100, 110],
+] as const
+const MANY_STARS = [
+  [10, 14],
+  [26, 30],
+  [44, 8],
+  [62, 22],
+  [84, 12],
+  [104, 28],
+  [12, 56],
+  [110, 66],
+  [8, 96],
+  [112, 104],
+  [20, 128],
+  [100, 136],
+] as const
+const BULBS = Array.from({ length: 9 }, (_, index) => 18 + index * 10.5)
+const POPCORN = [
+  [38, 26],
+  [50, 20],
+  [62, 26],
+  [44, 34],
+  [56, 34],
 ] as const
 </script>
 
 <template>
   <svg
     class="avatar-figure"
-    :class="`avatar-figure--${skin}`"
-    viewBox="0 0 120 120"
+    :class="{ 'avatar-figure--head': head }"
+    :viewBox="viewBox"
     :role="props.label ? 'img' : undefined"
     :aria-label="props.label ?? undefined"
     :aria-hidden="props.label ? undefined : 'true'"
@@ -80,311 +166,186 @@ const STARS = [
   >
     <defs>
       <clipPath :id="clipId">
-        <circle cx="60" cy="60" r="56" />
+        <circle v-if="head" :cx="CIRCLE.cx" :cy="CIRCLE.cy" :r="CIRCLE.r" />
+        <rect v-else v-bind="RECT" />
       </clipPath>
     </defs>
 
     <g :clip-path="`url(#${clipId})`">
-      <!-- Hintergrund -->
-      <g v-if="background === 'background_night_sky'">
-        <rect class="avatar-figure__night" width="120" height="120" />
-        <circle class="avatar-figure__moon" cx="92" cy="26" r="10" />
-        <circle class="avatar-figure__night" cx="97" cy="22" r="9" />
-        <circle
-          v-for="([x, y], index) in STARS"
-          :key="index"
-          class="avatar-figure__star"
-          :cx="x"
-          :cy="y"
-          r="1.8"
-        />
-      </g>
-      <g v-else-if="background === 'background_drive_in'">
-        <rect class="avatar-figure__dusk" width="120" height="120" />
-        <rect class="avatar-figure__screen" x="22" y="10" width="76" height="34" rx="2" />
-        <rect class="avatar-figure__ground" x="38" y="44" width="4" height="40" />
-        <rect class="avatar-figure__ground" x="78" y="44" width="4" height="40" />
-        <rect class="avatar-figure__ground" y="100" width="120" height="20" />
-      </g>
-      <g v-else>
-        <rect class="avatar-figure__curtain" width="120" height="120" />
-        <rect
-          v-for="x in [8, 28, 48, 68, 88, 108]"
-          :key="x"
-          class="avatar-figure__curtain-fold"
-          :x="x"
-          width="6"
-          height="120"
-        />
-        <rect class="avatar-figure__gold" y="110" width="120" height="10" />
-      </g>
-
-      <!-- Frisur hinter dem Kopf -->
-      <g :transform="hairShift">
-        <path
-          v-if="hair === 'hair_long'"
-          class="avatar-figure__hair avatar-figure__hair--blond"
-          d="M30 56 C28 30 44 22 60 22 C76 22 92 30 90 56 L92 100 C84 104 76 102 72 98 L72 62 L48 62 L48 98 C44 102 36 104 28 100 Z"
-        />
-        <g
-          v-else-if="hair === 'hair_ponytail'"
-          class="avatar-figure__hair avatar-figure__hair--brown"
-        >
-          <ellipse cx="90" cy="64" rx="8" ry="18" transform="rotate(-14 90 64)" />
-        </g>
-        <circle
-          v-else-if="hair === 'hair_bun'"
-          class="avatar-figure__hair avatar-figure__hair--auburn"
-          cx="60"
-          cy="20"
-          r="11"
-        />
-      </g>
-
-      <!-- Körper und Outfit -->
-      <rect class="avatar-figure__skin" x="52" y="78" width="16" height="20" />
-      <rect class="avatar-figure__shade" x="52" y="78" width="16" height="8" />
-      <path
-        class="avatar-figure__outfit"
-        :class="`avatar-figure__outfit--${outfit.replace('outfit_', '')}`"
-        d="M16 120 C16 100 34 92 60 92 C86 92 104 100 104 120 Z"
-      />
-      <g v-if="outfit === 'outfit_hoodie'">
-        <path
-          class="avatar-figure__line avatar-figure__line--shade"
-          d="M42 93 C46 104 74 104 78 93"
-        />
-        <path
-          class="avatar-figure__line avatar-figure__line--shirt"
-          d="M54 100 L53 112 M66 100 L67 112"
-        />
-      </g>
-      <ellipse
-        v-else-if="outfit === 'outfit_tshirt'"
-        class="avatar-figure__skin"
-        cx="60"
-        cy="93"
-        rx="10"
-        ry="5"
-      />
-      <g v-else-if="outfit === 'outfit_cardigan'">
-        <path class="avatar-figure__shirt" d="M49 92 L60 114 L71 92 Z" />
-        <circle class="avatar-figure__ink" cx="54" cy="106" r="1.6" />
-        <circle class="avatar-figure__ink" cx="56" cy="114" r="1.6" />
-      </g>
-      <g v-else-if="outfit === 'outfit_usher'">
-        <path class="avatar-figure__line avatar-figure__line--gold" d="M46 93 L60 106 L74 93" />
-        <path class="avatar-figure__ink" d="M51 93 L60 97 L51 101 Z M69 93 L60 97 L69 101 Z" />
-        <circle class="avatar-figure__gold" cx="60" cy="111" r="2.2" />
-        <circle class="avatar-figure__gold" cx="60" cy="118" r="2.2" />
-      </g>
-
-      <!-- Kopf -->
-      <circle class="avatar-figure__skin" :cx="60 - head.halfWidth" cy="60" r="6" />
-      <circle class="avatar-figure__skin" :cx="60 + head.halfWidth" cy="60" r="6" />
-      <ellipse
-        v-if="base === 'base_oval'"
-        class="avatar-figure__skin"
-        cx="60"
-        cy="57"
-        rx="23"
-        ry="31"
-      />
-      <rect
-        v-else-if="base === 'base_square'"
-        class="avatar-figure__skin"
-        x="33"
-        y="30"
-        width="54"
-        height="56"
-        rx="16"
-      />
-      <circle v-else class="avatar-figure__skin" cx="60" cy="57" r="27" />
-
-      <!-- Gesicht -->
-      <circle class="avatar-figure__ink" cx="51" cy="59" r="2.6" />
-      <circle class="avatar-figure__ink" cx="69" cy="59" r="2.6" />
-      <circle class="avatar-figure__blush" cx="46" cy="67" r="4" />
-      <circle class="avatar-figure__blush" cx="74" cy="67" r="4" />
-      <path class="avatar-figure__line avatar-figure__line--ink" d="M53 70 C56 74 64 74 67 70" />
-
-      <!-- Frisur vor dem Kopf -->
-      <g :transform="hairShift">
-        <path
-          v-if="hair === 'hair_long'"
-          class="avatar-figure__hair avatar-figure__hair--blond"
-          d="M33 54 C32 33 45 25 60 25 C75 25 88 33 87 54 C79 41 63 37 52 43 C44 47 38 50 33 54 Z"
-        />
-        <g v-else-if="hair === 'hair_curly'" class="avatar-figure__hair avatar-figure__hair--dark">
-          <circle v-for="([x, y], index) in CURLS" :key="index" :cx="x" :cy="y" r="9" />
-        </g>
-        <path
-          v-else-if="hair === 'hair_buzz'"
-          class="avatar-figure__hair avatar-figure__hair--brown"
-          d="M35 48 C36 34 47 28 60 28 C73 28 84 34 85 48 C77 40 43 40 35 48 Z"
-        />
-        <path
-          v-else
-          class="avatar-figure__hair"
-          :class="{
-            'avatar-figure__hair--auburn': hair === 'hair_bun',
-            'avatar-figure__hair--brown': hair === 'hair_ponytail' || hair === 'hair_popcorn_bun',
-            'avatar-figure__hair--dark': hair === 'hair_short',
-          }"
-          d="M33 54 C31 33 45 24 60 24 C76 24 89 33 87 54 C80 44 70 38 58 40 C48 41 40 46 33 54 Z"
-        />
-        <g v-if="hair === 'hair_popcorn_bun'">
+      <!-- Ebene 1: Hintergrund (Raster 120 × 160) -->
+      <g transform="scale(3.6)" data-layer="BACKGROUND">
+        <g v-if="background === 'background_night_sky'">
+          <rect class="avatar-figure__night" width="120" height="160" />
+          <circle class="avatar-figure__moon" cx="92" cy="26" r="10" />
+          <circle class="avatar-figure__night" cx="97" cy="22" r="9" />
           <circle
-            v-for="([x, y], index) in POPCORN"
+            v-for="([x, y], index) in STARS"
             :key="index"
-            class="avatar-figure__popcorn"
+            class="avatar-figure__star"
             :cx="x"
             :cy="y"
-            r="5.5"
+            r="1.8"
           />
         </g>
-        <rect
-          v-if="hair === 'hair_ponytail'"
-          class="avatar-figure__gold"
-          x="84"
-          y="44"
-          width="8"
-          height="5"
-          rx="2"
+        <g v-else-if="background === 'background_drive_in'">
+          <rect class="avatar-figure__dusk" width="120" height="160" />
+          <rect class="avatar-figure__screen" x="18" y="12" width="84" height="40" rx="2" />
+          <rect class="avatar-figure__ground" x="36" y="52" width="4" height="90" />
+          <rect class="avatar-figure__ground" x="80" y="52" width="4" height="90" />
+          <rect class="avatar-figure__ground" y="138" width="120" height="22" />
+        </g>
+        <g v-else-if="background === 'background_retro_cinema'">
+          <rect class="avatar-figure__curtain-fold" width="120" height="160" />
+          <rect class="avatar-figure__gold" x="12" y="8" width="96" height="30" rx="4" />
+          <rect class="avatar-figure__screen" x="16" y="12" width="88" height="22" rx="2" />
+          <circle v-for="x in BULBS" :key="x" class="avatar-figure__star" :cx="x" cy="42" r="2.2" />
+          <rect class="avatar-figure__gold" y="146" width="120" height="14" />
+        </g>
+        <g v-else-if="background === 'background_starry_night'">
+          <rect class="avatar-figure__starry" width="120" height="160" />
+          <circle
+            v-for="([x, y], index) in MANY_STARS"
+            :key="index"
+            class="avatar-figure__star"
+            :cx="x"
+            :cy="y"
+            r="1.5"
+          />
+          <path class="avatar-figure__comet" d="M70 44 L96 34" />
+          <circle class="avatar-figure__star" cx="96" cy="34" r="2.4" />
+        </g>
+        <g v-else>
+          <rect class="avatar-figure__curtain" width="120" height="160" />
+          <rect
+            v-for="x in [8, 28, 48, 68, 88, 108]"
+            :key="x"
+            class="avatar-figure__curtain-fold"
+            :x="x"
+            width="6"
+            height="160"
+          />
+          <rect class="avatar-figure__gold" y="146" width="120" height="14" />
+        </g>
+      </g>
+
+      <!-- Ebene 2: Aura -->
+      <g v-if="aura === 'aura_sparkle'" data-layer="AURA">
+        <ellipse class="avatar-figure__aura" cx="216" cy="300" rx="160" ry="240" />
+        <path
+          v-for="([x, y, size], index) in SPARKLES"
+          :key="index"
+          class="avatar-figure__star"
+          :d="sparklePath(x, y, size)"
+        />
+      </g>
+
+      <!-- Ebenen 3–11: Haare hinten, Körper, Gesicht, Kleidung, Hand-Item, Frisur, Brille,
+           Kopfbedeckung und Begleiter. Bisher gibt es Bilder für die Figuren und die Kleidung. -->
+      <image
+        data-layer="BODY"
+        :href="bodyImage"
+        x="0"
+        y="0"
+        width="432"
+        height="576"
+        preserveAspectRatio="xMidYMid meet"
+      />
+      <image
+        v-if="outfitImage"
+        data-layer="OUTFIT"
+        :href="outfitImage"
+        x="0"
+        y="0"
+        width="432"
+        height="576"
+        preserveAspectRatio="xMidYMid meet"
+      />
+    </g>
+
+    <!-- Ebene 12: Rahmen -->
+    <g v-if="frame" data-layer="FRAME" :style="{ '--frame-scale': frameWidth }">
+      <circle
+        v-if="head"
+        class="avatar-figure__frame"
+        :class="`avatar-figure__frame--${frame.replace('frame_', '').replace(/_/g, '-')}`"
+        :cx="CIRCLE.cx"
+        :cy="CIRCLE.cy"
+        :r="CIRCLE.r"
+      />
+      <rect
+        v-else
+        class="avatar-figure__frame"
+        :class="`avatar-figure__frame--${frame.replace('frame_', '').replace(/_/g, '-')}`"
+        v-bind="RECT"
+      />
+      <g v-if="frame === 'frame_gold_reel' || frame === 'frame_film_strip'">
+        <circle
+          v-for="(point, index) in holes"
+          :key="index"
+          :class="frame === 'frame_gold_reel' ? 'avatar-figure__ink' : 'avatar-figure__screen'"
+          :cx="point.x"
+          :cy="point.y"
+          :r="head ? 3.5 : 6"
+        />
+      </g>
+      <path
+        v-else-if="frame === 'frame_golden_star'"
+        class="avatar-figure__gold avatar-figure__outline"
+        :d="starPath(216, starTop, head ? 18 : 30)"
+      />
+      <g v-else-if="frame === 'frame_quiz_laurel'">
+        <ellipse
+          v-for="(leaf, index) in laurel"
+          :key="index"
+          class="avatar-figure__laurel"
+          :cx="leaf.x"
+          :cy="leaf.y"
+          :rx="head ? 5 : 9"
+          :ry="head ? 10 : 18"
+          :transform="`rotate(${String(leaf.angle + 40)} ${String(leaf.x)} ${String(leaf.y)})`"
         />
       </g>
     </g>
 
-    <!-- Rahmen -->
-    <g v-if="frame === 'frame_gold_reel'">
-      <circle class="avatar-figure__frame avatar-figure__frame--gold" cx="60" cy="60" r="55" />
+    <!-- Ebene 13: Status-Bubble -->
+    <g
+      v-if="status === 'status_popcorn'"
+      data-layer="STATUS"
+      :transform="head ? 'translate(262 58) scale(0.55)' : 'translate(312 22)'"
+    >
+      <path class="avatar-figure__bubble" d="M18 66 L8 84 L34 66 Z" />
+      <rect class="avatar-figure__bubble" width="100" height="68" rx="22" />
+      <path class="avatar-figure__usher" d="M36 40 L64 40 L60 60 L40 60 Z" />
       <circle
-        v-for="(hole, index) in REEL_HOLES"
+        v-for="([x, y], index) in POPCORN"
         :key="index"
-        class="avatar-figure__ink"
-        :cx="hole.x"
-        :cy="hole.y"
-        r="1.8"
+        class="avatar-figure__popcorn"
+        :cx="x"
+        :cy="y"
+        r="7"
       />
     </g>
-    <circle v-else class="avatar-figure__frame" cx="60" cy="60" r="56" />
   </svg>
 </template>
 
 <style scoped>
 .avatar-figure {
-  --avatar-skin: var(--color-avatar-skin-3);
-
   display: block;
   width: 100%;
   height: auto;
-}
-
-.avatar-figure--skin-1 {
-  --avatar-skin: var(--color-avatar-skin-1);
-}
-
-.avatar-figure--skin-2 {
-  --avatar-skin: var(--color-avatar-skin-2);
-}
-
-.avatar-figure--skin-4 {
-  --avatar-skin: var(--color-avatar-skin-4);
-}
-
-.avatar-figure--skin-5 {
-  --avatar-skin: var(--color-avatar-skin-5);
-}
-
-.avatar-figure--skin-6 {
-  --avatar-skin: var(--color-avatar-skin-6);
-}
-
-.avatar-figure__skin {
-  fill: var(--avatar-skin);
-}
-
-.avatar-figure__shade {
-  fill: var(--color-avatar-shade);
 }
 
 .avatar-figure__ink {
   fill: var(--color-avatar-ink);
 }
 
-.avatar-figure__blush {
-  fill: var(--color-avatar-blush);
-}
-
-.avatar-figure__hair--dark {
-  fill: var(--color-avatar-hair-dark);
-}
-
-.avatar-figure__hair--brown {
-  fill: var(--color-avatar-hair-brown);
-}
-
-.avatar-figure__hair--blond {
-  fill: var(--color-avatar-hair-blond);
-}
-
-.avatar-figure__hair--auburn {
-  fill: var(--color-avatar-hair-auburn);
-}
-
-.avatar-figure__popcorn {
-  fill: var(--color-avatar-popcorn);
-  stroke: var(--color-avatar-gold);
-  stroke-width: 1.2;
-}
-
-.avatar-figure__outfit--hoodie {
-  fill: var(--color-avatar-hoodie);
-}
-
-.avatar-figure__outfit--tshirt {
-  fill: var(--color-avatar-tshirt);
-}
-
-.avatar-figure__outfit--cardigan {
-  fill: var(--color-avatar-cardigan);
-}
-
-.avatar-figure__outfit--usher {
-  fill: var(--color-avatar-usher);
-}
-
-.avatar-figure__shirt {
-  fill: var(--color-avatar-shirt);
-}
-
 .avatar-figure__gold {
   fill: var(--color-avatar-gold);
 }
 
-.avatar-figure__line {
-  fill: none;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.avatar-figure__line--ink {
+.avatar-figure__outline {
   stroke: var(--color-avatar-ink);
-  stroke-width: 2.4;
-}
-
-.avatar-figure__line--shade {
-  stroke: var(--color-avatar-shade);
-  stroke-width: 4;
-}
-
-.avatar-figure__line--shirt {
-  stroke: var(--color-avatar-shirt);
   stroke-width: 2;
-}
-
-.avatar-figure__line--gold {
-  stroke: var(--color-avatar-gold);
 }
 
 .avatar-figure__curtain {
@@ -399,12 +360,22 @@ const STARS = [
   fill: var(--color-avatar-night);
 }
 
+.avatar-figure__starry {
+  fill: var(--color-avatar-starry);
+}
+
 .avatar-figure__moon {
   fill: var(--color-avatar-moon);
 }
 
 .avatar-figure__star {
   fill: var(--color-accent);
+}
+
+.avatar-figure__comet {
+  stroke: var(--color-accent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
 }
 
 .avatar-figure__dusk {
@@ -419,14 +390,51 @@ const STARS = [
   fill: var(--color-avatar-ground);
 }
 
+.avatar-figure__aura {
+  fill: var(--color-avatar-aura);
+}
+
 .avatar-figure__frame {
   fill: none;
   stroke: var(--color-avatar-frame);
-  stroke-width: 4;
+  stroke-width: calc(12px * var(--frame-scale));
 }
 
-.avatar-figure__frame--gold {
+.avatar-figure__frame--gold-reel {
   stroke: var(--color-avatar-gold);
-  stroke-width: 7;
+  stroke-width: calc(24px * var(--frame-scale));
+}
+
+.avatar-figure__frame--film-strip {
+  stroke: var(--color-avatar-ink);
+  stroke-width: calc(28px * var(--frame-scale));
+}
+
+.avatar-figure__frame--golden-star {
+  stroke: var(--color-avatar-gold);
+  stroke-width: calc(16px * var(--frame-scale));
+}
+
+.avatar-figure__frame--quiz-laurel {
+  stroke: var(--color-avatar-gold);
+  stroke-width: calc(8px * var(--frame-scale));
+}
+
+.avatar-figure__laurel {
+  fill: var(--color-avatar-laurel);
+}
+
+.avatar-figure__bubble {
+  fill: var(--color-avatar-frame);
+}
+
+.avatar-figure__usher {
+  fill: var(--color-avatar-usher);
+}
+
+.avatar-figure__popcorn {
+  fill: var(--color-avatar-popcorn);
+  stroke: var(--color-avatar-gold);
+  stroke-width: 1.5;
 }
 </style>

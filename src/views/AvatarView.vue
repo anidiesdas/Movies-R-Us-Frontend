@@ -5,7 +5,14 @@ import { RouterLink, useRoute } from 'vue-router'
 import type { AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import AvatarFigure from '@/components/AvatarFigure.vue'
-import { cosmeticName, DEFAULT_PARTS, randomParts, sameParts } from '@/composables/useAvatar'
+import {
+  bodyVariant,
+  cosmeticName,
+  DEFAULT_PARTS,
+  hasArtwork,
+  randomParts,
+  sameParts,
+} from '@/composables/useAvatar'
 import { t } from '@/i18n'
 import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores/avatar'
 
@@ -23,17 +30,42 @@ const status = ref<string | null>(null)
 
 /** Auswahl im Editor; gespeichert wird erst mit dem Knopf */
 const draft = ref<AvatarParts>({ ...DEFAULT_PARTS })
-const category = ref<CosmeticCategory>('BASE')
+const category = ref<CosmeticCategory>('BODY')
 
 const fromOnboarding = computed(() => route.query.from === 'onboarding')
 const isNew = computed(() => store.avatar === null)
 const changed = computed(() => !store.parts || !sameParts(draft.value, store.parts))
 
-/** Kategorien mit mindestens einem Teil; Zubehör erscheint erst, wenn es welches gibt */
+/** Kategorien mit mindestens einem Teil; leere Ebenen erscheinen erst, wenn es Teile gibt */
 const categories = computed(() =>
   AVATAR_CATEGORIES.filter((candidate) => (store.byCategory.get(candidate) ?? []).length > 0),
 )
-const options = computed(() => store.byCategory.get(category.value) ?? [])
+/** Figuren in Hautfarben wählt man getrennt nach Figur und Hautfarbe, alle anderen Teile im Raster */
+const options = computed(() =>
+  (store.byCategory.get(category.value) ?? []).filter(
+    (cosmetic) => category.value !== 'BODY' || bodyVariant(cosmetic.key) === null,
+  ),
+)
+const FIGURES = ['female', 'male'] as const
+const body = computed(() => bodyVariant(draft.value.BODY ?? DEFAULT_PARTS.BODY))
+const tone = computed(() => body.value?.tone ?? 3)
+const figure = computed(() => body.value?.figure ?? null)
+const tones = computed(() =>
+  (store.byCategory.get('BODY') ?? [])
+    .map((cosmetic) => bodyVariant(cosmetic.key))
+    .filter((variant) => variant !== null && variant.figure === (figure.value ?? 'female'))
+    .map((variant) => variant?.tone ?? 0)
+    .sort((a, b) => a - b),
+)
+
+function bodyKey(name: string, skin: number): string {
+  return `body_${name}_${String(skin)}`
+}
+
+function chooseBody(key: string): void {
+  draft.value = { ...draft.value, BODY: key }
+  status.value = null
+}
 const optional = computed(() => OPTIONAL_CATEGORIES.includes(category.value))
 
 async function load(): Promise<void> {
@@ -200,7 +232,57 @@ const statusText = computed(() => {
           </label>
         </div>
 
+        <template v-if="category === 'BODY'">
+          <div class="avatar-view__options" role="radiogroup" :aria-label="t.avatar.figure">
+            <label
+              v-for="name in FIGURES"
+              :key="name"
+              class="avatar-view__option"
+              :class="{ 'avatar-view__option--active': figure === name }"
+              :for="`avatar-figure-${name}`"
+            >
+              <input
+                :id="`avatar-figure-${name}`"
+                type="radio"
+                class="visually-hidden"
+                name="avatar-figure"
+                :checked="figure === name"
+                @change="chooseBody(bodyKey(name, tone))"
+              />
+              <span class="avatar-view__thumb">
+                <AvatarFigure :parts="{ ...draft, BODY: bodyKey(name, tone) }" />
+              </span>
+              <span class="avatar-view__name">{{ t.avatar.figures[name] }}</span>
+            </label>
+          </div>
+          <h3 id="avatar-tone-title" class="avatar-view__subtitle">{{ t.avatar.skinTone }}</h3>
+          <div class="avatar-view__tones" role="radiogroup" aria-labelledby="avatar-tone-title">
+            <label
+              v-for="skin in tones"
+              :key="skin"
+              class="avatar-view__tone"
+              :class="{ 'avatar-view__tone--active': tone === skin }"
+              :for="`avatar-tone-${skin}`"
+            >
+              <input
+                :id="`avatar-tone-${skin}`"
+                type="radio"
+                class="visually-hidden"
+                name="avatar-tone"
+                :checked="tone === skin"
+                @change="chooseBody(bodyKey(figure ?? 'female', skin))"
+              />
+              <AvatarFigure
+                :parts="{ BODY: bodyKey(figure ?? 'female', skin) }"
+                crop="head"
+                :label="t.avatar.skinToneNumber(skin)"
+              />
+            </label>
+          </div>
+        </template>
+
         <div
+          v-if="options.length > 0 || optional"
           class="avatar-view__options"
           role="radiogroup"
           :aria-label="t.avatar.categories[category]"
@@ -252,6 +334,9 @@ const statusText = computed(() => {
               </span>
             </span>
             <span class="avatar-view__name">{{ cosmeticName(cosmetic.key) }}</span>
+            <span v-if="!hasArtwork(category, cosmetic.key)" class="avatar-view__unlock">
+              {{ t.avatar.artworkLater }}
+            </span>
             <span
               v-if="!cosmetic.unlocked"
               :id="`avatar-lock-${cosmetic.key}`"
@@ -370,6 +455,32 @@ const statusText = computed(() => {
   gap: 0.75rem;
 }
 
+.avatar-view__subtitle {
+  margin-block: 1.25rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+
+.avatar-view__tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.avatar-view__tone {
+  position: relative;
+  width: 3.5rem;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.avatar-view__tone--active {
+  border-color: var(--color-brand-ink);
+  box-shadow: 0 0 0 2px var(--color-brand-ink);
+}
+
 .avatar-view__option {
   position: relative;
   display: flex;
@@ -385,7 +496,8 @@ const statusText = computed(() => {
 }
 
 .avatar-view__category:has(:focus-visible),
-.avatar-view__option:has(:focus-visible) {
+.avatar-view__option:has(:focus-visible),
+.avatar-view__tone:has(:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }

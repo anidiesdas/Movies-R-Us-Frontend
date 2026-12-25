@@ -110,7 +110,9 @@ test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page 
   await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
 })
 
-test('Avatar erstellen: Frisur wählen, speichern, +25 XP und Avatar im Menü', async ({ page }) => {
+test('Avatar erstellen: Figur und Hautfarbe wählen, speichern, +25 XP und Avatar im Menü', async ({
+  page,
+}) => {
   await signIn(page)
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
@@ -122,8 +124,21 @@ test('Avatar erstellen: Frisur wählen, speichern, +25 XP und Avatar im Menü', 
   )
   expect(overflow).toBe(0)
 
-  await page.locator('label', { hasText: 'Frisur' }).click()
-  await page.locator('label', { hasText: 'Locken' }).click()
+  // Weiblich links, männlich rechts, darunter die Hautfarben; jede Variante ist ein eigenes Bild
+  await page.locator('label[for="avatar-figure-male"]').click()
+  await page.locator('label[for="avatar-tone-5"]').click()
+  const figure = page.locator('.avatar-view__figure')
+  await expect(figure.locator('[data-layer="BODY"]')).toHaveAttribute('href', /body-male-5/)
+  // Farbvarianten der Kleidung sind von Anfang an frei und passen zur Figur
+  await page.locator('label[for="avatar-category-OUTFIT"]').click()
+  await page.locator('label[for="avatar-part-outfit_sweater_black_jeans"]').click()
+  await expect(figure.locator('[data-layer="OUTFIT"]')).toHaveAttribute(
+    'href',
+    /outfit-sweater-black-jeans-male/,
+  )
+
+  await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
+  await page.locator('label[for="avatar-part-hair_curly"]').click()
   await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
   await page.getByRole('button', { name: 'Avatar speichern' }).click()
 

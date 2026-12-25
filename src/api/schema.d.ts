@@ -2151,11 +2151,11 @@ export interface components {
      * @description Avatar zusammenstellen
      * @example {
      *       "parts": {
-     *         "BASE": "base_round",
-     *         "SKIN_TONE": "skin_3",
-     *         "HAIR": "hair_curly",
-     *         "OUTFIT": "outfit_hoodie",
      *         "BACKGROUND": "background_cinema",
+     *         "BODY": "body_female_3",
+     *         "FACE": "face_friendly",
+     *         "OUTFIT": "outfit_sweater_blue_jeans",
+     *         "HAIR_FRONT": "hair_curly",
      *         "FRAME": "frame_simple"
      *       }
      *     }
@@ -2169,11 +2169,11 @@ export interface components {
      * @description Eigener Avatar
      * @example {
      *       "parts": {
-     *         "BASE": "base_round",
-     *         "SKIN_TONE": "skin_3",
-     *         "HAIR": "hair_curly",
-     *         "OUTFIT": "outfit_hoodie",
      *         "BACKGROUND": "background_cinema",
+     *         "BODY": "body_female_3",
+     *         "FACE": "face_friendly",
+     *         "OUTFIT": "outfit_sweater_blue_jeans",
+     *         "HAIR_FRONT": "hair_curly",
      *         "FRAME": "frame_simple"
      *       },
      *       "updatedAt": "2026-12-19T15:00:00Z",
@@ -2248,12 +2248,24 @@ export interface components {
     }
     /** @enum {string} */
     CosmeticCategory:
-      'BASE' | 'SKIN_TONE' | 'HAIR' | 'OUTFIT' | 'ACCESSORY' | 'BACKGROUND' | 'FRAME'
+      | 'BACKGROUND'
+      | 'AURA'
+      | 'HAIR_BACK'
+      | 'BODY'
+      | 'FACE'
+      | 'OUTFIT'
+      | 'HAND_ITEM'
+      | 'HAIR_FRONT'
+      | 'FACE_ACCESSORY'
+      | 'HEADWEAR'
+      | 'PET'
+      | 'FRAME'
+      | 'STATUS'
     /**
      * @description Cosmetic mit Freischaltstatus
      * @example {
      *       "key": "hair_popcorn_bun",
-     *       "category": "HAIR",
+     *       "category": "HAIR_FRONT",
      *       "rarity": "COMMON",
      *       "unlockType": "LEVEL",
      *       "unlockValue": 5,

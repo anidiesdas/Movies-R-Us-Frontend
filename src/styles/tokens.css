@@ -66,24 +66,8 @@
    * Avatar: Farben der gezeichneten Figur. Sie gehören zur Zeichnung und bleiben im dunklen
    * Design gleich, so wie ein Poster in beiden Designs gleich aussieht.
    */
-  --color-avatar-skin-1: rgb(255 226 200);
-  --color-avatar-skin-2: rgb(243 198 158);
-  --color-avatar-skin-3: rgb(226 174 128);
-  --color-avatar-skin-4: rgb(198 136 94);
-  --color-avatar-skin-5: rgb(146 92 60);
-  --color-avatar-skin-6: rgb(94 58 38);
-  --color-avatar-shade: rgb(0 0 0 / 14%);
-  --color-avatar-blush: rgb(240 110 110 / 30%);
   --color-avatar-ink: rgb(30 30 40);
-  --color-avatar-hair-dark: rgb(42 32 30);
-  --color-avatar-hair-brown: rgb(112 72 42);
-  --color-avatar-hair-blond: rgb(222 182 104);
-  --color-avatar-hair-auburn: rgb(156 64 34);
   --color-avatar-popcorn: rgb(255 248 226);
-  --color-avatar-hoodie: var(--color-primary);
-  --color-avatar-tshirt: var(--color-accent);
-  --color-avatar-cardigan: rgb(112 118 130);
-  --color-avatar-shirt: rgb(248 248 250);
   --color-avatar-usher: rgb(168 30 46);
   --color-avatar-gold: rgb(234 184 62);
   --color-avatar-curtain: rgb(150 26 42);
@@ -94,6 +78,9 @@
   --color-avatar-screen: rgb(232 236 246);
   --color-avatar-ground: rgb(32 32 44);
   --color-avatar-frame: rgb(255 255 255);
+  --color-avatar-aura: rgb(255 229 130 / 40%);
+  --color-avatar-starry: rgb(46 28 84);
+  --color-avatar-laurel: rgb(70 132 72);
 
   /* Schrift */
 

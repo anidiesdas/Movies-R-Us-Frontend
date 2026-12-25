@@ -4,19 +4,28 @@ import { defineStore } from 'pinia'
 import * as gamificationApi from '@/api/gamification'
 import { useApiClient } from '@/api/injection'
 import type { Avatar, AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
+import { REQUIRED_CATEGORIES } from '@/composables/useAvatar'
 import { useProgressStore } from '@/stores/progress'
 
-/** Kategorien in der Reihenfolge des Editors; alle außer Zubehör sind Pflicht */
+/** Kategorien in der Reihenfolge des Editors: erst die Figur, dann Haare, Kleidung und Extras */
 export const AVATAR_CATEGORIES: CosmeticCategory[] = [
-  'BASE',
-  'SKIN_TONE',
-  'HAIR',
+  'BODY',
+  'FACE',
+  'HAIR_FRONT',
+  'HAIR_BACK',
   'OUTFIT',
-  'ACCESSORY',
+  'HAND_ITEM',
+  'FACE_ACCESSORY',
+  'HEADWEAR',
+  'AURA',
+  'PET',
   'BACKGROUND',
   'FRAME',
+  'STATUS',
 ]
-export const OPTIONAL_CATEGORIES: CosmeticCategory[] = ['ACCESSORY']
+export const OPTIONAL_CATEGORIES: CosmeticCategory[] = AVATAR_CATEGORIES.filter(
+  (category) => !REQUIRED_CATEGORIES.includes(category),
+)
 
 /** Eigener Avatar und die Teile, aus denen er sich zusammensetzen lässt */
 export const useAvatarStore = defineStore('avatar', () => {

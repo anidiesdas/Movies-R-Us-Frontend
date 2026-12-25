@@ -194,53 +194,55 @@ const starter = (key: string, category: Cosmetic['category']): MockCosmetic => (
   unlockBadge: null,
 })
 
-/** Alle Cosmetics wie in den Backend-Migrationen V7 und V10: Starter-Set, Level- und Abzeichen-Belohnungen */
+const level = (
+  key: string,
+  category: Cosmetic['category'],
+  rarity: Cosmetic['rarity'],
+  unlockValue: number,
+): MockCosmetic => ({ key, category, rarity, unlockType: 'LEVEL', unlockValue, unlockBadge: null })
+
+/** Alle Cosmetics wie nach den Backend-Migrationen V7, V10 und V11: Starter-Set, Level- und Abzeichen-Belohnungen */
 export const MOCK_COSMETICS: MockCosmetic[] = [
-  ...['base_round', 'base_oval', 'base_square'].map((key) => starter(key, 'BASE')),
-  ...[1, 2, 3, 4, 5, 6].map((tone) => starter(`skin_${String(tone)}`, 'SKIN_TONE')),
-  ...['hair_short', 'hair_long', 'hair_curly', 'hair_bun', 'hair_buzz', 'hair_ponytail'].map(
-    (key) => starter(key, 'HAIR'),
-  ),
-  ...['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher'].map((key) =>
-    starter(key, 'OUTFIT'),
-  ),
   ...['background_cinema', 'background_night_sky'].map((key) => starter(key, 'BACKGROUND')),
+  ...['hair_back_long', 'hair_back_ponytail', 'hair_back_bun'].map((key) =>
+    starter(key, 'HAIR_BACK'),
+  ),
+  ...['female', 'male'].flatMap((figure) =>
+    [1, 2, 3, 4, 5].map((tone) => starter(`body_${figure}_${String(tone)}`, 'BODY')),
+  ),
+  starter('face_friendly', 'FACE'),
+  ...[
+    'outfit_sweater_blue_jeans',
+    'outfit_sweater_black_jeans',
+    'outfit_sweater_grey_jeans',
+    'outfit_hoodie',
+    'outfit_tshirt',
+    'outfit_cardigan',
+    'outfit_usher',
+  ].map((key) => starter(key, 'OUTFIT')),
+  ...['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz'].map((key) =>
+    starter(key, 'HAIR_FRONT'),
+  ),
+  starter('glasses_round', 'FACE_ACCESSORY'),
   starter('frame_simple', 'FRAME'),
-  {
-    key: 'hair_popcorn_bun',
-    category: 'HAIR',
-    rarity: 'COMMON',
-    unlockType: 'LEVEL',
-    unlockValue: 5,
-    unlockBadge: null,
-  },
-  {
-    key: 'frame_gold_reel',
-    category: 'FRAME',
-    rarity: 'RARE',
-    unlockType: 'LEVEL',
-    unlockValue: 10,
-    unlockBadge: null,
-  },
-  {
-    key: 'background_drive_in',
-    category: 'BACKGROUND',
-    rarity: 'RARE',
-    unlockType: 'LEVEL',
-    unlockValue: 11,
-    unlockBadge: null,
-  },
+  level('hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 5),
+  level('frame_gold_reel', 'FRAME', 'RARE', 10),
+  level('background_drive_in', 'BACKGROUND', 'RARE', 11),
+  level('aura_sparkle', 'AURA', 'COMMON', 15),
+  level('headwear_beanie', 'HEADWEAR', 'RARE', 20),
+  level('pet_cat', 'PET', 'COMMON', 25),
+  level('status_popcorn', 'STATUS', 'RARE', 30),
   ...(
     [
-      ['accessory_ticket_stub', 'ACCESSORY', 'COMMON', 'FIRST_MOVIE'],
+      ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'FIRST_MOVIE'],
       ['outfit_usher_vest', 'OUTFIT', 'COMMON', 'MOVIES_10'],
       ['frame_film_strip', 'FRAME', 'RARE', 'MOVIES_50'],
-      ['accessory_3d_glasses', 'ACCESSORY', 'RARE', 'MOVIES_100'],
+      ['glasses_3d', 'FACE_ACCESSORY', 'RARE', 'MOVIES_100'],
       ['frame_golden_star', 'FRAME', 'LEGENDARY', 'MOVIES_500'],
       ['background_retro_cinema', 'BACKGROUND', 'RARE', 'SIX_DECADES'],
       ['outfit_patchwork_jacket', 'OUTFIT', 'RARE', 'TEN_GENRES'],
-      ['accessory_popcorn_bucket', 'ACCESSORY', 'COMMON', 'MARATHON'],
-      ['accessory_clapperboard', 'ACCESSORY', 'EPIC', 'COLLECTION_COMPLETE'],
+      ['hand_popcorn_bucket', 'HAND_ITEM', 'COMMON', 'MARATHON'],
+      ['hand_clapperboard', 'HAND_ITEM', 'EPIC', 'COLLECTION_COMPLETE'],
       ['background_starry_night', 'BACKGROUND', 'COMMON', 'ONBOARDING_DONE'],
       ['outfit_cozy_hoodie', 'OUTFIT', 'COMMON', 'FIRST_MOVIE_NIGHT'],
       ['frame_quiz_laurel', 'FRAME', 'EPIC', 'FIRST_QUIZ_WIN'],

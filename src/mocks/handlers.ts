@@ -889,7 +889,7 @@ function cosmeticsFor(userId: number): Cosmetic[] {
   }))
 }
 
-const REQUIRED_CATEGORIES = ['BASE', 'SKIN_TONE', 'HAIR', 'OUTFIT', 'BACKGROUND', 'FRAME'] as const
+const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'OUTFIT', 'HAIR_FRONT'] as const
 
 /** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
 function avatarProblem(userId: number, parts: AvatarParts): string | null {

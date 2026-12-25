@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest'
 import type { Cosmetic } from '@/api/types'
 import { setLocale } from '@/i18n'
 
-import { cosmeticName, DEFAULT_PARTS, drawnPart, randomParts, sameParts } from '../useAvatar'
+import {
+  bodyVariant,
+  cosmeticName,
+  DEFAULT_PARTS,
+  drawnPart,
+  hasArtwork,
+  optionalPart,
+  randomParts,
+  sameParts,
+} from '../useAvatar'
 
 const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true): Cosmetic => ({
   key,
@@ -17,34 +26,45 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
 
 describe('useAvatar', () => {
   it('zeichnet unbekannte Teile wie das Standardteil der Kategorie', () => {
-    expect(drawnPart({ HAIR: 'hair_curly' }, 'HAIR')).toBe('hair_curly')
-    expect(drawnPart({ HAIR: 'hair_from_the_future' }, 'HAIR')).toBe(DEFAULT_PARTS.HAIR)
+    expect(drawnPart({ BODY: 'body_male_2' }, 'BODY')).toBe('body_male_2')
+    expect(drawnPart({ BODY: 'body_robot' }, 'BODY')).toBe(DEFAULT_PARTS.BODY)
     expect(drawnPart({}, 'FRAME')).toBe(DEFAULT_PARTS.FRAME)
   })
 
-  it('nennt Teile in der Sprache der App, unbekannte mit Schlüssel', () => {
-    expect(cosmeticName('hair_popcorn_bun')).toBe('Popcorn-Dutt')
-    expect(cosmeticName('hair_unknown')).toBe('hair_unknown')
-    setLocale('en')
-    expect(cosmeticName('hair_popcorn_bun')).toBe('Popcorn bun')
+  it('zeichnet freiwillige Ebenen nur mit Grafik', () => {
+    expect(optionalPart({ AURA: 'aura_sparkle' }, 'AURA')).toBe('aura_sparkle')
+    expect(optionalPart({ PET: 'pet_cat' }, 'PET')).toBeNull()
+    expect(optionalPart({}, 'FRAME')).toBeNull()
+    expect(hasArtwork('HAIR_FRONT', 'hair_short')).toBe(false)
   })
 
-  it('würfelt nur freigeschaltete Teile und lässt Zubehör stehen', () => {
-    const cosmetics = [
-      cosmetic('hair_short', 'HAIR'),
-      cosmetic('hair_popcorn_bun', 'HAIR', false),
-      cosmetic('base_oval', 'BASE'),
-    ]
-    const next = randomParts(cosmetics, { ...DEFAULT_PARTS, ACCESSORY: 'hat' }, () => 0.99)
+  it('nennt Teile in der Sprache der App, unbekannte mit Schlüssel', () => {
+    expect(cosmeticName('body_female_1')).toBe('Weiblich, Hautfarbe 1')
+    expect(cosmeticName('hair_unknown')).toBe('hair_unknown')
+    setLocale('en')
+    expect(cosmeticName('body_female_1')).toBe('Female, Skin tone 1')
+  })
 
-    expect(next.HAIR).toBe('hair_short')
-    expect(next.BASE).toBe('base_oval')
-    expect(next.ACCESSORY).toBe('hat')
-    expect(next.OUTFIT).toBe(DEFAULT_PARTS.OUTFIT)
+  it('würfelt nur freigeschaltete Pflicht-Teile und lässt freiwillige Ebenen stehen', () => {
+    const cosmetics = [
+      cosmetic('body_female_1', 'BODY'),
+      cosmetic('body_male_5', 'BODY'),
+      cosmetic('hair_curly', 'HAIR_FRONT', false),
+    ]
+    const next = randomParts(cosmetics, { ...DEFAULT_PARTS, PET: 'pet_cat' }, () => 0.99)
+
+    expect(next.BODY).toBe('body_male_5')
+    expect(next.HAIR_FRONT).toBe(DEFAULT_PARTS.HAIR_FRONT)
+    expect(next.PET).toBe('pet_cat')
+  })
+
+  it('liest Figur und Hautfarbe aus dem Körper', () => {
+    expect(bodyVariant('body_male_4')).toEqual({ figure: 'male', tone: 4 })
+    expect(bodyVariant('body_robot')).toBeNull()
   })
 
   it('vergleicht Auswahlen unabhängig von der Reihenfolge', () => {
-    expect(sameParts({ BASE: 'a', HAIR: 'b' }, { HAIR: 'b', BASE: 'a' })).toBe(true)
-    expect(sameParts({ BASE: 'a' }, { BASE: 'a', ACCESSORY: 'c' })).toBe(false)
+    expect(sameParts({ BODY: 'a', FACE: 'b' }, { FACE: 'b', BODY: 'a' })).toBe(true)
+    expect(sameParts({ BODY: 'a' }, { BODY: 'a', PET: 'c' })).toBe(false)
   })
 })
