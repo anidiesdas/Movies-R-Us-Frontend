@@ -2,7 +2,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
-import type { AvatarParts, Cosmetic, CosmeticCategory, HairColor, SkinTone } from '@/api/types'
+import type {
+  AvatarParts,
+  Cosmetic,
+  CosmeticCategory,
+  EyeColor,
+  HairColor,
+  SkinTone,
+} from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import AvatarFigure from '@/components/AvatarFigure.vue'
 import AvatarPart from '@/components/AvatarPart.vue'
@@ -13,6 +20,8 @@ import {
   EYE_SETTINGS,
   FACE_STEP_MAX,
   FACE_STEP_MIN,
+  EYE_COLORS,
+  eyeColorVar,
   HAIR_COLORS,
   hairBackBlocked,
   hairColorVar,
@@ -27,7 +36,7 @@ import {
   variantFamily,
   withoutBlockedHairBack,
 } from '@/composables/useAvatar'
-import { requirementText, t } from '@/i18n'
+import { localName, requirementText, t } from '@/i18n'
 import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores/avatar'
 
 /** XP für den ersten Avatar (Backend: `moviesrus.xp.avatar-created`) */
@@ -77,11 +86,12 @@ const tiles = computed(() => {
   })
 })
 
-/** Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“ und „Haare hinten“ */
+/** Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“ und „Haare hinten“, Augenfarbe unter „Augen“ */
 const SKIN_CATEGORIES: CosmeticCategory[] = ['BODY', 'NOSE']
 const HAIR_CATEGORIES: CosmeticCategory[] = ['HAIR_FRONT', 'HAIR_BACK']
 const showsSkin = computed(() => SKIN_CATEGORIES.includes(category.value))
 const showsHair = computed(() => HAIR_CATEGORIES.includes(category.value))
+const showsEyes = computed(() => category.value === 'FACE')
 
 function chooseSkin(tone: SkinTone): void {
   draft.value = { ...draft.value, skinTone: tone }
@@ -90,6 +100,11 @@ function chooseSkin(tone: SkinTone): void {
 
 function chooseHair(color: HairColor): void {
   draft.value = { ...draft.value, hairColor: color }
+  status.value = null
+}
+
+function chooseEyes(color: EyeColor): void {
+  draft.value = { ...draft.value, eyeColor: color }
   status.value = null
 }
 
@@ -150,6 +165,12 @@ function milestoneText(cosmetic: Cosmetic): string {
   }
   // Versteckte Meilensteine verrät das Backend nicht
   return cosmetic.unlockType === 'MILESTONE' ? t.avatar.unlockHidden : t.avatar.unlockChallenge
+}
+
+/** Hinweis am Schloss: Titel und Voraussetzung, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“ */
+function unlockHint(cosmetic: Cosmetic): string {
+  const title = cosmetic.milestone === null ? '' : localName(cosmetic.milestone)
+  return t.avatar.unlockable(milestoneText(cosmetic), title === '' ? null : title)
 }
 
 function shuffle(): void {
@@ -256,6 +277,7 @@ const statusText = computed(() => {
             :parts="draft.parts"
             :skin-tone="draft.skinTone"
             :hair-color="draft.hairColor"
+            :eye-color="draft.eyeColor"
             :face="draft.face"
             :label="t.avatar.previewLabel"
           />
@@ -426,6 +448,33 @@ const statusText = computed(() => {
           </label>
         </fieldset>
 
+        <fieldset v-if="showsEyes" class="avatar-view__colors">
+          <legend class="avatar-view__colors-title">{{ t.avatar.eyeColor }}</legend>
+          <label
+            v-for="color in EYE_COLORS"
+            :key="color"
+            class="avatar-view__color"
+            :class="{ 'avatar-view__color--active': draft.eyeColor === color }"
+            :for="`avatar-eye-color-${color}`"
+            :title="t.avatar.eyeColors[color]"
+          >
+            <input
+              :id="`avatar-eye-color-${color}`"
+              type="radio"
+              class="visually-hidden"
+              name="avatar-eye-color"
+              :checked="draft.eyeColor === color"
+              :aria-label="t.avatar.eyeColors[color]"
+              @change="chooseEyes(color)"
+            />
+            <span
+              class="avatar-view__swatch"
+              :style="{ backgroundColor: eyeColorVar(color) }"
+              aria-hidden="true"
+            ></span>
+          </label>
+        </fieldset>
+
         <fieldset v-if="colorChoice" class="avatar-view__colors">
           <legend class="avatar-view__colors-title">{{ t.avatar.color }}</legend>
           <label
@@ -516,6 +565,7 @@ const statusText = computed(() => {
                   :cosmetic-key="cosmetic.key"
                   :skin-tone="draft.skinTone"
                   :hair-color="draft.hairColor"
+                  :eye-color="draft.eyeColor"
                 />
               </span>
               <span class="avatar-view__name">{{ tileName(cosmetic.key) }}</span>
@@ -534,7 +584,7 @@ const statusText = computed(() => {
               <button
                 type="button"
                 class="avatar-view__lock"
-                :aria-label="t.avatar.unlockable(milestoneText(cosmetic))"
+                :aria-label="unlockHint(cosmetic)"
                 :aria-expanded="openLock === cosmetic.key"
                 :aria-controls="`avatar-lock-${cosmetic.key}`"
                 @click="toggleLock(cosmetic.key)"
@@ -543,7 +593,7 @@ const statusText = computed(() => {
                 <AppIcon name="lock" :size="14" />
               </button>
               <span :id="`avatar-lock-${cosmetic.key}`" class="avatar-view__tooltip" role="tooltip">
-                {{ t.avatar.unlockable(milestoneText(cosmetic)) }}
+                {{ unlockHint(cosmetic) }}
               </span>
             </template>
           </div>

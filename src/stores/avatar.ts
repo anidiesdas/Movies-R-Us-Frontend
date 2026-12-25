@@ -9,12 +9,14 @@ import type {
   AvatarParts,
   Cosmetic,
   CosmeticCategory,
+  EyeColor,
   HairColor,
   SkinTone,
 } from '@/api/types'
 import {
   type AvatarDraft,
   cosmeticName,
+  DEFAULT_EYE_COLOR,
   DEFAULT_HAIR_COLOR,
   DEFAULT_SKIN_TONE,
   draftOf,
@@ -64,6 +66,7 @@ export const useAvatarStore = defineStore('avatar', () => {
   const face = computed<FaceSettings>(() => faceOf(avatar.value?.face))
   const skinTone = computed<SkinTone>(() => avatar.value?.skinTone ?? DEFAULT_SKIN_TONE)
   const hairColor = computed<HairColor>(() => avatar.value?.hairColor ?? DEFAULT_HAIR_COLOR)
+  const eyeColor = computed<EyeColor>(() => avatar.value?.eyeColor ?? DEFAULT_EYE_COLOR)
   /** Gespeicherter Stand als Entwurf für den Editor, ohne Avatar der Vorschlag für den ersten */
   const draft = computed<AvatarDraft>(() => draftOf(avatar.value))
 
@@ -145,6 +148,7 @@ export const useAvatarStore = defineStore('avatar', () => {
     face,
     skinTone,
     hairColor,
+    eyeColor,
     draft,
     byCategory,
     images,

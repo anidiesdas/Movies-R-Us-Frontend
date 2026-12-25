@@ -135,6 +135,7 @@ function formatRating(value: number): string {
           :parts="avatar.parts"
           :skin-tone="avatar.skinTone"
           :hair-color="avatar.hairColor"
+          :eye-color="avatar.eyeColor"
           :face="avatar.face"
           size="large"
         />

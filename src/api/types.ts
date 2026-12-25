@@ -145,6 +145,8 @@ export type AvatarParts = Partial<Record<CosmeticCategory, string>>
 export type SkinTone = Schemas['SkinTone']
 /** Haarfarbe, mit der die App Frisur und Haare hinten färbt */
 export type HairColor = Schemas['HairColor']
+/** Augenfarbe, mit der die App die Iris der Augen färbt */
+export type EyeColor = Schemas['EyeColor']
 export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> & {
   parts: AvatarParts
   face: Strict<Schemas['AvatarFace']>

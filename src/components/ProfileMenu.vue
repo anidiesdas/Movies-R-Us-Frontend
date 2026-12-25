@@ -196,6 +196,7 @@ async function logout(): Promise<void> {
         :parts="avatar.parts"
         :skin-tone="avatar.skinTone"
         :hair-color="avatar.hairColor"
+        :eye-color="avatar.eyeColor"
         :face="avatar.face"
         size="small"
       />
@@ -223,6 +224,7 @@ async function logout(): Promise<void> {
           :parts="avatar.parts"
           :skin-tone="avatar.skinTone"
           :hair-color="avatar.hairColor"
+          :eye-color="avatar.eyeColor"
           :face="avatar.face"
           size="small"
         />

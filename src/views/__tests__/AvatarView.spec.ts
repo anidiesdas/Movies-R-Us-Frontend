@@ -62,6 +62,8 @@ describe('AvatarView', () => {
     await pick(wrapper, 'avatar-part-hair_wavy')
     await pick(wrapper, 'avatar-category-BODY')
     await pick(wrapper, 'avatar-skin-SKIN_5')
+    await pick(wrapper, 'avatar-category-FACE')
+    await pick(wrapper, 'avatar-eye-color-DARK_GREEN')
     await saveButton(wrapper).trigger('click')
     await settle()
 
@@ -69,6 +71,7 @@ describe('AvatarView', () => {
       parts: { HAIR_FRONT: 'hair_wavy', BODY: 'body_base' },
       skinTone: 'SKIN_5',
       hairColor: 'GINGER',
+      eyeColor: 'DARK_GREEN',
     })
     expect(db.bonusXp.get(1)).toBe(25)
     expect(wrapper.text()).toContain(de.avatar.saved)
@@ -111,6 +114,16 @@ describe('AvatarView', () => {
     expect(floods()).toContain('var(--color-avatar-hair-teal)')
     await pick(wrapper, 'avatar-category-HAIR_BACK')
     expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-TEAL').element.checked).toBe(true)
+    // Neun Augenfarben unter „Augen“; Vorschau und Kacheln zeigen die gewählte
+    await pick(wrapper, 'avatar-category-FACE')
+    expect(wrapper.text()).toContain(de.avatar.eyeColor)
+    expect(swatches()).toHaveLength(9)
+    expect(wrapper.get<HTMLInputElement>('#avatar-eye-color-DARK_BROWN').element.checked).toBe(true)
+    await pick(wrapper, 'avatar-eye-color-RED')
+    expect(floods()).toContain('var(--color-avatar-eye-red)')
+    expect(
+      wrapper.get('label[for="avatar-part-eyes_lashes"] [data-iris]').attributes('filter'),
+    ).toBeDefined()
     // Unter „Mund“ gibt es keine Farben
     await pick(wrapper, 'avatar-category-MOUTH')
     expect(swatches()).toHaveLength(0)
@@ -267,6 +280,7 @@ describe('AvatarView', () => {
       },
       skinTone: 'SKIN_2',
       hairColor: 'BLOND',
+      eyeColor: 'GREY',
       face: {
         eyeHeight: 2,
         eyeSpacing: 2,
@@ -307,7 +321,7 @@ describe('AvatarView', () => {
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun')
-    const hint = de.avatar.unlockable(de.milestones.text('LEVEL_REACHED', 5))
+    const hint = 'Schalte „Level 5 erreicht“ frei'
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(hint)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').attributes('role')).toBe('tooltip')
@@ -331,7 +345,7 @@ describe('AvatarView', () => {
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hand_ticket_stub')
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(
-      de.avatar.unlockable('Den ersten Film als gesehen eintragen'),
+      'Schalte „Klappe, die Erste! – Den ersten Film als gesehen eintragen“ frei',
     )
     wrapper.unmount()
   })
@@ -394,6 +408,7 @@ describe('AvatarView', () => {
       },
       skinTone: 'SKIN_3',
       hairColor: 'BLACK',
+      eyeColor: 'DARK_BROWN',
       face: {
         eyeHeight: 2,
         eyeSpacing: 2,
