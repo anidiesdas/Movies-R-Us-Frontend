@@ -8,6 +8,7 @@ export const LAYERS: CosmeticCategory[] = [
   'HAIR_BACK',
   'BODY',
   'FACE',
+  'MOUTH',
   'OUTFIT',
   'HAND_ITEM',
   'HAIR_FRONT',
@@ -23,14 +24,80 @@ export const REQUIRED_CATEGORIES: CosmeticCategory[] = [
   'BACKGROUND',
   'BODY',
   'FACE',
+  'MOUTH',
   'OUTFIT',
   'HAIR_FRONT',
 ]
 
+/** Augenformen des Starter-Sets, je eine Datei `eyes-<form>.webp` */
+export const EYE_SHAPES = [
+  'dot',
+  'happy',
+  'wink',
+  'sparkle',
+  'sleepy',
+  'hearts',
+  'wide',
+  'worried',
+  'fierce',
+  'skeptical',
+] as const
+
+/** Münder, ein Bild für alle Figuren, z. B. `mouth_smile` */
+export const MOUTH_SHAPES = [
+  'smile',
+  'laugh',
+  'neutral',
+  'surprised',
+  'smirk',
+  'sad',
+  'tongue',
+  'cat',
+] as const
+
+/**
+ * Augen und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 tiefer, enger oder
+ * kleiner, 2 wie gezeichnet, 3 höher, weiter oder größer (Backend: `AvatarFace`)
+ */
+export interface FaceSettings {
+  eyeHeight: number
+  eyeSpacing: number
+  eyeSize: number
+  mouthHeight: number
+  mouthSize: number
+}
+
+export type FaceSetting = keyof FaceSettings
+
+/** Einstellungen der Augen und des Munds in der Reihenfolge des Editors */
+export const EYE_SETTINGS = ['eyeHeight', 'eyeSpacing', 'eyeSize'] as const satisfies FaceSetting[]
+export const MOUTH_SETTINGS = ['mouthHeight', 'mouthSize'] as const satisfies FaceSetting[]
+export const FACE_SETTINGS: FaceSetting[] = [...EYE_SETTINGS, ...MOUTH_SETTINGS]
+
+/** Niedrigste und höchste Stufe jeder Einstellung */
+export const FACE_STEP_MIN = 1
+export const FACE_STEP_MAX = 3
+
+/** Stufen ohne Einstellung, so wie Augen und Mund gezeichnet sind */
+export const DEFAULT_FACE: FaceSettings = {
+  eyeHeight: 2,
+  eyeSpacing: 2,
+  eyeSize: 2,
+  mouthHeight: 2,
+  mouthSize: 2,
+}
+
+/** Vollständige Einstellungen; fehlende Angaben bekommen die Standardstufe */
+export function faceOf(face: Partial<FaceSettings> | null | undefined): FaceSettings {
+  return Object.fromEntries(
+    FACE_SETTINGS.map((setting) => [setting, face?.[setting] ?? DEFAULT_FACE[setting]]),
+  ) as unknown as FaceSettings
+}
+
 /**
  * Teile mit Grafik. Körper sind Bilder (eines je Hautfarbe), Hintergründe, Aura, Rahmen und
- * Status-Bubble zeichnet `AvatarFigure` als SVG. Kleidung ist ein Bild je Figur. Gesichter, Haare,
- * weitere Kleidung und Gegenstände brauchen Bilder im Stil der 3D-Figuren und folgen später; bis
+ * Status-Bubble zeichnet `AvatarFigure` als SVG. Augen und Münder sind je ein Bild für alle Figuren, Kleidung ein
+ * Bild je Figur. Haare, weitere Kleidung und Gegenstände brauchen Bilder im Stil der 3D-Figuren und folgen später; bis
  * dahin lassen sie sich wählen und speichern, sind aber nicht zu sehen.
  */
 export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
@@ -45,6 +112,8 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
   BODY: ['female', 'male'].flatMap((figure) =>
     [1, 2, 3, 4, 5].map((tone) => `body_${figure}_${String(tone)}`),
   ),
+  FACE: EYE_SHAPES.map((shape) => `eyes_${shape}`),
+  MOUTH: MOUTH_SHAPES.map((shape) => `mouth_${shape}`),
   OUTFIT: ['blue', 'black', 'grey'].map((color) => `outfit_sweater_${color}_jeans`),
   FRAME: [
     'frame_simple',
@@ -60,7 +129,8 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
 export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
   BODY: 'body_female_3',
-  FACE: 'face_friendly',
+  FACE: 'eyes_dot',
+  MOUTH: 'mouth_smile',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_short',
   FRAME: 'frame_simple',

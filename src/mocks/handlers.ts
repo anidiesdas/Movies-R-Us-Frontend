@@ -28,6 +28,13 @@ import type {
   World,
 } from '@/api/types'
 
+import {
+  FACE_SETTINGS,
+  FACE_STEP_MAX,
+  FACE_STEP_MIN,
+  type FaceSettings,
+  faceOf,
+} from '@/composables/useAvatar'
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 
@@ -937,10 +944,19 @@ const gamificationHandlers = [
   http.put(
     '*/api/me/avatar',
     authed(async ({ request, user }) => {
-      const parts = (await body<{ parts: AvatarParts }>(request)).parts ?? {}
+      const sent = await body<{ parts: AvatarParts; face?: Partial<FaceSettings> }>(request)
+      const parts = sent.parts ?? {}
       const invalid = avatarProblem(user.id, parts)
       if (invalid) {
         return problem(400, invalid)
+      }
+      const face = faceOf(sent.face)
+      if (
+        FACE_SETTINGS.some(
+          (setting) => face[setting] < FACE_STEP_MIN || face[setting] > FACE_STEP_MAX,
+        )
+      ) {
+        return problem(400, 'Bitte wähle eine Stufe von 1 bis 3.')
       }
       const first = !db.avatars.has(user.id)
       if (first) {
@@ -948,6 +964,7 @@ const gamificationHandlers = [
       }
       const avatar: Avatar = {
         parts,
+        face,
         updatedAt: new Date().toISOString(),
         xpAwarded: first ? XP.avatar : 0,
       }

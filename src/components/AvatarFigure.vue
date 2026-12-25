@@ -2,7 +2,14 @@
 import { computed, useId } from 'vue'
 
 import type { AvatarParts } from '@/api/types'
-import { bodyVariant, DEFAULT_PARTS, drawnPart, optionalPart } from '@/composables/useAvatar'
+import {
+  bodyVariant,
+  DEFAULT_FACE,
+  DEFAULT_PARTS,
+  drawnPart,
+  type FaceSettings,
+  optionalPart,
+} from '@/composables/useAvatar'
 
 /**
  * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Der Körper ist eine
@@ -11,8 +18,13 @@ import { bodyVariant, DEFAULT_PARTS, drawnPart, optionalPart } from '@/composabl
  * kleine Avatare in Menü und Tab-Leiste. Farben kommen aus den Tokens `--color-avatar-*`.
  */
 const props = withDefaults(
-  defineProps<{ parts: AvatarParts; label?: string | null; crop?: 'full' | 'head' }>(),
-  { label: null, crop: 'full' },
+  defineProps<{
+    parts: AvatarParts
+    face?: FaceSettings | null
+    label?: string | null
+    crop?: 'full' | 'head'
+  }>(),
+  { face: null, label: null, crop: 'full' },
 )
 
 /** Bilder nach Dateiname mit `_` statt `-`, z. B. `body_female_3` für `body-female-3.webp` */
@@ -28,6 +40,14 @@ function byName(files: Record<string, string>): Record<string, string> {
 /** Figuren, je Hautfarbe ein Bild */
 const BODIES = byName(
   import.meta.glob<string>('@/assets/avatar/body/*.webp', { eager: true, import: 'default' }),
+)
+/** Augen mit Brauen, ein Bild für alle Figuren, z. B. `eyes_dot` */
+const FACES = byName(
+  import.meta.glob<string>('@/assets/avatar/face/*.webp', { eager: true, import: 'default' }),
+)
+/** Münder, ein Bild für alle Figuren, z. B. `mouth_smile` */
+const MOUTHS = byName(
+  import.meta.glob<string>('@/assets/avatar/mouth/*.webp', { eager: true, import: 'default' }),
 )
 /** Kleidung, je Figur ein Bild, z. B. `outfit_sweater_blue_jeans_male` */
 const OUTFITS = byName(
@@ -48,6 +68,51 @@ const outfitImage = computed(() => {
   return OUTFITS[`${drawnPart(props.parts, 'OUTFIT')}_${figure}`] ?? null
 })
 const status = computed(() => optionalPart(props.parts, 'STATUS'))
+
+/**
+ * Augen: Das Bild (1024 × 1024 gedacht) zeigt beide Augen; jede Hälfte wird für sich verschoben und
+ * um die eigene Mitte vergrößert. Mitte der Augen je Figur, Verschiebung je Stufe in Bildpunkten.
+ */
+const EYE_CENTER = { female: { x: 216, y: 164 }, male: { x: 216, y: 182 } }
+const EYE_WIDTH = 164
+const EYE_SPACING_STEP = 7
+const EYE_HEIGHT_STEP = 8
+const EYE_SIZES = [0.85, 1, 1.15]
+const faceImage = computed(() => FACES[drawnPart(props.parts, 'FACE')] ?? null)
+const eyeHalves = computed(() => {
+  const eyes = props.face ?? DEFAULT_FACE
+  const center = EYE_CENTER[bodyVariant(body.value)?.figure ?? 'female']
+  const width = EYE_WIDTH * (EYE_SIZES[eyes.eyeSize - 1] ?? 1)
+  const spread = (eyes.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE_SPACING_STEP
+  const lift = (eyes.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE_HEIGHT_STEP
+  // Die Augen liegen im Bild etwas über der Mitte (bei 470 von 1024)
+  const y = center.y - lift - width * 0.46
+  return [-1, 1].map((side) => ({
+    side,
+    x: center.x + side * (EYE_WIDTH / 4 + spread) - width / 4,
+    y,
+    width: width / 2,
+    height: width,
+    viewBox: side < 0 ? '0 0 512 1024' : '512 0 512 1024',
+  }))
+})
+
+/**
+ * Mund: Das Bild (1024 × 1024 gedacht) hat den Mund in der Mitte; vergrößert wird um diese Mitte.
+ * Mitte des Munds je Figur, Verschiebung je Stufe in Bildpunkten.
+ */
+const MOUTH_CENTER = { female: { x: 216, y: 208 }, male: { x: 216, y: 228 } }
+const MOUTH_WIDTH = 110
+const MOUTH_HEIGHT_STEP = 6
+const MOUTH_SIZES = [0.8, 1, 1.2]
+const mouthImage = computed(() => MOUTHS[drawnPart(props.parts, 'MOUTH')] ?? null)
+const mouth = computed(() => {
+  const face = props.face ?? DEFAULT_FACE
+  const center = MOUTH_CENTER[bodyVariant(body.value)?.figure ?? 'female']
+  const width = MOUTH_WIDTH * (MOUTH_SIZES[face.mouthSize - 1] ?? 1)
+  const lift = (face.mouthHeight - DEFAULT_FACE.mouthHeight) * MOUTH_HEIGHT_STEP
+  return { x: center.x - width / 2, y: center.y - lift - width / 2, width }
+})
 
 /** Kreis für den Kopf-Ausschnitt, abgerundetes Rechteck für die ganze Figur */
 const CIRCLE = { cx: 216, cy: 166, r: 106 }
@@ -240,7 +305,7 @@ const POPCORN = [
       </g>
 
       <!-- Ebenen 3–11: Haare hinten, Körper, Gesicht, Kleidung, Hand-Item, Frisur, Brille,
-           Kopfbedeckung und Begleiter. Bisher gibt es Bilder für die Figuren und die Kleidung. -->
+           Kopfbedeckung und Begleiter. Bisher gibt es Bilder für Figuren, Augen und Kleidung. -->
       <image
         data-layer="BODY"
         :href="bodyImage"
@@ -249,6 +314,28 @@ const POPCORN = [
         width="432"
         height="576"
         preserveAspectRatio="xMidYMid meet"
+      />
+      <g v-if="faceImage" data-layer="FACE">
+        <svg
+          v-for="half in eyeHalves"
+          :key="half.side"
+          :x="half.x"
+          :y="half.y"
+          :width="half.width"
+          :height="half.height"
+          :viewBox="half.viewBox"
+        >
+          <image :href="faceImage" x="0" y="0" width="1024" height="1024" />
+        </svg>
+      </g>
+      <image
+        v-if="mouthImage"
+        data-layer="MOUTH"
+        :href="mouthImage"
+        :x="mouth.x"
+        :y="mouth.y"
+        :width="mouth.width"
+        :height="mouth.width"
       />
       <image
         v-if="outfitImage"

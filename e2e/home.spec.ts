@@ -140,6 +140,22 @@ test('Avatar erstellen: Figur und Hautfarbe wählen, speichern, +25 XP und Avata
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
   await page.locator('label[for="avatar-part-hair_curly"]').click()
   await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
+  // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Meilenstein
+  const lock = page.getByRole('button', { name: 'Freischaltbar: Level 5 erreicht' })
+  await lock.click()
+  await expect(page.getByRole('tooltip', { name: 'Freischaltbar: Level 5 erreicht' })).toBeVisible()
+
+  // Augen und Mund wie bei einer Spielfigur verschieben
+  await page.locator('label[for="avatar-category-FACE"]').click()
+  const eyes = figure.locator('[data-layer="FACE"] svg').first()
+  const eyeY = Number(await eyes.getAttribute('y'))
+  await page.getByRole('button', { name: 'Höher' }).click()
+  await expect(page.getByRole('button', { name: 'Höher' })).toBeDisabled()
+  expect(Number(await eyes.getAttribute('y'))).toBeLessThan(eyeY)
+  await page.locator('label[for="avatar-category-MOUTH"]').click()
+  await page.locator('label[for="avatar-part-mouth_laugh"]').click()
+  await expect(figure.locator('[data-layer="MOUTH"]')).toHaveAttribute('href', /mouth-laugh/)
+  await page.getByRole('button', { name: 'Größer' }).click()
   await page.getByRole('button', { name: 'Avatar speichern' }).click()
 
   await expect(page.getByText('Avatar gespeichert.')).toBeVisible()

@@ -4,13 +4,14 @@ import { defineStore } from 'pinia'
 import * as gamificationApi from '@/api/gamification'
 import { useApiClient } from '@/api/injection'
 import type { Avatar, AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
-import { REQUIRED_CATEGORIES } from '@/composables/useAvatar'
+import { type FaceSettings, faceOf, REQUIRED_CATEGORIES } from '@/composables/useAvatar'
 import { useProgressStore } from '@/stores/progress'
 
 /** Kategorien in der Reihenfolge des Editors: erst die Figur, dann Haare, Kleidung und Extras */
 export const AVATAR_CATEGORIES: CosmeticCategory[] = [
   'BODY',
   'FACE',
+  'MOUTH',
   'HAIR_FRONT',
   'HAIR_BACK',
   'OUTFIT',
@@ -38,6 +39,7 @@ export const useAvatarStore = defineStore('avatar', () => {
   const cosmetics = ref<Cosmetic[]>([])
 
   const parts = computed<AvatarParts | null>(() => avatar.value?.parts ?? null)
+  const face = computed<FaceSettings>(() => faceOf(avatar.value?.face))
 
   /** Teile je Kategorie, freigeschaltete zuerst, sonst in der Reihenfolge des Backends */
   const byCategory = computed(() => {
@@ -78,8 +80,8 @@ export const useAvatarStore = defineStore('avatar', () => {
   }
 
   /** Speichert den Avatar; liefert die XP, die das Speichern gebracht hat (nur beim ersten Mal) */
-  async function save(next: AvatarParts): Promise<number> {
-    avatar.value = await gamificationApi.saveAvatar(client, next)
+  async function save(next: AvatarParts, nextFace: FaceSettings): Promise<number> {
+    avatar.value = await gamificationApi.saveAvatar(client, next, nextFace)
     loaded.value = true
     if (avatar.value.xpAwarded > 0) {
       await progress.refresh()
@@ -98,6 +100,7 @@ export const useAvatarStore = defineStore('avatar', () => {
     loaded,
     cosmetics,
     parts,
+    face,
     byCategory,
     load,
     ensureLoaded,

@@ -2148,15 +2148,45 @@ export interface components {
       user?: components['schemas']['UserResponse']
     }
     /**
+     * @description Augen und Mund einstellen, je Stufe 1 bis 3
+     * @example {
+     *       "eyeHeight": 2,
+     *       "eyeSpacing": 3,
+     *       "eyeSize": 2,
+     *       "mouthHeight": 1,
+     *       "mouthSize": 2
+     *     }
+     */
+    AvatarFace: {
+      /** Format: int32 */
+      eyeHeight?: number
+      /** Format: int32 */
+      eyeSpacing?: number
+      /** Format: int32 */
+      eyeSize?: number
+      /** Format: int32 */
+      mouthHeight?: number
+      /** Format: int32 */
+      mouthSize?: number
+    }
+    /**
      * @description Avatar zusammenstellen
      * @example {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_female_3",
-     *         "FACE": "face_friendly",
+     *         "FACE": "eyes_dot",
+     *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_curly",
      *         "FRAME": "frame_simple"
+     *       },
+     *       "face": {
+     *         "eyeHeight": 2,
+     *         "eyeSpacing": 3,
+     *         "eyeSize": 2,
+     *         "mouthHeight": 1,
+     *         "mouthSize": 2
      *       }
      *     }
      */
@@ -2164,6 +2194,7 @@ export interface components {
       parts: {
         [key: string]: string
       }
+      face?: components['schemas']['AvatarFace']
     }
     /**
      * @description Eigener Avatar
@@ -2171,10 +2202,18 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_female_3",
-     *         "FACE": "face_friendly",
+     *         "FACE": "eyes_dot",
+     *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_curly",
      *         "FRAME": "frame_simple"
+     *       },
+     *       "face": {
+     *         "eyeHeight": 2,
+     *         "eyeSpacing": 3,
+     *         "eyeSize": 2,
+     *         "mouthHeight": 1,
+     *         "mouthSize": 2
      *       },
      *       "updatedAt": "2026-12-19T15:00:00Z",
      *       "xpAwarded": 25
@@ -2184,6 +2223,7 @@ export interface components {
       parts?: {
         [key: string]: string
       }
+      face?: components['schemas']['AvatarFace']
       updatedAt?: components['schemas']['Instant']
       /** Format: int32 */
       xpAwarded?: number
@@ -2253,6 +2293,7 @@ export interface components {
       | 'HAIR_BACK'
       | 'BODY'
       | 'FACE'
+      | 'MOUTH'
       | 'OUTFIT'
       | 'HAND_ITEM'
       | 'HAIR_FRONT'

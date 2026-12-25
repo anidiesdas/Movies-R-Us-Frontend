@@ -130,7 +130,12 @@ function formatRating(value: number): string {
   <div class="tracker-view">
     <header class="tracker-view__header">
       <div v-if="auth.user" class="tracker-view__me">
-        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
+        <UserAvatar
+          :name="auth.user.username"
+          :parts="avatar.parts"
+          :face="avatar.face"
+          size="large"
+        />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="tracker-view__edit-avatar"

@@ -71,16 +71,51 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
+  it('stellt Augen und Mund unabhängig in drei Stufen ein', async () => {
+    const { wrapper } = await open()
+    await pick(wrapper, 'avatar-category-FACE')
+    const step = (label: string) => {
+      const button = wrapper.find(`button[aria-label="${label}"]`)
+      if (!button.exists()) {
+        throw new Error(`Knopf „${label}“ fehlt`)
+      }
+      return button
+    }
+    const settings = de.avatar.face.settings
+
+    expect(wrapper.text()).toContain(de.avatar.face.eyesTitle)
+    await step(settings.eyeHeight.more).trigger('click')
+    expect(step(settings.eyeHeight.more).attributes('disabled')).toBeDefined()
+    expect(step(settings.eyeHeight.less).attributes('disabled')).toBeUndefined()
+    await step(settings.eyeSpacing.less).trigger('click')
+    expect(step(settings.eyeSpacing.less).attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain(settings.eyeHeight.more)
+    await pick(wrapper, 'avatar-part-eyes_hearts')
+    await pick(wrapper, 'avatar-category-MOUTH')
+    expect(wrapper.text()).toContain(de.avatar.face.mouthTitle)
+    await step(settings.mouthSize.more).trigger('click')
+    await pick(wrapper, 'avatar-part-mouth_tongue')
+    await saveButton(wrapper).trigger('click')
+    await settle()
+
+    expect(db.avatars.get(1)).toMatchObject({
+      parts: { FACE: 'eyes_hearts', MOUTH: 'mouth_tongue' },
+      face: { eyeHeight: 3, eyeSpacing: 1, eyeSize: 2, mouthHeight: 2, mouthSize: 3 },
+    })
+    wrapper.unmount()
+  })
+
   it('gibt beim zweiten Speichern keine XP und kann Änderungen verwerfen', async () => {
     db.avatars.set(1, {
       parts: {
         BACKGROUND: 'background_night_sky',
         BODY: 'body_male_2',
-        FACE: 'face_friendly',
+        FACE: 'eyes_dot',
         OUTFIT: 'outfit_usher',
         HAIR_FRONT: 'hair_short',
         FRAME: 'frame_simple',
       },
+      face: { eyeHeight: 2, eyeSpacing: 2, eyeSize: 2, mouthHeight: 2, mouthSize: 2 },
       updatedAt: '2026-12-19T15:00:00Z',
       xpAwarded: 0,
     })
@@ -103,13 +138,24 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
-  it('sperrt Teile über dem eigenen Level und nennt das Level', async () => {
+  it('graut Teile über dem eigenen Level aus und nennt beim Antippen den Meilenstein', async () => {
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun')
+    const hint = de.avatar.unlockable(de.avatar.unlockLevel(5))
     expect(locked.element.disabled).toBe(true)
-    expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(de.avatar.unlockLevel(5))
+    expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(hint)
+    expect(wrapper.get('#avatar-lock-hair_popcorn_bun').attributes('role')).toBe('tooltip')
+    const lock = wrapper.get(`button[aria-label="${hint}"]`)
+    expect(lock.attributes('aria-expanded')).toBe('false')
+    await lock.trigger('click')
+    expect(lock.attributes('aria-expanded')).toBe('true')
+    expect(lock.element.closest('.avatar-view__slot')?.classList).toContain(
+      'avatar-view__slot--open',
+    )
+    await lock.trigger('keydown', { key: 'Escape' })
+    expect(lock.attributes('aria-expanded')).toBe('false')
     wrapper.unmount()
   })
 
@@ -121,7 +167,7 @@ describe('AvatarView', () => {
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hand_ticket_stub')
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(
-      de.avatar.unlockNamedBadge(de.badges.items.FIRST_MOVIE.name),
+      de.avatar.unlockable('1 Film gesehen'),
     )
     wrapper.unmount()
   })
@@ -161,11 +207,12 @@ describe('AvatarView', () => {
       parts: {
         BACKGROUND: 'background_cinema',
         BODY: 'body_female_3',
-        FACE: 'face_friendly',
+        FACE: 'eyes_dot',
         OUTFIT: 'outfit_hoodie',
         HAIR_FRONT: 'hair_popcorn_bun',
         FRAME: 'frame_simple',
       },
+      face: { eyeHeight: 2, eyeSpacing: 2, eyeSize: 2, mouthHeight: 2, mouthSize: 2 },
       updatedAt: '2026-12-19T15:00:00Z',
       xpAwarded: 0,
     })

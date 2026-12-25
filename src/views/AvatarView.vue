@@ -8,7 +8,16 @@ import AvatarFigure from '@/components/AvatarFigure.vue'
 import {
   bodyVariant,
   cosmeticName,
+  DEFAULT_FACE,
   DEFAULT_PARTS,
+  EYE_SETTINGS,
+  FACE_SETTINGS,
+  FACE_STEP_MAX,
+  FACE_STEP_MIN,
+  type FaceSetting,
+  type FaceSettings,
+  faceOf,
+  MOUTH_SETTINGS,
   hasArtwork,
   randomParts,
   sameParts,
@@ -30,11 +39,19 @@ const status = ref<string | null>(null)
 
 /** Auswahl im Editor; gespeichert wird erst mit dem Knopf */
 const draft = ref<AvatarParts>({ ...DEFAULT_PARTS })
+const face = ref<FaceSettings>({ ...DEFAULT_FACE })
+/** Gesperrtes Teil, dessen Hinweis gerade offen ist (Antippen am Handy, Tastatur) */
+const openLock = ref<string | null>(null)
 const category = ref<CosmeticCategory>('BODY')
 
 const fromOnboarding = computed(() => route.query.from === 'onboarding')
 const isNew = computed(() => store.avatar === null)
-const changed = computed(() => !store.parts || !sameParts(draft.value, store.parts))
+const changed = computed(
+  () =>
+    !store.parts ||
+    !sameParts(draft.value, store.parts) ||
+    FACE_SETTINGS.some((setting) => face.value[setting] !== store.face[setting]),
+)
 
 /** Kategorien mit mindestens einem Teil; leere Ebenen erscheinen erst, wenn es Teile gibt */
 const categories = computed(() =>
@@ -74,6 +91,7 @@ async function load(): Promise<void> {
   try {
     const [avatar] = await Promise.all([store.load(), store.loadCosmetics()])
     draft.value = avatar ? { ...avatar.parts } : { ...DEFAULT_PARTS }
+    face.value = faceOf(avatar?.face)
   } catch {
     loadError.value = t.avatar.error
   } finally {
@@ -95,12 +113,13 @@ function choose(key: string | null): void {
   status.value = null
 }
 
-function lockText(cosmetic: Cosmetic): string {
+/** Meilenstein, der das Teil freischaltet, z. B. „100 Filme gesehen“ oder „Level 5 erreicht“ */
+function milestoneText(cosmetic: Cosmetic): string {
   if (cosmetic.unlockType === 'LEVEL' && cosmetic.unlockValue !== null) {
     return t.avatar.unlockLevel(cosmetic.unlockValue)
   }
   if (cosmetic.unlockType === 'BADGE' && cosmetic.unlockBadge !== null) {
-    return t.avatar.unlockNamedBadge(t.badges.items[cosmetic.unlockBadge].name)
+    return t.badges.items[cosmetic.unlockBadge].milestone
   }
   return cosmetic.unlockType === 'CHALLENGE' ? t.avatar.unlockChallenge : t.avatar.unlockBadge
 }
@@ -110,8 +129,53 @@ function shuffle(): void {
   status.value = null
 }
 
+/** Eine Stufe weniger (-1) oder mehr (+1); jede Einstellung ist unabhängig von den anderen */
+function step(setting: FaceSetting, delta: -1 | 1): void {
+  const next = face.value[setting] + delta
+  if (next < FACE_STEP_MIN || next > FACE_STEP_MAX) {
+    return
+  }
+  face.value = { ...face.value, [setting]: next }
+  status.value = null
+}
+
+function levelText(setting: FaceSetting): string {
+  const level = face.value[setting]
+  const texts = t.avatar.face.settings[setting]
+  if (level < DEFAULT_FACE[setting]) {
+    return texts.less
+  }
+  return level > DEFAULT_FACE[setting] ? texts.more : t.avatar.face.default
+}
+
+/** Pfeile je Einstellung: Höhe nach unten und oben, Abstand nach links und rechts, Größe minus und plus */
+const STEP_ICONS = {
+  eyeHeight: { less: 'arrow-down', more: 'arrow-up' },
+  eyeSpacing: { less: 'arrow-left', more: 'arrow-right' },
+  eyeSize: { less: 'minus', more: 'plus' },
+  mouthHeight: { less: 'arrow-down', more: 'arrow-up' },
+  mouthSize: { less: 'minus', more: 'plus' },
+} as const
+
+/** Einstellungen unter den Teilen einer Kategorie: Augen unter „Augen“, Mund unter „Mund“ */
+const faceControls = computed(() => {
+  if (category.value === 'FACE') {
+    return { title: t.avatar.face.eyesTitle, settings: EYE_SETTINGS }
+  }
+  if (category.value === 'MOUTH') {
+    return { title: t.avatar.face.mouthTitle, settings: MOUTH_SETTINGS }
+  }
+  return null
+})
+
+function toggleLock(key: string): void {
+  openLock.value = openLock.value === key ? null : key
+}
+
 function undo(): void {
   draft.value = store.parts ? { ...store.parts } : { ...DEFAULT_PARTS }
+  face.value = { ...store.face }
+  openLock.value = null
   status.value = null
 }
 
@@ -122,7 +186,7 @@ async function save(): Promise<void> {
   saving.value = true
   saveError.value = null
   try {
-    await store.save(draft.value)
+    await store.save(draft.value, face.value)
     status.value = t.avatar.saved
   } catch (error) {
     saveError.value = error instanceof Error ? error.message : t.common.unknownError
@@ -161,7 +225,7 @@ const statusText = computed(() => {
     <div v-else class="avatar-view__editor">
       <section class="card avatar-view__stage" :aria-label="t.avatar.previewLabel">
         <div class="avatar-view__figure">
-          <AvatarFigure :parts="draft" :label="t.avatar.previewLabel" />
+          <AvatarFigure :parts="draft" :face="face" :label="t.avatar.previewLabel" />
         </div>
         <p class="avatar-view__status" role="status">{{ statusText }}</p>
         <p v-if="isNew" class="chip chip--accent avatar-view__xp">
@@ -250,7 +314,7 @@ const statusText = computed(() => {
                 @change="chooseBody(bodyKey(name, tone))"
               />
               <span class="avatar-view__thumb">
-                <AvatarFigure :parts="{ ...draft, BODY: bodyKey(name, tone) }" />
+                <AvatarFigure :parts="{ ...draft, BODY: bodyKey(name, tone) }" :face="face" />
               </span>
               <span class="avatar-view__name">{{ t.avatar.figures[name] }}</span>
             </label>
@@ -281,6 +345,54 @@ const statusText = computed(() => {
           </div>
         </template>
 
+        <fieldset v-if="faceControls" class="avatar-view__face">
+          <legend class="avatar-view__subtitle">{{ faceControls.title }}</legend>
+          <div
+            v-for="setting in faceControls.settings"
+            :key="setting"
+            class="avatar-view__step-row"
+            role="group"
+            :aria-labelledby="`avatar-step-${setting}`"
+          >
+            <span :id="`avatar-step-${setting}`" class="avatar-view__step-label">
+              {{ t.avatar.face.settings[setting].label }}
+            </span>
+            <button
+              type="button"
+              class="avatar-view__step"
+              :aria-label="t.avatar.face.settings[setting].less"
+              :title="t.avatar.face.settings[setting].less"
+              :disabled="face[setting] <= FACE_STEP_MIN"
+              @click="step(setting, -1)"
+            >
+              <AppIcon :name="STEP_ICONS[setting].less" :size="18" />
+            </button>
+            <span class="avatar-view__step-level">
+              <span class="avatar-view__step-dots" aria-hidden="true">
+                <span
+                  v-for="level in FACE_STEP_MAX"
+                  :key="level"
+                  class="avatar-view__step-dot"
+                  :class="{ 'avatar-view__step-dot--active': face[setting] === level }"
+                />
+              </span>
+              <span class="avatar-view__step-value" aria-live="polite">
+                {{ levelText(setting) }}
+              </span>
+            </span>
+            <button
+              type="button"
+              class="avatar-view__step"
+              :aria-label="t.avatar.face.settings[setting].more"
+              :title="t.avatar.face.settings[setting].more"
+              :disabled="face[setting] >= FACE_STEP_MAX"
+              @click="step(setting, 1)"
+            >
+              <AppIcon :name="STEP_ICONS[setting].more" :size="18" />
+            </button>
+          </div>
+        </fieldset>
+
         <div
           v-if="options.length > 0 || optional"
           class="avatar-view__options"
@@ -302,56 +414,71 @@ const statusText = computed(() => {
               @change="choose(null)"
             />
             <span class="avatar-view__thumb">
-              <AvatarFigure :parts="{ ...draft, [category]: undefined }" />
+              <AvatarFigure :parts="{ ...draft, [category]: undefined }" :face="face" />
             </span>
             <span class="avatar-view__name">{{ t.avatar.none }}</span>
           </label>
-          <label
+          <div
             v-for="cosmetic in options"
             :key="cosmetic.key"
-            class="avatar-view__option"
-            :class="{
-              'avatar-view__option--active': draft[category] === cosmetic.key,
-              'avatar-view__option--locked': !cosmetic.unlocked,
-            }"
-            :for="`avatar-part-${cosmetic.key}`"
+            class="avatar-view__slot"
+            :class="{ 'avatar-view__slot--open': openLock === cosmetic.key }"
           >
-            <input
-              :id="`avatar-part-${cosmetic.key}`"
-              type="radio"
-              class="visually-hidden"
-              :name="`avatar-part-${category}`"
-              :value="cosmetic.key"
-              :checked="draft[category] === cosmetic.key"
-              :disabled="!cosmetic.unlocked"
-              :aria-describedby="cosmetic.unlocked ? undefined : `avatar-lock-${cosmetic.key}`"
-              @change="choose(cosmetic.key)"
-            />
-            <span class="avatar-view__thumb">
-              <AvatarFigure class="avatar-view__drawing" :parts="preview(cosmetic)" />
-              <span v-if="!cosmetic.unlocked" class="avatar-view__lock" aria-hidden="true">
-                <AppIcon name="lock" :size="20" />
+            <label
+              class="avatar-view__option"
+              :class="{
+                'avatar-view__option--active': draft[category] === cosmetic.key,
+                'avatar-view__option--locked': !cosmetic.unlocked,
+              }"
+              :for="`avatar-part-${cosmetic.key}`"
+            >
+              <input
+                :id="`avatar-part-${cosmetic.key}`"
+                type="radio"
+                class="visually-hidden"
+                :name="`avatar-part-${category}`"
+                :value="cosmetic.key"
+                :checked="draft[category] === cosmetic.key"
+                :disabled="!cosmetic.unlocked"
+                :aria-describedby="cosmetic.unlocked ? undefined : `avatar-lock-${cosmetic.key}`"
+                @change="choose(cosmetic.key)"
+              />
+              <span class="avatar-view__thumb">
+                <AvatarFigure
+                  class="avatar-view__drawing"
+                  :parts="preview(cosmetic)"
+                  :face="face"
+                />
               </span>
-            </span>
-            <span class="avatar-view__name">{{ cosmeticName(cosmetic.key) }}</span>
-            <span v-if="!hasArtwork(category, cosmetic.key)" class="avatar-view__unlock">
-              {{ t.avatar.artworkLater }}
-            </span>
-            <span
-              v-if="!cosmetic.unlocked"
-              :id="`avatar-lock-${cosmetic.key}`"
-              class="avatar-view__unlock"
-            >
-              {{ lockText(cosmetic) }}
-            </span>
-            <span
-              v-else-if="cosmetic.rarity !== 'COMMON'"
-              class="avatar-view__rarity"
-              :class="`avatar-view__rarity--${cosmetic.rarity.toLowerCase()}`"
-            >
-              {{ t.avatar.rarity[cosmetic.rarity] }}
-            </span>
-          </label>
+              <span class="avatar-view__name">{{ cosmeticName(cosmetic.key) }}</span>
+              <span v-if="!hasArtwork(category, cosmetic.key)" class="avatar-view__note">
+                {{ t.avatar.artworkLater }}
+              </span>
+              <span
+                v-if="cosmetic.unlocked && cosmetic.rarity !== 'COMMON'"
+                class="avatar-view__rarity"
+                :class="`avatar-view__rarity--${cosmetic.rarity.toLowerCase()}`"
+              >
+                {{ t.avatar.rarity[cosmetic.rarity] }}
+              </span>
+            </label>
+            <template v-if="!cosmetic.unlocked">
+              <button
+                type="button"
+                class="avatar-view__lock"
+                :aria-label="t.avatar.unlockable(milestoneText(cosmetic))"
+                :aria-expanded="openLock === cosmetic.key"
+                :aria-controls="`avatar-lock-${cosmetic.key}`"
+                @click="toggleLock(cosmetic.key)"
+                @keydown.escape="openLock = null"
+              >
+                <AppIcon name="lock" :size="14" />
+              </button>
+              <span :id="`avatar-lock-${cosmetic.key}`" class="avatar-view__tooltip" role="tooltip">
+                {{ t.avatar.unlockable(milestoneText(cosmetic)) }}
+              </span>
+            </template>
+          </div>
         </div>
       </section>
     </div>
@@ -481,6 +608,80 @@ const statusText = computed(() => {
   box-shadow: 0 0 0 2px var(--color-brand-ink);
 }
 
+.avatar-view__face {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  border: 0;
+}
+
+.avatar-view__step-row {
+  display: grid;
+  grid-template-columns: 5rem auto 7rem auto;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: start;
+}
+
+.avatar-view__step-label {
+  font-weight: 600;
+}
+
+.avatar-view__step {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-text);
+  cursor: pointer;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border-field);
+  border-radius: 50%;
+}
+
+.avatar-view__step:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.avatar-view__step:disabled {
+  cursor: not-allowed;
+  opacity: 40%;
+}
+
+.avatar-view__step:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.avatar-view__step-level {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.avatar-view__step-dots {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.avatar-view__step-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  background-color: var(--color-border);
+  border-radius: 50%;
+}
+
+.avatar-view__step-dot--active {
+  background-color: var(--color-primary);
+}
+
+.avatar-view__step-value {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
 .avatar-view__option {
   position: relative;
   display: flex;
@@ -509,6 +710,7 @@ const statusText = computed(() => {
 
 .avatar-view__option--locked {
   cursor: not-allowed;
+  background-color: var(--color-surface-muted);
 }
 
 .avatar-view__thumb {
@@ -517,16 +719,67 @@ const statusText = computed(() => {
   max-width: 5rem;
 }
 
-.avatar-view__option--locked .avatar-view__drawing {
-  opacity: 45%;
+/* Gesperrte Teile ausgegraut; Name und Hinweis bleiben lesbar */
+.avatar-view__option--locked .avatar-view__thumb {
+  opacity: 50%;
+  filter: grayscale(100%);
+}
+
+.avatar-view__slot {
+  position: relative;
+  display: grid;
 }
 
 .avatar-view__lock {
   position: absolute;
-  inset: 0;
+  top: 0.375rem;
+  right: 0.375rem;
   display: grid;
   place-items: center;
-  color: var(--color-on-stage);
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--color-on-accent);
+  cursor: help;
+  background-color: var(--color-accent);
+  border: 0;
+  border-radius: 50%;
+}
+
+.avatar-view__lock::after {
+  position: absolute;
+  inset: -0.5rem;
+  content: '';
+}
+
+.avatar-view__lock:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.avatar-view__tooltip {
+  position: absolute;
+  top: 2.5rem;
+  right: 0;
+  z-index: 2;
+  visibility: hidden;
+  width: max-content;
+  max-width: 12rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--color-surface);
+  pointer-events: none;
+  background-color: var(--color-text);
+  border-radius: var(--radius-button);
+  opacity: 0%;
+  transition: opacity 120ms ease-out;
+}
+
+.avatar-view__slot--open .avatar-view__tooltip,
+.avatar-view__slot:hover .avatar-view__tooltip,
+.avatar-view__lock:focus-visible + .avatar-view__tooltip {
+  visibility: visible;
+  opacity: 100%;
 }
 
 .avatar-view__name {
@@ -534,7 +787,7 @@ const statusText = computed(() => {
   hyphens: auto;
 }
 
-.avatar-view__unlock {
+.avatar-view__note {
   color: var(--color-text-muted);
 }
 

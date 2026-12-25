@@ -1,3 +1,4 @@
+import { EYE_SHAPES, MOUTH_SHAPES } from '@/composables/useAvatar'
 import type {
   Avatar,
   Collection,
@@ -210,7 +211,8 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
   ...['female', 'male'].flatMap((figure) =>
     [1, 2, 3, 4, 5].map((tone) => starter(`body_${figure}_${String(tone)}`, 'BODY')),
   ),
-  starter('face_friendly', 'FACE'),
+  ...EYE_SHAPES.map((shape) => starter(`eyes_${shape}`, 'FACE')),
+  ...MOUTH_SHAPES.map((shape) => starter(`mouth_${shape}`, 'MOUTH')),
   ...[
     'outfit_sweater_blue_jeans',
     'outfit_sweater_black_jeans',

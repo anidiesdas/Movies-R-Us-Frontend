@@ -106,7 +106,12 @@ async function savePassword(): Promise<void> {
   <div v-if="auth.user" class="profile-view">
     <header class="profile-view__header">
       <div class="profile-view__avatar">
-        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
+        <UserAvatar
+          :name="auth.user.username"
+          :parts="avatar.parts"
+          :face="avatar.face"
+          size="large"
+        />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="profile-view__edit-avatar"

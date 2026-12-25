@@ -106,7 +106,10 @@ export type UnlockType = Schemas['UnlockType']
 export type Cosmetic = Nullable<Strict<Schemas['CosmeticResponse']>, 'unlockValue' | 'unlockBadge'>
 /** Ein Teil je Kategorie, Zubehör freiwillig */
 export type AvatarParts = Partial<Record<CosmeticCategory, string>>
-export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts'> & { parts: AvatarParts }
+export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> & {
+  parts: AvatarParts
+  face: Strict<Schemas['AvatarFace']>
+}
 
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const

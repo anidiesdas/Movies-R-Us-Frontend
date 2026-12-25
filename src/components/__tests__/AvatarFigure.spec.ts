@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-import { LAYERS } from '@/composables/useAvatar'
+import { type FaceSettings, faceOf, LAYERS } from '@/composables/useAvatar'
 
 import AvatarFigure from '../AvatarFigure.vue'
 
@@ -10,7 +10,8 @@ const PARTS = {
   BACKGROUND: 'background_drive_in',
   AURA: 'aura_sparkle',
   BODY: 'body_male_4',
-  FACE: 'face_friendly',
+  FACE: 'eyes_dot',
+  MOUTH: 'mouth_smile',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_popcorn_bun',
   FRAME: 'frame_gold_reel',
@@ -22,7 +23,16 @@ describe('AvatarFigure', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
 
     const order = wrapper.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))
-    expect(order).toEqual(['BACKGROUND', 'AURA', 'BODY', 'OUTFIT', 'FRAME', 'STATUS'])
+    expect(order).toEqual([
+      'BACKGROUND',
+      'AURA',
+      'BODY',
+      'FACE',
+      'MOUTH',
+      'OUTFIT',
+      'FRAME',
+      'STATUS',
+    ])
     expect(order).toEqual(LAYERS.filter((layer) => order.includes(layer)))
     expect(wrapper.find('.avatar-figure__screen').exists()).toBe(true)
     expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-male-4')
@@ -61,6 +71,50 @@ describe('AvatarFigure', () => {
 
     expect(wrapper.attributes('viewBox')).toBe('106 56 220 220')
     expect(wrapper.find('circle.avatar-figure__frame').exists()).toBe(true)
+  })
+
+  it('zeichnet die Augen als zwei Hälften und verschiebt sie je Stufe', () => {
+    const eyes = (settings: Partial<FaceSettings>) => {
+      const wrapper = mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
+      const [left, right] = wrapper.findAll('[data-layer="FACE"] svg')
+      return {
+        left: Number(left?.attributes('x')),
+        right: Number(right?.attributes('x')),
+        y: Number(left?.attributes('y')),
+        width: Number(left?.attributes('width')),
+        href: wrapper.get('[data-layer="FACE"] image').attributes('href'),
+      }
+    }
+    const middle = eyes({ eyeHeight: 2, eyeSpacing: 2, eyeSize: 2 })
+    const wide = eyes({ eyeHeight: 2, eyeSpacing: 3, eyeSize: 2 })
+    const high = eyes({ eyeHeight: 3, eyeSpacing: 2, eyeSize: 2 })
+    const big = eyes({ eyeHeight: 2, eyeSpacing: 2, eyeSize: 3 })
+
+    expect(middle.href).toContain('eyes-dot')
+    expect(wide.right - wide.left).toBeGreaterThan(middle.right - middle.left)
+    expect(wide.y).toBe(middle.y)
+    expect(high.y).toBeLessThan(middle.y)
+    expect(high.left).toBe(middle.left)
+    expect(big.width).toBeGreaterThan(middle.width)
+  })
+
+  it('zeichnet den Mund und verschiebt ihn je Stufe', () => {
+    const mouth = (settings: Partial<FaceSettings>) => {
+      const wrapper = mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
+      const image = wrapper.get('[data-layer="MOUTH"]')
+      return {
+        y: Number(image.attributes('y')) + Number(image.attributes('height')) / 2,
+        width: Number(image.attributes('width')),
+        href: image.attributes('href'),
+      }
+    }
+    const middle = mouth({})
+
+    expect(middle.href).toContain('mouth-smile')
+    expect(mouth({ mouthHeight: 3 }).y).toBeLessThan(middle.y)
+    expect(mouth({ mouthHeight: 3 }).width).toBe(middle.width)
+    expect(mouth({ mouthSize: 1 }).width).toBeLessThan(middle.width)
+    expect(mouth({ mouthSize: 1 }).y).toBeCloseTo(middle.y)
   })
 
   it('übergeht Teile ohne Grafik, z. B. Frisuren vor den 3D-Grafiken', () => {
