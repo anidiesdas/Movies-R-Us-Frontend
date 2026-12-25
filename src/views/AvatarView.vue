@@ -67,6 +67,9 @@ function lockText(cosmetic: Cosmetic): string {
   if (cosmetic.unlockType === 'LEVEL' && cosmetic.unlockValue !== null) {
     return t.avatar.unlockLevel(cosmetic.unlockValue)
   }
+  if (cosmetic.unlockType === 'BADGE' && cosmetic.unlockBadge !== null) {
+    return t.avatar.unlockNamedBadge(t.badges.items[cosmetic.unlockBadge].name)
+  }
   return cosmetic.unlockType === 'CHALLENGE' ? t.avatar.unlockChallenge : t.avatar.unlockBadge
 }
 

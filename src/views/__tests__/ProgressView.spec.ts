@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { de } from '@/i18n/de'
+import type { Entry } from '@/api/types'
 import { createHarness, db, settle, useMockServer } from '@/__tests__/harness'
 
 import ProgressView from '../ProgressView.vue'
@@ -20,9 +21,10 @@ describe('ProgressView', () => {
     const wrapper = await open()
 
     expect(wrapper.text()).toContain(de.progress.level(1))
-    expect(wrapper.text()).toContain(de.progress.xpTotal(15))
-    expect(wrapper.text()).toContain(de.progress.toNext(85, 2))
-    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('15')
+    // 15 XP aus der Filmliste und 25 XP für das Abzeichen „Erster Film“
+    expect(wrapper.text()).toContain(de.progress.xpTotal(40))
+    expect(wrapper.text()).toContain(de.progress.toNext(60, 2))
+    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('40')
     wrapper.unmount()
   })
 
@@ -33,7 +35,7 @@ describe('ProgressView', () => {
     expect(wrapper.text()).toContain(de.progress.world(1, 'Kinosaal'))
     const fields = wrapper.findAll('.progress-view__field')
     expect(fields).toHaveLength(10)
-    // 1015 XP: Level 5 (ab 1000 XP)
+    // 1040 XP: Level 5 (ab 1000 XP)
     expect(fields[4]?.attributes('aria-current')).toBe('step')
     expect(fields[4]?.classes()).toContain('progress-view__field--reward')
     expect(fields.filter((field) => field.classes('progress-view__field--done'))).toHaveLength(4)
@@ -48,6 +50,54 @@ describe('ProgressView', () => {
     expect(wrapper.findAll('.progress-view__field-number').map((field) => field.text())[0]).toBe(
       '11',
     )
+    wrapper.unmount()
+  })
+
+  it('zeigt alle Abzeichen nach Gruppen mit Fortschritt und Hinweis, wie man sie bekommt', async () => {
+    const wrapper = await open()
+
+    expect(wrapper.text()).toContain(de.badges.summary(1, 12))
+    const groups = wrapper.findAll('.progress-view__group-title').map((title) => title.text())
+    expect(groups).toEqual(['Filme', 'Vielfalt', 'Momente', 'Gemeinsam'])
+    const first = wrapper.findAll('.badge-card')[0]
+    expect(first?.classes()).toContain('badge-card--earned')
+    expect(first?.text()).toContain(de.badges.items.FIRST_MOVIE.name)
+    const ten = wrapper.findAll('.badge-card').find((card) => card.text().includes('10 Filme'))
+    expect(ten?.text()).toContain(de.badges.items.MOVIES_10.how)
+    expect(ten?.text()).toContain(de.badges.progress(1, 10))
+    expect(ten?.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
+    expect(ten?.text()).toContain(de.badges.reward(de.avatar.parts.outfit_usher_vest ?? ''))
+    wrapper.unmount()
+  })
+
+  it('zeigt Abzeichen für spätere Funktionen als „Kommt bald“ ohne Balken', async () => {
+    const wrapper = await open()
+
+    const quiz = wrapper
+      .findAll('.badge-card')
+      .find((card) => card.text().includes(de.badges.items.FIRST_QUIZ_WIN.name))
+    expect(quiz?.classes()).toContain('badge-card--soon')
+    expect(quiz?.text()).toContain(de.badges.comingSoon)
+    expect(quiz?.find('[role="progressbar"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('zählt einen Marathon, wenn drei Filme am selben Tag gesehen wurden', async () => {
+    const own = db.entries.get(1) ?? []
+    const day = own[0]?.watchedOn ?? '2026-11-21'
+    const copy = (tmdbId: number, id: number): Entry => ({
+      ...(own[0] as Entry),
+      id,
+      tmdbId,
+      watchedOn: day,
+    })
+    db.entries.set(1, [...own, copy(157336, 901), copy(120, 902)])
+    const wrapper = await open()
+
+    const marathon = wrapper
+      .findAll('.badge-card')
+      .find((card) => card.text().includes(de.badges.items.MARATHON.name))
+    expect(marathon?.classes()).toContain('badge-card--earned')
     wrapper.unmount()
   })
 })

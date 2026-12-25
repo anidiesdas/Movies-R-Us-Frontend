@@ -95,12 +95,15 @@ export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
+export type BadgeKey = Schemas['BadgeKey']
+export type BadgeCategory = Schemas['BadgeCategory']
+export type Badge = Nullable<Strict<Schemas['BadgeResponse']>, 'earnedAt' | 'detail' | 'reward'>
 
 export type CosmeticCategory = Schemas['CosmeticCategory']
 export type Rarity = Schemas['Rarity']
 export type UnlockType = Schemas['UnlockType']
 /** Teil für den Avatar; `unlockValue` ist das Level, ab dem es frei ist (bei Starter-Teilen `null`) */
-export type Cosmetic = Nullable<Strict<Schemas['CosmeticResponse']>, 'unlockValue'>
+export type Cosmetic = Nullable<Strict<Schemas['CosmeticResponse']>, 'unlockValue' | 'unlockBadge'>
 /** Ein Teil je Kategorie, Zubehör freiwillig */
 export type AvatarParts = Partial<Record<CosmeticCategory, string>>
 export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts'> & { parts: AvatarParts }

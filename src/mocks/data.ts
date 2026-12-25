@@ -191,9 +191,10 @@ const starter = (key: string, category: Cosmetic['category']): MockCosmetic => (
   rarity: 'COMMON',
   unlockType: 'STARTER',
   unlockValue: null,
+  unlockBadge: null,
 })
 
-/** Alle Cosmetics wie in der Backend-Migration V7: Starter-Set und erste Level-Belohnungen */
+/** Alle Cosmetics wie in den Backend-Migrationen V7 und V10: Starter-Set, Level- und Abzeichen-Belohnungen */
 export const MOCK_COSMETICS: MockCosmetic[] = [
   ...['base_round', 'base_oval', 'base_square'].map((key) => starter(key, 'BASE')),
   ...[1, 2, 3, 4, 5, 6].map((tone) => starter(`skin_${String(tone)}`, 'SKIN_TONE')),
@@ -211,6 +212,7 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
     rarity: 'COMMON',
     unlockType: 'LEVEL',
     unlockValue: 5,
+    unlockBadge: null,
   },
   {
     key: 'frame_gold_reel',
@@ -218,6 +220,7 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
     rarity: 'RARE',
     unlockType: 'LEVEL',
     unlockValue: 10,
+    unlockBadge: null,
   },
   {
     key: 'background_drive_in',
@@ -225,7 +228,31 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
     rarity: 'RARE',
     unlockType: 'LEVEL',
     unlockValue: 11,
+    unlockBadge: null,
   },
+  ...(
+    [
+      ['accessory_ticket_stub', 'ACCESSORY', 'COMMON', 'FIRST_MOVIE'],
+      ['outfit_usher_vest', 'OUTFIT', 'COMMON', 'MOVIES_10'],
+      ['frame_film_strip', 'FRAME', 'RARE', 'MOVIES_50'],
+      ['accessory_3d_glasses', 'ACCESSORY', 'RARE', 'MOVIES_100'],
+      ['frame_golden_star', 'FRAME', 'LEGENDARY', 'MOVIES_500'],
+      ['background_retro_cinema', 'BACKGROUND', 'RARE', 'SIX_DECADES'],
+      ['outfit_patchwork_jacket', 'OUTFIT', 'RARE', 'TEN_GENRES'],
+      ['accessory_popcorn_bucket', 'ACCESSORY', 'COMMON', 'MARATHON'],
+      ['accessory_clapperboard', 'ACCESSORY', 'EPIC', 'COLLECTION_COMPLETE'],
+      ['background_starry_night', 'BACKGROUND', 'COMMON', 'ONBOARDING_DONE'],
+      ['outfit_cozy_hoodie', 'OUTFIT', 'COMMON', 'FIRST_MOVIE_NIGHT'],
+      ['frame_quiz_laurel', 'FRAME', 'EPIC', 'FIRST_QUIZ_WIN'],
+    ] as const
+  ).map(([key, category, rarity, badge]): MockCosmetic => ({
+    key,
+    category,
+    rarity,
+    unlockType: 'BADGE',
+    unlockValue: null,
+    unlockBadge: badge,
+  })),
 ]
 
 interface MockAccount {
@@ -244,6 +271,8 @@ export interface MockDb {
   bonusXp: Map<number, number>
   /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
   avatars: Map<number, Avatar>
+  /** Erhaltene Abzeichen je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
+  badges: Map<number, Map<string, string>>
   nextId: number
 }
 
@@ -328,6 +357,7 @@ function initialDb(): MockDb {
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
     avatars: new Map(),
+    badges: new Map(),
     nextId: 100,
   }
 }

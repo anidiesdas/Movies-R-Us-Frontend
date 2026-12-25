@@ -42,8 +42,9 @@ describe('AvatarView', () => {
     expect(wrapper.text()).toContain(de.avatar.firstXpHint(25))
     expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe(de.avatar.previewLabel)
     expect(wrapper.get<HTMLInputElement>('#avatar-part-base_round').element.checked).toBe(true)
-    // Zubehör gibt es noch nicht, darum keine leere Kategorie
-    expect(wrapper.find('#avatar-category-ACCESSORY').exists()).toBe(false)
+    // Zubehör gibt es durch die Abzeichen; es ist freiwillig und startet mit „Ohne“
+    await pick(wrapper, 'avatar-category-ACCESSORY')
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-none-ACCESSORY').element.checked).toBe(true)
     wrapper.unmount()
   })
 
@@ -103,6 +104,33 @@ describe('AvatarView', () => {
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun')
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(de.avatar.unlockLevel(5))
+    wrapper.unmount()
+  })
+
+  it('sperrt Teile für Abzeichen und nennt das Abzeichen', async () => {
+    db.entries.set(1, [])
+    const { wrapper } = await open()
+
+    await pick(wrapper, 'avatar-category-ACCESSORY')
+    const locked = wrapper.get<HTMLInputElement>('#avatar-part-accessory_ticket_stub')
+    expect(locked.element.disabled).toBe(true)
+    expect(wrapper.get('#avatar-lock-accessory_ticket_stub').text()).toBe(
+      de.avatar.unlockNamedBadge(de.badges.items.FIRST_MOVIE.name),
+    )
+    wrapper.unmount()
+  })
+
+  it('schaltet das Teil eines Abzeichens mit dem Abzeichen frei', async () => {
+    const { wrapper } = await open()
+
+    // ani hat einen gesehenen Film und damit „Erster Film“
+    await pick(wrapper, 'avatar-category-ACCESSORY')
+    expect(
+      wrapper.get<HTMLInputElement>('#avatar-part-accessory_ticket_stub').element.disabled,
+    ).toBe(false)
+    expect(
+      wrapper.get<HTMLInputElement>('#avatar-part-accessory_popcorn_bucket').element.disabled,
+    ).toBe(true)
     wrapper.unmount()
   })
 
