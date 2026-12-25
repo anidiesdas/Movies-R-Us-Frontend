@@ -275,9 +275,6 @@ const statusText = computed(() => {
             <span class="avatar-view__slider-label">
               {{ t.avatar.face.settings[setting].label }}
             </span>
-            <span class="avatar-view__slider-end" aria-hidden="true">
-              {{ t.avatar.face.settings[setting].less }}
-            </span>
             <span
               class="avatar-view__track"
               :style="{
@@ -306,9 +303,6 @@ const statusText = computed(() => {
                 @input="setLevel(setting, $event)"
               />
               <span class="avatar-view__thumb-knob" aria-hidden="true"></span>
-            </span>
-            <span class="avatar-view__slider-end" aria-hidden="true">
-              {{ t.avatar.face.settings[setting].more }}
             </span>
           </label>
         </fieldset>
@@ -514,37 +508,19 @@ const statusText = computed(() => {
 
 .avatar-view__slider {
   display: grid;
-  grid-template-columns: 4.5rem minmax(6rem, 1fr) 4.5rem;
-  gap: 0.25rem 0.75rem;
+  grid-template-columns: 5rem minmax(8rem, 1fr);
+  gap: 0.75rem;
   align-items: center;
 }
 
 .avatar-view__slider-label {
-  grid-column: 1 / -1;
   font-weight: 600;
-}
-
-.avatar-view__slider-end {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-}
-
-.avatar-view__slider-end:last-child {
-  text-align: end;
 }
 
 @media (width >= 40rem) {
   .avatar-view__slider {
-    grid-template-columns: 5rem 4.5rem minmax(8rem, 16rem) 4.5rem;
+    grid-template-columns: 5rem minmax(8rem, 18rem);
     justify-content: start;
-  }
-
-  .avatar-view__slider-label {
-    grid-column: auto;
-  }
-
-  .avatar-view__slider-end:last-child {
-    text-align: start;
   }
 }
 

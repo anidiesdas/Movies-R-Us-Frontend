@@ -70,8 +70,8 @@ export interface FaceSettings {
 export type FaceSetting = keyof FaceSettings
 
 /** Einstellungen der Augen und des Munds in der Reihenfolge des Editors */
-export const EYE_SETTINGS = ['eyeHeight', 'eyeSpacing', 'eyeSize'] as const satisfies FaceSetting[]
-export const MOUTH_SETTINGS = ['mouthHeight', 'mouthSize'] as const satisfies FaceSetting[]
+export const EYE_SETTINGS = ['eyeSize', 'eyeHeight', 'eyeSpacing'] as const satisfies FaceSetting[]
+export const MOUTH_SETTINGS = ['mouthSize', 'mouthHeight'] as const satisfies FaceSetting[]
 export const FACE_SETTINGS: FaceSetting[] = [...EYE_SETTINGS, ...MOUTH_SETTINGS]
 
 /** Niedrigste und höchste Stufe jeder Einstellung */

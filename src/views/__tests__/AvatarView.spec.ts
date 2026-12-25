@@ -85,6 +85,13 @@ describe('AvatarView', () => {
     expect(height.attributes('min')).toBe('1')
     expect(height.attributes('max')).toBe('3')
     expect(height.attributes('aria-valuetext')).toBe(de.avatar.face.default)
+    // Immer Größe, Höhe, Abstand; die Skala selbst ist nicht beschriftet
+    expect(wrapper.findAll('.avatar-view__slider-label').map((label) => label.text())).toEqual([
+      settings.eyeSize.label,
+      settings.eyeHeight.label,
+      settings.eyeSpacing.label,
+    ])
+    expect(wrapper.find('.avatar-view__face').text()).not.toContain(settings.eyeHeight.more)
     // Zu Beginn steht jeder Regler in der Mitte; drei Kreise zeigen die drei Stufen
     expect(height.element.value).toBe('2')
     expect(wrapper.findAll('.avatar-view__slider')[0]?.findAll('.avatar-view__stop')).toHaveLength(
