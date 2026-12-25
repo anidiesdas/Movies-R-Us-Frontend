@@ -1,32 +1,56 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 
 import AppHeader from '@/components/AppHeader.vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import BackendStatus from '@/components/BackendStatus.vue'
-import { de } from '@/i18n/de'
+import XpToast from '@/components/XpToast.vue'
+import { locale, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
+import { useProgressStore } from '@/stores/progress'
 
 const auth = useAuthStore()
 const route = useRoute()
+const progress = useProgressStore()
+
+/** Fortschritt laden, sobald jemand angemeldet ist; so kann „+10 XP“ den Unterschied zeigen */
+watch(
+  () => auth.isAuthenticated,
+  (signedIn) => {
+    if (signedIn && progress.progress === null) {
+      void progress.refresh()
+    }
+  },
+  { immediate: true },
+)
 
 const bare = computed(() => route.meta.bare === true)
 </script>
 
 <template>
-  <RouterView v-if="bare" />
+  <!-- Ein Sprachwechsel baut die Seite neu auf, damit auch vorbereitete Texte neu gelesen werden -->
+  <RouterView v-if="bare" v-slot="{ Component }">
+    <component :is="Component" :key="locale" />
+  </RouterView>
   <div v-else class="app-shell" :class="{ 'app-shell--tabbed': auth.isAuthenticated }">
-    <a class="app-shell__skip" href="#main">{{ de.app.skipToContent }}</a>
-    <AppHeader :user-name="auth.user?.displayName ?? null" :email="auth.user?.email ?? null" />
+    <a class="app-shell__skip" href="#main">{{ t.app.skipToContent }}</a>
+    <AppHeader :user-name="auth.user?.username ?? null" :email="auth.user?.email ?? null" />
     <main id="main" class="app-shell__main" tabindex="-1">
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <component :is="Component" :key="locale" />
+      </RouterView>
     </main>
     <footer class="app-shell__footer">
-      <p>{{ de.footer.tmdb }}</p>
+      <p>{{ t.footer.tmdb }}</p>
       <BackendStatus />
     </footer>
-    <AppTabBar v-if="auth.isAuthenticated" />
+    <AppTabBar
+      v-if="auth.isAuthenticated && auth.user"
+      :user-name="auth.user.username"
+      :email="auth.user.email"
+    />
+    <XpToast v-if="auth.isAuthenticated" />
   </div>
 </template>
 
@@ -75,7 +99,7 @@ const bare = computed(() => route.meta.bare === true)
 }
 
 .app-shell--tabbed .app-shell__footer {
-  padding-bottom: calc(var(--layout-tab-bar-height) + env(safe-area-inset-bottom) + 1.5rem);
+  padding-bottom: calc(var(--layout-tab-bar-height) + env(safe-area-inset-bottom) + 2.25rem);
 }
 
 @media (width >= 48rem) {

@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import logoWordmark from '@/assets/brand/logo-wordmark-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
 import ProfileMenu from '@/components/ProfileMenu.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { MAIN_AREAS } from '@/router/areas'
 
 const props = defineProps<{ userName: string | null; email?: string | null }>()
@@ -14,10 +14,10 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
   <header class="app-header">
     <div class="app-header__inner">
       <RouterLink to="/" class="app-header__home">
-        <img :src="logoWordmark" :alt="de.app.logoAlt" class="app-header__logo" />
+        <img :src="logoWordmark" :alt="t.app.logoAlt" class="app-header__logo" />
       </RouterLink>
       <div v-if="props.userName" class="app-header__signed-in">
-        <nav class="app-header__nav" :aria-label="de.nav.label">
+        <nav class="app-header__nav" :aria-label="t.nav.label">
           <RouterLink
             v-for="area in MAIN_AREAS"
             :key="area.to"
@@ -27,17 +27,19 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
             :exact-active-class="area.exact ? 'app-header__link--active' : ''"
           >
             <AppIcon :name="area.icon" :size="18" />
-            {{ area.label }}
+            {{ t.nav[area.label] }}
           </RouterLink>
         </nav>
-        <ProfileMenu :user-name="props.userName" :email="props.email ?? ''" />
+        <div class="app-header__profile">
+          <ProfileMenu :user-name="props.userName" :email="props.email ?? ''" />
+        </div>
       </div>
-      <nav v-else class="app-header__guest" :aria-label="de.nav.label">
+      <nav v-else class="app-header__guest" :aria-label="t.nav.label">
         <RouterLink :to="{ name: 'login' }" class="button button--ghost button--small">
-          {{ de.nav.login }}
+          {{ t.nav.login }}
         </RouterLink>
         <RouterLink :to="{ name: 'register' }" class="button button--primary button--small">
-          {{ de.nav.register }}
+          {{ t.nav.register }}
         </RouterLink>
       </nav>
     </div>
@@ -117,8 +119,14 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
   align-items: center;
 }
 
+/* Am Handy steckt das Profilmenü in der Tab-Leiste unten */
+.app-header__profile {
+  display: none;
+}
+
 @media (width >= 48rem) {
-  .app-header__nav {
+  .app-header__nav,
+  .app-header__profile {
     display: flex;
   }
 

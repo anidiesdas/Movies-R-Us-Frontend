@@ -16,14 +16,14 @@ async function openList(path = '/list') {
 }
 
 describe('TrackerView', () => {
-  it('zeigt gesehene Filme mit Datum, Uhrzeit, Bewertung und Zahlen', async () => {
+  it('zeigt gesehene Filme mit Datum, Bewertung und Zahlen', async () => {
     const { wrapper } = await openList()
 
     expect(wrapper.get('h1').text()).toBe(de.tracker.title)
     const item = wrapper.get('.tracker-view__item')
     expect(item.text()).toContain('Chihiros Reise ins Zauberland')
-    expect(item.get('time').attributes('datetime')).toBe('2026-11-21T20:15:00Z')
-    expect(item.text()).toMatch(/Gesehen am 21\. November 2026 um \d{2}:\d{2} Uhr/)
+    expect(item.get('time').attributes('datetime')).toBe('2026-11-21')
+    expect(item.text()).toContain('Gesehen am 21.11.2026')
     expect(item.text()).toContain(de.tracker.stars(4.5))
     expect(wrapper.get('.tracker-view__stats').text()).toContain('4,5')
     wrapper.unmount()
@@ -34,7 +34,7 @@ describe('TrackerView', () => {
 
     const tab = wrapper.get('[role="tab"][aria-selected="true"]')
     expect(tab.text()).toContain(de.tracker.tabs.WATCHLIST)
-    expect(wrapper.get('.tracker-view__item').text()).toMatch(/Gespeichert am 2\. Dezember 2026/)
+    expect(wrapper.get('.tracker-view__item').text()).toMatch(/Gespeichert am 02\.12\.2026/)
     wrapper.unmount()
   })
 
@@ -72,10 +72,29 @@ describe('TrackerView', () => {
     await wrapper
       .get(`[aria-label="${de.tracker.remove('Chihiros Reise ins Zauberland')}"]`)
       .trigger('click')
+    expect(db.entries.get(1)?.some((entry) => entry.id === 11)).toBe(true)
+    await wrapper.get('.confirm-dialog__body').trigger('submit')
     await settle()
 
     expect(db.entries.get(1)?.some((entry) => entry.id === 11)).toBe(false)
     expect(wrapper.text()).toContain(de.tracker.empty.WATCHED)
+    wrapper.unmount()
+  })
+
+  it('zeigt Level und XP und meldet „+2 XP“ nach „nochmal gesehen“', async () => {
+    const { wrapper } = await openList()
+    // Chihiro: gesehen (10) und bewertet (5)
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 15))
+
+    const button = wrapper
+      .findAll('button')
+      .find((candidate) => candidate.text().includes(de.entry.rewatch))
+    await button?.trigger('click')
+    await settle()
+
+    expect(wrapper.text()).toContain(de.entry.rewatchCount(1))
+    expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(2))
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 17))
     wrapper.unmount()
   })
 })

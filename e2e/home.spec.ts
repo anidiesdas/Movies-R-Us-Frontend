@@ -9,7 +9,7 @@ async function signIn(page: Page): Promise<void> {
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, Ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
 }
 
 test('Anmelden, Film suchen und Details öffnen', async ({ page }) => {
@@ -62,9 +62,7 @@ test('Eigene Seiten führen ohne Anmeldung zum Login', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
 })
 
-test('Film mit Datum und Uhrzeit als gesehen speichern und in „Meine Filme“ finden', async ({
-  page,
-}) => {
+test('Film mit Datum als gesehen speichern und in „Meine Filme“ finden', async ({ page }) => {
   await signIn(page)
   await page.getByRole('searchbox', { name: 'Film suchen' }).fill('inter')
   await page
@@ -73,9 +71,9 @@ test('Film mit Datum und Uhrzeit als gesehen speichern und in „Meine Filme“ 
     .click()
 
   await page.getByRole('button', { name: 'Gesehen', exact: true }).click()
-  await page.getByLabel('Wann hast du ihn gesehen?').fill('2026-12-01T21:30')
+  await page.getByLabel('Wann hast du ihn gesehen?').fill('01.12.2026')
   await page.getByRole('button', { name: 'Als gesehen speichern' }).click()
-  await expect(page.getByText('Gesehen am 1. Dezember 2026 um 21:30 Uhr')).toBeVisible()
+  await expect(page.getByText('Gesehen am 01.12.2026')).toBeVisible()
 
   await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()
@@ -94,4 +92,42 @@ test('Profilmenü: dunkles Design wählen und Privatsphäre öffnen', async ({ p
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page }) => {
+  await signIn(page)
+
+  await page.goto('/settings')
+  await page.locator('label', { hasText: 'English' }).click()
+  await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
+  await expect(page.getByRole('heading', { level: 1, name: 'App settings' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  await page.getByRole('link', { name: 'My movies' }).first().click()
+  await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
+})
+
+test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async ({ page }) => {
+  await signIn(page)
+
+  await page.goto('/list')
+  await page.getByRole('link', { name: 'Avatar bearbeiten' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
+  await expect(page.getByText('Kommt in Meilenstein 8')).toBeVisible()
+
+  await page
+    .getByRole('navigation', { name: 'Weiter zu' })
+    .getByRole('link', { name: 'Meine Filme' })
+    .click()
+  await page.getByRole('link', { name: 'Statistiken' }).click()
+  await expect(page).toHaveURL(/\/stats$/)
+  await page.getByRole('radio', { name: '4 Wochen' }).check()
+  await expect(page.getByRole('radio', { name: '4 Wochen' })).toBeChecked()
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await expect(page).toHaveURL(/\/avatar$/)
 })

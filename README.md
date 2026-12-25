@@ -8,10 +8,11 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-Die App hat **drei getrennte Bereiche**, in der Kopfzeile (Desktop) und in der Tab-Leiste (Handy): **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Profil und Einstellungen öffnet ein Menü am Avatar oben rechts: Profil bearbeiten, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
+Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Profil und Einstellungen öffnet ein Menü am Avatar, am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
 
 ### Start und eigene Filme
 
+- **Deutsch und Englisch:** die ganze Oberfläche in beiden Sprachen, Datum als `17.12.2026` bzw. `17/12/2026`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
 - **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
@@ -20,7 +21,7 @@ Die App hat **drei getrennte Bereiche**, in der Kopfzeile (Desktop) und in der T
 - **Filmsuche** über das Backend (Daten von TMDB) mit Detailansicht
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
-- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum und Uhrzeit des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde
+- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde
 - **Import und Export:** Letterboxd, IMDb, Netflix (CSV) übernehmen; Export als CSV
 - **Regal- und Plakat-Scan:** Regal oder Plakat fotografieren, erkannte Filme mit einem Tipp eintragen
 
@@ -162,7 +163,8 @@ Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören *
 src/
 ├── views/              Seiten (eine Gruppe je Fachmodul)
 │   ├── LoginView.vue
-│   ├── OnboardingView.vue      Swipe-Onboarding
+│   ├── OnboardingView.vue      Checkliste nach der Registrierung (Avatar, Import oder Swipe)
+│   ├── OnboardingSwipeView.vue Swipe in vier Richtungen
 │   ├── HomeView.vue
 │   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
 │   ├── TrailerFeedView.vue
@@ -173,6 +175,8 @@ src/
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
 │   ├── RecapView.vue
 │   ├── ProgressView.vue        Spielfeld mit Level und Timeline
+│   ├── AvatarView.vue          Avatar ändern (Profilmenü, Stift in „Meine Filme“)
+│   ├── ImportView.vue          Import und Export
 │   ├── GroupsView.vue
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
@@ -199,7 +203,7 @@ src/
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeGrid.vue
-│   ├── AvatarView.vue          zeichnet einen Avatar aus seinen Teilen
+│   ├── AvatarFigure.vue        zeichnet einen Avatar aus seinen Teilen
 │   ├── AvatarEditor.vue        Teile auswählen, gesperrte Cosmetics mit Hinweis
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
@@ -212,7 +216,7 @@ src/
 ├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche
-├── i18n/               Texte der Oberfläche (de.ts)
+├── i18n/               Texte der Oberfläche (de.ts, en.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo, Maskottchen, Icons
 ├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
@@ -226,6 +230,10 @@ docs/                   Designkonzept
 ```
 
 Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `catalog`, `entries`, `groups` und `settings`.
+
+## Seitenplan
+
+Wie die Seiten zueinander liegen und über welche Knöpfe man sie erreicht, steht als Diagramm und Tabelle in [`docs/seitenplan.md`](docs/seitenplan.md). Noch nicht gebaute Seiten zeigen einen Platzhalter mit Plan und Links, damit sich alle Wege schon durchklicken lassen.
 
 ## Komponentenarchitektur
 
@@ -246,10 +254,10 @@ Logik, die mehrere Komponenten brauchen (Gesten, Posterfarben, Kamera, Live-Verb
 
 | Geste | Bedeutung |
 |---|---|
-| rechts | gefällt |
-| links | gefällt nicht |
-| hoch | auf die Watchlist |
-| runter | kein Interesse |
+| rechts | gesehen, hat gefallen |
+| links | gesehen, hat nicht gefallen |
+| hoch | nicht gesehen, auf die Watchlist |
+| runter | nicht gesehen, kein Interesse |
 
 Am Desktop gibt es dieselben Aktionen über die Pfeiltasten und Knöpfe. Eine Karte kann eine ganze **Filmreihe** sein; dann zeigt sie drei Poster nebeneinander, und der Swipe gilt für alle Teile. Ein Fortschrittsbalken zeigt, wie gut das Profil schon ist.
 

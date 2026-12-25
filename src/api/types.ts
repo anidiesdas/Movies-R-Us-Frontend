@@ -72,16 +72,21 @@ export type Member = Strict<Schemas['MemberResponse']>
 export type Group = Omit<Strict<Schemas['GroupResponse']>, 'members'> & { members: Member[] }
 export type GroupMovie = Nullable<
   Omit<Strict<Schemas['GroupMovieResponse']>, 'movie'>,
-  'addedByUserId' | 'addedByName'
+  'addedByUserId' | 'addedByUsername'
 > & { movie: MovieSummary | null }
 
 export type EntryStatus = Schemas['EntryStatus']
 export type Entry = Nullable<
   Omit<Strict<Schemas['EntryResponse']>, 'movie'>,
-  'rating' | 'watchedAt'
+  'rating' | 'watchedOn'
 > & { movie: MovieSummary | null }
 export type EntryCreateRequest = Schemas['EntryCreateRequest']
 export type EntryUpdateRequest = Schemas['EntryUpdateRequest']
+export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
+
+export type World = Schemas['World']
+/** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
+export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
 
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const

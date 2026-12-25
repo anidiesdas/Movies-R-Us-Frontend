@@ -2,7 +2,7 @@
 import { useId } from 'vue'
 
 import AppIcon from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{ label: string; placeholder: string }>()
 
@@ -30,7 +30,7 @@ const id = useId()
       v-if="model"
       type="button"
       class="search-field__clear"
-      :aria-label="de.home.clearSearch"
+      :aria-label="t.home.clearSearch"
       @click="model = ''"
     >
       <AppIcon name="close" :size="18" />

@@ -3,18 +3,21 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useEntriesStore } from '@/stores/entries'
 import { useGroupsStore } from '@/stores/groups'
+import { useProgressStore } from '@/stores/progress'
 
 /** Abmelden an einer Stelle: Sitzung beenden, eigene Daten vergessen, zur Anmeldung */
 export function useSignOut() {
   const auth = useAuthStore()
   const groups = useGroupsStore()
   const entries = useEntriesStore()
+  const progress = useProgressStore()
   const router = useRouter()
 
   /** Vergisst eigene Daten im Speicher, z. B. auch nach dem Löschen des Kontos */
   function forgetPersonalData(): void {
     groups.reset()
     entries.reset()
+    progress.reset()
   }
 
   async function signOut(allDevices = false): Promise<void> {

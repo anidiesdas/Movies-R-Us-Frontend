@@ -193,6 +193,8 @@ export interface MockDb {
   groupMovies: Map<number, GroupMovie[]>
   /** Filmliste je Person (Schlüssel: User-ID) */
   entries: Map<number, Entry[]>
+  /** Erfahrungspunkte, die nicht aus der Filmliste kommen (z. B. erster Avatar) */
+  bonusXp: Map<number, number>
   nextId: number
 }
 
@@ -200,7 +202,7 @@ function initialDb(): MockDb {
   const ani: User = {
     id: 1,
     email: 'ani@example.org',
-    displayName: 'Ani',
+    username: 'ani',
     country: 'DE',
     streamingServices: [8],
     createdAt: '2026-10-01T10:00:00Z',
@@ -212,8 +214,8 @@ function initialDb(): MockDb {
     scoringMode: 'ALL_MOVIES',
     myRole: 'ADMIN',
     members: [
-      { userId: 1, displayName: 'Ani', role: 'ADMIN', joinedAt: '2026-10-01T10:00:00Z' },
-      { userId: 2, displayName: 'Mika', role: 'MEMBER', joinedAt: '2026-10-05T18:00:00Z' },
+      { userId: 1, username: 'ani', role: 'ADMIN', joinedAt: '2026-10-01T10:00:00Z' },
+      { userId: 2, username: 'mika.k', role: 'MEMBER', joinedAt: '2026-10-05T18:00:00Z' },
     ],
     createdAt: '2026-10-01T10:00:00Z',
   }
@@ -221,7 +223,7 @@ function initialDb(): MockDb {
     {
       tmdbId: 129,
       addedByUserId: 1,
-      addedByName: 'Ani',
+      addedByUsername: 'ani',
       addedAt: '2026-11-01T19:00:00Z',
       movie: toSummary(MOCK_MOVIES[2] as MovieDetail),
     },
@@ -232,7 +234,7 @@ function initialDb(): MockDb {
       tmdbId: 129,
       status: 'WATCHED',
       rating: 4.5,
-      watchedAt: '2026-11-21T20:15:00Z',
+      watchedOn: '2026-11-21',
       rewatchCount: 0,
       tags: ['kino'],
       version: 0,
@@ -245,7 +247,7 @@ function initialDb(): MockDb {
       tmdbId: 496243,
       status: 'WATCHLIST',
       rating: null,
-      watchedAt: null,
+      watchedOn: null,
       rewatchCount: 0,
       tags: [],
       version: 0,
@@ -259,6 +261,7 @@ function initialDb(): MockDb {
     groups: [group],
     groupMovies: new Map([[group.id, shelf]]),
     entries: new Map([[ani.id, entries]]),
+    bonusXp: new Map(),
     nextId: 100,
   }
 }

@@ -4,13 +4,29 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import type { Entry, EntryStatus } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { formatDateTime } from '@/composables/useFormat'
-import { de } from '@/i18n/de'
+import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
+import { t } from '@/i18n'
+import { lastMonth, type PageTarget } from '@/router/sitemap'
+import { useAuthStore } from '@/stores/auth'
 import { useEntriesStore } from '@/stores/entries'
+import { useProgressStore } from '@/stores/progress'
 
 const entries = useEntriesStore()
+const auth = useAuthStore()
+const progress = useProgressStore()
+
+/** Weitere Seiten rund um die eigenen Filme (Gerüst, siehe Seitenplan) */
+const TOOLS: PageTarget[] = [
+  { name: 'stats', icon: 'chart' },
+  { name: 'progress', icon: 'trophy' },
+  { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
+  { name: 'import', icon: 'upload' },
+  { name: 'duel', icon: 'star' },
+]
 const route = useRoute()
 const router = useRouter()
 const images = useBrokenImages()
@@ -63,7 +79,7 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
 }
 
 function titleOf(entry: Entry): string {
-  return entry.movie?.title ?? de.tracker.movieUnavailable
+  return entry.movie?.title ?? t.tracker.movieUnavailable
 }
 
 async function run(entry: Entry, action: () => Promise<unknown>): Promise<void> {
@@ -75,20 +91,32 @@ async function run(entry: Entry, action: () => Promise<unknown>): Promise<void> 
   try {
     await action()
   } catch (error) {
-    actionError.value = error instanceof Error ? error.message : de.common.unknownError
+    actionError.value = error instanceof Error ? error.message : t.common.unknownError
   } finally {
     busyId.value = null
   }
 }
 
 function markWatched(entry: Entry): void {
-  void run(entry, () =>
-    entries.update(entry, { status: 'WATCHED', watchedAt: new Date().toISOString() }),
-  )
+  void run(entry, () => entries.update(entry, { status: 'WATCHED', watchedOn: toDay(new Date()) }))
 }
 
-function remove(entry: Entry): void {
-  void run(entry, () => entries.remove(entry))
+function rewatch(entry: Entry): void {
+  void run(entry, () => entries.rewatch(entry))
+}
+
+/** Eintrag, dessen Löschen gerade bestätigt werden soll */
+const toRemove = ref<Entry | null>(null)
+
+async function confirmRemove(): Promise<void> {
+  const entry = toRemove.value
+  if (!entry) {
+    return
+  }
+  await run(entry, () => entries.remove(entry))
+  if (actionError.value === null) {
+    toRemove.value = null
+  }
 }
 
 function formatRating(value: number): string {
@@ -99,36 +127,69 @@ function formatRating(value: number): string {
 <template>
   <div class="tracker-view">
     <header class="tracker-view__header">
-      <h1 class="tracker-view__page-title">{{ de.tracker.title }}</h1>
-      <p class="tracker-view__intro">{{ de.tracker.intro }}</p>
+      <div v-if="auth.user" class="tracker-view__me">
+        <UserAvatar :name="auth.user.username" size="large" />
+        <RouterLink
+          :to="{ name: 'avatar' }"
+          class="tracker-view__edit-avatar"
+          :aria-label="t.tracker.editAvatar"
+          :title="t.tracker.editAvatar"
+        >
+          <AppIcon name="edit" :size="18" />
+        </RouterLink>
+      </div>
+      <div class="tracker-view__heading">
+        <h1 class="tracker-view__page-title">{{ t.tracker.title }}</h1>
+        <p class="tracker-view__intro">{{ t.tracker.intro }}</p>
+        <RouterLink :to="{ name: 'progress' }" class="tracker-view__level">
+          <AppIcon name="trophy" :size="16" />
+          {{
+            progress.progress
+              ? t.xp.badge(progress.progress.level, progress.progress.xp)
+              : t.tracker.level
+          }}
+        </RouterLink>
+      </div>
     </header>
 
-    <section class="tracker-view__stats" :aria-label="de.tracker.stats.label">
+    <nav class="tracker-view__tools" :aria-label="t.tracker.toolsLabel">
+      <RouterLink
+        v-for="tool in TOOLS"
+        :key="tool.name"
+        :to="{ name: tool.name, params: tool.params }"
+        class="button tracker-view__tool"
+      >
+        <AppIcon :name="tool.icon" :size="18" />
+        {{ t.pageLinks[tool.name] }}
+      </RouterLink>
+    </nav>
+
+    <section class="tracker-view__stats" :aria-label="t.tracker.stats.label">
       <dl class="tracker-view__stat">
-        <dt>{{ de.tracker.stats.watched }}</dt>
+        <dt>{{ t.tracker.stats.watched }}</dt>
         <dd>{{ entries.stats.watched }}</dd>
       </dl>
       <dl class="tracker-view__stat">
-        <dt>{{ de.tracker.stats.thisYear(year) }}</dt>
+        <dt>{{ t.tracker.stats.thisYear(year) }}</dt>
         <dd>{{ entries.stats.watchedThisYear }}</dd>
       </dl>
       <dl class="tracker-view__stat">
-        <dt>{{ de.tracker.stats.watchlist }}</dt>
+        <dt>{{ t.tracker.stats.watchlist }}</dt>
         <dd>{{ entries.stats.watchlist }}</dd>
       </dl>
       <dl class="tracker-view__stat tracker-view__stat--accent">
-        <dt>{{ de.tracker.stats.average }}</dt>
+        <dt>{{ t.tracker.stats.average }}</dt>
         <dd>
           {{
             entries.stats.averageRating === null
-              ? de.tracker.stats.noRating
+              ? t.tracker.stats.noRating
               : formatRating(entries.stats.averageRating)
           }}
         </dd>
       </dl>
     </section>
 
-    <div class="tracker-view__tabs" role="tablist" :aria-label="de.tracker.tabsLabel">
+    <div class="tracker-view__tabs" role="tablist" :aria-label="t.tracker.tabsLabel">
       <button
         v-for="(tab, index) in visibleTabs"
         :id="`tracker-tab-${tab}`"
@@ -144,7 +205,7 @@ function formatRating(value: number): string {
         @click="select(tab)"
         @keydown="onTabKeydown($event, index)"
       >
-        {{ de.tracker.tabs[tab] }}
+        {{ t.tracker.tabs[tab] }}
         <span class="tracker-view__count">{{ listOf[tab]().length }}</span>
       </button>
     </div>
@@ -158,21 +219,21 @@ function formatRating(value: number): string {
       <p v-if="entries.error" class="notice notice--error" role="alert">
         {{ entries.error }}
         <button type="button" class="button button--small" @click="entries.loadAll()">
-          {{ de.common.retry }}
+          {{ t.common.retry }}
         </button>
       </p>
       <p v-if="actionError" class="notice notice--error" role="alert">{{ actionError }}</p>
 
       <ul v-if="entries.loading && !entries.loaded" class="tracker-view__list" aria-busy="true">
         <li v-for="index in 3" :key="index" class="tracker-view__item skeleton">
-          <span class="tracker-view__skeleton-line">{{ de.common.loading }}</span>
+          <span class="tracker-view__skeleton-line">{{ t.common.loading }}</span>
         </li>
       </ul>
 
-      <EmptyState v-else-if="shown.length === 0 && !entries.error" :text="de.tracker.empty[active]">
+      <EmptyState v-else-if="shown.length === 0 && !entries.error" :text="t.tracker.empty[active]">
         <RouterLink to="/" class="button button--primary">
           <AppIcon name="compass" :size="18" />
-          {{ de.tracker.discover }}
+          {{ t.tracker.discover }}
         </RouterLink>
       </EmptyState>
 
@@ -208,16 +269,20 @@ function formatRating(value: number): string {
             </h2>
             <p class="tracker-view__when">
               <AppIcon name="clock" :size="16" />
-              <time v-if="entry.watchedAt" :datetime="entry.watchedAt">
-                {{ de.tracker.watchedAt(formatDateTime(entry.watchedAt)) }}
+              <time v-if="entry.watchedOn" :datetime="entry.watchedOn">
+                {{ t.tracker.watchedOn(formatDay(entry.watchedOn)) }}
               </time>
               <time v-else :datetime="entry.createdAt">
-                {{ de.tracker.savedAt(formatDateTime(entry.createdAt)) }}
+                {{ t.tracker.savedAt(formatDateTime(entry.createdAt)) }}
               </time>
             </p>
             <p v-if="entry.rating !== null" class="tracker-view__rating">
               <AppIcon name="star" :size="16" />
-              <span>{{ de.tracker.stars(entry.rating) }}</span>
+              <span>{{ t.tracker.stars(entry.rating) }}</span>
+            </p>
+            <p v-if="entry.rewatchCount > 0" class="tracker-view__when">
+              <AppIcon name="repeat" :size="16" />
+              {{ t.entry.rewatchCount(entry.rewatchCount) }}
             </p>
             <ul v-if="entry.tags.length > 0" class="tracker-view__tags">
               <li v-for="tag in entry.tags" :key="tag" class="chip">{{ tag }}</li>
@@ -233,14 +298,25 @@ function formatRating(value: number): string {
               @click="markWatched(entry)"
             >
               <AppIcon name="check" :size="16" />
-              {{ de.entry.markWatched }}
+              {{ t.entry.markWatched }}
+            </button>
+            <button
+              v-if="entry.status === 'WATCHED'"
+              type="button"
+              class="button button--small"
+              :disabled="busyId !== null"
+              @click="rewatch(entry)"
+            >
+              <AppIcon name="repeat" :size="16" />
+              {{ t.entry.rewatch }}
             </button>
             <button
               type="button"
               class="button button--small button--ghost"
-              :aria-label="de.tracker.remove(titleOf(entry))"
+              :aria-label="t.tracker.remove(titleOf(entry))"
+              :title="t.tracker.remove(titleOf(entry))"
               :disabled="busyId !== null"
-              @click="remove(entry)"
+              @click="toRemove = entry"
             >
               <AppIcon name="trash" :size="16" />
             </button>
@@ -248,6 +324,18 @@ function formatRating(value: number): string {
         </li>
       </ul>
     </section>
+
+    <ConfirmDialog
+      :open="toRemove !== null"
+      :title="t.entry.removeTitle"
+      :text="t.entry.removeText(toRemove ? titleOf(toRemove) : '')"
+      :confirm-label="t.entry.removeConfirm"
+      danger
+      :busy="busyId !== null"
+      :error="toRemove ? actionError : null"
+      @confirm="confirmRemove"
+      @cancel="toRemove = null"
+    />
   </div>
 </template>
 
@@ -260,8 +348,58 @@ function formatRating(value: number): string {
 
 .tracker-view__header {
   display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.tracker-view__heading {
+  display: flex;
   flex-direction: column;
+  gap: 0.375rem;
+}
+
+.tracker-view__me {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tracker-view__edit-avatar {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+}
+
+.tracker-view__level {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--color-link);
+}
+
+.tracker-view__edit-avatar:focus-visible,
+.tracker-view__level:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.tracker-view__tools {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.tracker-view__tool {
+  text-decoration: none;
 }
 
 .tracker-view__page-title {

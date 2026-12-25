@@ -6,8 +6,10 @@ import logoIcon from '@/assets/brand/logo-icon-tight.webp'
 import logoWordmark from '@/assets/brand/logo-wordmark-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
 import FormField from '@/components/FormField.vue'
+import UsernameField from '@/components/UsernameField.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
-import { de } from '@/i18n/de'
+import { normalizeUsername } from '@/composables/useUsername'
+import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ mode: 'login' | 'register' }>()
@@ -17,7 +19,7 @@ const route = useRoute()
 const router = useRouter()
 const errors = useFormErrors()
 
-const form = reactive({ email: '', password: '', displayName: '' })
+const form = reactive({ email: '', password: '', username: '' })
 const busy = ref(false)
 
 const isRegister = computed(() => props.mode === 'register')
@@ -25,7 +27,11 @@ const expired = computed(() => route.query.expired === '1')
 
 function redirectTarget(): string {
   const redirect = route.query.redirect
-  return typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/'
+  if (typeof redirect === 'string' && redirect.startsWith('/')) {
+    return redirect
+  }
+  // Nach der ersten Registrierung kommt die Checkliste, sonst die Startseite
+  return isRegister.value ? '/onboarding' : '/'
 }
 
 async function submit(): Promise<void> {
@@ -33,7 +39,7 @@ async function submit(): Promise<void> {
   errors.reset()
   try {
     if (isRegister.value) {
-      await auth.register({ ...form })
+      await auth.register({ ...form, username: normalizeUsername(form.username) })
     } else {
       await auth.login({ email: form.email, password: form.password })
     }
@@ -51,13 +57,15 @@ async function submit(): Promise<void> {
     <section class="login-view__stage">
       <span class="login-view__sparkle login-view__sparkle--big" aria-hidden="true" />
       <span class="login-view__sparkle login-view__sparkle--small" aria-hidden="true" />
-      <img class="login-view__sticker" :src="logoWordmark" :alt="de.app.logoAlt" />
+      <RouterLink to="/" class="login-view__home" :aria-label="t.app.homeLink">
+        <img class="login-view__sticker" :src="logoWordmark" alt="" />
+      </RouterLink>
       <span class="login-view__spotlight">
         <img class="login-view__mascot" :src="logoIcon" alt="" />
       </span>
-      <p class="login-view__claim">{{ de.auth.heroTitle }}</p>
+      <p class="login-view__claim">{{ t.auth.heroTitle }}</p>
       <ul class="login-view__points">
-        <li v-for="point in de.auth.heroPoints" :key="point" class="login-view__point">
+        <li v-for="point in t.auth.heroPoints" :key="point" class="login-view__point">
           <AppIcon name="sparkle" :size="18" />
           {{ point }}
         </li>
@@ -66,16 +74,18 @@ async function submit(): Promise<void> {
 
     <section class="login-view__panel">
       <span class="login-view__brand">
-        <img class="login-view__logo" :src="logoWordmark" :alt="de.app.logoAlt" />
+        <RouterLink to="/" class="login-view__home" :aria-label="t.app.homeLink">
+          <img class="login-view__logo" :src="logoWordmark" alt="" />
+        </RouterLink>
       </span>
       <h1 class="login-view__title">
-        {{ isRegister ? de.auth.registerTitle : de.auth.loginTitle }}
+        {{ isRegister ? t.auth.registerTitle : t.auth.loginTitle }}
       </h1>
       <p class="login-view__intro">
-        {{ isRegister ? de.auth.registerIntro : de.auth.loginIntro }}
+        {{ isRegister ? t.auth.registerIntro : t.auth.loginIntro }}
       </p>
       <p v-if="expired && !errors.message.value" class="notice" role="status">
-        {{ de.auth.sessionExpired }}
+        {{ t.auth.sessionExpired }}
       </p>
       <p v-if="errors.message.value" class="notice notice--error" role="alert">
         {{ errors.message.value }}
@@ -84,28 +94,23 @@ async function submit(): Promise<void> {
       <form class="login-view__form" novalidate @submit.prevent="submit">
         <FormField
           v-model="form.email"
-          :label="de.auth.email"
+          :label="t.auth.email"
           type="email"
           autocomplete="email"
           required
           :error="errors.field('email')"
         />
-        <FormField
+        <UsernameField
           v-if="isRegister"
-          v-model="form.displayName"
-          :label="de.auth.displayName"
-          autocomplete="nickname"
-          :hint="de.auth.displayNameHint"
-          :maxlength="30"
-          required
-          :error="errors.field('displayName')"
+          v-model="form.username"
+          :error="errors.field('username')"
         />
         <FormField
           v-model="form.password"
-          :label="de.auth.password"
+          :label="t.auth.password"
           type="password"
           :autocomplete="isRegister ? 'new-password' : 'current-password'"
-          :hint="isRegister ? de.auth.passwordHint : undefined"
+          :hint="isRegister ? t.auth.passwordHint : undefined"
           required
           :error="errors.field('password')"
         />
@@ -115,21 +120,21 @@ async function submit(): Promise<void> {
           :disabled="busy"
           :aria-busy="busy"
         >
-          {{ busy ? de.common.loading : isRegister ? de.auth.registerSubmit : de.auth.loginSubmit }}
+          {{ busy ? t.common.loading : isRegister ? t.auth.registerSubmit : t.auth.loginSubmit }}
         </button>
       </form>
 
       <p class="login-view__switch">
-        {{ isRegister ? de.auth.hasAccount : de.auth.noAccount }}
+        {{ isRegister ? t.auth.hasAccount : t.auth.noAccount }}
         <RouterLink
           class="login-view__switch-link"
           :to="{ name: isRegister ? 'login' : 'register', query: route.query }"
         >
-          {{ isRegister ? de.auth.toLogin : de.auth.toRegister }}
+          {{ isRegister ? t.auth.toLogin : t.auth.toRegister }}
         </RouterLink>
       </p>
       <RouterLink class="login-view__browse" :to="{ name: 'home' }">
-        {{ de.auth.browseWithout }}
+        {{ t.auth.browseWithout }}
       </RouterLink>
     </section>
   </main>
@@ -192,6 +197,16 @@ async function submit(): Promise<void> {
     opacity: 60%;
     transform: scale(0.7) rotate(20deg);
   }
+}
+
+.login-view__home {
+  display: inline-flex;
+  border-radius: var(--radius-card);
+}
+
+.login-view__home:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 4px;
 }
 
 .login-view__sticker {

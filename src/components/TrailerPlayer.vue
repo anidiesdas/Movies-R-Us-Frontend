@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import type { Video } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { de } from '@/i18n/de'
+import { locale, t } from '@/i18n'
 
 /**
  * `previewUrl` ist ein Bild vom eigenen Katalog (z. B. das Hintergrundbild des Films).
@@ -26,7 +26,7 @@ const selected = computed(
 /** youtube-nocookie.com und erst nach einem Klick (CLAUDE.md, Feste Entscheidungen) */
 const embedUrl = computed(() =>
   selected.value
-    ? `https://www.youtube-nocookie.com/embed/${selected.value.key}?autoplay=1&rel=0&hl=de`
+    ? `https://www.youtube-nocookie.com/embed/${selected.value.key}?autoplay=1&rel=0&hl=${locale.value}`
     : null,
 )
 
@@ -51,8 +51,8 @@ async function play(key?: string): Promise<void> {
 
 <template>
   <section class="trailer-player">
-    <h2 class="section-title">{{ de.movie.trailer }}</h2>
-    <p v-if="!selected" class="notice">{{ de.movie.noTrailer }}</p>
+    <h2 class="section-title">{{ t.movie.trailer }}</h2>
+    <p v-if="!selected" class="notice">{{ t.movie.noTrailer }}</p>
     <template v-else>
       <div class="trailer-player__screen">
         <iframe
@@ -68,7 +68,7 @@ async function play(key?: string): Promise<void> {
           v-else
           type="button"
           class="trailer-player__poster"
-          :aria-label="de.movie.playTrailer(selected.name)"
+          :aria-label="t.movie.playTrailer(selected.name)"
           @click="play()"
         >
           <img
@@ -83,7 +83,7 @@ async function play(key?: string): Promise<void> {
           </span>
         </button>
       </div>
-      <p v-if="!playing" class="trailer-player__consent">{{ de.movie.trailerConsent }}</p>
+      <p v-if="!playing" class="trailer-player__consent">{{ t.movie.trailerConsent }}</p>
       <ul v-if="props.videos.length > 1" class="trailer-player__list">
         <li v-for="video in props.videos" :key="video.key">
           <button

@@ -4,17 +4,28 @@ import { RouterLink } from 'vue-router'
 
 import type { MovieListType } from '@/api/types'
 import logoIcon from '@/assets/brand/logo-icon-tight.webp'
+import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MovieCard from '@/components/MovieCard.vue'
 import MovieRow from '@/components/MovieRow.vue'
 import SearchField from '@/components/SearchField.vue'
 import SpotlightBanner from '@/components/SpotlightBanner.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
-import { de } from '@/i18n/de'
+import { atName } from '@/composables/useUsername'
+import { t } from '@/i18n'
+import type { PageTarget } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
 import { MIN_QUERY_LENGTH, useCatalogStore } from '@/stores/catalog'
 
 const auth = useAuthStore()
+
+/** Weitere Wege zum nächsten Film (Gerüst, siehe Seitenplan) */
+const DISCOVER_MODES: PageTarget[] = [
+  { name: 'discover', icon: 'swap' },
+  { name: 'trailers', icon: 'play' },
+  { name: 'duel', icon: 'star' },
+  { name: 'scan', icon: 'camera' },
+]
 const catalog = useCatalogStore()
 
 /** Reihen der Startseite; „trending“ liefert zusätzlich den Film im Rampenlicht */
@@ -49,46 +60,61 @@ onMounted(loadRows)
       <img class="home-view__mascot" :src="logoIcon" alt="" />
       <h1 class="home-view__title">
         <span class="home-view__greeting">{{
-          auth.user ? de.home.greeting(auth.user.displayName) : de.home.guestGreeting
+          auth.user ? t.home.greeting(atName(auth.user.username)) : t.home.guestGreeting
         }}</span>
-        {{ de.home.question }}
+        {{ t.home.question }}
       </h1>
       <p v-if="!auth.user" class="home-view__guest">
-        {{ de.home.guestHint }}
+        {{ t.home.guestHint }}
         <RouterLink :to="{ name: 'register' }" class="home-view__guest-link">
-          {{ de.home.guestCta }}
+          {{ t.home.guestCta }}
         </RouterLink>
       </p>
       <SearchField
         v-model="input"
         class="home-view__search"
-        :label="de.home.searchLabel"
-        :placeholder="de.home.searchPlaceholder"
+        :label="t.home.searchLabel"
+        :placeholder="t.home.searchPlaceholder"
       />
     </section>
 
+    <nav v-if="auth.user" class="home-view__modes" :aria-label="t.discoverModes.label">
+      <h2 class="section-title">{{ t.discoverModes.title }}</h2>
+      <div class="home-view__mode-list">
+        <RouterLink
+          v-for="mode in DISCOVER_MODES"
+          :key="mode.name"
+          :to="{ name: mode.name }"
+          class="home-view__mode"
+        >
+          <AppIcon :name="mode.icon" :size="26" />
+          {{ t.pageLinks[mode.name] }}
+        </RouterLink>
+      </div>
+    </nav>
+
     <section v-if="searching" class="home-view__results" aria-live="polite">
-      <h2 class="section-title">{{ de.home.searchResults(input.trim()) }}</h2>
+      <h2 class="section-title">{{ t.home.searchResults(input.trim()) }}</h2>
       <p v-if="catalog.searchError" class="notice notice--error" role="alert">
         {{ catalog.searchError }}
       </p>
       <EmptyState
         v-else-if="!catalog.searchLoading && catalog.searchResults.length === 0"
-        :text="de.home.searchEmpty"
+        :text="t.home.searchEmpty"
       />
       <ul class="home-view__grid">
         <li v-for="movie in catalog.searchResults" :key="movie.tmdbId">
           <MovieCard :movie="movie" />
         </li>
       </ul>
-      <p v-if="catalog.searchLoading" class="home-view__loading">{{ de.common.loading }}</p>
+      <p v-if="catalog.searchLoading" class="home-view__loading">{{ t.common.loading }}</p>
       <button
         v-else-if="hasMore"
         type="button"
         class="button home-view__more"
         @click="catalog.loadMoreResults()"
       >
-        {{ de.home.searchMore }}
+        {{ t.home.searchMore }}
       </button>
     </section>
 
@@ -97,7 +123,7 @@ onMounted(loadRows)
       <MovieRow
         v-for="type in ROWS"
         :key="type"
-        :title="de.home.lists[type]"
+        :title="t.home.lists[type]"
         :movies="catalog.list(type).data"
         :loading="catalog.list(type).loading"
         :error="catalog.list(type).error"
@@ -235,5 +261,41 @@ onMounted(loadRows)
     display: block;
     width: 12rem;
   }
+}
+
+.home-view__modes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.home-view__mode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.home-view__mode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-height: 5.5rem;
+  padding: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  background-color: var(--color-surface-muted);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.home-view__mode:hover {
+  border-color: var(--color-primary);
+}
+
+.home-view__mode:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 </style>
