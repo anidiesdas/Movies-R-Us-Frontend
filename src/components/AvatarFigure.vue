@@ -108,9 +108,9 @@ const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
  * lässt. Mitten und Schritte in Bildpunkten der Leinwand, passend zum Gesicht der Figur.
  */
 const FACE_CENTER_X = CANVAS.width / 2
-const EYE = { y: 190, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
-const NOSE = { y: 207, heightStep: 4, sizes: [0.8, 1, 1.25] }
-const MOUTH = { y: 226, heightStep: 6, sizes: [0.8, 1, 1.2] }
+const EYE = { y: 184, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
+const NOSE = { y: 213, heightStep: 4, sizes: [0.8, 1, 1.25] }
+const MOUTH = { y: 229, heightStep: 6, sizes: [0.8, 1, 1.2] }
 
 function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
   const [cx, cy] = [String(x), String(y)]

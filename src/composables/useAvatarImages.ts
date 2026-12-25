@@ -65,9 +65,9 @@ export const HEAD_VIEWBOX = '96 40 240 240'
 export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
   HAIR_BACK: '46 30 340 340',
   BODY: '-20 50 472 472',
-  FACE: '131 105 170 170',
-  NOSE: '156 147 120 120',
-  MOUTH: '146 156 140 140',
+  FACE: '131 99 170 170',
+  NOSE: '181 178 70 70',
+  MOUTH: '146 159 140 140',
   SHOES: '126 400 180 180',
   OUTFIT: '76 230 280 280',
   HAIR_FRONT: HEAD_VIEWBOX,

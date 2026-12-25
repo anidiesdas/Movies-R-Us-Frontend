@@ -183,7 +183,7 @@ describe('AvatarView', () => {
       settings.noseHeight.label,
     ])
     await slide('noseSize', 1)
-    await pick(wrapper, 'avatar-part-nose_oval')
+    await pick(wrapper, 'avatar-part-nose_hook')
     await pick(wrapper, 'avatar-category-MOUTH')
     expect(wrapper.text()).toContain(de.avatar.face.mouthTitle)
     expect(wrapper.find('#avatar-slider-eyeHeight').exists()).toBe(false)
@@ -193,7 +193,7 @@ describe('AvatarView', () => {
     await settle()
 
     expect(db.avatars.get(1)).toMatchObject({
-      parts: { FACE: 'eyes_sparkle', NOSE: 'nose_oval', MOUTH: 'mouth_tongue' },
+      parts: { FACE: 'eyes_sparkle', NOSE: 'nose_hook', MOUTH: 'mouth_tongue' },
       face: {
         eyeHeight: 3,
         eyeSpacing: 1,

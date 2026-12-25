@@ -13,7 +13,7 @@ const PARTS = {
   HAIR_BACK: 'hair_back_long',
   BODY: 'body_base',
   FACE: 'eyes_wide',
-  NOSE: 'nose_round',
+  NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_green',
   OUTFIT: 'outfit_sweater_blue_jeans',
@@ -24,7 +24,7 @@ const PARTS = {
 
 /** Bilder der Teile, die das Team noch liefert, als hochgeladene Bilder */
 const UPLOADS = Object.fromEntries(
-  ['hair_back_long', 'nose_round', 'mouth_smile', 'shoes_sneaker_green']
+  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_sneaker_green']
     .concat('outfit_sweater_blue_jeans', 'hair_parted')
     .map((key) => [key, `https://example.org/${key}.webp`]),
 )

@@ -191,7 +191,7 @@ export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
   BODY: 'body_base',
   FACE: 'eyes_wide',
-  NOSE: 'nose_round',
+  NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_black',
   OUTFIT: 'outfit_sweater_blue_jeans',

@@ -303,8 +303,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['body_base', 'BODY'],
   ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
   ...MOUTH_SHAPES.map((shape): CosmeticSeed => [`mouth_${shape}`, 'MOUTH']),
-  ['nose_round', 'NOSE'],
-  ['nose_oval', 'NOSE'],
+  ...['hook', 'dot', 'arch', 'u', 'curve'].map((shape): CosmeticSeed => [`nose_${shape}`, 'NOSE']),
   ...[
     'outfit_sweater_blue_jeans',
     'outfit_sweater_light_blue_jeans',
