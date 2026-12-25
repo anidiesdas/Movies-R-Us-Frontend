@@ -163,6 +163,23 @@ const eyeHalves = computed(() => {
     }
   })
 })
+/**
+ * Augenbrauen in zwei Hälften wie die Augen: Sie folgen Höhe und Abstand der Augen, aber nicht ihrer Größe
+ * und nicht der eigenen Höhe einzelner Augen (`EYE_BASE_LIFT`)
+ */
+const browHalves = computed(() => {
+  const face = steps.value
+  const spread = (face.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE.spacingStep
+  const lift = (face.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE.heightStep
+  return (['left', 'right'] as const).map((side) => {
+    const direction = side === 'left' ? -1 : 1
+    return {
+      side,
+      clip: `url(#${eyeClipIds[side]})`,
+      transform: `translate(${String(direction * spread)} ${String(-lift)})`,
+    }
+  })
+})
 const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(() => {
   const face = steps.value
   return {
@@ -435,6 +452,16 @@ const POPCORN = [
             :clip-path="half.clip"
             :filter="`url(#${tintIds.eye})`"
             data-iris
+            v-bind="FULL"
+          />
+        </g>
+      </g>
+      <g v-if="shows('EYEBROWS') && images.EYEBROWS" data-layer="EYEBROWS">
+        <g v-for="half in browHalves" :key="half.side" :transform="half.transform">
+          <image
+            :href="images.EYEBROWS"
+            :clip-path="half.clip"
+            :filter="`url(#${tintIds.hair})`"
             v-bind="FULL"
           />
         </g>

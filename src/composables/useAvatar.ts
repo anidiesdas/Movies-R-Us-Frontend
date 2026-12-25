@@ -17,6 +17,7 @@ export const LAYERS: CosmeticCategory[] = [
   'HAIR_BACK',
   'BODY',
   'FACE',
+  'EYEBROWS',
   'NOSE',
   'MOUTH',
   'SHOES',
@@ -43,11 +44,12 @@ export const REQUIRED_CATEGORIES: CosmeticCategory[] = [
 /** Hautfarben von hell nach dunkel; die Farbwerte stehen als `--color-avatar-skin-1` usw. in den Tokens */
 export const SKIN_TONES: SkinTone[] = ['SKIN_1', 'SKIN_2', 'SKIN_3', 'SKIN_4', 'SKIN_5', 'SKIN_6']
 
-/** Haarfarben in der Reihenfolge der Farbkreise; Farbwerte als `--color-avatar-hair-black` usw. */
+/** Haarfarben in der Reihenfolge der Farbkreise, auch für die Augenbrauen; Farbwerte als `--color-avatar-hair-black` usw. */
 export const HAIR_COLORS: HairColor[] = [
   'BLACK',
   'DARK_BROWN',
   'CHESTNUT',
+  'LIGHT_BROWN',
   'BLOND',
   'GINGER',
   'PINK',
@@ -81,10 +83,11 @@ export function eyeColorVar(color: EyeColor): string {
   return `var(--color-avatar-eye-${color.toLowerCase().replace('_', '-')})`
 }
 
-/** Ebenen, die die App färbt: Körper und Nase mit der Hautfarbe, Frisur und Haare hinten mit der Haarfarbe */
+/** Ebenen, die die App färbt: Körper und Nase mit der Hautfarbe, Frisur, Haare hinten und Augenbrauen mit der Haarfarbe */
 export const TINTED_LAYERS: Partial<Record<CosmeticCategory, 'skin' | 'hair'>> = {
   BODY: 'skin',
   NOSE: 'skin',
+  EYEBROWS: 'hair',
   HAIR_BACK: 'hair',
   HAIR_FRONT: 'hair',
 }
@@ -210,6 +213,7 @@ export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
   BODY: 'body_base',
   FACE: 'eyes_wide',
+  EYEBROWS: 'brows_soft',
   NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_black',
