@@ -2148,11 +2148,13 @@ export interface components {
       user?: components['schemas']['UserResponse']
     }
     /**
-     * @description Augen und Mund einstellen, je Stufe 1 bis 3
+     * @description Augen, Nase und Mund einstellen, je Stufe 1 bis 3
      * @example {
      *       "eyeHeight": 2,
      *       "eyeSpacing": 3,
      *       "eyeSize": 2,
+     *       "noseHeight": 2,
+     *       "noseSize": 1,
      *       "mouthHeight": 1,
      *       "mouthSize": 2
      *     }
@@ -2164,6 +2166,10 @@ export interface components {
       eyeSpacing?: number
       /** Format: int32 */
       eyeSize?: number
+      /** Format: int32 */
+      noseHeight?: number
+      /** Format: int32 */
+      noseSize?: number
       /** Format: int32 */
       mouthHeight?: number
       /** Format: int32 */
@@ -2293,7 +2299,9 @@ export interface components {
       | 'HAIR_BACK'
       | 'BODY'
       | 'FACE'
+      | 'NOSE'
       | 'MOUTH'
+      | 'SHOES'
       | 'OUTFIT'
       | 'HAND_ITEM'
       | 'HAIR_FRONT'

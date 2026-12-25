@@ -130,7 +130,8 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await expect(figure.locator('[data-layer="BODY"]')).toHaveAttribute('href', /body-5/)
   // Farbvarianten der Kleidung sind von Anfang an frei
   await page.locator('label[for="avatar-category-OUTFIT"]').click()
-  await page.locator('label[for="avatar-part-outfit_sweater_black_jeans"]').click()
+  // Farbvarianten wählt man über die Farbkreise über der Kachel „Pulli & Jeans“
+  await page.locator('label[for="avatar-color-outfit_sweater_black_jeans"]').click()
   await expect(figure.locator('[data-layer="OUTFIT"]')).toHaveAttribute(
     'href',
     /outfit-sweater-black-jeans/,

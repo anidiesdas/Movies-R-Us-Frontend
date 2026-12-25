@@ -66,6 +66,8 @@ describe('useAvatar', () => {
       'outfit-sweater-grey-jeans',
     )
     expect(partImage('FACE', 'eyes_wink')?.viewBox).toBe('66 56 380 380')
+    expect(partImage('NOSE', 'nose_round', 2)?.href).toContain('nose-round-2')
+    expect(partImage('SHOES', 'shoes_red_sneaker')?.href).toContain('shoes-red-sneaker')
     expect(partImage('BACKGROUND', 'background_cinema')).toBeNull()
     expect(partImage('HAIR_FRONT', 'hair_short')).toBeNull()
   })

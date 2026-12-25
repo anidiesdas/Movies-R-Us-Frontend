@@ -8,7 +8,9 @@ export const LAYERS: CosmeticCategory[] = [
   'HAIR_BACK',
   'BODY',
   'FACE',
+  'NOSE',
   'MOUTH',
+  'SHOES',
   'OUTFIT',
   'HAND_ITEM',
   'HAIR_FRONT',
@@ -43,6 +45,27 @@ export const EYE_SHAPES = [
   'skeptical',
 ] as const
 
+/** Nasen, je Form ein Bild in jeder Hautfarbe: `nose-<form>-<hautfarbe>.webp` */
+export const NOSE_SHAPES = ['round', 'oval'] as const
+
+/** Hautfarben der Figur, von hell nach dunkel (`body_1` bis `body_5`) */
+export const SKIN_TONES = [1, 2, 3, 4, 5] as const
+
+/** Hautfarbe der gewählten Figur, z. B. 4 für `body_4`; unbekannte Körper zählen wie die Standardfigur */
+export function skinTone(parts: AvatarParts): number {
+  const match = /^body_(\d+)$/.exec(drawnPart(parts, 'BODY'))
+  return match ? Number(match[1]) : 3
+}
+
+/** Schuhe des Starter-Sets, je eine Datei `shoes-<modell>.webp`; Sneaker und Lederschuhe in Farbvarianten */
+export const SHOE_KEYS = [
+  'shoes_sneaker_black',
+  'shoes_sneaker_green',
+  'shoes_red_sneaker',
+  'shoes_loafer_black',
+  'shoes_loafer_brown',
+]
+
 /** Münder, je eine Datei `mouth-<form>.webp` */
 export const MOUTH_SHAPES = [
   'smile',
@@ -56,33 +79,38 @@ export const MOUTH_SHAPES = [
 ] as const
 
 /**
- * Augen und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 tiefer, enger oder
- * kleiner, 2 wie gezeichnet, 3 höher, weiter oder größer (Backend: `AvatarFace`)
+ * Augen, Nase und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
+ * tiefer oder enger, 2 wie gezeichnet, 3 größer, höher oder weiter (Backend: `AvatarFace`)
  */
 export interface FaceSettings {
   eyeHeight: number
   eyeSpacing: number
   eyeSize: number
+  noseHeight: number
+  noseSize: number
   mouthHeight: number
   mouthSize: number
 }
 
 export type FaceSetting = keyof FaceSettings
 
-/** Einstellungen der Augen und des Munds in der Reihenfolge des Editors */
+/** Einstellungen von Augen, Nase und Mund in der Reihenfolge des Editors: immer Größe, Höhe, Abstand */
 export const EYE_SETTINGS = ['eyeSize', 'eyeHeight', 'eyeSpacing'] as const satisfies FaceSetting[]
+export const NOSE_SETTINGS = ['noseSize', 'noseHeight'] as const satisfies FaceSetting[]
 export const MOUTH_SETTINGS = ['mouthSize', 'mouthHeight'] as const satisfies FaceSetting[]
-export const FACE_SETTINGS: FaceSetting[] = [...EYE_SETTINGS, ...MOUTH_SETTINGS]
+export const FACE_SETTINGS: FaceSetting[] = [...EYE_SETTINGS, ...NOSE_SETTINGS, ...MOUTH_SETTINGS]
 
 /** Niedrigste und höchste Stufe jeder Einstellung */
 export const FACE_STEP_MIN = 1
 export const FACE_STEP_MAX = 3
 
-/** Stufen ohne Einstellung, so wie Augen und Mund gezeichnet sind */
+/** Stufen ohne Einstellung, so wie Augen, Nase und Mund gezeichnet sind */
 export const DEFAULT_FACE: FaceSettings = {
   eyeHeight: 2,
   eyeSpacing: 2,
   eyeSize: 2,
+  noseHeight: 2,
+  noseSize: 2,
   mouthHeight: 2,
   mouthSize: 2,
 }
@@ -96,9 +124,10 @@ export function faceOf(face: Partial<FaceSettings> | null | undefined): FaceSett
 
 /**
  * Teile mit Grafik. Körper sind Bilder (eines je Hautfarbe), Hintergründe, Aura, Rahmen und
- * Status-Bubble zeichnet `AvatarFigure` als SVG. Augen, Münder und Kleidung sind Bilder, die auf die Figur
- * passen. Haare, weitere Kleidung und Gegenstände brauchen Bilder im Stil der 3D-Figur und folgen später; bis
- * dahin lassen sie sich wählen und speichern, sind aber nicht zu sehen.
+ * Status-Bubble zeichnet `AvatarFigure` als SVG. Augen, Nasen, Münder und Kleidung sind Bilder, die auf
+ * die Figur passen; Nasen gibt es in jeder Hautfarbe. Haare, weitere Kleidung und Gegenstände brauchen
+ * Bilder im Stil der 3D-Figur und folgen später; bis dahin lassen sie sich wählen und speichern, sind aber
+ * nicht zu sehen.
  */
 export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
   BACKGROUND: [
@@ -109,9 +138,11 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
     'background_starry_night',
   ],
   AURA: ['aura_sparkle'],
-  BODY: [1, 2, 3, 4, 5].map((tone) => `body_${String(tone)}`),
+  BODY: SKIN_TONES.map((tone) => `body_${String(tone)}`),
   FACE: EYE_SHAPES.map((shape) => `eyes_${shape}`),
+  NOSE: NOSE_SHAPES.map((shape) => `nose_${shape}`),
   MOUTH: MOUTH_SHAPES.map((shape) => `mouth_${shape}`),
+  SHOES: SHOE_KEYS,
   OUTFIT: ['blue', 'light_blue', 'black', 'grey'].map((color) => `outfit_sweater_${color}_jeans`),
   FRAME: [
     'frame_simple',
@@ -123,12 +154,54 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
   STATUS: ['status_popcorn'],
 }
 
+/** Farbvarianten desselben Teils: Der Editor zeigt eine Kachel und darüber einen Farbkreis je Variante */
+export interface VariantFamily {
+  /** Name der Kachel in `t.avatar.families` */
+  family: string
+  variants: { key: string; color: string }[]
+}
+
+/** Jede Variante bleibt ein eigenes Teil mit eigenem Bild; `color` wählt das Token `--color-avatar-<color>` */
+export const VARIANT_FAMILIES: VariantFamily[] = [
+  {
+    family: 'outfit_sweater_jeans',
+    variants: ['blue', 'light_blue', 'black', 'grey'].map((color) => ({
+      key: `outfit_sweater_${color}_jeans`,
+      color: `jeans-${color.replace('_', '-')}`,
+    })),
+  },
+  {
+    family: 'shoes_sneaker',
+    variants: ['black', 'green'].map((color) => ({
+      key: `shoes_sneaker_${color}`,
+      color: `sneaker-${color}`,
+    })),
+  },
+  {
+    family: 'shoes_loafer',
+    variants: ['black', 'brown'].map((color) => ({
+      key: `shoes_loafer_${color}`,
+      color: `loafer-${color}`,
+    })),
+  },
+]
+
+/** Familie eines Teils, oder `null` für Teile ohne Farbvarianten */
+export function variantFamily(key: string | undefined): VariantFamily | null {
+  return (
+    VARIANT_FAMILIES.find((family) => family.variants.some((variant) => variant.key === key)) ??
+    null
+  )
+}
+
 /** Vorschlag für den ersten Avatar, nur aus dem Starter-Set */
 export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
   BODY: 'body_3',
   FACE: 'eyes_dot',
+  NOSE: 'nose_round',
   MOUTH: 'mouth_smile',
+  SHOES: 'shoes_sneaker_black',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_short',
   FRAME: 'frame_simple',

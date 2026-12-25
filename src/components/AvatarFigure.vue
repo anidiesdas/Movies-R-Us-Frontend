@@ -8,8 +8,9 @@ import {
   drawnPart,
   type FaceSettings,
   optionalPart,
+  skinTone,
 } from '@/composables/useAvatar'
-import { BODIES, FACES, MOUTHS, OUTFITS } from '@/composables/useAvatarImages'
+import { BODIES, FACES, MOUTHS, NOSES, OUTFITS, SHOES } from '@/composables/useAvatarImages'
 
 /**
  * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Der Körper ist eine
@@ -41,6 +42,11 @@ const body = computed(() => drawnPart(props.parts, 'BODY'))
 const aura = computed(() => optionalPart(props.parts, 'AURA'))
 const frame = computed(() => optionalPart(props.parts, 'FRAME'))
 const bodyImage = computed(() => BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY])
+/** Schuhe liegen unter der Kleidung, damit die Hose darüber fällt */
+const shoesImage = computed(() => {
+  const shoes = optionalPart(props.parts, 'SHOES')
+  return shoes ? (SHOES[shoes] ?? null) : null
+})
 const outfitImage = computed(() => OUTFITS[drawnPart(props.parts, 'OUTFIT')] ?? null)
 const status = computed(() => optionalPart(props.parts, 'STATUS'))
 
@@ -76,6 +82,22 @@ const eyeHalves = computed(() => {
  * Mund: Das Bild (1024 × 1024 gedacht) hat den Mund in der Mitte; vergrößert wird um diese Mitte.
  * Mitte des Munds auf der Figur, Verschiebung je Stufe in Bildpunkten.
  */
+/** Nase zwischen Augen und Mund, im Hautton der Figur (Bild 256 × 256, Nase in der Mitte) */
+const NOSE_CENTER = { x: 216, y: 188 }
+const NOSE_WIDTH = 36
+const NOSE_HEIGHT_STEP = 4
+const NOSE_SIZES = [0.8, 1, 1.25]
+const noseImage = computed(() => {
+  const nose = optionalPart(props.parts, 'NOSE')
+  return nose ? (NOSES[`${nose}_${String(skinTone(props.parts))}`] ?? null) : null
+})
+const nose = computed(() => {
+  const face = props.face ?? DEFAULT_FACE
+  const width = NOSE_WIDTH * (NOSE_SIZES[face.noseSize - 1] ?? 1)
+  const lift = (face.noseHeight - DEFAULT_FACE.noseHeight) * NOSE_HEIGHT_STEP
+  return { x: NOSE_CENTER.x - width / 2, y: NOSE_CENTER.y - lift - width / 2, width }
+})
+
 const MOUTH_CENTER = { x: 216, y: 208 }
 const MOUTH_WIDTH = 110
 const MOUTH_HEIGHT_STEP = 6
@@ -305,6 +327,15 @@ const POPCORN = [
         </svg>
       </g>
       <image
+        v-if="shows('NOSE') && noseImage"
+        data-layer="NOSE"
+        :href="noseImage"
+        :x="nose.x"
+        :y="nose.y"
+        :width="nose.width"
+        :height="nose.width"
+      />
+      <image
         v-if="shows('MOUTH') && mouthImage"
         data-layer="MOUTH"
         :href="mouthImage"
@@ -312,6 +343,16 @@ const POPCORN = [
         :y="mouth.y"
         :width="mouth.width"
         :height="mouth.width"
+      />
+      <image
+        v-if="shows('SHOES') && shoesImage"
+        data-layer="SHOES"
+        :href="shoesImage"
+        x="0"
+        y="0"
+        width="432"
+        height="576"
+        preserveAspectRatio="xMidYMid meet"
       />
       <image
         v-if="shows('OUTFIT') && outfitImage"

@@ -1,4 +1,4 @@
-import { EYE_SHAPES, MOUTH_SHAPES } from '@/composables/useAvatar'
+import { EYE_SHAPES, MOUTH_SHAPES, NOSE_SHAPES, SHOE_KEYS } from '@/composables/useAvatar'
 import type {
   Avatar,
   Collection,
@@ -211,6 +211,7 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
   ...[1, 2, 3, 4, 5].map((tone) => starter(`body_${String(tone)}`, 'BODY')),
   ...EYE_SHAPES.map((shape) => starter(`eyes_${shape}`, 'FACE')),
   ...MOUTH_SHAPES.map((shape) => starter(`mouth_${shape}`, 'MOUTH')),
+  ...NOSE_SHAPES.map((shape) => starter(`nose_${shape}`, 'NOSE')),
   ...[
     'outfit_sweater_blue_jeans',
     'outfit_sweater_light_blue_jeans',
@@ -221,6 +222,7 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
     'outfit_cardigan',
     'outfit_usher',
   ].map((key) => starter(key, 'OUTFIT')),
+  ...SHOE_KEYS.map((key) => starter(key, 'SHOES')),
   ...['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz'].map((key) =>
     starter(key, 'HAIR_FRONT'),
   ),

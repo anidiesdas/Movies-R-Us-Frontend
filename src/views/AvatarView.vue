@@ -18,9 +18,12 @@ import {
   type FaceSettings,
   faceOf,
   MOUTH_SETTINGS,
+  NOSE_SETTINGS,
   hasArtwork,
   randomParts,
   sameParts,
+  skinTone,
+  variantFamily,
 } from '@/composables/useAvatar'
 import { t } from '@/i18n'
 import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores/avatar'
@@ -59,6 +62,42 @@ const categories = computed(() =>
 )
 const options = computed(() => store.byCategory.get(category.value) ?? [])
 const optional = computed(() => OPTIONAL_CATEGORIES.includes(category.value))
+
+/**
+ * Teile als Kacheln: Farbvarianten desselben Teils erscheinen als eine Kachel, und zwar in der gewählten
+ * Farbe oder, solange keine gewählt ist, in der ersten Variante der Liste
+ */
+const tiles = computed(() => {
+  const current = draft.value[category.value]
+  return options.value.filter((cosmetic) => {
+    const family = variantFamily(cosmetic.key)
+    if (!family) {
+      return true
+    }
+    if (family === variantFamily(current)) {
+      return cosmetic.key === current
+    }
+    return cosmetic.key === options.value.find((other) => variantFamily(other.key) === family)?.key
+  })
+})
+
+/** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“ */
+function tileName(key: string): string {
+  const family = variantFamily(key)
+  return family ? (t.avatar.families[family.family] ?? cosmeticName(key)) : cosmeticName(key)
+}
+
+/** Farbkreise über den Kacheln, wenn das gewählte Teil Farbvarianten hat */
+const colorChoice = computed(() => {
+  const family = variantFamily(draft.value[category.value])
+  if (!family) {
+    return null
+  }
+  return family.variants.flatMap((variant) => {
+    const cosmetic = options.value.find((candidate) => candidate.key === variant.key)
+    return cosmetic ? [{ ...variant, unlocked: cosmetic.unlocked }] : []
+  })
+})
 
 async function load(): Promise<void> {
   loading.value = true
@@ -125,10 +164,13 @@ function levelText(setting: FaceSetting): string {
   return level > DEFAULT_FACE[setting] ? texts.more : t.avatar.face.default
 }
 
-/** Einstellungen unter den Teilen einer Kategorie: Augen unter „Augen“, Mund unter „Mund“ */
+/** Einstellungen über den Teilen: Augen unter „Augen“, Nase unter „Nase“ (nicht bei „Ohne“), Mund unter „Mund“ */
 const faceControls = computed(() => {
   if (category.value === 'FACE') {
     return { title: t.avatar.face.eyesTitle, settings: EYE_SETTINGS }
+  }
+  if (category.value === 'NOSE' && draft.value.NOSE !== undefined) {
+    return { title: t.avatar.face.noseTitle, settings: NOSE_SETTINGS }
   }
   if (category.value === 'MOUTH') {
     return { title: t.avatar.face.mouthTitle, settings: MOUTH_SETTINGS }
@@ -307,6 +349,37 @@ const statusText = computed(() => {
           </label>
         </fieldset>
 
+        <fieldset v-if="colorChoice" class="avatar-view__colors">
+          <legend class="avatar-view__colors-title">{{ t.avatar.color }}</legend>
+          <label
+            v-for="variant in colorChoice"
+            :key="variant.key"
+            class="avatar-view__color"
+            :class="{
+              'avatar-view__color--active': draft[category] === variant.key,
+              'avatar-view__color--locked': !variant.unlocked,
+            }"
+            :for="`avatar-color-${variant.key}`"
+            :title="cosmeticName(variant.key)"
+          >
+            <input
+              :id="`avatar-color-${variant.key}`"
+              type="radio"
+              class="visually-hidden"
+              :name="`avatar-color-${category}`"
+              :checked="draft[category] === variant.key"
+              :disabled="!variant.unlocked"
+              :aria-label="cosmeticName(variant.key)"
+              @change="choose(variant.key)"
+            />
+            <span
+              class="avatar-view__swatch"
+              :class="`avatar-view__swatch--${variant.color}`"
+              aria-hidden="true"
+            ></span>
+          </label>
+        </fieldset>
+
         <div
           v-if="options.length > 0 || optional"
           class="avatar-view__options"
@@ -333,7 +406,7 @@ const statusText = computed(() => {
             <span class="avatar-view__name">{{ t.avatar.none }}</span>
           </label>
           <div
-            v-for="cosmetic in options"
+            v-for="cosmetic in tiles"
             :key="cosmetic.key"
             class="avatar-view__slot"
             :class="{ 'avatar-view__slot--open': openLock === cosmetic.key }"
@@ -358,9 +431,13 @@ const statusText = computed(() => {
                 @change="choose(cosmetic.key)"
               />
               <span class="avatar-view__thumb">
-                <AvatarPart :category="category" :cosmetic-key="cosmetic.key" />
+                <AvatarPart
+                  :category="category"
+                  :cosmetic-key="cosmetic.key"
+                  :tone="skinTone(draft)"
+                />
               </span>
-              <span class="avatar-view__name">{{ cosmeticName(cosmetic.key) }}</span>
+              <span class="avatar-view__name">{{ tileName(cosmetic.key) }}</span>
               <span v-if="!hasArtwork(category, cosmetic.key)" class="avatar-view__note">
                 {{ t.avatar.artworkLater }}
               </span>
@@ -484,6 +561,89 @@ const statusText = computed(() => {
   color: var(--color-on-primary);
   background-color: var(--color-primary);
   border-color: var(--color-primary);
+}
+
+.avatar-view__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 1rem;
+  border: 0;
+}
+
+.avatar-view__colors-title {
+  width: 100%;
+  margin-block: 0.5rem 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.avatar-view__color {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  transition: border-color var(--duration-fast) ease;
+}
+
+.avatar-view__color:has(:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.avatar-view__color--active {
+  border-color: var(--color-brand-ink);
+}
+
+.avatar-view__color--locked {
+  cursor: not-allowed;
+  opacity: 40%;
+}
+
+.avatar-view__swatch {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-border-field);
+  border-radius: 50%;
+}
+
+.avatar-view__swatch--jeans-blue {
+  background: var(--color-avatar-jeans-blue);
+}
+
+.avatar-view__swatch--jeans-light-blue {
+  background: var(--color-avatar-jeans-light-blue);
+}
+
+.avatar-view__swatch--jeans-black {
+  background: var(--color-avatar-jeans-black);
+}
+
+.avatar-view__swatch--jeans-grey {
+  background: var(--color-avatar-jeans-grey);
+}
+
+.avatar-view__swatch--sneaker-black {
+  background: var(--color-avatar-sneaker-black);
+}
+
+.avatar-view__swatch--sneaker-green {
+  background: var(--color-avatar-sneaker-green);
+}
+
+.avatar-view__swatch--loafer-black {
+  background: var(--color-avatar-loafer-black);
+}
+
+.avatar-view__swatch--loafer-brown {
+  background: var(--color-avatar-loafer-brown);
 }
 
 .avatar-view__options {

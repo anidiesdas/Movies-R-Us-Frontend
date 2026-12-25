@@ -18,9 +18,17 @@ export const BODIES = byName(
 export const FACES = byName(
   import.meta.glob<string>('@/assets/avatar/face/*.webp', { eager: true, import: 'default' }),
 )
+/** Nasen je Hautfarbe (256 × 256, Nase in der Mitte), z. B. `nose_round_3` */
+export const NOSES = byName(
+  import.meta.glob<string>('@/assets/avatar/nose/*.webp', { eager: true, import: 'default' }),
+)
 /** Münder (512 × 512, Mund in der Mitte), z. B. `mouth_smile` */
 export const MOUTHS = byName(
   import.meta.glob<string>('@/assets/avatar/mouth/*.webp', { eager: true, import: 'default' }),
+)
+/** Schuhe, passend auf die Figur (432 × 576), z. B. `shoes_sneaker_black` */
+export const SHOES = byName(
+  import.meta.glob<string>('@/assets/avatar/shoes/*.webp', { eager: true, import: 'default' }),
 )
 /** Kleidung, passend auf die Figur (432 × 576), z. B. `outfit_sweater_blue_jeans` */
 export const OUTFITS = byName(
@@ -40,18 +48,24 @@ export interface PartImage {
 
 const FIGURE = { width: 432, height: 576 }
 const SQUARE = { width: 512, height: 512 }
+const NOSE = { width: 256, height: 256 }
 const SOURCES: Partial<
   Record<CosmeticCategory, { images: Record<string, string>; size: typeof FIGURE; viewBox: string }>
 > = {
   BODY: { images: BODIES, size: FIGURE, viewBox: '56 50 320 500' },
   FACE: { images: FACES, size: SQUARE, viewBox: '66 56 380 380' },
+  NOSE: { images: NOSES, size: NOSE, viewBox: '-16 -16 288 288' },
   MOUTH: { images: MOUTHS, size: SQUARE, viewBox: '96 127 320 320' },
+  SHOES: { images: SHOES, size: FIGURE, viewBox: '146 409 140 140' },
   OUTFIT: { images: OUTFITS, size: FIGURE, viewBox: '85 223 260 260' },
 }
 
-/** Bild eines Teils ohne Figur, oder `null` für Teile, die als SVG gezeichnet werden oder noch fehlen */
-export function partImage(category: CosmeticCategory, key: string): PartImage | null {
+/**
+ * Bild eines Teils ohne Figur, oder `null` für Teile, die als SVG gezeichnet werden oder noch fehlen.
+ * Nasen erscheinen in der Hautfarbe `tone` der gewählten Figur.
+ */
+export function partImage(category: CosmeticCategory, key: string, tone = 3): PartImage | null {
   const source = SOURCES[category]
-  const href = source?.images[key]
+  const href = source?.images[category === 'NOSE' ? `${key}_${String(tone)}` : key]
   return source && href ? { href, ...source.size, viewBox: source.viewBox } : null
 }

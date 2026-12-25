@@ -11,7 +11,9 @@ const PARTS = {
   AURA: 'aura_sparkle',
   BODY: 'body_4',
   FACE: 'eyes_dot',
+  NOSE: 'nose_round',
   MOUTH: 'mouth_smile',
+  SHOES: 'shoes_sneaker_green',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_popcorn_bun',
   FRAME: 'frame_gold_reel',
@@ -28,7 +30,9 @@ describe('AvatarFigure', () => {
       'AURA',
       'BODY',
       'FACE',
+      'NOSE',
       'MOUTH',
+      'SHOES',
       'OUTFIT',
       'FRAME',
       'STATUS',
@@ -114,6 +118,35 @@ describe('AvatarFigure', () => {
     expect(mouth({ mouthHeight: 3 }).width).toBe(middle.width)
     expect(mouth({ mouthSize: 1 }).width).toBeLessThan(middle.width)
     expect(mouth({ mouthSize: 1 }).y).toBeCloseTo(middle.y)
+  })
+
+  it('zeichnet die Nase im Hautton der Figur und verschiebt sie je Stufe', () => {
+    const nose = (parts: Record<string, string>, settings: Partial<FaceSettings> = {}) => {
+      const wrapper = mount(AvatarFigure, { props: { parts, face: faceOf(settings) } })
+      const image = wrapper.find('[data-layer="NOSE"]')
+      return image.exists()
+        ? {
+            y: Number(image.attributes('y')) + Number(image.attributes('height')) / 2,
+            width: Number(image.attributes('width')),
+            href: image.attributes('href') ?? '',
+          }
+        : null
+    }
+    const middle = nose(PARTS)
+
+    expect(middle?.href).toContain('nose-round-4')
+    expect(nose({ ...PARTS, BODY: 'body_1', NOSE: 'nose_oval' })?.href).toContain('nose-oval-1')
+    expect(nose({ ...PARTS, NOSE: '' })).toBeNull()
+    expect(nose(PARTS, { noseHeight: 1 })?.y).toBeGreaterThan(middle?.y ?? 0)
+    expect(nose(PARTS, { noseSize: 3 })?.width).toBeGreaterThan(middle?.width ?? 0)
+  })
+
+  it('zeichnet die Schuhe unter der Kleidung', () => {
+    const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
+    const layers = wrapper.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))
+
+    expect(wrapper.get('[data-layer="SHOES"]').attributes('href')).toContain('shoes-sneaker-green')
+    expect(layers.indexOf('SHOES')).toBeLessThan(layers.indexOf('OUTFIT'))
   })
 
   it('zeichnet mit `only` nur eine Ebene, z. B. für die Auswahl', () => {

@@ -72,7 +72,7 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
-  it('stellt Augen und Mund mit Schiebereglern unabhängig in drei Stufen ein', async () => {
+  it('stellt Augen, Nase und Mund mit Schiebereglern unabhängig in drei Stufen ein', async () => {
     const { wrapper } = await open()
     const slide = async (setting: string, level: number) => {
       await wrapper.get(`#avatar-slider-${setting}`).setValue(String(level))
@@ -105,6 +105,14 @@ describe('AvatarView', () => {
       settings.eyeSpacing.less,
     )
     await pick(wrapper, 'avatar-part-eyes_hearts')
+    await pick(wrapper, 'avatar-category-NOSE')
+    expect(wrapper.text()).toContain(de.avatar.face.noseTitle)
+    expect(wrapper.findAll('.avatar-view__slider-label').map((label) => label.text())).toEqual([
+      settings.noseSize.label,
+      settings.noseHeight.label,
+    ])
+    await slide('noseSize', 1)
+    await pick(wrapper, 'avatar-part-nose_oval')
     await pick(wrapper, 'avatar-category-MOUTH')
     expect(wrapper.text()).toContain(de.avatar.face.mouthTitle)
     expect(wrapper.find('#avatar-slider-eyeHeight').exists()).toBe(false)
@@ -114,8 +122,66 @@ describe('AvatarView', () => {
     await settle()
 
     expect(db.avatars.get(1)).toMatchObject({
-      parts: { FACE: 'eyes_hearts', MOUTH: 'mouth_tongue' },
-      face: { eyeHeight: 3, eyeSpacing: 1, eyeSize: 2, mouthHeight: 2, mouthSize: 3 },
+      parts: { FACE: 'eyes_hearts', NOSE: 'nose_oval', MOUTH: 'mouth_tongue' },
+      face: {
+        eyeHeight: 3,
+        eyeSpacing: 1,
+        eyeSize: 2,
+        noseHeight: 2,
+        noseSize: 1,
+        mouthHeight: 2,
+        mouthSize: 3,
+      },
+    })
+    wrapper.unmount()
+  })
+
+  it('zeigt die Nase in der Hautfarbe der Figur und ohne Nase keine Regler', async () => {
+    const { wrapper } = await open()
+
+    await pick(wrapper, 'avatar-part-body_5')
+    await pick(wrapper, 'avatar-category-NOSE')
+    const thumb = wrapper.get('label[for="avatar-part-nose_oval"] image')
+    expect(thumb.attributes('href')).toContain('nose-oval-5')
+    await pick(wrapper, 'avatar-part-none-NOSE')
+    expect(wrapper.find('#avatar-slider-noseSize').exists()).toBe(false)
+    await saveButton(wrapper).trigger('click')
+    await settle()
+
+    expect(db.avatars.get(1)?.parts.NOSE).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('zeigt Farbvarianten als ein Teil mit Farbkreisen', async () => {
+    const { wrapper } = await open()
+
+    await pick(wrapper, 'avatar-category-OUTFIT')
+    // Eine Kachel „Pulli & Jeans“ statt vier, darüber ein Kreis je Farbe
+    expect(wrapper.find('#avatar-part-outfit_sweater_blue_jeans').exists()).toBe(true)
+    expect(wrapper.find('#avatar-part-outfit_sweater_black_jeans').exists()).toBe(false)
+    expect(wrapper.text()).toContain(de.avatar.families.outfit_sweater_jeans)
+    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(4)
+    await pick(wrapper, 'avatar-color-outfit_sweater_black_jeans')
+    expect(wrapper.find('#avatar-part-outfit_sweater_black_jeans').exists()).toBe(true)
+    expect(wrapper.find('#avatar-part-outfit_sweater_blue_jeans').exists()).toBe(false)
+
+    await pick(wrapper, 'avatar-category-SHOES')
+    // Sneaker in zwei Farben, rote Sneaker als eigenes Modell, Lederschuhe in zwei Farben
+    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(2)
+    expect(wrapper.find('#avatar-part-shoes_red_sneaker').exists()).toBe(true)
+    expect(wrapper.find('#avatar-part-shoes_loafer_black').exists()).toBe(true)
+    expect(wrapper.find('#avatar-part-shoes_loafer_brown').exists()).toBe(false)
+    await pick(wrapper, 'avatar-part-shoes_loafer_black')
+    await pick(wrapper, 'avatar-color-shoes_loafer_brown')
+    await pick(wrapper, 'avatar-part-shoes_red_sneaker')
+    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(0)
+    await pick(wrapper, 'avatar-part-shoes_loafer_black')
+    await saveButton(wrapper).trigger('click')
+    await settle()
+
+    expect(db.avatars.get(1)?.parts).toMatchObject({
+      OUTFIT: 'outfit_sweater_black_jeans',
+      SHOES: 'shoes_loafer_black',
     })
     wrapper.unmount()
   })
@@ -130,7 +196,15 @@ describe('AvatarView', () => {
         HAIR_FRONT: 'hair_short',
         FRAME: 'frame_simple',
       },
-      face: { eyeHeight: 2, eyeSpacing: 2, eyeSize: 2, mouthHeight: 2, mouthSize: 2 },
+      face: {
+        eyeHeight: 2,
+        eyeSpacing: 2,
+        eyeSize: 2,
+        noseHeight: 2,
+        noseSize: 2,
+        mouthHeight: 2,
+        mouthSize: 2,
+      },
       updatedAt: '2026-12-19T15:00:00Z',
       xpAwarded: 0,
     })
@@ -226,7 +300,15 @@ describe('AvatarView', () => {
         HAIR_FRONT: 'hair_popcorn_bun',
         FRAME: 'frame_simple',
       },
-      face: { eyeHeight: 2, eyeSpacing: 2, eyeSize: 2, mouthHeight: 2, mouthSize: 2 },
+      face: {
+        eyeHeight: 2,
+        eyeSpacing: 2,
+        eyeSize: 2,
+        noseHeight: 2,
+        noseSize: 2,
+        mouthHeight: 2,
+        mouthSize: 2,
+      },
       updatedAt: '2026-12-19T15:00:00Z',
       xpAwarded: 0,
     })

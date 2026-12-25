@@ -8,13 +8,16 @@ import { hasArtwork } from '@/composables/useAvatar'
 import { partImage } from '@/composables/useAvatarImages'
 
 /**
- * Ein Teil allein für die Auswahl im Editor, ohne Figur: Bilder (Figur, Augen, Mund, Kleidung) im
+ * Ein Teil allein für die Auswahl im Editor, ohne Figur: Bilder (Figur, Augen, Nase, Mund, Kleidung) im
  * Ausschnitt, in dem das Teil liegt, SVG-Ebenen (Hintergrund, Aura, Rahmen, Status) für sich. Teile ohne
- * Grafik zeigen ein Platzhaltersymbol.
+ * Grafik zeigen ein Platzhaltersymbol. Nasen erscheinen in der Hautfarbe `tone` der gewählten Figur.
  */
-const props = defineProps<{ category: CosmeticCategory; cosmeticKey: string }>()
+const props = withDefaults(
+  defineProps<{ category: CosmeticCategory; cosmeticKey: string; tone?: number }>(),
+  { tone: 3 },
+)
 
-const image = computed(() => partImage(props.category, props.cosmeticKey))
+const image = computed(() => partImage(props.category, props.cosmeticKey, props.tone))
 const drawn = computed(() => image.value === null && hasArtwork(props.category, props.cosmeticKey))
 </script>
 

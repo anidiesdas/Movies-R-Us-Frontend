@@ -67,6 +67,14 @@
    * Design gleich, so wie ein Poster in beiden Designs gleich aussieht.
    */
   --color-avatar-ink: rgb(30 30 40);
+  --color-avatar-jeans-blue: rgb(36 54 92);
+  --color-avatar-jeans-light-blue: rgb(126 150 178);
+  --color-avatar-jeans-black: rgb(28 28 30);
+  --color-avatar-jeans-grey: rgb(124 124 124);
+  --color-avatar-sneaker-black: rgb(40 40 42);
+  --color-avatar-sneaker-green: rgb(124 170 120);
+  --color-avatar-loafer-black: rgb(34 34 34);
+  --color-avatar-loafer-brown: rgb(150 90 52);
   --color-avatar-popcorn: rgb(255 248 226);
   --color-avatar-usher: rgb(168 30 46);
   --color-avatar-gold: rgb(234 184 62);

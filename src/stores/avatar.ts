@@ -11,10 +11,12 @@ import { useProgressStore } from '@/stores/progress'
 export const AVATAR_CATEGORIES: CosmeticCategory[] = [
   'BODY',
   'FACE',
+  'NOSE',
   'MOUTH',
   'HAIR_FRONT',
   'HAIR_BACK',
   'OUTFIT',
+  'SHOES',
   'HAND_ITEM',
   'FACE_ACCESSORY',
   'HEADWEAR',
