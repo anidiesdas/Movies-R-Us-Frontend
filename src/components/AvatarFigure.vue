@@ -13,7 +13,13 @@ import {
   skinColorVar,
   TINTED_LAYERS,
 } from '@/composables/useAvatar'
-import { CANVAS, HEAD_VIEWBOX, imageOf, PART_VIEWBOX } from '@/composables/useAvatarImages'
+import {
+  CANVAS,
+  HEAD_VIEWBOX,
+  imageOf,
+  PART_VIEWBOX,
+  skinImageOf,
+} from '@/composables/useAvatarImages'
 
 /**
  * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Hintergrund, Aura, Rahmen und
@@ -78,6 +84,8 @@ const images = computed(() => {
   }
   return result
 })
+/** Hautfarbene Teile der Augen, z. B. Lider; unter den Linien der Augen gezeichnet */
+const eyeSkin = computed(() => skinImageOf(props.parts.FACE))
 /** Bildebenen zwischen Körper und Rahmen in Zeichenreihenfolge; Augen zeichnet die Vorlage eigens */
 const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
 const FRONT: CosmeticCategory[] = [
@@ -95,14 +103,17 @@ const FRONT: CosmeticCategory[] = [
 const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
 
 /**
- * Augen, Nase und Mund wie bei Spielfiguren: Jede Stufe verschiebt oder vergrößert das Bild um die Mitte
- * des Teils auf der Leinwand. Die Augen werden in zwei Hälften gezeichnet, damit sich ihr Abstand ändern
- * lässt. Mitten und Schritte in Bildpunkten der Leinwand, passend zum Gesicht der Figur.
+ * Augen, Nase und Mund wie bei Spielfiguren: Jede Stufe verschiebt oder vergrößert das Bild um einen festen
+ * Punkt des Teils auf der Leinwand. Augen und Nase stehen mit ihrem tiefsten Pixel auf einer gemeinsamen
+ * Grundlinie (`BASELINE`) und wachsen von dort aus, damit sie bei jeder Größe darauf stehen bleiben. Die
+ * Augen werden in zwei Hälften gezeichnet, damit sich ihr Abstand ändern lässt. Punkte und Schritte in
+ * Bildpunkten der Zeichenfläche, passend zum Gesicht der Figur.
  */
 const FACE_CENTER_X = CANVAS.width / 2
-const EYE = { y: 172, offset: 42, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
-const NOSE = { y: 198, heightStep: 4, sizes: [0.8, 1, 1.25] }
-const MOUTH = { y: 218, heightStep: 6, sizes: [0.8, 1, 1.2] }
+const BASELINE = 202
+const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
+const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.8, 1, 1.25] }
+const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
 
 function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
   const [cx, cy] = [String(x), String(y)]
@@ -386,6 +397,14 @@ const POPCORN = [
       </template>
       <g v-if="shows('FACE') && images.FACE" data-layer="FACE">
         <g v-for="half in eyeHalves" :key="half.side" :transform="half.transform">
+          <image
+            v-if="eyeSkin"
+            :href="eyeSkin"
+            :clip-path="half.clip"
+            :filter="`url(#${tintIds.skin})`"
+            data-skin
+            v-bind="FULL"
+          />
           <image :href="images.FACE" :clip-path="half.clip" v-bind="FULL" />
         </g>
       </g>

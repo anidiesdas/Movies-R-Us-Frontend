@@ -12,8 +12,8 @@ const PARTS = {
   AURA: 'aura_sparkle',
   HAIR_BACK: 'hair_back_long',
   BODY: 'body_base',
-  FACE: 'eyes_dot',
-  NOSE: 'nose_round',
+  FACE: 'eyes_wide',
+  NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_green',
   OUTFIT: 'outfit_sweater_blue_jeans',
@@ -24,7 +24,7 @@ const PARTS = {
 
 /** Bilder der Teile, die das Team noch liefert, als hochgeladene Bilder */
 const UPLOADS = Object.fromEntries(
-  ['hair_back_long', 'eyes_dot', 'nose_round', 'mouth_smile', 'shoes_sneaker_green']
+  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_sneaker_green']
     .concat('outfit_sweater_blue_jeans', 'hair_parted')
     .map((key) => [key, `https://example.org/${key}.webp`]),
 )
@@ -113,6 +113,27 @@ describe('AvatarFigure', () => {
     expect(first?.attributes('id')).not.toBe(second?.attributes('id'))
   })
 
+  it('zeichnet die Augen aus der App und färbt die Lider von „Verschlafen“ mit der Haut', () => {
+    const eyes = (key: string) =>
+      mount(AvatarFigure, { props: { parts: { ...PARTS, FACE: key }, skinTone: 'SKIN_6' } })
+    const wide = eyes('eyes_wide')
+    const sleepy = eyes('eyes_sleepy')
+    const skinFilter = /url\(#(.+)\)/.exec(
+      sleepy.get('[data-layer="BODY"]').attributes('filter') ?? '',
+    )?.[0]
+
+    expect(wide.get('[data-layer="FACE"] image').attributes('href')).toContain('eyes-wide')
+    expect(wide.find('[data-layer="FACE"] [data-skin]').exists()).toBe(false)
+    // Eine Hautebene je Augenhälfte, unter den Linien und mit dem Filter der Haut
+    const skin = sleepy.findAll('[data-layer="FACE"] [data-skin]')
+    expect(skin).toHaveLength(2)
+    expect(skin[0]?.attributes('href')).toContain('eyes-sleepy-skin')
+    expect(skin[0]?.attributes('filter')).toBe(skinFilter)
+    // Lädt die Verwaltung eigene Augen hoch, entfällt die Hautebene der App
+    setUploadedImages({ eyes_sleepy: 'https://example.org/eyes.webp' })
+    expect(eyes('eyes_sleepy').find('[data-skin]').exists()).toBe(false)
+  })
+
   it('zeigt im Kopf-Ausschnitt nur den Kopf mit rundem Rahmen', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS, crop: 'head' } })
 
@@ -172,7 +193,6 @@ describe('AvatarFigure', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: { ...PARTS, PET: 'pet_cat' } } })
 
     expect(wrapper.find('[data-layer="HAIR_BACK"]').exists()).toBe(false)
-    expect(wrapper.find('[data-layer="FACE"]').exists()).toBe(false)
     expect(wrapper.find('[data-layer="PET"]').exists()).toBe(false)
     expect(wrapper.find('[data-layer="BODY"]').exists()).toBe(true)
   })

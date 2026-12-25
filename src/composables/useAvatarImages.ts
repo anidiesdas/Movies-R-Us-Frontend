@@ -43,6 +43,18 @@ export function imageOf(key: string | undefined): string | null {
   return uploadedImages.value[key] ?? APP_IMAGES[key] ?? null
 }
 
+/**
+ * Ebene eines Teils, die die App mit der Hautfarbe färbt, z. B. die Lider von „Verschlafen“: ein Bild
+ * `<schlüssel>-skin.webp` neben dem Teil, grau statt weiß, damit der Ton etwas dunkler als die Haut wird.
+ * Ersetzt die Verwaltung das Teil durch ein eigenes Bild, entfällt sie.
+ */
+export function skinImageOf(key: string | undefined): string | null {
+  if (key === undefined || uploadedImages.value[key]) {
+    return null
+  }
+  return APP_IMAGES[`${key}_skin`] ?? null
+}
+
 /** Ausschnitt rund um den Kopf, auch für den kleinen Avatar in Menü und Tab-Leiste */
 export const HEAD_VIEWBOX = '96 40 240 240'
 
@@ -53,8 +65,8 @@ export const HEAD_VIEWBOX = '96 40 240 240'
 export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
   HAIR_BACK: '46 30 340 340',
   BODY: '-20 50 472 472',
-  FACE: '126 100 180 180',
-  NOSE: '156 140 120 120',
+  FACE: '131 102 170 170',
+  NOSE: '181 160 70 70',
   MOUTH: '146 150 140 140',
   SHOES: '126 400 180 180',
   OUTFIT: '76 230 280 280',

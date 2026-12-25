@@ -116,15 +116,15 @@ describe('Verwaltung', () => {
     expect(wrapper.get('#admin-tab-cosmetics').attributes('aria-selected')).toBe('true')
 
     await wrapper.get('select[id$="-layer"]').setValue('FACE')
-    await until(() => wrapper.find('[data-key="eyes_happy"]').exists())
+    await until(() => wrapper.find('[data-key="eyes_lashes"]').exists())
     await wrapper
-      .get('[data-key="eyes_happy"]')
-      .get(`[aria-label="${de.admin.moveUp('Fröhlich')}"]`)
+      .get('[data-key="eyes_lashes"]')
+      .get(`[aria-label="${de.admin.moveUp('Wimpern')}"]`)
       .trigger('click')
     await settle()
 
     const order = wrapper.findAll('.admin-list__item').map((item) => item.attributes('data-key'))
-    expect(order.slice(0, 2)).toEqual(['eyes_happy', 'eyes_dot'])
+    expect(order.slice(0, 2)).toEqual(['eyes_lashes', 'eyes_annoyed'])
     wrapper.unmount()
   })
 
