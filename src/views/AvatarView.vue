@@ -530,7 +530,7 @@ const statusText = computed(() => {
             <span class="avatar-view__thumb avatar-view__none" aria-hidden="true">
               <AppIcon name="close" :size="28" />
             </span>
-            <span class="avatar-view__name">{{ t.avatar.none }}</span>
+            <span class="visually-hidden">{{ t.avatar.none }}</span>
           </label>
           <div
             v-for="cosmetic in tiles"
@@ -567,7 +567,13 @@ const statusText = computed(() => {
                   :eye-color="draft.eyeColor"
                 />
               </span>
-              <span class="avatar-view__name">{{ tileName(cosmetic.key) }}</span>
+              <span
+                :class="
+                  hasArtwork(category, cosmetic.key) ? 'visually-hidden' : 'avatar-view__name'
+                "
+              >
+                {{ tileName(cosmetic.key) }}
+              </span>
               <span v-if="!hasArtwork(category, cosmetic.key)" class="avatar-view__note">
                 {{ t.avatar.artworkLater }}
               </span>
@@ -639,7 +645,7 @@ const statusText = computed(() => {
 }
 
 .avatar-view__figure {
-  width: min(14rem, 60vw);
+  width: min(24rem, 82vw);
 }
 
 .avatar-view__status {
@@ -1025,9 +1031,14 @@ const statusText = computed(() => {
   background-color: var(--color-accent);
 }
 
-@media (width >= 48rem) {
+/* Nebeneinander erst mit Platz für eine große Vorschau; am Handy und Tablet steht sie oben */
+@media (width >= 64rem) {
   .avatar-view__editor {
-    grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+    grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
+  }
+
+  .avatar-view__figure {
+    width: 100%;
   }
 
   .avatar-view__stage {

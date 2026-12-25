@@ -127,8 +127,15 @@ const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
 const FACE_CENTER_X = CANVAS.width / 2
 const BASELINE = 202
 const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
-const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.8, 1, 1.25] }
+/** Nasen: Standard ist die frühere kleinste Stufe (80 %), von dort eine Stufe kleiner oder größer */
+const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.64, 0.8, 1] }
 const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
+
+/**
+ * Augen, deren Standardhöhe eine Stufe höher liegt; von dort geht es wie bei allen eine Stufe höher
+ * oder tiefer. Geschlossene Augen („Fröhlich“) sitzen sonst zu tief im Gesicht.
+ */
+const EYE_BASE_LIFT: Partial<Record<string, number>> = { eyes_happy: EYE.heightStep }
 
 function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
   const [cx, cy] = [String(x), String(y)]
@@ -139,7 +146,8 @@ const eyeHalves = computed(() => {
   const face = steps.value
   const size = EYE.sizes[face.eyeSize - 1] ?? 1
   const spread = (face.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE.spacingStep
-  const lift = (face.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE.heightStep
+  const baseLift = EYE_BASE_LIFT[props.parts.FACE ?? ''] ?? 0
+  const lift = baseLift + (face.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE.heightStep
   return (['left', 'right'] as const).map((side) => {
     const direction = side === 'left' ? -1 : 1
     return {

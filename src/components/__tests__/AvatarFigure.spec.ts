@@ -178,6 +178,19 @@ describe('AvatarFigure', () => {
     expect(eyes({ eyeSize: 3 })[0]).toContain('scale(1.15)')
   })
 
+  it('setzt fröhliche Augen standardmäßig eine Stufe höher', () => {
+    const lift = (settings: Partial<FaceSettings>) =>
+      mount(AvatarFigure, {
+        props: { parts: { ...PARTS, FACE: 'eyes_happy' }, face: faceOf(settings) },
+      })
+        .findAll('[data-layer="FACE"] > g')[0]
+        ?.attributes('transform')
+
+    expect(lift({})).toContain('translate(0 -8)')
+    expect(lift({ eyeHeight: 3 })).toContain('translate(0 -16)')
+    expect(lift({ eyeHeight: 1 })).toContain('translate(0 0)')
+  })
+
   it('verschiebt und vergrößert Nase und Mund je Stufe', () => {
     const transform = (layer: string, settings: Partial<FaceSettings>) =>
       mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
@@ -188,7 +201,9 @@ describe('AvatarFigure', () => {
     expect(transform('MOUTH', { mouthHeight: 3 })).toContain('translate(0 -6)')
     expect(transform('MOUTH', { mouthSize: 1 })).toContain('scale(0.8)')
     expect(transform('NOSE', { noseHeight: 1 })).toContain('translate(0 4)')
-    expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1.25)')
+    expect(transform('NOSE', {})).toContain('scale(0.8)')
+    expect(transform('NOSE', { noseSize: 1 })).toContain('scale(0.64)')
+    expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1)')
   })
 
   it('zeichnet die Schuhe unter der Kleidung und die Frisur darüber', () => {
