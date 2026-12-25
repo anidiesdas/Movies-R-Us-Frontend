@@ -71,7 +71,8 @@ describe('ProgressView', () => {
     expect(ten?.text()).toContain('10 Filme gesehen')
     expect(ten?.text()).toContain(de.badges.progress(1, 10))
     expect(ten?.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
-    expect(ten?.text()).toContain(de.badges.reward(de.avatar.parts.outfit_usher_vest ?? ''))
+    // Cosmetics sind noch mit keinem Meilenstein verbunden
+    expect(wrapper.find('.badge-card__reward').exists()).toBe(false)
     wrapper.unmount()
   })
 

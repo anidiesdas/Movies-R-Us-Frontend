@@ -159,7 +159,7 @@ async function submit(): Promise<void> {
       >
         <span class="admin-form__label">{{ t.admin.cosmetics.milestone }}</span>
         <select :id="`${id}-milestone`" v-model="form.milestoneKey" class="admin-form__input">
-          <option value="" disabled>{{ t.admin.cosmetics.chooseMilestone }}</option>
+          <option value="">{{ t.admin.cosmetics.notLinked }}</option>
           <option v-for="option in milestoneOptions" :key="option.key" :value="option.key">
             {{ option.label }}
           </option>

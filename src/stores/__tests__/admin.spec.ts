@@ -119,8 +119,19 @@ describe('Verwaltungs-Store', () => {
   it('löscht nur Meilensteine ohne Teile und ohne Erreichte', async () => {
     const { admin } = await signedInAdmin()
     await admin.createMilestone({ key: 'UNUSED', type: 'GENRES_WATCHED', target: 20 })
+    await admin.createMilestone({ key: 'LINKED', type: 'GENRES_WATCHED', target: 21 })
+    await admin.createCosmetic({
+      key: 'hand_linked',
+      category: 'HAND_ITEM',
+      rarity: 'RARE',
+      unlockType: 'MILESTONE',
+      milestoneKey: 'LINKED',
+      nameDe: 'Verbunden',
+      nameEn: 'Linked',
+      enabled: false,
+    })
 
-    await expect(admin.deleteMilestone('FIRST_MOVIE')).rejects.toMatchObject({ status: 409 })
+    await expect(admin.deleteMilestone('LINKED')).rejects.toMatchObject({ status: 409 })
     await admin.deleteMilestone('UNUSED')
     expect(admin.milestones.some((milestone) => milestone.key === 'UNUSED')).toBe(false)
   })

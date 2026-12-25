@@ -140,10 +140,11 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await page.locator('label[for="avatar-part-hair_quiff"]').click()
   await expect(page.locator('#avatar-part-hair_quiff')).toBeChecked()
   await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
-  // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Meilenstein
-  const lock = page.getByRole('button', { name: 'Schalte „Level 5 erreicht“ frei' })
+  // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Hinweis
+  const hint = 'Wie du dieses Teil freischaltest, ist noch geheim.'
+  const lock = page.getByRole('button', { name: hint }).first()
   await lock.click()
-  await expect(page.getByRole('tooltip', { name: 'Schalte „Level 5 erreicht“ frei' })).toBeVisible()
+  await expect(page.getByRole('tooltip', { name: hint }).first()).toBeVisible()
 
   // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur
   await page.locator('label[for="avatar-category-FACE"]').click()

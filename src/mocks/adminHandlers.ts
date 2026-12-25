@@ -119,13 +119,13 @@ function cosmeticProblem(sent: Partial<CosmeticUpdateRequest>) {
   if (fields.length > 0) {
     return problem(400, INVALID, fields)
   }
-  if (sent.unlockType === 'MILESTONE') {
-    if (!sent.milestoneKey) {
-      return problem(400, 'Bitte einen Meilenstein wählen, der das Teil freischaltet.')
-    }
-    if (!db.milestones.some((milestone) => milestone.key === sent.milestoneKey)) {
-      return problem(400, 'Diesen Meilenstein gibt es nicht.')
-    }
+  // Ohne Meilenstein ist das Teil gesperrt, bis es verbunden wird
+  if (
+    sent.unlockType === 'MILESTONE' &&
+    sent.milestoneKey &&
+    !db.milestones.some((milestone) => milestone.key === sent.milestoneKey)
+  ) {
+    return problem(400, 'Diesen Meilenstein gibt es nicht.')
   }
   return null
 }
@@ -135,7 +135,7 @@ function applyCosmetic(cosmetic: MockCosmetic, sent: Partial<CosmeticUpdateReque
   Object.assign(cosmetic, {
     rarity: sent.rarity ?? cosmetic.rarity,
     unlockType,
-    milestoneKey: unlockType === 'MILESTONE' ? (sent.milestoneKey ?? null) : null,
+    milestoneKey: unlockType === 'MILESTONE' ? sent.milestoneKey || null : null,
     nameDe: sent.nameDe?.trim() ?? cosmetic.nameDe,
     nameEn: sent.nameEn?.trim() ?? cosmetic.nameEn,
     enabled: sent.enabled ?? false,

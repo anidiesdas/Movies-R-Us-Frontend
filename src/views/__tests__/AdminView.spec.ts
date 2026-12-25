@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { createHarness, settle, until, useMockServer, visit } from '@/__tests__/harness'
 import { de } from '@/i18n/de'
-import { MOCK_ADMIN_EMAIL, MOCK_ADMIN_PASSWORD } from '@/mocks/data'
+import { db, MOCK_ADMIN_EMAIL, MOCK_ADMIN_PASSWORD } from '@/mocks/data'
 import { useAdminStore } from '@/stores/admin'
 
 import App from '../../App.vue'
@@ -54,6 +54,10 @@ describe('Verwaltung', () => {
   })
 
   it('listet Meilensteine mit Regel, Belohnung und Zahl der Erreichten', async () => {
+    const ticket = db.cosmetics.find((cosmetic) => cosmetic.key === 'hand_ticket_stub')
+    if (ticket) {
+      ticket.milestoneKey = 'FIRST_MOVIE'
+    }
     const { wrapper } = await openAdmin()
 
     const first = wrapper.get('[data-key="FIRST_MOVIE"]')
@@ -63,6 +67,19 @@ describe('Verwaltung', () => {
     expect(first.text()).toContain(de.admin.milestones.reachedBy(0))
     // Meilensteine mit Teilen lassen sich nur ausschalten, nicht löschen
     expect(first.text()).not.toContain(de.admin.milestones.delete)
+    wrapper.unmount()
+  })
+
+  it('zeigt Meilensteine und Cosmetics, solange das Team sie nicht verbunden hat', async () => {
+    const { harness, wrapper } = await openAdmin()
+
+    expect(wrapper.get('[data-key="FIRST_MOVIE"]').text()).toContain(de.admin.milestones.noRewards)
+
+    await visit(harness.router, '/admin?tab=cosmetics')
+    await wrapper.get('.admin-list__toolbar select').setValue('HAND_ITEM')
+    expect(wrapper.get('[data-key="hand_ticket_stub"]').text()).toContain(
+      de.admin.cosmetics.notLinked,
+    )
     wrapper.unmount()
   })
 

@@ -640,7 +640,8 @@ export const de = {
     none: 'Ohne',
     locked: 'Gesperrt',
     unlockChallenge: '1 Challenge geschafft',
-    unlockHidden: 'Ein versteckter Meilenstein',
+    /** Meilenstein ist versteckt oder noch nicht verbunden; das Backend verrät nicht, welches von beiden */
+    unlockSecret: 'Wie du dieses Teil freischaltest, ist noch geheim.',
     /** „Schalte „Erster Film – 1 Film gesehen“ frei“; ohne Titel (z. B. Level) nur die Voraussetzung */
     unlockable: (requirement: string, title: string | null = null) =>
       title ? `Schalte „${title} – ${requirement}“ frei` : `Schalte „${requirement}“ frei`,
@@ -905,7 +906,7 @@ export const de = {
       rarity: 'Seltenheit',
       unlockType: 'Freischaltung',
       milestone: 'Meilenstein',
-      chooseMilestone: 'Meilenstein wählen',
+      notLinked: 'Noch nicht verbunden (gesperrt)',
       unlockTypes: {
         STARTER: 'Starter-Set',
         MILESTONE: 'Meilenstein',

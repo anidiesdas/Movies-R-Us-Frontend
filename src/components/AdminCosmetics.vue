@@ -39,8 +39,8 @@ function unlockText(cosmetic: AdminCosmetic): string {
     return t.admin.cosmetics.unlockTypes.STARTER ?? ''
   }
   const milestone = cosmetic.milestoneKey ? milestones.value.get(cosmetic.milestoneKey) : undefined
-  if (cosmetic.unlockType === 'MILESTONE' && milestone) {
-    return requirementText(milestone)
+  if (cosmetic.unlockType === 'MILESTONE') {
+    return milestone ? requirementText(milestone) : t.admin.cosmetics.notLinked
   }
   return t.admin.cosmetics.challengeLocked
 }

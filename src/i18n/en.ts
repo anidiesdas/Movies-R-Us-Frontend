@@ -636,7 +636,7 @@ export const en: Messages = {
     none: 'None',
     locked: 'Locked',
     unlockChallenge: '1 challenge completed',
-    unlockHidden: 'A hidden milestone',
+    unlockSecret: 'How to unlock this item is still a secret.',
     unlockable: (requirement: string, title: string | null = null) =>
       title ? `Unlock “${title} – ${requirement}”` : `Unlock “${requirement}”`,
     rarity: {
@@ -896,7 +896,7 @@ export const en: Messages = {
       rarity: 'Rarity',
       unlockType: 'Unlock',
       milestone: 'Milestone',
-      chooseMilestone: 'Choose a milestone',
+      notLinked: 'Not linked yet (locked)',
       unlockTypes: { STARTER: 'Starter set', MILESTONE: 'Milestone', CHALLENGE: 'Challenge' },
       rarities: { COMMON: 'Common', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary' },
       image: 'Image',

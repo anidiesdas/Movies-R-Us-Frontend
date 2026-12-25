@@ -14,6 +14,7 @@ import type {
   MilestoneType,
   Provider,
   Rarity,
+  UnlockType,
   User,
 } from '@/api/types'
 import { de } from '@/i18n/de'
@@ -409,10 +410,15 @@ const EYE_SHAPES = [
 ]
 const MOUTH_SHAPES = ['smile', 'laugh', 'neutral', 'surprised', 'smirk', 'sad', 'tongue', 'cat']
 
-type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, milestone?: string]
+type CosmeticSeed = [
+  key: string,
+  category: CosmeticCategory,
+  rarity?: Rarity,
+  unlockType?: UnlockType,
+]
 
 /**
- * Cosmetics wie nach den Backend-Migrationen V7 bis V15: Starter-Set, Level- und Abzeichen-Teile. Figur
+ * Cosmetics wie nach den Backend-Migrationen V7 bis V18: Starter-Set und gesperrte Teile. Figur
  * und Frisuren gibt es nur einmal, Haut und Haare färbt die App.
  */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
@@ -448,39 +454,40 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
   ['glasses_round', 'FACE_ACCESSORY'],
   ['frame_simple', 'FRAME'],
-  ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'LEVEL_5'],
-  ['frame_gold_reel', 'FRAME', 'RARE', 'LEVEL_10'],
-  ['background_drive_in', 'BACKGROUND', 'RARE', 'LEVEL_11'],
-  ['aura_sparkle', 'AURA', 'COMMON', 'LEVEL_15'],
-  ['headwear_beanie', 'HEADWEAR', 'RARE', 'LEVEL_20'],
-  ['pet_cat', 'PET', 'COMMON', 'LEVEL_25'],
-  ['status_popcorn', 'STATUS', 'RARE', 'LEVEL_30'],
-  ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'FIRST_MOVIE'],
-  ['outfit_usher_vest', 'OUTFIT', 'COMMON', 'MOVIES_10'],
-  ['frame_film_strip', 'FRAME', 'RARE', 'MOVIES_50'],
-  ['glasses_3d', 'FACE_ACCESSORY', 'RARE', 'MOVIES_100'],
-  ['frame_golden_star', 'FRAME', 'LEGENDARY', 'MOVIES_500'],
-  ['background_retro_cinema', 'BACKGROUND', 'RARE', 'SIX_DECADES'],
-  ['outfit_patchwork_jacket', 'OUTFIT', 'RARE', 'TEN_GENRES'],
-  ['hand_popcorn_bucket', 'HAND_ITEM', 'COMMON', 'MARATHON'],
-  ['hand_clapperboard', 'HAND_ITEM', 'EPIC', 'COLLECTION_COMPLETE'],
-  ['background_starry_night', 'BACKGROUND', 'COMMON', 'ONBOARDING_DONE'],
-  ['outfit_cozy_hoodie', 'OUTFIT', 'COMMON', 'FIRST_MOVIE_NIGHT'],
-  ['frame_quiz_laurel', 'FRAME', 'EPIC', 'FIRST_QUIZ_WIN'],
+  ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'MILESTONE'],
+  ['frame_gold_reel', 'FRAME', 'RARE', 'MILESTONE'],
+  ['background_drive_in', 'BACKGROUND', 'RARE', 'MILESTONE'],
+  ['aura_sparkle', 'AURA', 'COMMON', 'MILESTONE'],
+  ['headwear_beanie', 'HEADWEAR', 'RARE', 'MILESTONE'],
+  ['pet_cat', 'PET', 'COMMON', 'MILESTONE'],
+  ['status_popcorn', 'STATUS', 'RARE', 'MILESTONE'],
+  ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
+  ['outfit_usher_vest', 'OUTFIT', 'COMMON', 'MILESTONE'],
+  ['frame_film_strip', 'FRAME', 'RARE', 'MILESTONE'],
+  ['glasses_3d', 'FACE_ACCESSORY', 'RARE', 'MILESTONE'],
+  ['frame_golden_star', 'FRAME', 'LEGENDARY', 'MILESTONE'],
+  ['background_retro_cinema', 'BACKGROUND', 'RARE', 'MILESTONE'],
+  ['outfit_patchwork_jacket', 'OUTFIT', 'RARE', 'MILESTONE'],
+  ['hand_popcorn_bucket', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
+  ['hand_clapperboard', 'HAND_ITEM', 'EPIC', 'MILESTONE'],
+  ['background_starry_night', 'BACKGROUND', 'COMMON', 'MILESTONE'],
+  ['outfit_cozy_hoodie', 'OUTFIT', 'COMMON', 'MILESTONE'],
+  ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
 /** Alle Cosmetics mit Namen aus den Texten der App und der Reihenfolge je Ebene in Zehnerschritten */
 function initialCosmetics(): MockCosmetic[] {
   const perCategory = new Map<CosmeticCategory, number>()
-  return COSMETIC_SEEDS.map(([key, category, rarity = 'COMMON', milestone]) => {
+  return COSMETIC_SEEDS.map(([key, category, rarity = 'COMMON', unlockType = 'STARTER']) => {
     const position = (perCategory.get(category) ?? 0) + 1
     perCategory.set(category, position)
     return {
       key,
       category,
       rarity,
-      unlockType: milestone ? 'MILESTONE' : 'STARTER',
-      milestoneKey: milestone ?? null,
+      unlockType,
+      // Wie nach V18 noch mit keinem Meilenstein verbunden
+      milestoneKey: null,
       nameDe: de.avatar.parts[key] ?? key,
       nameEn: en.avatar.parts[key] ?? key,
       enabled: !DISABLED_HAIR.includes(key) && !DISABLED_HAIR_BACK.includes(key),

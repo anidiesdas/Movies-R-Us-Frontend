@@ -34,6 +34,15 @@ function saveButton(wrapper: Wrapper) {
   return button
 }
 
+/** Verbindet ein Teil mit einem Meilenstein wie später das Team in der Verwaltung */
+function link(key: string, milestoneKey: string) {
+  const cosmetic = db.cosmetics.find((candidate) => candidate.key === key)
+  if (!cosmetic) {
+    throw new Error(`Teil ${key} fehlt`)
+  }
+  cosmetic.milestoneKey = milestoneKey
+}
+
 describe('AvatarView', () => {
   it('schlägt ohne Avatar einen Starter-Avatar vor und nennt die XP', async () => {
     const { wrapper } = await open()
@@ -317,6 +326,7 @@ describe('AvatarView', () => {
   })
 
   it('graut Teile über dem eigenen Level aus und nennt beim Antippen den Meilenstein', async () => {
+    link('hair_popcorn_bun', 'LEVEL_5')
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
@@ -338,6 +348,7 @@ describe('AvatarView', () => {
   })
 
   it('sperrt Teile für Abzeichen und nennt das Abzeichen', async () => {
+    link('hand_ticket_stub', 'FIRST_MOVIE')
     db.entries.set(1, [])
     const { wrapper } = await open()
 
@@ -352,21 +363,31 @@ describe('AvatarView', () => {
 
   it('verrät bei gesperrten Teilen keinen versteckten Meilenstein', async () => {
     db.entries.set(1, [])
-    const ticket = db.cosmetics.find((cosmetic) => cosmetic.key === 'hand_ticket_stub')
-    if (ticket) {
-      ticket.milestoneKey = 'ZERO_POINTS'
-    }
+    link('hand_ticket_stub', 'ZERO_POINTS')
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAND_ITEM')
 
-    expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(
-      de.avatar.unlockable(de.avatar.unlockHidden),
+    expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(de.avatar.unlockSecret)
+    wrapper.unmount()
+  })
+
+  it('sperrt Teile ohne verbundenen Meilenstein, auch wenn man viel erreicht hat', async () => {
+    db.bonusXp.set(1, 100000)
+    const { wrapper } = await open()
+
+    await pick(wrapper, 'avatar-category-HAND_ITEM')
+
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-hand_ticket_stub').element.disabled).toBe(
+      true,
     )
+    expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(de.avatar.unlockSecret)
     wrapper.unmount()
   })
 
   it('schaltet das Teil eines Abzeichens mit dem Abzeichen frei', async () => {
+    link('hand_ticket_stub', 'FIRST_MOVIE')
+    link('hand_popcorn_bucket', 'MARATHON')
     const { wrapper } = await open()
 
     // ani hat einen gesehenen Film und damit „Erster Film“
@@ -381,6 +402,8 @@ describe('AvatarView', () => {
   })
 
   it('schaltet Teile mit dem Level frei', async () => {
+    link('hair_popcorn_bun', 'LEVEL_5')
+    link('frame_gold_reel', 'LEVEL_10')
     db.bonusXp.set(1, 1000)
     const { wrapper } = await open()
 

@@ -158,19 +158,15 @@ function choose(key: string | null): void {
   status.value = null
 }
 
-/** Meilenstein, der das Teil freischaltet, z. B. „100 Filme gesehen“ oder „Level 5 erreicht“ */
-function milestoneText(cosmetic: Cosmetic): string {
-  if (cosmetic.milestone !== null) {
-    return requirementText(cosmetic.milestone)
-  }
-  // Versteckte Meilensteine verrät das Backend nicht
-  return cosmetic.unlockType === 'MILESTONE' ? t.avatar.unlockHidden : t.avatar.unlockChallenge
-}
-
 /** Hinweis am Schloss: Titel und Voraussetzung, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“ */
 function unlockHint(cosmetic: Cosmetic): string {
-  const title = cosmetic.milestone === null ? '' : localName(cosmetic.milestone)
-  return t.avatar.unlockable(milestoneText(cosmetic), title === '' ? null : title)
+  if (cosmetic.milestone !== null) {
+    const title = localName(cosmetic.milestone)
+    return t.avatar.unlockable(requirementText(cosmetic.milestone), title === '' ? null : title)
+  }
+  return cosmetic.unlockType === 'MILESTONE'
+    ? t.avatar.unlockSecret
+    : t.avatar.unlockable(t.avatar.unlockChallenge)
 }
 
 function shuffle(): void {
