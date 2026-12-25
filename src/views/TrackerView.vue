@@ -133,6 +133,8 @@ function formatRating(value: number): string {
         <UserAvatar
           :name="auth.user.username"
           :parts="avatar.parts"
+          :skin-tone="avatar.skinTone"
+          :hair-color="avatar.hairColor"
           :face="avatar.face"
           size="large"
         />

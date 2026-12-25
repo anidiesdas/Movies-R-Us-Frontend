@@ -236,6 +236,9 @@ onMounted(loadRows)
             <UserAvatar
               :name="user.username"
               :parts="user.id === auth.user?.id ? avatar.parts : null"
+              :skin-tone="avatar.skinTone"
+              :hair-color="avatar.hairColor"
+              :face="avatar.face"
             />
             <span class="home-view__username">{{ atName(user.username) }}</span>
             <span v-if="user.id === auth.user?.id" class="home-view__you">{{ t.search.you }}</span>

@@ -4,9 +4,20 @@ import { defineStore } from 'pinia'
 import * as gamificationApi from '@/api/gamification'
 import { useApiClient, useAppConfig } from '@/api/injection'
 import { backendUrl } from '@/api/urls'
-import type { Avatar, AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
+import type {
+  Avatar,
+  AvatarParts,
+  Cosmetic,
+  CosmeticCategory,
+  HairColor,
+  SkinTone,
+} from '@/api/types'
 import {
+  type AvatarDraft,
   cosmeticName,
+  DEFAULT_HAIR_COLOR,
+  DEFAULT_SKIN_TONE,
+  draftOf,
   type FaceSettings,
   faceOf,
   REQUIRED_CATEGORIES,
@@ -51,6 +62,10 @@ export const useAvatarStore = defineStore('avatar', () => {
 
   const parts = computed<AvatarParts | null>(() => avatar.value?.parts ?? null)
   const face = computed<FaceSettings>(() => faceOf(avatar.value?.face))
+  const skinTone = computed<SkinTone>(() => avatar.value?.skinTone ?? DEFAULT_SKIN_TONE)
+  const hairColor = computed<HairColor>(() => avatar.value?.hairColor ?? DEFAULT_HAIR_COLOR)
+  /** Gespeicherter Stand als Entwurf für den Editor, ohne Avatar der Vorschlag für den ersten */
+  const draft = computed<AvatarDraft>(() => draftOf(avatar.value))
 
   /** In der Verwaltung hochgeladene Bilder je Teil, als vollständige Adresse beim Backend */
   const images = computed<Record<string, string>>(() =>
@@ -106,8 +121,8 @@ export const useAvatarStore = defineStore('avatar', () => {
   }
 
   /** Speichert den Avatar; liefert die XP, die das Speichern gebracht hat (nur beim ersten Mal) */
-  async function save(next: AvatarParts, nextFace: FaceSettings): Promise<number> {
-    avatar.value = await gamificationApi.saveAvatar(client, next, nextFace)
+  async function save(next: AvatarDraft): Promise<number> {
+    avatar.value = await gamificationApi.saveAvatar(client, next)
     loaded.value = true
     if (avatar.value.xpAwarded > 0) {
       await progress.refresh()
@@ -128,6 +143,9 @@ export const useAvatarStore = defineStore('avatar', () => {
     cosmetics,
     parts,
     face,
+    skinTone,
+    hairColor,
+    draft,
     byCategory,
     images,
     nameOf,

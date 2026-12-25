@@ -2919,11 +2919,11 @@ export interface components {
      * @example {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
-     *         "BODY": "body_3",
+     *         "BODY": "body_base",
      *         "FACE": "eyes_dot",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_curly",
+     *         "HAIR_FRONT": "hair_parted",
      *         "FRAME": "frame_simple"
      *       },
      *       "face": {
@@ -2939,6 +2939,8 @@ export interface components {
       parts: {
         [key: string]: string
       }
+      skinTone: components['schemas']['SkinTone']
+      hairColor: components['schemas']['HairColor']
       face?: components['schemas']['AvatarFace']
     }
     /**
@@ -2946,11 +2948,11 @@ export interface components {
      * @example {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
-     *         "BODY": "body_3",
+     *         "BODY": "body_base",
      *         "FACE": "eyes_dot",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_curly",
+     *         "HAIR_FRONT": "hair_parted",
      *         "FRAME": "frame_simple"
      *       },
      *       "face": {
@@ -2968,6 +2970,8 @@ export interface components {
       parts?: {
         [key: string]: string
       }
+      skinTone?: components['schemas']['SkinTone']
+      hairColor?: components['schemas']['HairColor']
       face?: components['schemas']['AvatarFace']
       updatedAt?: components['schemas']['Instant']
       /** Format: int32 */
@@ -3325,6 +3329,8 @@ export interface components {
     GroupSettingsRequest: {
       scoringMode: components['schemas']['ScoringMode']
     }
+    /** @enum {string} */
+    HairColor: 'BLACK' | 'DARK_BROWN' | 'CHESTNUT' | 'BLOND' | 'GINGER' | 'PINK' | 'TEAL' | 'SILVER'
     /**
      * Format: date-time
      * @example 2022-03-10T16:15:50Z
@@ -3634,6 +3640,8 @@ export interface components {
     Rarity: 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
     /** @enum {string} */
     ScoringMode: 'ALL_MOVIES' | 'GROUP_MOVIES'
+    /** @enum {string} */
+    SkinTone: 'SKIN_1' | 'SKIN_2' | 'SKIN_3' | 'SKIN_4' | 'SKIN_5' | 'SKIN_6'
     StatusResponse: {
       name?: string
       version?: string

@@ -31,18 +31,15 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
   await page.getByRole('tab', { name: 'Cosmetics' }).click()
   await page.getByLabel('Ebene').selectOption('HAIR_FRONT')
   // Ein hochgeladenes Bild ersetzt das Bild der App
-  const shaggy = page.locator('[data-key="hair_shaggy_brown"]')
-  await shaggy.getByLabel('Bild für Strubbelig braun hochladen').setInputFiles({
-    name: 'strubbelig.png',
+  const quiff = page.locator('[data-key="hair_quiff"]')
+  await quiff.getByLabel('Bild für Tolle hochladen').setInputFiles({
+    name: 'tolle.png',
     mimeType: 'image/png',
     buffer: PNG,
   })
-  await expect(shaggy.getByRole('img', { name: 'Vorschau: Strubbelig braun' })).toBeVisible()
-  await shaggy.getByRole('button', { name: 'Strubbelig braun nach oben' }).click()
-  await expect(page.locator('.admin-list__item').first()).toHaveAttribute(
-    'data-key',
-    'hair_shaggy_brown',
-  )
+  await expect(quiff.getByRole('img', { name: 'Vorschau: Tolle' })).toBeVisible()
+  await quiff.getByRole('button', { name: 'Tolle nach oben' }).click()
+  await expect(page.locator('.admin-list__item').first()).toHaveAttribute('data-key', 'hair_quiff')
 
   // Ohne Neuladen weiter, damit die Mocks den Stand behalten
   await page.getByRole('link', { name: 'Zur App' }).click()
@@ -55,9 +52,9 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
-  await page.locator('label[for="avatar-part-hair_shaggy_brown"]').click()
-  await expect(page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')).toHaveAttribute(
-    'href',
-    /^data:image\/png;base64,/,
-  )
+  await page.locator('label[for="avatar-part-hair_quiff"]').click()
+  const hair = page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')
+  await expect(hair).toHaveAttribute('href', /^data:image\/png;base64,/)
+  // Hochgeladene Frisuren färbt die App wie ihre eigenen
+  await expect(hair).toHaveAttribute('filter', /^url\(#avatar-hair-/)
 })

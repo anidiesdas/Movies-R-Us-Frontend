@@ -1,32 +1,29 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
-import type { AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
+import type { AvatarParts, Cosmetic, CosmeticCategory, HairColor, SkinTone } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import AvatarFigure from '@/components/AvatarFigure.vue'
 import AvatarPart from '@/components/AvatarPart.vue'
 import {
+  type AvatarDraft,
   DEFAULT_FACE,
-  DEFAULT_PARTS,
+  draftOf,
   EYE_SETTINGS,
-  FACE_SETTINGS,
   FACE_STEP_MAX,
   FACE_STEP_MIN,
   HAIR_COLORS,
-  type HairColor,
   hairBackBlocked,
-  hairInColor,
-  hairOf,
+  hairColorVar,
   type FaceSetting,
-  type FaceSettings,
-  faceOf,
   MOUTH_SETTINGS,
   NOSE_SETTINGS,
   hasArtwork,
-  randomParts,
-  sameParts,
-  skinTone,
+  randomDraft,
+  sameDraft,
+  SKIN_TONES,
+  skinColorVar,
   variantFamily,
   withoutBlockedHairBack,
 } from '@/composables/useAvatar'
@@ -45,21 +42,15 @@ const saving = ref(false)
 const saveError = ref<string | null>(null)
 const status = ref<string | null>(null)
 
-/** Auswahl im Editor; gespeichert wird erst mit dem Knopf */
-const draft = ref<AvatarParts>({ ...DEFAULT_PARTS })
-const face = ref<FaceSettings>({ ...DEFAULT_FACE })
+/** Auswahl im Editor mit Haut- und Haarfarbe und Gesicht; gespeichert wird erst mit dem Knopf */
+const draft = ref<AvatarDraft>(draftOf(null))
 /** Gesperrtes Teil, dessen Hinweis gerade offen ist (Antippen am Handy, Tastatur) */
 const openLock = ref<string | null>(null)
 const category = ref<CosmeticCategory>('BODY')
 
 const fromOnboarding = computed(() => route.query.from === 'onboarding')
 const isNew = computed(() => store.avatar === null)
-const changed = computed(
-  () =>
-    !store.parts ||
-    !sameParts(draft.value, store.parts) ||
-    FACE_SETTINGS.some((setting) => face.value[setting] !== store.face[setting]),
-)
+const changed = computed(() => isNew.value || !sameDraft(draft.value, store.draft))
 
 /** Kategorien mit mindestens einem Teil; leere Ebenen erscheinen erst, wenn es Teile gibt */
 const categories = computed(() =>
@@ -69,16 +60,12 @@ const options = computed(() => store.byCategory.get(category.value) ?? [])
 const optional = computed(() => OPTIONAL_CATEGORIES.includes(category.value))
 
 /**
- * Teile als Kacheln: Farbvarianten desselben Teils erscheinen als eine Kachel, und zwar in der gewählten
+ * Teile als Kacheln: Farbvarianten derselben Kleidung erscheinen als eine Kachel, und zwar in der gewählten
  * Farbe oder, solange keine gewählt ist, in der ersten Variante der Liste
  */
 const tiles = computed(() => {
-  const current = draft.value[category.value]
+  const current = draft.value.parts[category.value]
   return options.value.filter((cosmetic) => {
-    const hair = hairOf(cosmetic.key)
-    if (hair) {
-      return hair.color === hairColor.value
-    }
     const family = variantFamily(cosmetic.key)
     if (!family) {
       return true
@@ -90,66 +77,36 @@ const tiles = computed(() => {
   })
 })
 
-/** Frisur und Haare hinten teilen sich eine Haarfarbe */
+/** Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“ und „Haare hinten“ */
+const SKIN_CATEGORIES: CosmeticCategory[] = ['BODY', 'NOSE']
 const HAIR_CATEGORIES: CosmeticCategory[] = ['HAIR_FRONT', 'HAIR_BACK']
+const showsSkin = computed(() => SKIN_CATEGORIES.includes(category.value))
+const showsHair = computed(() => HAIR_CATEGORIES.includes(category.value))
 
-/**
- * Haarfarbe: Bei Frisuren und Haaren hinten wählt man zuerst die Farbe, dann zeigen alle Kacheln ihren
- * Schnitt in dieser Farbe. Sie folgt den gewählten Haaren, auch nach „Verwerfen“ und „Zufällig“.
- */
-const hairColor = ref<HairColor>('brown')
-watch(
-  () => hairOf(draft.value.HAIR_FRONT)?.color ?? hairOf(draft.value.HAIR_BACK)?.color,
-  (color) => {
-    if (color) {
-      hairColor.value = color
-    }
-  },
-  { immediate: true },
-)
-const hairColors = computed(() =>
-  HAIR_CATEGORIES.includes(category.value)
-    ? HAIR_COLORS.filter((color) =>
-        options.value.some((cosmetic) => hairOf(cosmetic.key)?.color === color),
-      )
-    : [],
-)
-
-/** Kurze Frisuren haben keine Haare hinten: Unter „Haare hinten“ ist dann alles außer „Ohne“ gesperrt */
-const backBlocked = computed(
-  () => category.value === 'HAIR_BACK' && hairBackBlocked(store.cosmetics, draft.value),
-)
-
-/**
- * Andere Haarfarbe: Frisur und Haare hinten wechseln mit, wenn es ihren Schnitt in der Farbe gibt und
- * er freigeschaltet ist
- */
-function chooseHairColor(color: HairColor): void {
-  hairColor.value = color
-  const next = { ...draft.value }
-  for (const layer of HAIR_CATEGORIES) {
-    const key = hairInColor(next[layer] ?? '', color)
-    if (key && store.cosmetics.some((cosmetic) => cosmetic.key === key && cosmetic.unlocked)) {
-      next[layer] = key
-    }
-  }
-  draft.value = next
+function chooseSkin(tone: SkinTone): void {
+  draft.value = { ...draft.value, skinTone: tone }
   status.value = null
 }
 
-/** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“, bei Frisuren der Schnitt */
+function chooseHair(color: HairColor): void {
+  draft.value = { ...draft.value, hairColor: color }
+  status.value = null
+}
+
+/** Kurze Frisuren haben keine Haare hinten: Unter „Haare hinten“ ist dann alles außer „Ohne“ gesperrt */
+const backBlocked = computed(
+  () => category.value === 'HAIR_BACK' && hairBackBlocked(store.cosmetics, draft.value.parts),
+)
+
+/** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“ */
 function tileName(key: string): string {
-  const hair = hairOf(key)
-  if (hair) {
-    return t.avatar.hairStyles[hair.style]
-  }
   const family = variantFamily(key)
   return family ? (t.avatar.families[family.family] ?? store.nameOf(key)) : store.nameOf(key)
 }
 
 /** Farbkreise über den Kacheln, wenn das gewählte Teil Farbvarianten hat */
 const colorChoice = computed(() => {
-  const family = variantFamily(draft.value[category.value])
+  const family = variantFamily(draft.value.parts[category.value])
   if (!family) {
     return null
   }
@@ -164,8 +121,7 @@ async function load(): Promise<void> {
   loadError.value = null
   try {
     const [avatar] = await Promise.all([store.load(), store.loadCosmetics()])
-    draft.value = avatar ? { ...avatar.parts } : { ...DEFAULT_PARTS }
-    face.value = faceOf(avatar?.face)
+    draft.value = draftOf(avatar)
   } catch {
     loadError.value = t.avatar.error
   } finally {
@@ -176,13 +132,14 @@ async function load(): Promise<void> {
 onMounted(load)
 
 function choose(key: string | null): void {
-  const next = Object.fromEntries(
-    Object.entries(draft.value).filter(([candidate]) => candidate !== category.value),
+  const rest = Object.fromEntries(
+    Object.entries(draft.value.parts).filter(([candidate]) => candidate !== category.value),
   ) as AvatarParts
-  draft.value = withoutBlockedHairBack(
+  const parts = withoutBlockedHairBack(
     store.cosmetics,
-    key === null ? next : { ...next, [category.value]: key },
+    key === null ? rest : { ...rest, [category.value]: key },
   )
+  draft.value = { ...draft.value, parts }
   status.value = null
 }
 
@@ -195,7 +152,7 @@ function milestoneText(cosmetic: Cosmetic): string {
 }
 
 function shuffle(): void {
-  draft.value = randomParts(store.cosmetics, draft.value)
+  draft.value = randomDraft(store.cosmetics, draft.value)
   status.value = null
 }
 
@@ -211,12 +168,12 @@ function setLevel(setting: FaceSetting, event: Event): void {
   if (level < FACE_STEP_MIN || level > FACE_STEP_MAX) {
     return
   }
-  face.value = { ...face.value, [setting]: level }
+  draft.value = { ...draft.value, face: { ...draft.value.face, [setting]: level } }
   status.value = null
 }
 
 function levelText(setting: FaceSetting): string {
-  const level = face.value[setting]
+  const level = draft.value.face[setting]
   const texts = t.avatar.face.settings[setting]
   if (level < DEFAULT_FACE[setting]) {
     return texts.less
@@ -229,7 +186,7 @@ const faceControls = computed(() => {
   if (category.value === 'FACE') {
     return { title: t.avatar.face.eyesTitle, settings: EYE_SETTINGS }
   }
-  if (category.value === 'NOSE' && draft.value.NOSE !== undefined) {
+  if (category.value === 'NOSE' && draft.value.parts.NOSE !== undefined) {
     return { title: t.avatar.face.noseTitle, settings: NOSE_SETTINGS }
   }
   if (category.value === 'MOUTH') {
@@ -243,8 +200,7 @@ function toggleLock(key: string): void {
 }
 
 function undo(): void {
-  draft.value = store.parts ? { ...store.parts } : { ...DEFAULT_PARTS }
-  face.value = { ...store.face }
+  draft.value = { ...store.draft }
   openLock.value = null
   status.value = null
 }
@@ -256,7 +212,7 @@ async function save(): Promise<void> {
   saving.value = true
   saveError.value = null
   try {
-    await store.save(draft.value, face.value)
+    await store.save(draft.value)
     status.value = t.avatar.saved
   } catch (error) {
     saveError.value = error instanceof Error ? error.message : t.common.unknownError
@@ -295,7 +251,13 @@ const statusText = computed(() => {
     <div v-else class="avatar-view__editor">
       <section class="card avatar-view__stage" :aria-label="t.avatar.previewLabel">
         <div class="avatar-view__figure">
-          <AvatarFigure :parts="draft" :face="face" :label="t.avatar.previewLabel" />
+          <AvatarFigure
+            :parts="draft.parts"
+            :skin-tone="draft.skinTone"
+            :hair-color="draft.hairColor"
+            :face="draft.face"
+            :label="t.avatar.previewLabel"
+          />
         </div>
         <p class="avatar-view__status" role="status">{{ statusText }}</p>
         <p v-if="isNew" class="chip chip--accent avatar-view__xp">
@@ -380,7 +342,7 @@ const statusText = computed(() => {
             <span
               class="avatar-view__track"
               :style="{
-                '--value': (face[setting] - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
+                '--value': (draft.face[setting] - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
               }"
             >
               <span class="avatar-view__line" aria-hidden="true"></span>
@@ -388,7 +350,7 @@ const statusText = computed(() => {
                 v-for="level in FACE_LEVELS"
                 :key="level"
                 class="avatar-view__stop"
-                :class="{ 'avatar-view__stop--reached': level <= face[setting] }"
+                :class="{ 'avatar-view__stop--reached': level <= draft.face[setting] }"
                 :style="{ '--stop': (level - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN) }"
                 aria-hidden="true"
               ></span>
@@ -399,7 +361,7 @@ const statusText = computed(() => {
                 :min="FACE_STEP_MIN"
                 :max="FACE_STEP_MAX"
                 step="1"
-                :value="face[setting]"
+                :value="draft.face[setting]"
                 :aria-label="t.avatar.face.settings[setting].label"
                 :aria-valuetext="levelText(setting)"
                 @input="setLevel(setting, $event)"
@@ -409,13 +371,40 @@ const statusText = computed(() => {
           </label>
         </fieldset>
 
-        <fieldset v-if="hairColors.length > 0" class="avatar-view__colors">
+        <fieldset v-if="showsSkin" class="avatar-view__colors">
+          <legend class="avatar-view__colors-title">{{ t.avatar.skinTone }}</legend>
+          <label
+            v-for="(tone, index) in SKIN_TONES"
+            :key="tone"
+            class="avatar-view__color"
+            :class="{ 'avatar-view__color--active': draft.skinTone === tone }"
+            :for="`avatar-skin-${tone}`"
+            :title="t.avatar.skinTones(index + 1)"
+          >
+            <input
+              :id="`avatar-skin-${tone}`"
+              type="radio"
+              class="visually-hidden"
+              name="avatar-skin-tone"
+              :checked="draft.skinTone === tone"
+              :aria-label="t.avatar.skinTones(index + 1)"
+              @change="chooseSkin(tone)"
+            />
+            <span
+              class="avatar-view__swatch"
+              :style="{ backgroundColor: skinColorVar(tone) }"
+              aria-hidden="true"
+            ></span>
+          </label>
+        </fieldset>
+
+        <fieldset v-if="showsHair" class="avatar-view__colors">
           <legend class="avatar-view__colors-title">{{ t.avatar.hairColor }}</legend>
           <label
-            v-for="color in hairColors"
+            v-for="color in HAIR_COLORS"
             :key="color"
             class="avatar-view__color"
-            :class="{ 'avatar-view__color--active': hairColor === color }"
+            :class="{ 'avatar-view__color--active': draft.hairColor === color }"
             :for="`avatar-hair-color-${color}`"
             :title="t.avatar.hairColors[color]"
           >
@@ -424,13 +413,13 @@ const statusText = computed(() => {
               type="radio"
               class="visually-hidden"
               name="avatar-hair-color"
-              :checked="hairColor === color"
+              :checked="draft.hairColor === color"
               :aria-label="t.avatar.hairColors[color]"
-              @change="chooseHairColor(color)"
+              @change="chooseHair(color)"
             />
             <span
               class="avatar-view__swatch"
-              :class="`avatar-view__swatch--hair-${color}`"
+              :style="{ backgroundColor: hairColorVar(color) }"
               aria-hidden="true"
             ></span>
           </label>
@@ -443,7 +432,7 @@ const statusText = computed(() => {
             :key="variant.key"
             class="avatar-view__color"
             :class="{
-              'avatar-view__color--active': draft[category] === variant.key,
+              'avatar-view__color--active': draft.parts[category] === variant.key,
               'avatar-view__color--locked': !variant.unlocked,
             }"
             :for="`avatar-color-${variant.key}`"
@@ -454,7 +443,7 @@ const statusText = computed(() => {
               type="radio"
               class="visually-hidden"
               :name="`avatar-color-${category}`"
-              :checked="draft[category] === variant.key"
+              :checked="draft.parts[category] === variant.key"
               :disabled="!variant.unlocked"
               :aria-label="store.nameOf(variant.key)"
               @change="choose(variant.key)"
@@ -478,7 +467,7 @@ const statusText = computed(() => {
           <label
             v-if="optional"
             class="avatar-view__option"
-            :class="{ 'avatar-view__option--active': draft[category] === undefined }"
+            :class="{ 'avatar-view__option--active': draft.parts[category] === undefined }"
             :for="`avatar-part-none-${category}`"
           >
             <input
@@ -486,7 +475,7 @@ const statusText = computed(() => {
               type="radio"
               class="visually-hidden"
               :name="`avatar-part-${category}`"
-              :checked="draft[category] === undefined"
+              :checked="draft.parts[category] === undefined"
               @change="choose(null)"
             />
             <span class="avatar-view__thumb avatar-view__none" aria-hidden="true">
@@ -503,7 +492,7 @@ const statusText = computed(() => {
             <label
               class="avatar-view__option"
               :class="{
-                'avatar-view__option--active': draft[category] === cosmetic.key,
+                'avatar-view__option--active': draft.parts[category] === cosmetic.key,
                 'avatar-view__option--locked': !cosmetic.unlocked,
                 'avatar-view__option--blocked': backBlocked,
               }"
@@ -515,7 +504,7 @@ const statusText = computed(() => {
                 class="visually-hidden"
                 :name="`avatar-part-${category}`"
                 :value="cosmetic.key"
-                :checked="draft[category] === cosmetic.key"
+                :checked="draft.parts[category] === cosmetic.key"
                 :disabled="!cosmetic.unlocked || backBlocked"
                 :aria-describedby="cosmetic.unlocked ? undefined : `avatar-lock-${cosmetic.key}`"
                 @change="choose(cosmetic.key)"
@@ -524,7 +513,8 @@ const statusText = computed(() => {
                 <AvatarPart
                   :category="category"
                   :cosmetic-key="cosmetic.key"
-                  :tone="skinTone(draft)"
+                  :skin-tone="draft.skinTone"
+                  :hair-color="draft.hairColor"
                 />
               </span>
               <span class="avatar-view__name">{{ tileName(cosmetic.key) }}</span>
@@ -702,46 +692,6 @@ const statusText = computed(() => {
   height: 2rem;
   border: 1px solid var(--color-border-field);
   border-radius: 50%;
-}
-
-.avatar-view__swatch--studio-cream {
-  background: var(--color-avatar-studio-cream);
-}
-
-.avatar-view__swatch--studio-sage {
-  background: var(--color-avatar-studio-sage);
-}
-
-.avatar-view__swatch--studio-blue {
-  background: var(--color-avatar-studio-blue);
-}
-
-.avatar-view__swatch--studio-rose {
-  background: var(--color-avatar-studio-rose);
-}
-
-.avatar-view__swatch--studio-sand {
-  background: var(--color-avatar-studio-sand);
-}
-
-.avatar-view__swatch--hair-blond {
-  background: var(--color-avatar-hair-blond);
-}
-
-.avatar-view__swatch--hair-brown {
-  background: var(--color-avatar-hair-brown);
-}
-
-.avatar-view__swatch--hair-black {
-  background: var(--color-avatar-hair-black);
-}
-
-.avatar-view__swatch--hair-red {
-  background: var(--color-avatar-hair-red);
-}
-
-.avatar-view__swatch--hair-grey {
-  background: var(--color-avatar-hair-grey);
 }
 
 .avatar-view__swatch--jeans-blue {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { AvatarParts } from '@/api/types'
+import type { AvatarParts, HairColor, SkinTone } from '@/api/types'
 import AvatarFigure from '@/components/AvatarFigure.vue'
 import type { FaceSettings } from '@/composables/useAvatar'
 import { initials } from '@/composables/useFormat'
@@ -12,9 +12,11 @@ const props = withDefaults(
     name: string
     size?: 'small' | 'medium' | 'large'
     parts?: AvatarParts | null
+    skinTone?: SkinTone | null
+    hairColor?: HairColor | null
     face?: FaceSettings | null
   }>(),
-  { size: 'medium', parts: null, face: null },
+  { size: 'medium', parts: null, skinTone: null, hairColor: null, face: null },
 )
 
 /** Vier Varianten aus den Markenfarben; dieselbe Person bekommt immer dieselbe */
@@ -36,7 +38,13 @@ const variant = computed(() => {
     :class="`user-avatar--${props.size}`"
     aria-hidden="true"
   >
-    <AvatarFigure :parts="props.parts" :face="props.face" crop="head" />
+    <AvatarFigure
+      :parts="props.parts"
+      :skin-tone="props.skinTone"
+      :hair-color="props.hairColor"
+      :face="props.face"
+      crop="head"
+    />
   </span>
   <span
     v-else

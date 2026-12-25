@@ -1,15 +1,4 @@
-import {
-  EYE_SHAPES,
-  HAIR_COLORS,
-  HAIR_BACK_STYLES,
-  HAIR_STYLES,
-  hairBackKey,
-  hairKey,
-  LAYERS,
-  MOUTH_SHAPES,
-  NOSE_SHAPES,
-  SHOE_KEYS,
-} from '@/composables/useAvatar'
+import { LAYERS } from '@/composables/useAvatar'
 import type {
   AdminCosmetic,
   AdminMilestone,
@@ -281,26 +270,29 @@ function initialMilestones(): MockMilestone[] {
 
 /** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
-const DISABLED_HAIR_BACK = ['hair_back_long', 'hair_back_ponytail', 'hair_back_bun']
-/** Kurze Frisuren sperren die Haare hinten (V14) */
-const SHORT_HAIR = /^hair_(shaggy|quiff|swept|wavy)_/
+const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
+/** Kurze Frisuren sperren die Haare hinten (V14, V15) */
+const SHORT_HAIR = /^hair_(shaggy|quiff|swept|wavy)$/
+
+const EYE_SHAPES = ['dot', 'happy', 'wink', 'sparkle', 'sleepy', 'hearts', 'wide', 'worried']
+const MOUTH_SHAPES = ['smile', 'laugh', 'neutral', 'surprised', 'smirk', 'sad', 'tongue', 'cat']
 
 type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, milestone?: string]
 
-/** Cosmetics wie nach den Backend-Migrationen V7 bis V14: Starter-Set, Level- und Abzeichen-Teile */
+/**
+ * Cosmetics wie nach den Backend-Migrationen V7 bis V15: Starter-Set, Level- und Abzeichen-Teile. Figur
+ * und Frisuren gibt es nur einmal, Haut und Haare färbt die App.
+ */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
-  ...['cream', 'sage', 'blue', 'rose', 'sand']
-    .map((color) => `background_studio_${color}`)
-    .concat('background_cinema', 'background_night_sky')
-    .map((key): CosmeticSeed => [key, 'BACKGROUND']),
-  ...HAIR_BACK_STYLES.flatMap((style) =>
-    HAIR_COLORS.map((color): CosmeticSeed => [hairBackKey(style, color), 'HAIR_BACK']),
-  ),
+  ['background_cinema', 'BACKGROUND'],
+  ['background_night_sky', 'BACKGROUND'],
+  ['hair_back_long', 'HAIR_BACK'],
   ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
-  ...[1, 2, 3, 4, 5].map((tone): CosmeticSeed => [`body_${String(tone)}`, 'BODY']),
-  ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
+  ['body_base', 'BODY'],
+  ...[...EYE_SHAPES, 'fierce', 'skeptical'].map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
   ...MOUTH_SHAPES.map((shape): CosmeticSeed => [`mouth_${shape}`, 'MOUTH']),
-  ...NOSE_SHAPES.map((shape): CosmeticSeed => [`nose_${shape}`, 'NOSE']),
+  ['nose_round', 'NOSE'],
+  ['nose_oval', 'NOSE'],
   ...[
     'outfit_sweater_blue_jeans',
     'outfit_sweater_light_blue_jeans',
@@ -311,10 +303,17 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'outfit_cardigan',
     'outfit_usher',
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
-  ...SHOE_KEYS.map((key): CosmeticSeed => [key, 'SHOES']),
-  ...HAIR_STYLES.flatMap((style) =>
-    HAIR_COLORS.map((color): CosmeticSeed => [hairKey(style, color), 'HAIR_FRONT']),
-  ),
+  ...[
+    'shoes_sneaker_black',
+    'shoes_sneaker_green',
+    'shoes_red_sneaker',
+    'shoes_loafer_black',
+    'shoes_loafer_brown',
+  ].map((key): CosmeticSeed => [key, 'SHOES']),
+  ...['shaggy', 'quiff', 'swept', 'wavy', 'parted'].map((style): CosmeticSeed => [
+    `hair_${style}`,
+    'HAIR_FRONT',
+  ]),
   ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
   ['glasses_round', 'FACE_ACCESSORY'],
   ['frame_simple', 'FRAME'],

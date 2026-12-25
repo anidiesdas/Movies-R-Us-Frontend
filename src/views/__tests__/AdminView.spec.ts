@@ -90,32 +90,34 @@ describe('Verwaltung', () => {
     const { harness, wrapper } = await openAdmin()
 
     await wrapper.get('#admin-tab-milestones').trigger('keydown', { key: 'ArrowRight' })
-    await until(() => wrapper.find('[data-key="body_1"]').exists())
+    await until(() => wrapper.find('[data-key="body_base"]').exists())
     expect(harness.router.currentRoute.value.query.tab).toBe('cosmetics')
     expect(wrapper.get('#admin-tab-cosmetics').attributes('aria-selected')).toBe('true')
 
+    await wrapper.get('select[id$="-layer"]').setValue('FACE')
+    await until(() => wrapper.find('[data-key="eyes_happy"]').exists())
     await wrapper
-      .get('[data-key="body_2"]')
-      .get(`[aria-label="${de.admin.moveUp('Hautfarbe 2')}"]`)
+      .get('[data-key="eyes_happy"]')
+      .get(`[aria-label="${de.admin.moveUp('Fröhlich')}"]`)
       .trigger('click')
     await settle()
 
     const order = wrapper.findAll('.admin-list__item').map((item) => item.attributes('data-key'))
-    expect(order.slice(0, 2)).toEqual(['body_2', 'body_1'])
+    expect(order.slice(0, 2)).toEqual(['eyes_happy', 'eyes_dot'])
     wrapper.unmount()
   })
 
   it('schaltet ein Teil aus und zeigt eine falsche Bilddatei als Fehler', async () => {
     const { harness, wrapper } = await openAdmin()
     await visit(harness.router, '/admin?tab=cosmetics')
-    await until(() => wrapper.find('[data-key="body_1"]').exists())
+    await until(() => wrapper.find('[data-key="body_base"]').exists())
 
-    const toggle = wrapper.get('#cosmetic-on-body_5')
+    const toggle = wrapper.get('#cosmetic-on-body_base')
     await toggle.setValue(false)
     await settle()
-    expect(wrapper.get('[data-key="body_5"]').classes()).toContain('admin-list__item--off')
+    expect(wrapper.get('[data-key="body_base"]').classes()).toContain('admin-list__item--off')
 
-    const input = wrapper.get('#cosmetic-image-body_5')
+    const input = wrapper.get('#cosmetic-image-body_base')
     Object.defineProperty(input.element, 'files', {
       value: [new File(['x'], 'figur.jpg', { type: 'image/jpeg' })],
     })
@@ -136,22 +138,20 @@ describe('Verwaltung', () => {
       await settle()
     }
     await visit(harness.router, '/admin?tab=cosmetics')
-    await until(() => wrapper.find('[data-key="body_1"]').exists())
-    await edit('body_1')
-    expect(row('body_1').find('[id$="-blocks-hair-back"]').exists()).toBe(false)
+    await until(() => wrapper.find('[data-key="body_base"]').exists())
+    await edit('body_base')
+    expect(row('body_base').find('[id$="-blocks-hair-back"]').exists()).toBe(false)
 
     await wrapper.get('select[id$="-layer"]').setValue('HAIR_FRONT')
-    await until(() => wrapper.find('[data-key="hair_parted_brown"]').exists())
+    await until(() => wrapper.find('[data-key="hair_parted"]').exists())
 
-    expect(row('hair_shaggy_brown').text()).toContain(de.admin.cosmetics.blocksHairBackShort)
-    expect(row('hair_parted_brown').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
+    expect(row('hair_shaggy').text()).toContain(de.admin.cosmetics.blocksHairBackShort)
+    expect(row('hair_parted').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
 
-    await edit('hair_parted_brown')
-    await row('hair_parted_brown').get('[id$="-blocks-hair-back"]').setValue(true)
-    await row('hair_parted_brown').get('form').trigger('submit')
-    await until(() =>
-      row('hair_parted_brown').text().includes(de.admin.cosmetics.blocksHairBackShort),
-    )
+    await edit('hair_parted')
+    await row('hair_parted').get('[id$="-blocks-hair-back"]').setValue(true)
+    await row('hair_parted').get('form').trigger('submit')
+    await until(() => row('hair_parted').text().includes(de.admin.cosmetics.blocksHairBackShort))
     wrapper.unmount()
   })
 

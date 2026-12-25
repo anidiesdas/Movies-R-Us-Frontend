@@ -41,10 +41,13 @@ describe('AvatarView', () => {
     expect(wrapper.text()).toContain(de.avatar.suggestion)
     expect(wrapper.text()).toContain(de.avatar.firstXpHint(25))
     expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe(de.avatar.previewLabel)
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_3').element.checked).toBe(true)
-    // Die Auswahl zeigt nur das Teil, ohne ganze Figur
-    expect(wrapper.find('label[for="avatar-part-body_3"] .avatar-part image').exists()).toBe(true)
-    expect(wrapper.find('label[for="avatar-part-body_3"] .avatar-figure').exists()).toBe(false)
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_base').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_3').element.checked).toBe(true)
+    // Die Auswahl zeigt nur das Teil, ohne Hintergrund und Rahmen
+    const tile = wrapper.get('label[for="avatar-part-body_base"] .avatar-part')
+    expect(tile.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))).toEqual([
+      'BODY',
+    ])
     // Freiwillige Ebenen wie „In der Hand“ starten mit „Ohne“
     await pick(wrapper, 'avatar-category-HAND_ITEM')
     expect(wrapper.get<HTMLInputElement>('#avatar-part-none-HAND_ITEM').element.checked).toBe(true)
@@ -55,16 +58,17 @@ describe('AvatarView', () => {
     const { harness, wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
-    await pick(wrapper, 'avatar-hair-color-red')
-    await pick(wrapper, 'avatar-part-hair_wavy_red')
+    await pick(wrapper, 'avatar-hair-color-GINGER')
+    await pick(wrapper, 'avatar-part-hair_wavy')
     await pick(wrapper, 'avatar-category-BODY')
-    await pick(wrapper, 'avatar-part-body_5')
+    await pick(wrapper, 'avatar-skin-SKIN_5')
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)?.parts).toMatchObject({
-      HAIR_FRONT: 'hair_wavy_red',
-      BODY: 'body_5',
+    expect(db.avatars.get(1)).toMatchObject({
+      parts: { HAIR_FRONT: 'hair_wavy', BODY: 'body_base' },
+      skinTone: 'SKIN_5',
+      hairColor: 'GINGER',
     })
     expect(db.bonusXp.get(1)).toBe(25)
     expect(wrapper.text()).toContain(de.avatar.saved)
@@ -73,81 +77,69 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
-  it('wählt bei Frisuren zuerst die Farbe, dann den Schnitt in dieser Farbe', async () => {
+  it('färbt Körper und Nase mit der Hautfarbe, Frisur und Haare hinten mit der Haarfarbe', async () => {
     const { wrapper } = await open()
-    const hairTiles = () =>
+    const floods = () =>
       wrapper
-        .findAll('.avatar-view__options input[type="radio"]')
-        .map((input) => input.attributes('value'))
-        .filter((key) => /^hair_(shaggy|quiff|swept|wavy)_/.test(key ?? ''))
-    const preview = () =>
-      wrapper.get('.avatar-view__figure [data-layer="HAIR_FRONT"]').attributes('href')
+        .findAll('.avatar-view__figure feFlood')
+        .map((flood) => flood.attributes('style'))
+        .join()
+    const swatches = () => wrapper.findAll('.avatar-view__colors .avatar-view__color')
 
+    // Sechs Hautfarben unter „Körper“ und „Nase“
+    expect(wrapper.text()).toContain(de.avatar.skinTone)
+    expect(swatches()).toHaveLength(6)
+    await pick(wrapper, 'avatar-skin-SKIN_2')
+    expect(floods()).toContain('var(--color-avatar-skin-2)')
+    expect(wrapper.get('label[for="avatar-part-body_base"] feFlood').attributes('style')).toContain(
+      'var(--color-avatar-skin-2)',
+    )
+    await pick(wrapper, 'avatar-category-NOSE')
+    expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_2').element.checked).toBe(true)
+
+    // Acht Haarfarben unter „Frisur“ und „Haare hinten“, die Frisuren gibt es nur einmal
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     expect(wrapper.text()).toContain(de.avatar.hairColor)
-    // Vorschlag: strubbelig in Braun; alle Kacheln zeigen ihren Schnitt in Braun
-    expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-brown').element.checked).toBe(true)
-    expect(hairTiles()).toEqual([
-      'hair_shaggy_brown',
-      'hair_quiff_brown',
-      'hair_swept_brown',
-      'hair_wavy_brown',
-    ])
-    expect(preview()).toContain('hair-shaggy-brown')
-    // Platzhalter ohne Bild sind ausgeschaltet und erscheinen nicht mehr
-    expect(wrapper.find('#avatar-part-hair_curly').exists()).toBe(false)
-
-    await pick(wrapper, 'avatar-part-hair_quiff_brown')
-    await pick(wrapper, 'avatar-hair-color-blond')
-    // Die gewählte Frisur wechselt mit, Kacheln und Vorschau zeigen Blond
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-hair_quiff_blond').element.checked).toBe(
+    expect(swatches()).toHaveLength(8)
+    expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-DARK_BROWN').element.checked).toBe(
       true,
     )
-    expect(hairTiles()).toEqual([
-      'hair_shaggy_blond',
-      'hair_quiff_blond',
-      'hair_swept_blond',
-      'hair_wavy_blond',
-    ])
-    expect(wrapper.find('label[for="avatar-part-hair_quiff_blond"]').text()).toContain(
-      de.avatar.hairStyles.quiff,
-    )
-    expect(preview()).toContain('hair-quiff-blond')
+    expect(wrapper.find('#avatar-part-hair_quiff').exists()).toBe(true)
+    // Platzhalter ohne Bild sind ausgeschaltet und erscheinen nicht mehr
+    expect(wrapper.find('#avatar-part-hair_curly').exists()).toBe(false)
+    await pick(wrapper, 'avatar-hair-color-TEAL')
+    expect(floods()).toContain('var(--color-avatar-hair-teal)')
+    await pick(wrapper, 'avatar-category-HAIR_BACK')
+    expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-TEAL').element.checked).toBe(true)
+    // Unter „Mund“ gibt es keine Farben
+    await pick(wrapper, 'avatar-category-MOUTH')
+    expect(swatches()).toHaveLength(0)
     wrapper.unmount()
   })
 
-  it('sperrt Haare hinten bei kurzen Frisuren und färbt vorne und hinten gemeinsam', async () => {
+  it('sperrt Haare hinten bei kurzen Frisuren', async () => {
     const { wrapper } = await open()
-    const layer = (name: string) => wrapper.find(`.avatar-view__figure [data-layer="${name}"]`)
     const checked = (id: string) => wrapper.get<HTMLInputElement>(`#${id}`).element.checked
 
     // Vorschlag ist eine kurze Frisur: Haare hinten sind gesperrt, nur „Ohne“ bleibt
     await pick(wrapper, 'avatar-category-HAIR_BACK')
     expect(wrapper.text()).toContain(de.avatar.hairBackBlocked)
-    expect(wrapper.get('#avatar-part-hair_back_long_brown').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('#avatar-part-hair_back_long').attributes('disabled')).toBeDefined()
     expect(wrapper.find('#avatar-part-hair_back_ponytail').exists()).toBe(false)
 
-    // Der Mittelscheitel lässt Haare hinten zu; sie liegen hinter der Figur
+    // Der Mittelscheitel lässt Haare hinten zu
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
-    await pick(wrapper, 'avatar-part-hair_parted_brown')
+    await pick(wrapper, 'avatar-part-hair_parted')
     await pick(wrapper, 'avatar-category-HAIR_BACK')
     expect(wrapper.text()).not.toContain(de.avatar.hairBackBlocked)
-    await pick(wrapper, 'avatar-part-hair_back_long_brown')
-    const layers = wrapper
-      .findAll('.avatar-view__figure [data-layer]')
-      .map((item) => item.attributes('data-layer'))
-    expect(layers.indexOf('HAIR_BACK')).toBeLessThan(layers.indexOf('BODY'))
-    expect(layer('HAIR_BACK').attributes('href')).toContain('hair-back-long-brown')
-
-    // Eine Haarfarbe für beide Ebenen
-    await pick(wrapper, 'avatar-hair-color-red')
-    expect(checked('avatar-part-hair_back_long_red')).toBe(true)
-    expect(layer('HAIR_FRONT').attributes('href')).toContain('hair-parted-red')
+    await pick(wrapper, 'avatar-part-hair_back_long')
+    expect(checked('avatar-part-hair_back_long')).toBe(true)
 
     // Zurück zu einer kurzen Frisur: Die Haare hinten fallen weg
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
-    await pick(wrapper, 'avatar-part-hair_wavy_red')
-    expect(layer('HAIR_BACK').exists()).toBe(false)
+    await pick(wrapper, 'avatar-part-hair_wavy')
+    await pick(wrapper, 'avatar-category-HAIR_BACK')
+    expect(checked('avatar-part-none-HAIR_BACK')).toBe(true)
     wrapper.unmount()
   })
 
@@ -215,13 +207,11 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt die Nase in der Hautfarbe der Figur und ohne Nase keine Regler', async () => {
+  it('zeigt ohne Nase keine Regler und speichert sie ohne Nase', async () => {
     const { wrapper } = await open()
 
-    await pick(wrapper, 'avatar-part-body_5')
     await pick(wrapper, 'avatar-category-NOSE')
-    const thumb = wrapper.get('label[for="avatar-part-nose_oval"] image')
-    expect(thumb.attributes('href')).toContain('nose-oval-5')
+    expect(wrapper.find('#avatar-slider-noseSize').exists()).toBe(true)
     await pick(wrapper, 'avatar-part-none-NOSE')
     expect(wrapper.find('#avatar-slider-noseSize').exists()).toBe(false)
     await saveButton(wrapper).trigger('click')
@@ -269,12 +259,14 @@ describe('AvatarView', () => {
     db.avatars.set(1, {
       parts: {
         BACKGROUND: 'background_night_sky',
-        BODY: 'body_2',
+        BODY: 'body_base',
         FACE: 'eyes_dot',
         OUTFIT: 'outfit_usher',
         HAIR_FRONT: 'hair_short',
         FRAME: 'frame_simple',
       },
+      skinTone: 'SKIN_2',
+      hairColor: 'BLOND',
       face: {
         eyeHeight: 2,
         eyeSpacing: 2,
@@ -289,17 +281,22 @@ describe('AvatarView', () => {
     })
     const { harness, wrapper } = await open()
 
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_2').element.checked).toBe(true)
-    await pick(wrapper, 'avatar-part-body_4')
+    expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_2').element.checked).toBe(true)
+    await pick(wrapper, 'avatar-skin-SKIN_4')
     expect(wrapper.text()).toContain(de.avatar.unsaved)
     const undo = wrapper.findAll('button').find((b) => b.text() === de.avatar.undo)
     await undo?.trigger('click')
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_2').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_2').element.checked).toBe(true)
 
-    await pick(wrapper, 'avatar-part-body_4')
+    await pick(wrapper, 'avatar-skin-SKIN_4')
     await saveButton(wrapper).trigger('click')
     await settle()
-    expect(db.avatars.get(1)?.parts.BODY).toBe('body_4')
+    // Die Frisur ist ausgeschaltet, darf aber bleiben, weil sie schon getragen wird
+    expect(db.avatars.get(1)).toMatchObject({
+      skinTone: 'SKIN_4',
+      hairColor: 'BLOND',
+      parts: { HAIR_FRONT: 'hair_short' },
+    })
     expect(db.bonusXp.get(1)).toBeUndefined()
     expect(useProgressStore(harness.pinia).lastGain).toBeNull()
     wrapper.unmount()
@@ -373,12 +370,14 @@ describe('AvatarView', () => {
     db.avatars.set(1, {
       parts: {
         BACKGROUND: 'background_cinema',
-        BODY: 'body_3',
+        BODY: 'body_base',
         FACE: 'eyes_dot',
         OUTFIT: 'outfit_hoodie',
         HAIR_FRONT: 'hair_popcorn_bun',
         FRAME: 'frame_simple',
       },
+      skinTone: 'SKIN_3',
+      hairColor: 'BLACK',
       face: {
         eyeHeight: 2,
         eyeSpacing: 2,
@@ -393,11 +392,11 @@ describe('AvatarView', () => {
     })
     const { wrapper } = await open()
 
-    await pick(wrapper, 'avatar-part-body_1')
+    await pick(wrapper, 'avatar-skin-SKIN_1')
     await saveButton(wrapper).trigger('click')
     await settle()
     expect(wrapper.get('[role="alert"]').text()).toBe('Dieses Teil ist noch nicht freigeschaltet.')
-    expect(db.avatars.get(1)?.parts.BODY).toBe('body_3')
+    expect(db.avatars.get(1)?.skinTone).toBe('SKIN_3')
     wrapper.unmount()
   })
 

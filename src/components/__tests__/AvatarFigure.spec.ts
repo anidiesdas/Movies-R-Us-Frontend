@@ -1,50 +1,95 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import { type FaceSettings, faceOf, LAYERS } from '@/composables/useAvatar'
+import { setUploadedImages } from '@/composables/useAvatarImages'
 
 import AvatarFigure from '../AvatarFigure.vue'
 
 const PARTS = {
   BACKGROUND: 'background_drive_in',
   AURA: 'aura_sparkle',
-  BODY: 'body_4',
+  HAIR_BACK: 'hair_back_long',
+  BODY: 'body_base',
   FACE: 'eyes_dot',
   NOSE: 'nose_round',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_green',
   OUTFIT: 'outfit_sweater_blue_jeans',
-  HAIR_FRONT: 'hair_popcorn_bun',
+  HAIR_FRONT: 'hair_parted',
   FRAME: 'frame_gold_reel',
   STATUS: 'status_popcorn',
+}
+
+/** Bilder der Teile, die das Team noch liefert, als hochgeladene Bilder */
+const UPLOADS = Object.fromEntries(
+  ['hair_back_long', 'eyes_dot', 'nose_round', 'mouth_smile', 'shoes_sneaker_green']
+    .concat('outfit_sweater_blue_jeans', 'hair_parted')
+    .map((key) => [key, `https://example.org/${key}.webp`]),
+)
+
+beforeEach(() => {
+  setUploadedImages(UPLOADS)
+})
+
+afterEach(() => {
+  setUploadedImages({})
+})
+
+function layers(wrapper: ReturnType<typeof mount>): (string | undefined)[] {
+  return wrapper.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))
 }
 
 describe('AvatarFigure', () => {
   it('zeichnet die gewählten Ebenen von hinten nach vorne', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
 
-    const order = wrapper.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))
+    const order = layers(wrapper)
     expect(order).toEqual([
       'BACKGROUND',
       'AURA',
+      'HAIR_BACK',
       'BODY',
       'FACE',
       'NOSE',
       'MOUTH',
       'SHOES',
       'OUTFIT',
+      'HAIR_FRONT',
       'FRAME',
       'STATUS',
     ])
     expect(order).toEqual(LAYERS.filter((layer) => order.includes(layer)))
     expect(wrapper.find('.avatar-figure__screen').exists()).toBe(true)
-    expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-4')
-    expect(wrapper.get('[data-layer="OUTFIT"]').attributes('href')).toContain(
-      'outfit-sweater-blue-jeans',
-    )
+    expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-base')
     expect(wrapper.find('.avatar-figure__frame--gold-reel').exists()).toBe(true)
     expect(wrapper.findAll('.avatar-figure__popcorn')).toHaveLength(5)
+  })
+
+  it('färbt Körper und Nase mit der Hautfarbe, Haare mit der Haarfarbe', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: { parts: PARTS, skinTone: 'SKIN_5', hairColor: 'TEAL' },
+    })
+    const filterOf = (layer: string) =>
+      /url\(#(.+)\)/.exec(wrapper.get(`[data-layer="${layer}"]`).attributes('filter') ?? '')?.[1]
+    const flood = (id: string | undefined) =>
+      wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style')
+
+    expect(filterOf('BODY')).toBe(filterOf('NOSE'))
+    expect(filterOf('HAIR_FRONT')).toBe(filterOf('HAIR_BACK'))
+    expect(flood(filterOf('BODY'))).toContain('var(--color-avatar-skin-5)')
+    expect(flood(filterOf('HAIR_FRONT'))).toContain('var(--color-avatar-hair-teal)')
+    expect(wrapper.get('[data-layer="OUTFIT"]').attributes('filter')).toBeUndefined()
+    expect(wrapper.get('[data-layer="MOUTH"]').attributes('filter')).toBeUndefined()
+  })
+
+  it('färbt ohne Angabe mit den Standardfarben', () => {
+    const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
+    const styles = wrapper.findAll('feFlood').map((flood) => flood.attributes('style'))
+
+    expect(styles.join()).toContain('var(--color-avatar-skin-3)')
+    expect(styles.join()).toContain('var(--color-avatar-hair-dark-brown)')
   })
 
   it('ist ohne Beschriftung für Screenreader ausgeblendet, mit Beschriftung ein Bild', () => {
@@ -56,116 +101,79 @@ describe('AvatarFigure', () => {
     expect(labelled.attributes('aria-label')).toBe('Avatar von @ani')
   })
 
-  it('zeichnet ohne Auswahl die Figur im Studio, ohne freiwillige Ebenen', () => {
+  it('zeichnet ohne Auswahl nur den Kinosaal, mit eigenen IDs je Figur', () => {
     const pair = defineComponent({
       render: () => h('div', [h(AvatarFigure, { parts: {} }), h(AvatarFigure, { parts: {} })]),
     })
     const wrapper = mount(pair)
     const [first, second] = wrapper.findAll('clipPath')
 
-    expect(wrapper.get('[data-layer="BACKGROUND"]').attributes('href')).toContain(
-      'background-studio-cream',
-    )
-    expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-3')
-    expect(wrapper.find('[data-layer="FRAME"]').exists()).toBe(false)
+    expect(layers(wrapper)).toEqual(['BACKGROUND', 'BACKGROUND'])
+    expect(wrapper.find('.avatar-figure__curtain').exists()).toBe(true)
     expect(first?.attributes('id')).not.toBe(second?.attributes('id'))
   })
 
   it('zeigt im Kopf-Ausschnitt nur den Kopf mit rundem Rahmen', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS, crop: 'head' } })
 
-    // Etwas höher als der Kopf, damit auch hohe Frisuren wie die Tolle ganz zu sehen sind
-    expect(wrapper.attributes('viewBox')).toBe('106 40 220 220')
+    expect(wrapper.attributes('viewBox')).toBe('96 40 240 240')
     expect(wrapper.find('circle.avatar-figure__frame').exists()).toBe(true)
   })
 
   it('zeichnet die Augen als zwei Hälften und verschiebt sie je Stufe', () => {
     const eyes = (settings: Partial<FaceSettings>) => {
       const wrapper = mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
-      const [left, right] = wrapper.findAll('[data-layer="FACE"] svg')
-      return {
-        left: Number(left?.attributes('x')),
-        right: Number(right?.attributes('x')),
-        y: Number(left?.attributes('y')),
-        width: Number(left?.attributes('width')),
-        href: wrapper.get('[data-layer="FACE"] image').attributes('href'),
-      }
+      const halves = wrapper.findAll('[data-layer="FACE"] > g')
+      return halves.map((half) => half.attributes('transform') ?? '')
     }
-    const middle = eyes({ eyeHeight: 2, eyeSpacing: 2, eyeSize: 2 })
-    const wide = eyes({ eyeHeight: 2, eyeSpacing: 3, eyeSize: 2 })
-    const high = eyes({ eyeHeight: 3, eyeSpacing: 2, eyeSize: 2 })
-    const big = eyes({ eyeHeight: 2, eyeSpacing: 2, eyeSize: 3 })
+    const middle = eyes({})
 
-    expect(middle.href).toContain('eyes-dot')
-    expect(wide.right - wide.left).toBeGreaterThan(middle.right - middle.left)
-    expect(wide.y).toBe(middle.y)
-    expect(high.y).toBeLessThan(middle.y)
-    expect(high.left).toBe(middle.left)
-    expect(big.width).toBeGreaterThan(middle.width)
+    expect(middle).toHaveLength(2)
+    expect(middle[0]).toContain('translate(0 0)')
+    expect(eyes({ eyeSpacing: 3 })[0]).toContain('translate(-7 0)')
+    expect(eyes({ eyeSpacing: 3 })[1]).toContain('translate(7 0)')
+    expect(eyes({ eyeHeight: 3 })[1]).toContain('translate(0 -8)')
+    expect(eyes({ eyeSize: 3 })[0]).toContain('scale(1.15)')
   })
 
-  it('zeichnet den Mund und verschiebt ihn je Stufe', () => {
-    const mouth = (settings: Partial<FaceSettings>) => {
-      const wrapper = mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
-      const image = wrapper.get('[data-layer="MOUTH"]')
-      return {
-        y: Number(image.attributes('y')) + Number(image.attributes('height')) / 2,
-        width: Number(image.attributes('width')),
-        href: image.attributes('href'),
-      }
-    }
-    const middle = mouth({})
+  it('verschiebt und vergrößert Nase und Mund je Stufe', () => {
+    const transform = (layer: string, settings: Partial<FaceSettings>) =>
+      mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
+        .get(`[data-layer="${layer}"]`)
+        .attributes('transform')
 
-    expect(middle.href).toContain('mouth-smile')
-    expect(mouth({ mouthHeight: 3 }).y).toBeLessThan(middle.y)
-    expect(mouth({ mouthHeight: 3 }).width).toBe(middle.width)
-    expect(mouth({ mouthSize: 1 }).width).toBeLessThan(middle.width)
-    expect(mouth({ mouthSize: 1 }).y).toBeCloseTo(middle.y)
+    expect(transform('MOUTH', {})).toContain('scale(1)')
+    expect(transform('MOUTH', { mouthHeight: 3 })).toContain('translate(0 -6)')
+    expect(transform('MOUTH', { mouthSize: 1 })).toContain('scale(0.8)')
+    expect(transform('NOSE', { noseHeight: 1 })).toContain('translate(0 4)')
+    expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1.25)')
   })
 
-  it('zeichnet die Nase im Hautton der Figur und verschiebt sie je Stufe', () => {
-    const nose = (parts: Record<string, string>, settings: Partial<FaceSettings> = {}) => {
-      const wrapper = mount(AvatarFigure, { props: { parts, face: faceOf(settings) } })
-      const image = wrapper.find('[data-layer="NOSE"]')
-      return image.exists()
-        ? {
-            y: Number(image.attributes('y')) + Number(image.attributes('height')) / 2,
-            width: Number(image.attributes('width')),
-            href: image.attributes('href') ?? '',
-          }
-        : null
-    }
-    const middle = nose(PARTS)
+  it('zeichnet die Schuhe unter der Kleidung und die Frisur darüber', () => {
+    const order = layers(mount(AvatarFigure, { props: { parts: PARTS } }))
 
-    expect(middle?.href).toContain('nose-round-4')
-    expect(nose({ ...PARTS, BODY: 'body_1', NOSE: 'nose_oval' })?.href).toContain('nose-oval-1')
-    expect(nose({ ...PARTS, NOSE: '' })).toBeNull()
-    expect(nose(PARTS, { noseHeight: 1 })?.y).toBeGreaterThan(middle?.y ?? 0)
-    expect(nose(PARTS, { noseSize: 3 })?.width).toBeGreaterThan(middle?.width ?? 0)
+    expect(order.indexOf('SHOES')).toBeLessThan(order.indexOf('OUTFIT'))
+    expect(order.indexOf('HAIR_FRONT')).toBeGreaterThan(order.indexOf('OUTFIT'))
+    expect(order.indexOf('HAIR_BACK')).toBeLessThan(order.indexOf('BODY'))
   })
 
-  it('zeichnet die Schuhe unter der Kleidung', () => {
-    const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
-    const layers = wrapper.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))
+  it('zeichnet mit `only` nur eine Ebene im Ausschnitt dieser Ebene', () => {
+    const frame = mount(AvatarFigure, { props: { parts: PARTS, only: 'FRAME' } })
+    const body = mount(AvatarFigure, { props: { parts: PARTS, only: 'BODY' } })
 
-    expect(wrapper.get('[data-layer="SHOES"]').attributes('href')).toContain('shoes-sneaker-green')
-    expect(layers.indexOf('SHOES')).toBeLessThan(layers.indexOf('OUTFIT'))
+    expect(layers(frame)).toEqual(['FRAME'])
+    expect(frame.attributes('viewBox')).toBe('0 0 432 576')
+    expect(layers(body)).toEqual(['BODY'])
+    expect(body.attributes('viewBox')).toBe('-20 50 472 472')
   })
 
-  it('zeichnet mit `only` nur eine Ebene, z. B. für die Auswahl', () => {
-    const wrapper = mount(AvatarFigure, { props: { parts: PARTS, only: 'FRAME' } })
-
-    expect(wrapper.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))).toEqual([
-      'FRAME',
-    ])
-  })
-
-  it('übergeht Teile ohne Grafik, z. B. Frisuren vor den 3D-Grafiken', () => {
-    const wrapper = mount(AvatarFigure, {
-      props: { parts: { ...PARTS, HAIR_BACK: 'hair_back_long', PET: 'pet_cat' } },
-    })
+  it('übergeht Teile ohne Grafik', () => {
+    setUploadedImages({})
+    const wrapper = mount(AvatarFigure, { props: { parts: { ...PARTS, PET: 'pet_cat' } } })
 
     expect(wrapper.find('[data-layer="HAIR_BACK"]').exists()).toBe(false)
+    expect(wrapper.find('[data-layer="FACE"]').exists()).toBe(false)
     expect(wrapper.find('[data-layer="PET"]').exists()).toBe(false)
+    expect(wrapper.find('[data-layer="BODY"]').exists()).toBe(true)
   })
 })

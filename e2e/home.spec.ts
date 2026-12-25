@@ -124,45 +124,37 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   )
   expect(overflow).toBe(0)
 
-  // Eine Figur in fünf Hautfarben; die Auswahl zeigt nur das Teil, nicht die ganze Figur
-  await page.locator('label[for="avatar-part-body_5"]').click()
+  // Eine Figur, die App färbt sie in der gewählten Hautfarbe
   const figure = page.locator('.avatar-view__figure')
-  await expect(figure.locator('[data-layer="BODY"]')).toHaveAttribute('href', /body-5/)
-  // Farbvarianten der Kleidung sind von Anfang an frei
+  await expect(figure.locator('[data-layer="BODY"]')).toHaveAttribute('href', /body-base/)
+  await page.locator('label[for="avatar-skin-SKIN_5"]').click()
+  await expect(figure.locator('feFlood').first()).toHaveAttribute('style', /--color-avatar-skin-5/)
+  // Farbvarianten der Kleidung wählt man über die Farbkreise über der Kachel „Pulli & Jeans“
   await page.locator('label[for="avatar-category-OUTFIT"]').click()
-  // Farbvarianten wählt man über die Farbkreise über der Kachel „Pulli & Jeans“
   await page.locator('label[for="avatar-color-outfit_sweater_black_jeans"]').click()
-  await expect(figure.locator('[data-layer="OUTFIT"]')).toHaveAttribute(
-    'href',
-    /outfit-sweater-black-jeans/,
-  )
+  await expect(page.locator('#avatar-part-outfit_sweater_black_jeans')).toBeChecked()
 
+  // Frisuren gibt es nur einmal, die Haarfarbe färbt sie
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
-  // Erst die Haarfarbe, dann der Schnitt in dieser Farbe
-  await page.locator('label[for="avatar-hair-color-red"]').click()
-  await page.locator('label[for="avatar-part-hair_quiff_red"]').click()
-  await expect(figure.locator('[data-layer="HAIR_FRONT"]')).toHaveAttribute(
-    'href',
-    /hair-quiff-red/,
-  )
+  await page.locator('label[for="avatar-hair-color-GINGER"]').click()
+  await page.locator('label[for="avatar-part-hair_quiff"]').click()
+  await expect(page.locator('#avatar-part-hair_quiff')).toBeChecked()
   await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
   // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Meilenstein
   const lock = page.getByRole('button', { name: 'Freischaltbar: Level 5 erreicht' })
   await lock.click()
   await expect(page.getByRole('tooltip', { name: 'Freischaltbar: Level 5 erreicht' })).toBeVisible()
 
-  // Augen und Mund wie bei einer Spielfigur verschieben
+  // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur
   await page.locator('label[for="avatar-category-FACE"]').click()
-  const eyes = figure.locator('[data-layer="FACE"] svg').first()
-  const eyeY = Number(await eyes.getAttribute('y'))
   const eyeHeight = page.getByRole('slider', { name: 'Höhe' })
   await eyeHeight.focus()
   await page.keyboard.press('ArrowRight')
   await expect(eyeHeight).toHaveValue('3')
-  expect(Number(await eyes.getAttribute('y'))).toBeLessThan(eyeY)
+  await expect(eyeHeight).toHaveAttribute('aria-valuetext', 'Höher')
   await page.locator('label[for="avatar-category-MOUTH"]').click()
   await page.locator('label[for="avatar-part-mouth_laugh"]').click()
-  await expect(figure.locator('[data-layer="MOUTH"]')).toHaveAttribute('href', /mouth-laugh/)
+  await expect(page.locator('#avatar-part-mouth_laugh')).toBeChecked()
   await page.getByRole('slider', { name: 'Größe' }).fill('3')
   await page.getByRole('button', { name: 'Avatar speichern' }).click()
 

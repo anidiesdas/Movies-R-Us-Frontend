@@ -5,6 +5,7 @@ import type {
   AuthTokens,
   Avatar,
   AvatarParts,
+  HairColor,
   Badge,
   Cosmetic,
   CosmeticCategory,
@@ -23,6 +24,7 @@ import type {
   Progress,
   Providers,
   ScoringMode,
+  SkinTone,
   User,
   UserSummary,
   World,
@@ -34,6 +36,8 @@ import {
   FACE_STEP_MIN,
   type FaceSettings,
   faceOf,
+  HAIR_COLORS,
+  SKIN_TONES,
 } from '@/composables/useAvatar'
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
@@ -1036,11 +1040,23 @@ const gamificationHandlers = [
   http.put(
     '*/api/me/avatar',
     authed(async ({ request, user }) => {
-      const sent = await body<{ parts: AvatarParts; face?: Partial<FaceSettings> }>(request)
+      const sent = await body<{
+        parts: AvatarParts
+        skinTone?: SkinTone
+        hairColor?: HairColor
+        face?: Partial<FaceSettings>
+      }>(request)
       const parts = sent.parts ?? {}
       const invalid = avatarProblem(user.id, parts)
       if (invalid) {
         return problem(400, invalid)
+      }
+      const { skinTone, hairColor } = sent
+      if (!skinTone || !SKIN_TONES.includes(skinTone)) {
+        return problem(400, 'Bitte wähle eine Hautfarbe.')
+      }
+      if (!hairColor || !HAIR_COLORS.includes(hairColor)) {
+        return problem(400, 'Bitte wähle eine Haarfarbe.')
       }
       const face = faceOf(sent.face)
       if (
@@ -1056,6 +1072,8 @@ const gamificationHandlers = [
       }
       const avatar: Avatar = {
         parts,
+        skinTone,
+        hairColor,
         face,
         updatedAt: new Date().toISOString(),
         xpAwarded: first ? XP.avatar : 0,

@@ -1,174 +1,156 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import type { AvatarParts, CosmeticCategory } from '@/api/types'
+import type { AvatarParts, CosmeticCategory, HairColor, SkinTone } from '@/api/types'
 import {
+  backgroundPart,
   DEFAULT_FACE,
-  DEFAULT_PARTS,
-  drawnPart,
-  LAYERS,
+  DEFAULT_HAIR_COLOR,
+  DEFAULT_SKIN_TONE,
   type FaceSettings,
+  hairColorVar,
   optionalPart,
-  skinTone,
+  skinColorVar,
+  TINTED_LAYERS,
 } from '@/composables/useAvatar'
-import {
-  BACKGROUNDS,
-  BODIES,
-  HAIR_BACKS,
-  HAIRS,
-  FACES,
-  MOUTHS,
-  NOSES,
-  OUTFITS,
-  SHOES,
-  uploadedImages,
-} from '@/composables/useAvatarImages'
+import { CANVAS, HEAD_VIEWBOX, imageOf, PART_VIEWBOX } from '@/composables/useAvatarImages'
 
 /**
- * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Der Körper ist eine
- * 3D-Figur als Bild (432 × 576), je Hautfarbe ein eigenes Bild; Hintergrund, Aura, Rahmen und
- * Status-Bubble sind SVG. Mit `crop="head"` zeigt die Figur nur den Kopf in einem Kreis, für
- * kleine Avatare in Menü und Tab-Leiste. Farben kommen aus den Tokens `--color-avatar-*`. Ein in der
- * Verwaltung hochgeladenes Bild ersetzt die Zeichnung seiner Ebene und liegt wie die Kleidung genau auf
- * der Figur; die Regler für Augen, Nase und Mund verschieben nur die Bilder der App.
+ * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Hintergrund, Aura, Rahmen und
+ * Status-Bubble sind SVG; alle anderen Ebenen sind Bilder des Teams oder aus der Verwaltung, die auf
+ * derselben Leinwand liegen (3:4, hier 432 × 576). Körper und Nase färbt ein SVG-Filter mit der
+ * Hautfarbe, Frisur und Haare hinten mit der Haarfarbe: Er multipliziert jedes Pixel mit der Farbe, so
+ * werden weiße Flächen zur Farbe, graue Schatten zu dunkleren Tönen und schwarze Linien bleiben schwarz.
+ * Mit `crop="head"` zeigt die Figur nur den Kopf in einem Kreis, für kleine Avatare in Menü und
+ * Tab-Leiste. Farben kommen aus den Tokens `--color-avatar-*`.
  */
 const props = withDefaults(
   defineProps<{
     parts: AvatarParts
+    skinTone?: SkinTone | null
+    hairColor?: HairColor | null
     face?: FaceSettings | null
     label?: string | null
     crop?: 'full' | 'head'
-    /** Nur diese Ebene zeichnen, z. B. einen Hintergrund allein für die Auswahl im Editor */
+    /** Nur diese Ebene zeichnen, im Ausschnitt dieser Ebene, z. B. ein Teil allein für den Editor */
     only?: CosmeticCategory | null
   }>(),
-  { face: null, label: null, crop: 'full', only: null },
+  { skinTone: null, hairColor: null, face: null, label: null, crop: 'full', only: null },
 )
 
-const clipId = `avatar-clip-${useId()}`
+const id = useId()
+const clipId = `avatar-clip-${id}`
+const tintIds = { skin: `avatar-skin-${id}`, hair: `avatar-hair-${id}` }
+const eyeClipIds = { left: `avatar-eye-left-${id}`, right: `avatar-eye-right-${id}` }
 function shows(layer: CosmeticCategory): boolean {
   return props.only === null || props.only === layer
 }
 const head = computed(() => props.crop === 'head')
-const viewBox = computed(() => (head.value ? '106 40 220 220' : '0 0 432 576'))
+const viewBox = computed(() => {
+  if (props.only !== null) {
+    return PART_VIEWBOX[props.only] ?? `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
+  }
+  return head.value ? HEAD_VIEWBOX : `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
+})
 
-const background = computed(() => drawnPart(props.parts, 'BACKGROUND'))
-const body = computed(() => drawnPart(props.parts, 'BODY'))
+/** Farben der Filter als Tokens */
+const tints = computed(() => ({
+  skin: skinColorVar(props.skinTone ?? DEFAULT_SKIN_TONE),
+  hair: hairColorVar(props.hairColor ?? DEFAULT_HAIR_COLOR),
+}))
+function filterOf(layer: CosmeticCategory): string | undefined {
+  const tint = TINTED_LAYERS[layer]
+  return tint ? `url(#${tintIds[tint]})` : undefined
+}
+
+const background = computed(() => backgroundPart(props.parts))
 const aura = computed(() => optionalPart(props.parts, 'AURA'))
 const frame = computed(() => optionalPart(props.parts, 'FRAME'))
-/** Hochgeladene Bilder der gewählten Teile je Ebene */
-const uploads = computed(() => {
+const status = computed(() => optionalPart(props.parts, 'STATUS'))
+/** Bild der gewählten Teile je Ebene, hochgeladen oder aus der App */
+const images = computed(() => {
   const result: Partial<Record<CosmeticCategory, string>> = {}
-  for (const layer of LAYERS) {
-    const key = props.parts[layer]
-    const url = key === undefined ? undefined : uploadedImages.value[key]
-    if (url) {
-      result[layer] = url
+  for (const [layer, key] of Object.entries(props.parts) as [CosmeticCategory, string][]) {
+    const href = imageOf(key)
+    if (href) {
+      result[layer] = href
     }
   }
   return result
 })
-/** Ebenen, die es nur als hochgeladenes Bild gibt, in Zeichenreihenfolge über der Kleidung */
-const UPLOAD_ONLY: CosmeticCategory[] = [
+/** Bildebenen zwischen Körper und Rahmen in Zeichenreihenfolge; Augen zeichnet die Vorlage eigens */
+const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
+const FRONT: CosmeticCategory[] = [
+  'NOSE',
+  'MOUTH',
+  'SHOES',
+  'OUTFIT',
   'HAND_ITEM',
   'HAIR_FRONT',
   'FACE_ACCESSORY',
   'HEADWEAR',
   'PET',
 ]
-/** Lage eines Bildes, das genau auf die Figur passt */
-const FULL = { x: 0, y: 0, width: 432, height: 576, preserveAspectRatio: 'xMidYMid meet' }
-/** Hintergründe als Bild (Studio in fünf Farben oder hochgeladen); die übrigen zeichnet das SVG */
-const backgroundImage = computed(
-  () => uploads.value.BACKGROUND ?? BACKGROUNDS[background.value] ?? null,
-)
-const bodyImage = computed(
-  () => uploads.value.BODY ?? BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY],
-)
-/** Haare hinten liegen hinter der Figur; Frisuren vorne fallen über Kopf und Schultern */
-const hairBackImage = computed(() => {
-  const hair = optionalPart(props.parts, 'HAIR_BACK')
-  return uploads.value.HAIR_BACK ?? (hair ? (HAIR_BACKS[hair] ?? null) : null)
-})
-/** Schuhe liegen unter der Kleidung, damit die Hose darüber fällt */
-const shoesImage = computed(() => {
-  const shoes = optionalPart(props.parts, 'SHOES')
-  return uploads.value.SHOES ?? (shoes ? (SHOES[shoes] ?? null) : null)
-})
-/** Bilder über der Kleidung: Frisuren der App, sonst nur hochgeladene Bilder */
-const overlays = computed(() => {
-  const result: Partial<Record<CosmeticCategory, string>> = { ...uploads.value }
-  const hair = optionalPart(props.parts, 'HAIR_FRONT')
-  result.HAIR_FRONT ??= hair ? HAIRS[hair] : undefined
-  return result
-})
-const outfitImage = computed(
-  () => uploads.value.OUTFIT ?? OUTFITS[drawnPart(props.parts, 'OUTFIT')] ?? null,
-)
-const status = computed(() => optionalPart(props.parts, 'STATUS'))
+/** Lage eines Bildes auf der Leinwand */
+const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
 
 /**
- * Augen: Das Bild (1024 × 1024 gedacht) zeigt beide Augen; jede Hälfte wird für sich verschoben und
- * um die eigene Mitte vergrößert. Mitte der Augen auf der Figur, Verschiebung je Stufe in Bildpunkten.
+ * Augen, Nase und Mund wie bei Spielfiguren: Jede Stufe verschiebt oder vergrößert das Bild um die Mitte
+ * des Teils auf der Leinwand. Die Augen werden in zwei Hälften gezeichnet, damit sich ihr Abstand ändern
+ * lässt. Mitten und Schritte in Bildpunkten der Leinwand, passend zum Gesicht der Figur.
  */
-const EYE_CENTER = { x: 216, y: 164 }
-const EYE_WIDTH = 164
-const EYE_SPACING_STEP = 7
-const EYE_HEIGHT_STEP = 8
-const EYE_SIZES = [0.85, 1, 1.15]
-const faceImage = computed(() => FACES[drawnPart(props.parts, 'FACE')] ?? null)
+const FACE_CENTER_X = CANVAS.width / 2
+const EYE = { y: 172, offset: 42, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
+const NOSE = { y: 198, heightStep: 4, sizes: [0.8, 1, 1.25] }
+const MOUTH = { y: 218, heightStep: 6, sizes: [0.8, 1, 1.2] }
+
+function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
+  const [cx, cy] = [String(x), String(y)]
+  return `translate(${String(dx)} ${String(dy)}) translate(${cx} ${cy}) scale(${String(size)}) translate(-${cx} -${cy})`
+}
+const steps = computed(() => props.face ?? DEFAULT_FACE)
 const eyeHalves = computed(() => {
-  const eyes = props.face ?? DEFAULT_FACE
-  const center = EYE_CENTER
-  const width = EYE_WIDTH * (EYE_SIZES[eyes.eyeSize - 1] ?? 1)
-  const spread = (eyes.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE_SPACING_STEP
-  const lift = (eyes.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE_HEIGHT_STEP
-  // Die Augen liegen im Bild etwas über der Mitte (bei 470 von 1024)
-  const y = center.y - lift - width * 0.46
-  return [-1, 1].map((side) => ({
-    side,
-    x: center.x + side * (EYE_WIDTH / 4 + spread) - width / 4,
-    y,
-    width: width / 2,
-    height: width,
-    viewBox: side < 0 ? '0 0 512 1024' : '512 0 512 1024',
-  }))
+  const face = steps.value
+  const size = EYE.sizes[face.eyeSize - 1] ?? 1
+  const spread = (face.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE.spacingStep
+  const lift = (face.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE.heightStep
+  return (['left', 'right'] as const).map((side) => {
+    const direction = side === 'left' ? -1 : 1
+    return {
+      side,
+      clip: `url(#${eyeClipIds[side]})`,
+      transform: scaled(
+        FACE_CENTER_X + direction * EYE.offset,
+        EYE.y,
+        size,
+        direction * spread,
+        -lift,
+      ),
+    }
+  })
 })
-
-/**
- * Mund: Das Bild (1024 × 1024 gedacht) hat den Mund in der Mitte; vergrößert wird um diese Mitte.
- * Mitte des Munds auf der Figur, Verschiebung je Stufe in Bildpunkten.
- */
-/** Nase zwischen Augen und Mund, im Hautton der Figur (Bild 256 × 256, Nase in der Mitte) */
-const NOSE_CENTER = { x: 216, y: 188 }
-const NOSE_WIDTH = 36
-const NOSE_HEIGHT_STEP = 4
-const NOSE_SIZES = [0.8, 1, 1.25]
-const noseImage = computed(() => {
-  const nose = optionalPart(props.parts, 'NOSE')
-  return nose ? (NOSES[`${nose}_${String(skinTone(props.parts))}`] ?? null) : null
-})
-const nose = computed(() => {
-  const face = props.face ?? DEFAULT_FACE
-  const width = NOSE_WIDTH * (NOSE_SIZES[face.noseSize - 1] ?? 1)
-  const lift = (face.noseHeight - DEFAULT_FACE.noseHeight) * NOSE_HEIGHT_STEP
-  return { x: NOSE_CENTER.x - width / 2, y: NOSE_CENTER.y - lift - width / 2, width }
-})
-
-const MOUTH_CENTER = { x: 216, y: 208 }
-const MOUTH_WIDTH = 110
-const MOUTH_HEIGHT_STEP = 6
-const MOUTH_SIZES = [0.8, 1, 1.2]
-const mouthImage = computed(() => MOUTHS[drawnPart(props.parts, 'MOUTH')] ?? null)
-const mouth = computed(() => {
-  const face = props.face ?? DEFAULT_FACE
-  const center = MOUTH_CENTER
-  const width = MOUTH_WIDTH * (MOUTH_SIZES[face.mouthSize - 1] ?? 1)
-  const lift = (face.mouthHeight - DEFAULT_FACE.mouthHeight) * MOUTH_HEIGHT_STEP
-  return { x: center.x - width / 2, y: center.y - lift - width / 2, width }
+const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(() => {
+  const face = steps.value
+  return {
+    NOSE: scaled(
+      FACE_CENTER_X,
+      NOSE.y,
+      NOSE.sizes[face.noseSize - 1] ?? 1,
+      0,
+      -(face.noseHeight - DEFAULT_FACE.noseHeight) * NOSE.heightStep,
+    ),
+    MOUTH: scaled(
+      FACE_CENTER_X,
+      MOUTH.y,
+      MOUTH.sizes[face.mouthSize - 1] ?? 1,
+      0,
+      -(face.mouthHeight - DEFAULT_FACE.mouthHeight) * MOUTH.heightStep,
+    ),
+  }
 })
 
 /** Kreis für den Kopf-Ausschnitt, abgerundetes Rechteck für die ganze Figur */
-const CIRCLE = { cx: 216, cy: 150, r: 106 }
+const CIRCLE = { cx: 216, cy: 160, r: 120 }
 const RECT = { x: 10, y: 10, width: 412, height: 556, rx: 36 }
 
 /** Punkte gleichmäßig auf dem Rahmen, z. B. für die Löcher einer Filmrolle */
@@ -287,14 +269,37 @@ const POPCORN = [
         <circle v-if="head" :cx="CIRCLE.cx" :cy="CIRCLE.cy" :r="CIRCLE.r" />
         <rect v-else v-bind="RECT" />
       </clipPath>
+      <clipPath :id="eyeClipIds.left">
+        <rect :width="FACE_CENTER_X" :height="CANVAS.height" />
+      </clipPath>
+      <clipPath :id="eyeClipIds.right">
+        <rect :x="FACE_CENTER_X" :width="FACE_CENTER_X" :height="CANVAS.height" />
+      </clipPath>
+      <filter
+        v-for="(color, tint) in tints"
+        :id="tintIds[tint]"
+        :key="tint"
+        color-interpolation-filters="sRGB"
+      >
+        <feFlood :style="{ floodColor: color }" result="tint" />
+        <feComposite
+          in="SourceGraphic"
+          in2="tint"
+          operator="arithmetic"
+          k1="1"
+          k2="0"
+          k3="0"
+          k4="0"
+        />
+      </filter>
     </defs>
 
     <g :clip-path="`url(#${clipId})`">
       <!-- Ebene 1: Hintergrund (Raster 120 × 160) -->
       <image
-        v-if="shows('BACKGROUND') && backgroundImage"
+        v-if="shows('BACKGROUND') && images.BACKGROUND"
         data-layer="BACKGROUND"
-        :href="backgroundImage"
+        :href="images.BACKGROUND"
         v-bind="FULL"
       />
       <g v-else-if="shows('BACKGROUND')" transform="scale(3.6)" data-layer="BACKGROUND">
@@ -354,9 +359,9 @@ const POPCORN = [
 
       <!-- Ebene 2: Aura -->
       <image
-        v-if="shows('AURA') && uploads.AURA"
+        v-if="shows('AURA') && images.AURA"
         data-layer="AURA"
-        :href="uploads.AURA"
+        :href="images.AURA"
         v-bind="FULL"
       />
       <g v-else-if="shows('AURA') && aura === 'aura_sparkle'" data-layer="AURA">
@@ -369,82 +374,28 @@ const POPCORN = [
         />
       </g>
 
-      <!-- Ebenen 3–11: Haare hinten, Körper, Gesicht, Kleidung, Hand-Item, Frisur, Brille,
-           Kopfbedeckung und Begleiter. Die App hat Bilder für Figur, Augen, Nasen, Münder, Schuhe und
-           Kleidung; die übrigen Ebenen zeichnet sie, sobald die Verwaltung ein Bild hochgeladen hat. -->
-      <image
-        v-if="shows('HAIR_BACK') && hairBackImage"
-        data-layer="HAIR_BACK"
-        :href="hairBackImage"
-        v-bind="FULL"
-      />
-      <image v-if="shows('BODY')" data-layer="BODY" :href="bodyImage" v-bind="FULL" />
-      <image
-        v-if="shows('FACE') && uploads.FACE"
-        data-layer="FACE"
-        :href="uploads.FACE"
-        v-bind="FULL"
-      />
-      <g v-else-if="shows('FACE') && faceImage" data-layer="FACE">
-        <svg
-          v-for="half in eyeHalves"
-          :key="half.side"
-          :x="half.x"
-          :y="half.y"
-          :width="half.width"
-          :height="half.height"
-          :viewBox="half.viewBox"
-        >
-          <image :href="faceImage" x="0" y="0" width="1024" height="1024" />
-        </svg>
-      </g>
-      <image
-        v-if="shows('NOSE') && uploads.NOSE"
-        data-layer="NOSE"
-        :href="uploads.NOSE"
-        v-bind="FULL"
-      />
-      <image
-        v-else-if="shows('NOSE') && noseImage"
-        data-layer="NOSE"
-        :href="noseImage"
-        :x="nose.x"
-        :y="nose.y"
-        :width="nose.width"
-        :height="nose.width"
-      />
-      <image
-        v-if="shows('MOUTH') && uploads.MOUTH"
-        data-layer="MOUTH"
-        :href="uploads.MOUTH"
-        v-bind="FULL"
-      />
-      <image
-        v-else-if="shows('MOUTH') && mouthImage"
-        data-layer="MOUTH"
-        :href="mouthImage"
-        :x="mouth.x"
-        :y="mouth.y"
-        :width="mouth.width"
-        :height="mouth.width"
-      />
-      <image
-        v-if="shows('SHOES') && shoesImage"
-        data-layer="SHOES"
-        :href="shoesImage"
-        v-bind="FULL"
-      />
-      <image
-        v-if="shows('OUTFIT') && outfitImage"
-        data-layer="OUTFIT"
-        :href="outfitImage"
-        v-bind="FULL"
-      />
-      <template v-for="layer in UPLOAD_ONLY" :key="layer">
+      <!-- Ebenen 3–14: Bilder auf der Leinwand, Haut und Haare gefärbt -->
+      <template v-for="layer in BEHIND" :key="layer">
         <image
-          v-if="shows(layer) && overlays[layer]"
+          v-if="shows(layer) && images[layer]"
           :data-layer="layer"
-          :href="overlays[layer]"
+          :href="images[layer]"
+          :filter="filterOf(layer)"
+          v-bind="FULL"
+        />
+      </template>
+      <g v-if="shows('FACE') && images.FACE" data-layer="FACE">
+        <g v-for="half in eyeHalves" :key="half.side" :transform="half.transform">
+          <image :href="images.FACE" :clip-path="half.clip" v-bind="FULL" />
+        </g>
+      </g>
+      <template v-for="layer in FRONT" :key="layer">
+        <image
+          v-if="shows(layer) && images[layer]"
+          :data-layer="layer"
+          :href="images[layer]"
+          :filter="filterOf(layer)"
+          :transform="featureTransforms[layer]"
           v-bind="FULL"
         />
       </template>
@@ -452,9 +403,9 @@ const POPCORN = [
 
     <!-- Ebene 12: Rahmen -->
     <image
-      v-if="shows('FRAME') && uploads.FRAME"
+      v-if="shows('FRAME') && images.FRAME"
       data-layer="FRAME"
-      :href="uploads.FRAME"
+      :href="images.FRAME"
       v-bind="FULL"
     />
     <g
@@ -507,9 +458,9 @@ const POPCORN = [
 
     <!-- Ebene 13: Status-Bubble -->
     <image
-      v-if="shows('STATUS') && uploads.STATUS"
+      v-if="shows('STATUS') && images.STATUS"
       data-layer="STATUS"
-      :href="uploads.STATUS"
+      :href="images.STATUS"
       v-bind="FULL"
     />
     <g

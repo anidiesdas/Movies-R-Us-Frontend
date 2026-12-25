@@ -1,7 +1,7 @@
 import type { ApiClient } from './client'
 import { ApiError } from './errors'
-import type { Avatar, AvatarParts, Badge, Cosmetic, Progress } from './types'
-import type { FaceSettings } from '@/composables/useAvatar'
+import type { Avatar, Badge, Cosmetic, Progress } from './types'
+import type { AvatarDraft } from '@/composables/useAvatar'
 
 /** Eigene Erfahrungspunkte, Level und Platz auf dem Spielfeld */
 export async function fetchProgress(client: ApiClient): Promise<Progress> {
@@ -28,13 +28,9 @@ export async function fetchAvatar(client: ApiClient): Promise<Avatar | null> {
   }
 }
 
-/** Avatar speichern; der erste bringt einmalig XP (`xpAwarded`) */
-export async function saveAvatar(
-  client: ApiClient,
-  parts: AvatarParts,
-  face: FaceSettings,
-): Promise<Avatar> {
-  const response = await client.put<Avatar>('/me/avatar', { parts, face })
+/** Avatar speichern: Teile, Haut- und Haarfarbe, Gesicht; der erste bringt einmalig XP (`xpAwarded`) */
+export async function saveAvatar(client: ApiClient, draft: AvatarDraft): Promise<Avatar> {
+  const response = await client.put<Avatar>('/me/avatar', draft)
   return response.data
 }
 

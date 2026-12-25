@@ -1,40 +1,32 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-
-import type { CosmeticCategory } from '@/api/types'
+import type { CosmeticCategory, HairColor, SkinTone } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import AvatarFigure from '@/components/AvatarFigure.vue'
 import { hasArtwork } from '@/composables/useAvatar'
-import { partImage } from '@/composables/useAvatarImages'
 
 /**
- * Ein Teil allein für die Auswahl im Editor, ohne Figur: Bilder (Figur, Augen, Nase, Mund, Kleidung) im
- * Ausschnitt, in dem das Teil liegt, SVG-Ebenen (Hintergrund, Aura, Rahmen, Status) für sich. Teile ohne
- * Grafik zeigen ein Platzhaltersymbol. Nasen erscheinen in der Hautfarbe `tone` der gewählten Figur.
+ * Ein Teil allein für die Auswahl im Editor, ohne Figur, im Ausschnitt seiner Ebene (`PART_VIEWBOX`).
+ * Körper und Nase erscheinen in der gewählten Hautfarbe, Haare in der gewählten Haarfarbe. Teile ohne
+ * Grafik zeigen ein Platzhaltersymbol.
  */
 const props = withDefaults(
-  defineProps<{ category: CosmeticCategory; cosmeticKey: string; tone?: number }>(),
-  { tone: 3 },
+  defineProps<{
+    category: CosmeticCategory
+    cosmeticKey: string
+    skinTone?: SkinTone | null
+    hairColor?: HairColor | null
+  }>(),
+  { skinTone: null, hairColor: null },
 )
-
-const image = computed(() => partImage(props.category, props.cosmeticKey, props.tone))
-const drawn = computed(() => image.value === null && hasArtwork(props.category, props.cosmeticKey))
 </script>
 
 <template>
-  <svg
-    v-if="image"
-    class="avatar-part"
-    :viewBox="image.viewBox"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <image :href="image.href" x="0" y="0" :width="image.width" :height="image.height" />
-  </svg>
   <AvatarFigure
-    v-else-if="drawn"
+    v-if="hasArtwork(props.category, props.cosmeticKey)"
     class="avatar-part"
     :parts="{ [props.category]: props.cosmeticKey }"
+    :skin-tone="props.skinTone"
+    :hair-color="props.hairColor"
     :only="props.category"
   />
   <span v-else class="avatar-part avatar-part--missing" aria-hidden="true">

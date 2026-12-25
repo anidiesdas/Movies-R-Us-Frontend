@@ -138,6 +138,10 @@ export type CosmeticCreateRequest = Schemas['CosmeticCreateRequest']
 export type CosmeticUpdateRequest = Schemas['CosmeticUpdateRequest']
 /** Ein Teil je Kategorie, Zubehör freiwillig */
 export type AvatarParts = Partial<Record<CosmeticCategory, string>>
+/** Hautfarbe, mit der die App Körper und Nase färbt (`SKIN_1` hell bis `SKIN_6` dunkel) */
+export type SkinTone = Schemas['SkinTone']
+/** Haarfarbe, mit der die App Frisur und Haare hinten färbt */
+export type HairColor = Schemas['HairColor']
 export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> & {
   parts: AvatarParts
   face: Strict<Schemas['AvatarFace']>

@@ -109,6 +109,8 @@ async function savePassword(): Promise<void> {
         <UserAvatar
           :name="auth.user.username"
           :parts="avatar.parts"
+          :skin-tone="avatar.skinTone"
+          :hair-color="avatar.hairColor"
           :face="avatar.face"
           size="large"
         />
