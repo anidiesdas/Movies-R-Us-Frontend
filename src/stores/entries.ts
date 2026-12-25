@@ -5,6 +5,7 @@ import * as entryApi from '@/api/entry'
 import { useApiClient } from '@/api/injection'
 import type { Entry, EntryStatus } from '@/api/types'
 import { de } from '@/i18n/de'
+import { useProgressStore } from '@/stores/progress'
 
 /** So viele Einträge holt eine Anfrage; das Backend erlaubt höchstens 100 */
 const PAGE_SIZE = 100
@@ -13,7 +14,7 @@ const PAGE_SIZE = 100
 export interface EntryChanges {
   status: EntryStatus
   rating?: number | null
-  watchedAt?: string | null
+  watchedOn?: string | null
   tags?: string[]
 }
 
@@ -31,12 +32,13 @@ function messageOf(error: unknown): string {
 
 /** Zeitpunkt, nach dem die Liste sortiert ist: gesehen, sonst gespeichert (wie im Backend) */
 function sortTime(entry: Entry): number {
-  return new Date(entry.watchedAt ?? entry.createdAt).getTime()
+  return new Date(entry.watchedOn ?? entry.createdAt).getTime()
 }
 
 /** Eigene Filmliste: gesehen, Watchlist und abgebrochen, jeweils mit Zeitpunkt */
 export const useEntriesStore = defineStore('entries', () => {
   const client = useApiClient()
+  const progress = useProgressStore()
 
   const items = ref<Entry[]>([])
   const loaded = ref(false)
@@ -58,7 +60,7 @@ export const useEntriesStore = defineStore('entries', () => {
     return {
       watched: watched.value.length,
       watchedThisYear: watched.value.filter(
-        (entry) => new Date(entry.watchedAt ?? entry.createdAt).getFullYear() === year,
+        (entry) => new Date(entry.watchedOn ?? entry.createdAt).getFullYear() === year,
       ).length,
       watchlist: watchlist.value.length,
       averageRating:
@@ -117,10 +119,11 @@ export const useEntriesStore = defineStore('entries', () => {
       tmdbId,
       status: changes.status,
       rating: changes.rating ?? undefined,
-      watchedAt: changes.watchedAt ?? undefined,
+      watchedOn: changes.watchedOn ?? undefined,
       tags: changes.tags,
     })
     upsert(entry)
+    void progress.refresh()
     return entry
   }
 
@@ -131,21 +134,38 @@ export const useEntriesStore = defineStore('entries', () => {
   async function update(entry: Entry, changes: EntryChanges): Promise<Entry> {
     const watched = changes.status === 'WATCHED'
     const rating = changes.rating === undefined ? entry.rating : changes.rating
-    const watchedAt = changes.watchedAt === undefined ? entry.watchedAt : changes.watchedAt
+    const watchedOn = changes.watchedOn === undefined ? entry.watchedOn : changes.watchedOn
     const updated = await entryApi.updateEntry(client, entry.id, {
       status: changes.status,
       rating: watched ? (rating ?? undefined) : undefined,
-      watchedAt: watched ? (watchedAt ?? undefined) : undefined,
+      watchedOn: watched ? (watchedOn ?? undefined) : undefined,
       tags: changes.tags ?? entry.tags,
       version: entry.version,
     })
     upsert(updated)
+    void progress.refresh()
     return updated
   }
 
+  /**
+   * Film nochmal gesehen: zählt `rewatchCount` hoch und bringt 2 XP. Die Version verhindert, dass
+   * ein doppelter Klick zweimal zählt (dann `409`).
+   */
+  async function rewatch(entry: Entry, watchedOn?: string): Promise<Entry> {
+    const updated = await entryApi.rewatchEntry(client, entry.id, {
+      watchedOn,
+      version: entry.version,
+    })
+    upsert(updated)
+    void progress.refresh()
+    return updated
+  }
+
+  /** Löscht den Eintrag; das Backend zieht die Punkte dafür wieder ab */
   async function remove(entry: Entry): Promise<void> {
     await entryApi.deleteEntry(client, entry.id)
     items.value = items.value.filter((candidate) => candidate.id !== entry.id)
+    void progress.refresh()
   }
 
   function reset(): void {
@@ -168,6 +188,7 @@ export const useEntriesStore = defineStore('entries', () => {
     loadForMovie,
     add,
     update,
+    rewatch,
     remove,
     reset,
   }

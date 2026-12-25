@@ -50,6 +50,15 @@ export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso))
 }
 
+/**
+ * Kalendertag ohne Uhrzeit (`2026-12-17`) lang auf Deutsch. Der Tag wird als Ortszeit gelesen,
+ * damit er nicht durch die Zeitzone auf den Vortag rutscht.
+ */
+export function formatDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  return dateFormat.format(new Date(year ?? 0, (month ?? 1) - 1, date ?? 1))
+}
+
 /** Datum mit Uhrzeit, z. B. „17. Dezember 2026 um 20:15 Uhr“ */
 export function formatDateTime(iso: string): string {
   return `${dateTimeFormat.format(new Date(iso))} Uhr`
@@ -60,15 +69,10 @@ export function daysSince(iso: string, now: Date = new Date()): number {
   return Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / DAY_MS))
 }
 
-/**
- * Wert für `<input type="datetime-local">` in der Zeitzone des Geräts, z. B. „2026-12-17T20:15“.
- * Umgekehrt macht `new Date(value).toISOString()` daraus wieder einen Zeitpunkt.
- */
-export function toDateTimeLocal(date: Date): string {
+/** Kalendertag des Geräts für `<input type="date">` und das Backend, z. B. „2026-12-17“ */
+export function toDay(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
 /** Laufzeit als „2 Std. 49 Min.“ */

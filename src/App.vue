@@ -1,15 +1,29 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 
 import AppHeader from '@/components/AppHeader.vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import BackendStatus from '@/components/BackendStatus.vue'
+import XpToast from '@/components/XpToast.vue'
 import { de } from '@/i18n/de'
 import { useAuthStore } from '@/stores/auth'
+import { useProgressStore } from '@/stores/progress'
 
 const auth = useAuthStore()
 const route = useRoute()
+const progress = useProgressStore()
+
+/** Fortschritt laden, sobald jemand angemeldet ist; so kann „+10 XP“ den Unterschied zeigen */
+watch(
+  () => auth.isAuthenticated,
+  (signedIn) => {
+    if (signedIn && progress.progress === null) {
+      void progress.refresh()
+    }
+  },
+  { immediate: true },
+)
 
 const bare = computed(() => route.meta.bare === true)
 </script>
@@ -31,6 +45,7 @@ const bare = computed(() => route.meta.bare === true)
       :user-name="auth.user.displayName"
       :email="auth.user.email"
     />
+    <XpToast v-if="auth.isAuthenticated" />
   </div>
 </template>
 

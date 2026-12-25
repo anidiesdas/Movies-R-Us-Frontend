@@ -24,16 +24,16 @@ describe('Filmlisten-Store', () => {
     expect(entries.stats).toMatchObject({ watched: 1, watchlist: 1, averageRating: 4.5 })
   })
 
-  it('speichert gesehene Filme mit Datum und Uhrzeit', async () => {
+  it('speichert gesehene Filme mit Datum', async () => {
     const entries = await signedInStore()
 
     const entry = await entries.add(157336, {
       status: 'WATCHED',
-      watchedAt: '2026-12-01T19:30:00.000Z',
+      watchedOn: '2026-12-01',
       rating: 4,
     })
 
-    expect(entry.watchedAt).toBe('2026-12-01T19:30:00.000Z')
+    expect(entry.watchedOn).toBe('2026-12-01')
     expect(entry.createdAt).toBeTruthy()
     expect(entries.byMovie(157336)?.rating).toBe(4)
   })
@@ -57,7 +57,7 @@ describe('Filmlisten-Store', () => {
     const updated = await entries.update(onWatchlist, { status: 'WATCHED' })
 
     expect(updated.id).toBe(onWatchlist.id)
-    expect(updated.watchedAt).not.toBeNull()
+    expect(updated.watchedOn).not.toBeNull()
     expect(entries.watchlist).toHaveLength(0)
     expect(entries.watched).toHaveLength(2)
   })

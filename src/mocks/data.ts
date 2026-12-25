@@ -193,6 +193,8 @@ export interface MockDb {
   groupMovies: Map<number, GroupMovie[]>
   /** Filmliste je Person (Schlüssel: User-ID) */
   entries: Map<number, Entry[]>
+  /** Erfahrungspunkte, die nicht aus der Filmliste kommen (z. B. erster Avatar) */
+  bonusXp: Map<number, number>
   nextId: number
 }
 
@@ -232,7 +234,7 @@ function initialDb(): MockDb {
       tmdbId: 129,
       status: 'WATCHED',
       rating: 4.5,
-      watchedAt: '2026-11-21T20:15:00Z',
+      watchedOn: '2026-11-21',
       rewatchCount: 0,
       tags: ['kino'],
       version: 0,
@@ -245,7 +247,7 @@ function initialDb(): MockDb {
       tmdbId: 496243,
       status: 'WATCHLIST',
       rating: null,
-      watchedAt: null,
+      watchedOn: null,
       rewatchCount: 0,
       tags: [],
       version: 0,
@@ -259,6 +261,7 @@ function initialDb(): MockDb {
     groups: [group],
     groupMovies: new Map([[group.id, shelf]]),
     entries: new Map([[ani.id, entries]]),
+    bonusXp: new Map(),
     nextId: 100,
   }
 }

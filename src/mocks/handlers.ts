@@ -6,16 +6,21 @@ import type {
   AuthTokens,
   Entry,
   EntryCreateRequest,
+  EntryRewatchRequest,
   EntryStatus,
   EntryUpdateRequest,
   Group,
   GroupMovie,
   MovieDetail,
   Page,
+  Progress,
   Providers,
   ScoringMode,
   User,
+  World,
 } from '@/api/types'
+
+import { toDay } from '@/composables/useFormat'
 
 import { db, MOCK_COLLECTION, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
 
@@ -412,7 +417,11 @@ const groupHandlers = [
 
 const RATING_STEPS = 2
 const MAX_RATING = 5
-const CLOCK_SKEW_MS = 120_000
+
+/** Heutiger Kalendertag wie im Backend, z. B. „2026-12-17“ */
+function today(): string {
+  return toDay(new Date())
+}
 
 /** Prüft die Regeln des Backends für Status, Bewertung und Zeitpunkt; liefert die Fehlermeldung */
 function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
@@ -426,12 +435,12 @@ function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
       return 'Die Bewertung muss zwischen 0,5 und 5 Sternen in halben Schritten liegen.'
     }
   }
-  if (input.watchedAt !== undefined) {
+  if (input.watchedOn !== undefined) {
     if (!watched) {
-      return 'Einen Gesehen-Zeitpunkt gibt es nur bei gesehenen Filmen.'
+      return 'Ein Gesehen-Datum gibt es nur bei gesehenen Filmen.'
     }
-    if (new Date(input.watchedAt).getTime() > Date.now() + CLOCK_SKEW_MS) {
-      return 'Der Gesehen-Zeitpunkt darf nicht in der Zukunft liegen.'
+    if (input.watchedOn > today()) {
+      return 'Das Gesehen-Datum darf nicht in der Zukunft liegen.'
     }
   }
   return null
@@ -447,7 +456,7 @@ function entriesOf(user: User): Entry[] {
 
 /** Wie im Backend: neueste zuerst, gesehene nach Gesehen-Zeitpunkt, sonst nach dem Speichern */
 function sortKey(entry: Entry): number {
-  return new Date(entry.watchedAt ?? entry.createdAt).getTime()
+  return new Date(entry.watchedOn ?? entry.createdAt).getTime()
 }
 
 const entryHandlers = [
@@ -493,7 +502,7 @@ const entryHandlers = [
         tmdbId: movie.tmdbId,
         status: input.status ?? 'WATCHLIST',
         rating: input.rating ?? null,
-        watchedAt: watched ? (input.watchedAt ?? now) : null,
+        watchedOn: watched ? (input.watchedOn ?? today()) : null,
         rewatchCount: 0,
         tags: normalizeTags(input.tags),
         version: 0,
@@ -528,10 +537,42 @@ const entryHandlers = [
         ...current,
         status: input.status ?? current.status,
         rating: input.rating ?? null,
-        watchedAt: watched
-          ? (input.watchedAt ?? current.watchedAt ?? new Date().toISOString())
-          : null,
+        watchedOn: watched ? (input.watchedOn ?? current.watchedOn ?? today()) : null,
         tags: normalizeTags(input.tags),
+        version: current.version + 1,
+        updatedAt: new Date().toISOString(),
+      }
+      db.entries.set(
+        user.id,
+        entriesOf(user).map((entry) => (entry.id === updated.id ? updated : entry)),
+      )
+      return HttpResponse.json(updated)
+    }),
+  ),
+  http.post<IdParams>(
+    '*/api/me/entries/:id/rewatch',
+    authed<IdParams>(async ({ request, params, user }) => {
+      const current = entriesOf(user).find((entry) => entry.id === Number(params.id))
+      if (!current) {
+        return notFound()
+      }
+      const input = await body<EntryRewatchRequest>(request)
+      if (input.version !== current.version) {
+        return problem(409, 'Der Eintrag wurde inzwischen geändert. Lade ihn neu.')
+      }
+      if (current.status !== 'WATCHED') {
+        return problem(400, 'Nochmal sehen geht nur bei Filmen, die du schon gesehen hast.')
+      }
+      const watchedOn = input.watchedOn ?? today()
+      if (watchedOn > today()) {
+        return problem(400, 'Das Gesehen-Datum darf nicht in der Zukunft liegen.')
+      }
+      const latest =
+        current.watchedOn && current.watchedOn > watchedOn ? current.watchedOn : watchedOn
+      const updated: Entry = {
+        ...current,
+        rewatchCount: current.rewatchCount + 1,
+        watchedOn: latest,
         version: current.version + 1,
         updatedAt: new Date().toISOString(),
       }
@@ -558,6 +599,66 @@ const entryHandlers = [
   ),
 ]
 
+/** Welten des Spielfelds in der Reihenfolge der Backend-CLAUDE.md, je 10 Level */
+const WORLDS: { world: World; name: string }[] = [
+  { world: 'CINEMA_HALL', name: 'Kinosaal' },
+  { world: 'DRIVE_IN', name: 'Autokino' },
+  { world: 'FILM_STUDIO', name: 'Filmstudio' },
+  { world: 'FILM_FESTIVAL', name: 'Filmfestival' },
+  { world: 'WALK_OF_FAME', name: 'Walk of Fame' },
+  { world: 'SCI_FI_STATION', name: 'Sci-Fi-Station' },
+  { world: 'HAUNTED_CASTLE', name: 'Gruselschloss' },
+  { world: 'WESTERN_TOWN', name: 'Western-Stadt' },
+  { world: 'ANIMATION_WORLD', name: 'Animationswelt' },
+  { world: 'OSCAR_GALA', name: 'Oscar-Gala' },
+]
+const MAX_LEVEL = 100
+const LEVELS_PER_WORLD = 10
+const XP = { watched: 10, rated: 5, rewatch: 2 }
+
+/** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
+function xpForLevel(level: number): number {
+  return 50 * level * (level - 1)
+}
+
+/** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
+export function progressOf(userId: number): Progress {
+  const entries = db.entries.get(userId) ?? []
+  const xp =
+    entries.reduce(
+      (sum, entry) =>
+        sum +
+        (entry.status === 'WATCHED' ? XP.watched : 0) +
+        (entry.rating === null ? 0 : XP.rated) +
+        entry.rewatchCount * XP.rewatch,
+      0,
+    ) + (db.bonusXp.get(userId) ?? 0)
+  let level = 1
+  while (level < MAX_LEVEL && xpForLevel(level + 1) <= xp) {
+    level++
+  }
+  const worldIndex = Math.floor((level - 1) / LEVELS_PER_WORLD)
+  const world = WORLDS[worldIndex] ?? WORLDS[0]
+  return {
+    xp,
+    level,
+    maxLevel: MAX_LEVEL,
+    levelXp: xpForLevel(level),
+    nextLevelXp: level === MAX_LEVEL ? null : xpForLevel(level + 1),
+    world: world?.world ?? 'CINEMA_HALL',
+    worldName: world?.name ?? 'Kinosaal',
+    worldNumber: worldIndex + 1,
+    fieldInWorld: ((level - 1) % LEVELS_PER_WORLD) + 1,
+  }
+}
+
+const gamificationHandlers = [
+  http.get(
+    '*/api/me/progress',
+    authed(({ user }) => HttpResponse.json(progressOf(user.id))),
+  ),
+]
+
 export const handlers = [
   http.get('*/api/status', () =>
     HttpResponse.json<ServerStatus>({
@@ -571,4 +672,5 @@ export const handlers = [
   ...catalogHandlers,
   ...entryHandlers,
   ...groupHandlers,
+  ...gamificationHandlers,
 ]

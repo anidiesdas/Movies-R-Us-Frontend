@@ -227,7 +227,11 @@ async function addToGroup(): Promise<void> {
             />
           </div>
 
-          <EntryPanel v-if="auth.isAuthenticated" :tmdb-id="props.tmdbId" />
+          <EntryPanel
+            v-if="auth.isAuthenticated"
+            :tmdb-id="props.tmdbId"
+            :title="movie?.title ?? ''"
+          />
 
           <section v-if="!auth.isAuthenticated" class="card movie-detail-view__guest">
             <h2 class="section-title">{{ de.movie.guestTitle }}</h2>
