@@ -287,7 +287,19 @@ const EYE_SHAPES = [
   'skeptical',
   'fierce',
 ]
-const MOUTH_SHAPES = ['smile', 'laugh', 'neutral', 'surprised', 'smirk', 'sad', 'tongue', 'cat']
+/** Zehn Münder in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
+const MOUTH_SHAPES = [
+  'smile',
+  'wide',
+  'smirk',
+  'neutral',
+  'surprised',
+  'wavy',
+  'dimple',
+  'laugh',
+  'grimace',
+  'sad',
+]
 
 type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, milestone?: string]
 

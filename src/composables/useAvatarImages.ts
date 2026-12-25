@@ -78,7 +78,7 @@ export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
   BODY: '-20 50 472 472',
   FACE: '131 102 170 170',
   NOSE: '181 160 70 70',
-  MOUTH: '146 150 140 140',
+  MOUTH: '186 190 60 60',
   SHOES: '126 400 180 180',
   OUTFIT: '76 230 280 280',
   HAIR_FRONT: HEAD_VIEWBOX,

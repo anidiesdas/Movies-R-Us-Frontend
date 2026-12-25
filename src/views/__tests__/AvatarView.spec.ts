@@ -201,12 +201,12 @@ describe('AvatarView', () => {
     expect(wrapper.text()).toContain(de.avatar.face.mouthTitle)
     expect(wrapper.find('#avatar-slider-eyeHeight').exists()).toBe(false)
     await slide('mouthSize', 3)
-    await pick(wrapper, 'avatar-part-mouth_tongue')
+    await pick(wrapper, 'avatar-part-mouth_laugh')
     await saveButton(wrapper).trigger('click')
     await settle()
 
     expect(db.avatars.get(1)).toMatchObject({
-      parts: { FACE: 'eyes_sparkle', NOSE: 'nose_hook', MOUTH: 'mouth_tongue' },
+      parts: { FACE: 'eyes_sparkle', NOSE: 'nose_hook', MOUTH: 'mouth_laugh' },
       face: {
         eyeHeight: 3,
         eyeSpacing: 1,
