@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { de } from '@/i18n/de'
 import { server } from '@/mocks/node'
 import { createHarness, db, settle, until, useMockServer, visit } from '@/__tests__/harness'
+import type { ShareData } from '@/composables/useShare'
+import { useCatalogStore } from '@/stores/catalog'
 
 import App from '../../App.vue'
 
@@ -29,6 +31,14 @@ function buttonByText(wrapper: Wrapper, text: string) {
     throw new Error(`Knopf „${text}“ fehlt`)
   }
   return button
+}
+
+function openDialog(wrapper: Wrapper) {
+  const dialog = wrapper.findAll('dialog').find((item) => item.attributes('open') !== undefined)
+  if (!dialog) {
+    throw new Error('Kein offener Dialog')
+  }
+  return dialog
 }
 
 describe('GroupDetailView', () => {
@@ -86,12 +96,17 @@ describe('GroupDetailView', () => {
     wrapper.unmount()
   })
 
-  it('nimmt einen Film aus dem Regal', async () => {
+  it('nimmt einen Film erst nach Rückfrage aus dem Regal', async () => {
     const { wrapper } = await openGroup()
 
     await wrapper
       .get(`button[aria-label="${de.group.removeMovie('Chihiros Reise ins Zauberland')}"]`)
       .trigger('click')
+    await settle()
+    expect(db.groupMovies.get(3)).toHaveLength(1)
+    const dialog = openDialog(wrapper)
+    expect(dialog.text()).toContain(de.group.removeMovieDialogText('Chihiros Reise ins Zauberland'))
+    await dialog.get('form').trigger('submit')
     await settle()
 
     expect(db.groupMovies.get(3)).toEqual([])
@@ -122,6 +137,71 @@ describe('GroupDetailView', () => {
     await until(() => harness.router.currentRoute.value.name === 'groups')
 
     expect(harness.router.currentRoute.value.name).toBe('groups')
+    wrapper.unmount()
+  })
+
+  it('warnt das letzte Mitglied, dass die Gruppe gelöscht wird', async () => {
+    const group = db.groups[0]
+    if (group) {
+      group.members = group.members.filter((member) => member.username === 'ani')
+    }
+    const { wrapper } = await openGroup()
+
+    await buttonByText(wrapper, de.group.leave).trigger('click')
+    await settle()
+
+    const dialog = openDialog(wrapper)
+    expect(dialog.text()).toContain(de.group.leaveLastText)
+    expect(dialog.text()).toContain(de.group.leaveLastConfirm)
+    wrapper.unmount()
+  })
+
+  it('teilt die Einladung mit Link, der den Code einträgt', async () => {
+    const share = vi.fn<(data: ShareData) => Promise<void>>().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    const { wrapper } = await openGroup()
+
+    await buttonByText(wrapper, de.group.shareInvite).trigger('click')
+    await settle()
+
+    expect(share).toHaveBeenCalledWith({
+      title: de.group.inviteTitle('Filmclub Lichtenberg'),
+      text: de.group.inviteText('Filmclub Lichtenberg', 'K7MX2PQA'),
+      url: `${window.location.origin}/groups?join=K7MX2PQA`,
+    })
+    Reflect.deleteProperty(navigator, 'share')
+    wrapper.unmount()
+  })
+
+  it('kopiert die Einladung, wenn das Gerät nicht teilen kann', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const { wrapper } = await openGroup()
+
+    await buttonByText(wrapper, de.group.shareInvite).trigger('click')
+    await settle()
+
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('/groups?join=K7MX2PQA'))
+    expect(wrapper.get('.group-detail-view__code [role="status"]').text()).toBe(
+      de.group.inviteCopied,
+    )
+    wrapper.unmount()
+  })
+
+  it('sucht Filme für die Gruppe, ohne die Suche der Startseite zu ändern', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
+    const { harness, wrapper } = await openGroup()
+    const catalog = useCatalogStore(harness.pinia)
+    await catalog.search('inter')
+
+    await buttonByText(wrapper, de.group.addMovie).trigger('click')
+    await wrapper.get('.group-detail-view__add input').setValue('parasite')
+    vi.advanceTimersByTime(400)
+    await settle()
+
+    expect(wrapper.get('.group-detail-view__suggestions').text()).toContain('Parasite')
+    expect(catalog.searchQuery).toBe('inter')
+    expect(catalog.searchResults.map((movie) => movie.title)).toContain('Interstellar')
     wrapper.unmount()
   })
 

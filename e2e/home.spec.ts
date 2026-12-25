@@ -185,3 +185,16 @@ test('Suche: Filme, Personen und Nutzer über Reiter', async ({ page }) => {
   await page.getByRole('tabpanel').getByRole('link', { name: 'Interstellar' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Interstellar' })).toBeVisible()
 })
+
+test('Einladungslink führt über die Anmeldung zur Gruppe', async ({ page }) => {
+  await page.goto('/groups?join=k7mx-2pqa')
+  await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
+  await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
+  await page.getByRole('button', { name: 'Anmelden' }).click()
+
+  // Die Beispielperson ist schon Mitglied; statt des Formulars kommt der Weg zur Gruppe
+  await expect(page.getByText('Du bist schon Mitglied von „Filmclub Lichtenberg“.')).toBeVisible()
+  await page.getByRole('link', { name: 'Gruppe öffnen' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Filmclub Lichtenberg' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Einladung teilen' })).toBeVisible()
+})
