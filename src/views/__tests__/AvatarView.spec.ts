@@ -81,10 +81,16 @@ describe('AvatarView', () => {
 
     await pick(wrapper, 'avatar-category-FACE')
     expect(wrapper.text()).toContain(de.avatar.face.eyesTitle)
-    const height = wrapper.get('#avatar-slider-eyeHeight')
+    const height = wrapper.get<HTMLInputElement>('#avatar-slider-eyeHeight')
     expect(height.attributes('min')).toBe('1')
     expect(height.attributes('max')).toBe('3')
     expect(height.attributes('aria-valuetext')).toBe(de.avatar.face.default)
+    // Zu Beginn steht jeder Regler in der Mitte; drei Kreise zeigen die drei Stufen
+    expect(height.element.value).toBe('2')
+    expect(wrapper.findAll('.avatar-view__slider')[0]?.findAll('.avatar-view__stop')).toHaveLength(
+      3,
+    )
+    expect(wrapper.findAll('.avatar-view__stop--reached')).toHaveLength(6)
     await slide('eyeHeight', 3)
     expect(height.attributes('aria-valuetext')).toBe(settings.eyeHeight.more)
     await slide('eyeSpacing', 1)

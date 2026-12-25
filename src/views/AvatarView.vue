@@ -100,6 +100,12 @@ function shuffle(): void {
   status.value = null
 }
 
+/** Stufen 1 bis 3, als Kreise auf dem Schieberegler */
+const FACE_LEVELS = Array.from(
+  { length: FACE_STEP_MAX - FACE_STEP_MIN + 1 },
+  (_, index) => FACE_STEP_MIN + index,
+)
+
 /** Neue Stufe aus dem Schieberegler; jede Einstellung ist unabhängig von den anderen */
 function setLevel(setting: FaceSetting, event: Event): void {
   const level = Number((event.target as HTMLInputElement).value)
@@ -272,18 +278,35 @@ const statusText = computed(() => {
             <span class="avatar-view__slider-end" aria-hidden="true">
               {{ t.avatar.face.settings[setting].less }}
             </span>
-            <input
-              :id="`avatar-slider-${setting}`"
-              type="range"
-              class="avatar-view__range"
-              :min="FACE_STEP_MIN"
-              :max="FACE_STEP_MAX"
-              step="1"
-              :value="face[setting]"
-              :aria-label="t.avatar.face.settings[setting].label"
-              :aria-valuetext="levelText(setting)"
-              @input="setLevel(setting, $event)"
-            />
+            <span
+              class="avatar-view__track"
+              :style="{
+                '--value': (face[setting] - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
+              }"
+            >
+              <span class="avatar-view__line" aria-hidden="true"></span>
+              <span
+                v-for="level in FACE_LEVELS"
+                :key="level"
+                class="avatar-view__stop"
+                :class="{ 'avatar-view__stop--reached': level <= face[setting] }"
+                :style="{ '--stop': (level - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN) }"
+                aria-hidden="true"
+              ></span>
+              <input
+                :id="`avatar-slider-${setting}`"
+                type="range"
+                class="avatar-view__range"
+                :min="FACE_STEP_MIN"
+                :max="FACE_STEP_MAX"
+                step="1"
+                :value="face[setting]"
+                :aria-label="t.avatar.face.settings[setting].label"
+                :aria-valuetext="levelText(setting)"
+                @input="setLevel(setting, $event)"
+              />
+              <span class="avatar-view__thumb-knob" aria-hidden="true"></span>
+            </span>
             <span class="avatar-view__slider-end" aria-hidden="true">
               {{ t.avatar.face.settings[setting].more }}
             </span>
@@ -525,16 +548,78 @@ const statusText = computed(() => {
   }
 }
 
-.avatar-view__range {
-  width: 100%;
+.avatar-view__track {
+  /* Abstand der äußeren Kreise zum Rand: so groß wie der halbe Schieber */
+  --inset: 0.875rem;
+
+  position: relative;
+  display: block;
   min-height: 2.75rem;
-  accent-color: var(--color-primary);
-  cursor: pointer;
 }
 
-.avatar-view__range:focus-visible {
+.avatar-view__line,
+.avatar-view__stop,
+.avatar-view__thumb-knob {
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+
+.avatar-view__line {
+  right: var(--inset);
+  left: var(--inset);
+  height: 0.25rem;
+  background: linear-gradient(
+    to right,
+    var(--color-primary) calc(var(--value) * 100%),
+    var(--color-border-field) 0
+  );
+  border-radius: 0.125rem;
+  transform: translateY(-50%);
+}
+
+.avatar-view__stop {
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--stop));
+  width: 1rem;
+  height: 1rem;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border-field);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.avatar-view__stop--reached {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.avatar-view__thumb-knob {
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--value));
+  width: calc(2 * var(--inset));
+  height: calc(2 * var(--inset));
+  background-color: var(--color-primary);
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-primary);
+  transform: translate(-50%, -50%);
+  transition: left 120ms ease-out;
+}
+
+/* Das echte Eingabefeld liegt unsichtbar darüber und nimmt Ziehen, Tippen und Pfeiltasten an */
+.avatar-view__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0%;
+}
+
+.avatar-view__track:has(:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+  border-radius: var(--radius-button);
 }
 
 .avatar-view__none {
