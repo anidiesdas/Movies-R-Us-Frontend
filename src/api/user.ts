@@ -1,5 +1,5 @@
 import type { ApiClient } from './client'
-import type { PasswordChangeRequest, ProfileUpdateRequest, User } from './types'
+import type { PasswordChangeRequest, ProfileUpdateRequest, User, UserSummary } from './types'
 
 export async function fetchProfile(client: ApiClient): Promise<User> {
   const response = await client.get<User>('/me')
@@ -38,5 +38,11 @@ export async function checkUsername(
   const response = await client.get<UsernameAvailability>('/users/username-available', {
     params: { username },
   })
+  return response.data
+}
+
+/** Personen dieser App nach Nutzernamen suchen; nur angemeldet, höchstens 20 Treffer */
+export async function searchUsers(client: ApiClient, query: string): Promise<UserSummary[]> {
+  const response = await client.get<UserSummary[]>('/users/search', { params: { q: query } })
   return response.data
 }

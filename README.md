@@ -18,7 +18,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
 - **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
 - **Duell-Bewertung:** Extra-Modus, zwei Filme vergleichen, daraus entsteht eine persönliche Rangliste
-- **Filmsuche** über das Backend (Daten von TMDB) mit Detailansicht
+- **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
 - **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde
@@ -165,7 +165,7 @@ src/
 │   ├── LoginView.vue
 │   ├── OnboardingView.vue      Checkliste nach der Registrierung (Avatar, Import oder Swipe)
 │   ├── OnboardingSwipeView.vue Swipe in vier Richtungen
-│   ├── HomeView.vue
+│   ├── HomeView.vue            Trends und Suche nach Filmen, Personen und Nutzern
 │   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
 │   ├── TrailerFeedView.vue
 │   ├── DuelView.vue
@@ -195,16 +195,17 @@ src/
 │   ├── LuckyWheel.vue
 │   ├── MoodPicker.vue
 │   ├── TrailerFeed.vue
+│   ├── SearchScopeTabs.vue     Reiter der Suche mit Trefferzahl (WAI-ARIA „Tabs“)
+│   ├── PersonCard.vue          Treffer der Personensuche mit bekannten Filmen
 │   ├── ProviderList.vue        mit Länderauswahl und JustWatch-Hinweis
 │   ├── ProfileMenu.vue         Menü am Avatar (Profil, Teilen, Privatsphäre, Einstellungen, Design)
-│   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum und Uhrzeit
+│   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum
 │   ├── TasteMap.vue            PixiJS-Karte mit Klängen
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeGrid.vue
-│   ├── AvatarFigure.vue        zeichnet einen Avatar aus seinen Teilen
-│   ├── AvatarEditor.vue        Teile auswählen, gesperrte Cosmetics mit Hinweis
+│   ├── AvatarFigure.vue        zeichnet einen Avatar aus seinen Teilen (SVG)
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
 │   ├── LevelBadge.vue          Level und XP-Fortschritt
@@ -212,15 +213,14 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut; später useSwipe, useEventSource, useCamera
-├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, stats, discovery, gamification, progress, events, rooms
+├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar; später useSwipe, useEventSource, useCamera
+├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche
 ├── i18n/               Texte der Oberfläche (de.ts, en.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo, Maskottchen, Icons
 ├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
-├── assets/avatar/      SVG-Teile für Avatare und Cosmetics
 ├── assets/board/       Grafiken der Spielfeld-Welten
 ├── styles/             tokens.css (Design-Tokens), main.css (Tailwind-Einstieg)
 ├── **/__tests__/       Vitest und Vue Test Utils, neben dem getesteten Code
@@ -229,7 +229,7 @@ e2e/                    Playwright
 docs/                   Designkonzept
 ```
 
-Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `catalog`, `entries`, `groups` und `settings`.
+Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search` und `settings`.
 
 ## Seitenplan
 
@@ -327,7 +327,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 ### Level, Avatar und Spielfeld
 
-- **Avatar:** In `AvatarEditor` stellt man sich einen Avatar aus Teilen zusammen: Grundform, Hautton, Frisur, Outfit, Accessoire, Hintergrund und Rahmen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit dem Hinweis, wie man sie freischaltet (z. B. „ab Level 15“). `AvatarView` zeichnet den Avatar überall dort, wo eine Person erscheint: Profil, Mitgliederliste, Gruppen-Match, Großbild-Modus, Quiz.
+- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar aus Teilen zusammen: Kopfform, Hautton, Frisur, Outfit, Zubehör (sobald es welches gibt), Hintergrund und Rahmen. Jede Auswahl zeigt eine kleine Vorschau der ganzen Figur; „Zufällig“ würfelt aus den freigeschalteten Teilen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (z. B. „Ab Level 5“). Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar als SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.

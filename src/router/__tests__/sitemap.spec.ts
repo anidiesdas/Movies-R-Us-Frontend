@@ -94,7 +94,6 @@ const PLACEHOLDER_PATHS: Record<PlannedPage, string> = {
   scan: '/scan',
   stats: '/stats',
   recap: '/recap/2026-11',
-  avatar: '/avatar',
   import: '/import',
   screen: `/screen/${DEMO_ROOM_CODE}`,
   remote: `/join/${DEMO_ROOM_CODE}`,

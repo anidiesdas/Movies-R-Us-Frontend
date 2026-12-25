@@ -86,7 +86,9 @@ describe('App', () => {
       )
     }
     await wrapper.get('form').trigger('submit')
-    await settle()
+    // Registrieren, Profil, Fortschritt und Avatar laden nacheinander; auf langsamen CI-Rechnern
+    // reicht eine feste Zahl von Runden nicht
+    await until(() => harness.router.currentRoute.value.name === 'onboarding')
 
     expect(harness.router.currentRoute.value.name).toBe('onboarding')
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('mock-refresh-100')

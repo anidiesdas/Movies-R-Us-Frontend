@@ -7,6 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import FormField from '@/components/FormField.vue'
 import UsernameField from '@/components/UsernameField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { useAvatarStore } from '@/stores/avatar'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import {
   COUNTRIES,
@@ -22,6 +23,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
 
 const auth = useAuthStore()
+const avatar = useAvatarStore()
 const catalog = useCatalogStore()
 
 /** Logos sind Schmuck neben dem Namen; lädt eines nicht, verschwindet es */
@@ -104,7 +106,7 @@ async function savePassword(): Promise<void> {
   <div v-if="auth.user" class="profile-view">
     <header class="profile-view__header">
       <div class="profile-view__avatar">
-        <UserAvatar :name="auth.user.username" size="large" />
+        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="profile-view__edit-avatar"

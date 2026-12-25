@@ -36,6 +36,14 @@ export type Page<T> = Omit<Strict<Schemas['PageResponseMovieSummaryResponse']>, 
   items: T[]
 }
 export type Person = Nullable<Strict<Schemas['Person']>, 'role' | 'profileUrl'>
+export type KnownFor = Strict<Schemas['KnownFor']>
+/** Treffer der Personensuche: Schauspiel, Regie usw. mit bis zu drei bekannten Filmen */
+export type PersonSummary = Nullable<
+  Omit<Strict<Schemas['PersonSummaryResponse']>, 'knownFor'>,
+  'department' | 'profileUrl'
+> & { knownFor: KnownFor[] }
+/** Treffer der Nutzersuche: nur ID und Nutzername, nie die E-Mail */
+export type UserSummary = Strict<Schemas['UserSummaryResponse']>
 export type Video = Nullable<Strict<Schemas['Video']>, 'language'>
 export type Genre = Strict<Schemas['GenreRef']>
 export type CollectionRef = Nullable<Strict<Schemas['CollectionRef']>, 'posterUrl'>
@@ -87,6 +95,15 @@ export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
+
+export type CosmeticCategory = Schemas['CosmeticCategory']
+export type Rarity = Schemas['Rarity']
+export type UnlockType = Schemas['UnlockType']
+/** Teil für den Avatar; `unlockValue` ist das Level, ab dem es frei ist (bei Starter-Teilen `null`) */
+export type Cosmetic = Nullable<Strict<Schemas['CosmeticResponse']>, 'unlockValue'>
+/** Ein Teil je Kategorie, Zubehör freiwillig */
+export type AvatarParts = Partial<Record<CosmeticCategory, string>>
+export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts'> & { parts: AvatarParts }
 
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const

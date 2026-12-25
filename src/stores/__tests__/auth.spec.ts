@@ -92,7 +92,7 @@ describe('Auth-Store', () => {
     await auth.deleteAccount(MOCK_PASSWORD)
 
     expect(auth.isAuthenticated).toBe(false)
-    expect(db.accounts).toHaveLength(0)
+    expect(db.accounts.some((account) => account.user.id === 1)).toBe(false)
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull()
   })
 

@@ -4,6 +4,9 @@ import type { ErrorResponse } from '@/api/errors'
 import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
+  Avatar,
+  AvatarParts,
+  Cosmetic,
   Entry,
   EntryCreateRequest,
   EntryRewatchRequest,
@@ -13,17 +16,19 @@ import type {
   GroupMovie,
   MovieDetail,
   Page,
+  PersonSummary,
   Progress,
   Providers,
   ScoringMode,
   User,
+  UserSummary,
   World,
 } from '@/api/types'
 
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 
-import { db, MOCK_COLLECTION, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
+import { db, MOCK_COLLECTION, MOCK_COSMETICS, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -37,6 +42,7 @@ const REFRESH_PREFIX = 'mock-refresh-'
 const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
+const MAX_USER_RESULTS = 20
 
 function problem(status: number, message: string, fields?: ErrorResponse['fields']) {
   return HttpResponse.json<ErrorResponse>(
@@ -182,6 +188,12 @@ const userHandlers = [
     })
   }),
   http.get(
+    '*/api/users/search',
+    authed(({ request }) =>
+      HttpResponse.json(searchUsernames(new URL(request.url).searchParams.get('q') ?? '')),
+    ),
+  ),
+  http.get(
     '*/api/me',
     authed(({ user }) => HttpResponse.json(user)),
   ),
@@ -228,6 +240,8 @@ const userHandlers = [
       }
       db.accounts = db.accounts.filter((candidate) => candidate !== account)
       db.entries.delete(user.id)
+      db.avatars.delete(user.id)
+      db.bonusXp.delete(user.id)
       db.groups = db.groups.map((group) => ({
         ...group,
         members: group.members.filter((member) => member.userId !== user.id),
@@ -237,7 +251,71 @@ const userHandlers = [
   ),
 ]
 
+/** Personen aus Besetzung und Regie der Beispielfilme, mit ihren Filmen als „bekannt für“ */
+function mockPeople(): PersonSummary[] {
+  const people = new Map<number, PersonSummary>()
+  for (const movie of MOCK_MOVIES) {
+    const credits = [
+      ...movie.directors.map((person) => ({ person, department: 'Directing' })),
+      ...movie.cast.map((person) => ({ person, department: 'Acting' })),
+    ]
+    for (const { person, department } of credits) {
+      const known = people.get(person.id)
+      const film = { tmdbId: movie.tmdbId, title: movie.title }
+      if (known) {
+        known.knownFor = [...known.knownFor, film].slice(0, 3)
+      } else {
+        people.set(person.id, {
+          tmdbId: person.id,
+          name: person.name,
+          department,
+          profileUrl: person.profileUrl,
+          knownFor: [film],
+        })
+      }
+    }
+  }
+  return [...people.values()]
+}
+
+/** Nutzersuche wie im Backend: Teil des Namens, gleicher Anfang zuerst, dann kürzere Namen */
+function searchUsernames(input: string): UserSummary[] {
+  let term = input.trim().toLowerCase()
+  if (term.startsWith('@')) {
+    term = term.slice(1)
+  }
+  if (term.length < MIN_QUERY_LENGTH || !/^[a-z0-9._]+$/.test(term)) {
+    return []
+  }
+  return db.accounts
+    .map((account) => account.user)
+    .filter((user) => user.username.includes(term))
+    .sort(
+      (a, b) =>
+        Number(!a.username.startsWith(term)) - Number(!b.username.startsWith(term)) ||
+        a.username.length - b.username.length ||
+        a.username.localeCompare(b.username),
+    )
+    .slice(0, MAX_USER_RESULTS)
+    .map((user) => ({ id: user.id, username: user.username }))
+}
+
 const catalogHandlers = [
+  http.get('*/api/people/search', ({ request }) => {
+    const url = new URL(request.url)
+    const query = (url.searchParams.get('q') ?? '').trim().toLowerCase()
+    const page = Number(url.searchParams.get('page') ?? '0')
+    const hits =
+      query.length < MIN_QUERY_LENGTH
+        ? []
+        : mockPeople().filter((person) => person.name.toLowerCase().includes(query))
+    return HttpResponse.json<Page<PersonSummary>>({
+      items: hits.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+      page,
+      size: PAGE_SIZE,
+      total: hits.length,
+    })
+  }),
   http.get('*/api/movies/search', ({ request }) => {
     const url = new URL(request.url)
     const query = (url.searchParams.get('q') ?? '').trim().toLowerCase()
@@ -644,7 +722,7 @@ const WORLDS: { world: World; name: string }[] = [
 ]
 const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
-const XP = { watched: 10, rated: 5, rewatch: 2 }
+const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25 }
 
 /** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
 function xpForLevel(level: number): number {
@@ -682,10 +760,78 @@ export function progressOf(userId: number): Progress {
   }
 }
 
+/** Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level */
+function cosmeticsFor(userId: number): Cosmetic[] {
+  const { level } = progressOf(userId)
+  return MOCK_COSMETICS.map((cosmetic) => ({
+    ...cosmetic,
+    unlocked:
+      cosmetic.unlockType === 'STARTER' ||
+      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)),
+  }))
+}
+
+const REQUIRED_CATEGORIES = ['BASE', 'SKIN_TONE', 'HAIR', 'OUTFIT', 'BACKGROUND', 'FRAME'] as const
+
+/** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
+function avatarProblem(userId: number, parts: AvatarParts): string | null {
+  if (REQUIRED_CATEGORIES.some((category) => !parts[category])) {
+    return 'Bitte wähle für jede Kategorie ein Teil.'
+  }
+  const available = cosmeticsFor(userId)
+  for (const [category, key] of Object.entries(parts)) {
+    const cosmetic = available.find((candidate) => candidate.key === key)
+    if (!cosmetic) {
+      return 'Dieses Teil gibt es nicht.'
+    }
+    if (cosmetic.category !== category) {
+      return 'Dieses Teil passt nicht in diese Kategorie.'
+    }
+    if (!cosmetic.unlocked) {
+      return 'Dieses Teil ist noch nicht freigeschaltet.'
+    }
+  }
+  return null
+}
+
 const gamificationHandlers = [
   http.get(
     '*/api/me/progress',
     authed(({ user }) => HttpResponse.json(progressOf(user.id))),
+  ),
+  http.get(
+    '*/api/cosmetics',
+    authed(({ user }) => HttpResponse.json(cosmeticsFor(user.id))),
+  ),
+  http.get(
+    '*/api/me/avatar',
+    authed(({ user }) => {
+      const avatar = db.avatars.get(user.id)
+      return avatar
+        ? HttpResponse.json({ ...avatar, xpAwarded: 0 })
+        : problem(404, 'Du hast noch keinen Avatar.')
+    }),
+  ),
+  http.put(
+    '*/api/me/avatar',
+    authed(async ({ request, user }) => {
+      const parts = (await body<{ parts: AvatarParts }>(request)).parts ?? {}
+      const invalid = avatarProblem(user.id, parts)
+      if (invalid) {
+        return problem(400, invalid)
+      }
+      const first = !db.avatars.has(user.id)
+      if (first) {
+        db.bonusXp.set(user.id, (db.bonusXp.get(user.id) ?? 0) + XP.avatar)
+      }
+      const avatar: Avatar = {
+        parts,
+        updatedAt: new Date().toISOString(),
+        xpAwarded: first ? XP.avatar : 0,
+      }
+      db.avatars.set(user.id, avatar)
+      return HttpResponse.json(avatar)
+    }),
   ),
 ]
 
