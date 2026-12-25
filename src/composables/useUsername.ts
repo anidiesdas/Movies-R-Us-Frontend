@@ -2,7 +2,7 @@ import { ref, watch, type Ref } from 'vue'
 
 import * as userApi from '@/api/user'
 import { useApiClient } from '@/api/injection'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 /** Regeln des Backends (`AccountRules.USERNAME_PATTERN`): 3–30 Zeichen aus a–z, 0–9, Punkt, Unterstrich */
 const USERNAME_PATTERN = /^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9._]{3,30}$/
@@ -21,16 +21,16 @@ export function normalizeUsername(value: string): string {
 export function usernameProblem(value: string): string | null {
   const name = normalizeUsername(value)
   if (name.includes('@')) {
-    return de.username.noAt
+    return t.username.noAt
   }
   if (name.length < MIN_LENGTH || name.length > MAX_LENGTH) {
-    return de.username.length
+    return t.username.length
   }
   if (!/^[a-z0-9._]+$/.test(name)) {
-    return de.username.characters
+    return t.username.characters
   }
   if (!USERNAME_PATTERN.test(name)) {
-    return de.username.dots
+    return t.username.dots
   }
   return null
 }

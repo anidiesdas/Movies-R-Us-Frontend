@@ -3,7 +3,7 @@ import { computed, toRef } from 'vue'
 
 import FormField from '@/components/FormField.vue'
 import { useUsernameCheck } from '@/composables/useUsername'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 /**
  * Eingabe für den Nutzernamen mit Prüfung beim Tippen: Regeln im Browser, dann „frei“ oder
@@ -11,7 +11,7 @@ import { de } from '@/i18n/de'
  */
 const props = withDefaults(
   defineProps<{ error?: string | null; own?: string | null; label?: string }>(),
-  { error: null, own: null, label: de.username.label },
+  { error: null, own: null, label: undefined },
 )
 
 const model = defineModel<string>({ required: true })
@@ -21,21 +21,21 @@ const shownError = computed(
   () =>
     props.error ??
     (status.value === 'invalid' ? problem.value : null) ??
-    (status.value === 'taken' ? de.username.taken : null),
+    (status.value === 'taken' ? t.username.taken : null),
 )
 const hint = computed(() =>
   status.value === 'available'
-    ? de.username.available
+    ? t.username.available
     : status.value === 'checking'
-      ? de.username.checking
-      : de.username.hint,
+      ? t.username.checking
+      : t.username.hint,
 )
 /** Kurzer Text für Screenreader, sobald das Ergebnis da ist */
 const announcement = computed(() =>
   status.value === 'available'
-    ? de.username.available
+    ? t.username.available
     : status.value === 'taken'
-      ? de.username.taken
+      ? t.username.taken
       : '',
 )
 
@@ -46,7 +46,7 @@ defineExpose({ status })
   <div class="username-field">
     <FormField
       v-model="model"
-      :label="props.label"
+      :label="props.label ?? t.username.label"
       autocomplete="username"
       prefix="@"
       :hint="hint"

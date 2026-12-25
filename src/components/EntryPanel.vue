@@ -6,8 +6,9 @@ import { ApiError } from '@/api/errors'
 import type { EntryStatus } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import DateField from '@/components/DateField.vue'
 import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { type EntryChanges, useEntriesStore } from '@/stores/entries'
 
 const props = withDefaults(defineProps<{ tmdbId: number; title?: string }>(), { title: '' })
@@ -36,9 +37,9 @@ const today = ref(toDay(new Date()))
 const confirmOpen = ref(false)
 
 const statusLabel: Record<EntryStatus, string> = {
-  WATCHED: de.entry.watched,
-  WATCHLIST: de.entry.onWatchlist,
-  DROPPED: de.entry.dropped,
+  WATCHED: t.entry.watched,
+  WATCHLIST: t.entry.onWatchlist,
+  DROPPED: t.entry.dropped,
 }
 
 watch(
@@ -49,7 +50,7 @@ watch(
     error.value = null
     notice.value = null
     entries.loadForMovie(id).catch((caught: unknown) => {
-      error.value = caught instanceof Error ? caught.message : de.common.unknownError
+      error.value = caught instanceof Error ? caught.message : t.common.unknownError
     })
   },
   { immediate: true },
@@ -85,14 +86,14 @@ const tags = computed(() => [
 ])
 const tagsError = computed(() =>
   tags.value.length > MAX_TAGS
-    ? de.entry.tagsTooMany
+    ? t.entry.tagsTooMany
     : tags.value.some((tag) => tag.length > MAX_TAG_LENGTH)
-      ? de.entry.tagsTooLong
+      ? t.entry.tagsTooLong
       : null,
 )
 
 function messageOf(caught: unknown): string {
-  return caught instanceof Error ? caught.message : de.common.unknownError
+  return caught instanceof Error ? caught.message : t.common.unknownError
 }
 
 async function run(action: () => Promise<unknown>): Promise<boolean> {
@@ -110,7 +111,7 @@ async function run(action: () => Promise<unknown>): Promise<boolean> {
     if (caught instanceof ApiError && caught.status === 409) {
       // Schon in der Liste (anderes Gerät) oder inzwischen geändert: neu laden und anbieten
       duplicate.value = entry.value === undefined
-      error.value = entry.value === undefined ? null : de.entry.conflict
+      error.value = entry.value === undefined ? null : t.entry.conflict
       await entries.loadForMovie(props.tmdbId).catch(() => undefined)
       duplicate.value = duplicate.value && entry.value !== undefined
     } else {
@@ -152,7 +153,7 @@ function submit(): void {
 async function rewatch(): Promise<void> {
   const current = entry.value
   if (current && (await run(() => entries.rewatch(current)))) {
-    notice.value = de.entry.rewatchDone
+    notice.value = t.entry.rewatchDone
   }
 }
 
@@ -164,34 +165,34 @@ async function remove(): Promise<void> {
 }
 
 function formatRating(value: number): string {
-  return de.entry.rate(value)
+  return t.entry.rate(value)
 }
 </script>
 
 <template>
   <section class="card entry-panel">
-    <h2 class="section-title">{{ de.entry.title }}</h2>
+    <h2 class="section-title">{{ t.entry.title }}</h2>
 
     <div v-if="entry && !formMode" class="entry-panel__state">
       <p class="entry-panel__status">
         <AppIcon :name="entry.status === 'WATCHLIST' ? 'bookmark' : 'check'" :size="18" />
-        {{ entry.status === 'WATCHED' ? de.entry.watched : statusLabel[entry.status] }}
+        {{ entry.status === 'WATCHED' ? t.entry.watched : statusLabel[entry.status] }}
       </p>
       <p class="entry-panel__when">
         <time v-if="entry.watchedOn" :datetime="entry.watchedOn">
-          {{ de.tracker.watchedOn(formatDay(entry.watchedOn)) }}
+          {{ t.tracker.watchedOn(formatDay(entry.watchedOn)) }}
         </time>
         <time v-else :datetime="entry.createdAt">
-          {{ de.tracker.savedAt(formatDateTime(entry.createdAt)) }}
+          {{ t.tracker.savedAt(formatDateTime(entry.createdAt)) }}
         </time>
       </p>
       <p v-if="entry.rating !== null" class="entry-panel__when">
         <AppIcon name="star" :size="16" />
-        {{ de.tracker.stars(entry.rating) }}
+        {{ t.tracker.stars(entry.rating) }}
       </p>
       <p v-if="entry.rewatchCount > 0" class="entry-panel__when">
         <AppIcon name="repeat" :size="16" />
-        {{ de.entry.rewatchCount(entry.rewatchCount) }}
+        {{ t.entry.rewatchCount(entry.rewatchCount) }}
       </p>
       <ul v-if="entry.tags.length > 0" class="entry-panel__tags">
         <li v-for="tag in entry.tags" :key="tag" class="chip">{{ tag }}</li>
@@ -205,7 +206,7 @@ function formatRating(value: number): string {
           @click="openForm('new')"
         >
           <AppIcon name="check" :size="18" />
-          {{ de.entry.markWatched }}
+          {{ t.entry.markWatched }}
         </button>
         <button
           v-else
@@ -215,11 +216,11 @@ function formatRating(value: number): string {
           @click="rewatch"
         >
           <AppIcon name="repeat" :size="18" />
-          {{ de.entry.rewatch }}
+          {{ t.entry.rewatch }}
         </button>
         <button type="button" class="button" :disabled="busy" @click="openForm('edit')">
           <AppIcon name="edit" :size="18" />
-          {{ de.entry.edit }}
+          {{ t.entry.edit }}
         </button>
         <button
           type="button"
@@ -228,7 +229,7 @@ function formatRating(value: number): string {
           @click="confirmOpen = true"
         >
           <AppIcon name="trash" :size="18" />
-          {{ de.entry.remove }}
+          {{ t.entry.remove }}
         </button>
       </div>
     </div>
@@ -236,7 +237,7 @@ function formatRating(value: number): string {
     <div v-else-if="!formMode" class="entry-panel__buttons">
       <button type="button" class="button" :disabled="busy" @click="addToWatchlist">
         <AppIcon name="bookmark" :size="18" />
-        {{ de.entry.addWatchlist }}
+        {{ t.entry.addWatchlist }}
       </button>
       <button
         type="button"
@@ -245,13 +246,13 @@ function formatRating(value: number): string {
         @click="openForm('new')"
       >
         <AppIcon name="check" :size="18" />
-        {{ de.entry.addWatched }}
+        {{ t.entry.addWatched }}
       </button>
     </div>
 
     <form v-else class="entry-panel__form" novalidate @submit.prevent="submit">
       <label v-if="formMode === 'edit'" class="entry-panel__field" for="entry-status">
-        <span class="entry-panel__label">{{ de.entry.statusLabel }}</span>
+        <span class="entry-panel__label">{{ t.entry.statusLabel }}</span>
         <select id="entry-status" v-model="status" class="entry-panel__input">
           <option v-for="option in STATUSES" :key="option" :value="option">
             {{ statusLabel[option] }}
@@ -259,22 +260,16 @@ function formatRating(value: number): string {
         </select>
       </label>
       <template v-if="status === 'WATCHED'">
-        <label class="entry-panel__field" for="entry-watched-on">
-          <span class="entry-panel__label">{{ de.entry.watchedOnLabel }}</span>
-          <input
-            id="entry-watched-on"
-            v-model="watchedOn"
-            class="entry-panel__input"
-            type="date"
-            :max="today"
-            required
-          />
-        </label>
-        <p v-if="formMode === 'new'" class="entry-panel__hint">{{ de.entry.watchedOnHint }}</p>
+        <DateField
+          v-model="watchedOn"
+          class="entry-panel__date"
+          :label="t.entry.watchedOnLabel"
+          :max="today"
+        />
         <label class="entry-panel__field" for="entry-rating">
-          <span class="entry-panel__label">{{ de.entry.ratingLabel }}</span>
+          <span class="entry-panel__label">{{ t.entry.ratingLabel }}</span>
           <select id="entry-rating" v-model="rating" class="entry-panel__input">
-            <option :value="null">{{ de.entry.ratingNone }}</option>
+            <option :value="null">{{ t.entry.ratingNone }}</option>
             <option v-for="value in RATINGS" :key="value" :value="value">
               {{ formatRating(value) }}
             </option>
@@ -282,7 +277,7 @@ function formatRating(value: number): string {
         </label>
       </template>
       <label class="entry-panel__field" for="entry-tags">
-        <span class="entry-panel__label">{{ de.entry.tagsLabel }}</span>
+        <span class="entry-panel__label">{{ t.entry.tagsLabel }}</span>
         <input
           id="entry-tags"
           v-model="tagsText"
@@ -293,10 +288,14 @@ function formatRating(value: number): string {
           :aria-invalid="tagsError !== null"
         />
       </label>
-      <p id="entry-tags-hint" class="entry-panel__hint">{{ tagsError ?? de.entry.tagsHint }}</p>
+      <p id="entry-tags-hint" class="entry-panel__hint">{{ tagsError ?? t.entry.tagsHint }}</p>
       <div class="entry-panel__buttons">
-        <button type="submit" class="button button--primary" :disabled="busy || tagsError !== null">
-          {{ formMode === 'edit' ? de.entry.saveChanges : de.entry.saveWatched }}
+        <button
+          type="submit"
+          class="button button--primary"
+          :disabled="busy || tagsError !== null || (status === 'WATCHED' && watchedOn === '')"
+        >
+          {{ formMode === 'edit' ? t.entry.saveChanges : t.entry.saveWatched }}
         </button>
         <button
           type="button"
@@ -304,19 +303,19 @@ function formatRating(value: number): string {
           :disabled="busy"
           @click="formMode = null"
         >
-          {{ de.common.cancel }}
+          {{ t.common.cancel }}
         </button>
       </div>
     </form>
 
     <p v-if="duplicate" class="notice" role="status">
-      {{ de.entry.duplicate }}
+      {{ t.entry.duplicate }}
       <RouterLink
         v-if="entry"
         :to="{ name: 'list', query: { tab: entry.status } }"
         class="entry-panel__open"
       >
-        {{ de.entry.openEntry }}
+        {{ t.entry.openEntry }}
       </RouterLink>
     </p>
     <p v-if="notice" class="notice" role="status">{{ notice }}</p>
@@ -324,9 +323,9 @@ function formatRating(value: number): string {
 
     <ConfirmDialog
       :open="confirmOpen"
-      :title="de.entry.removeTitle"
-      :text="de.entry.removeText(props.title)"
-      :confirm-label="de.entry.removeConfirm"
+      :title="t.entry.removeTitle"
+      :text="t.entry.removeText(props.title)"
+      :confirm-label="t.entry.removeConfirm"
       danger
       :busy="busy"
       :error="confirmOpen ? error : null"

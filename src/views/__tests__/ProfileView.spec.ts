@@ -108,7 +108,7 @@ describe('ProfileView', () => {
 
     const time = wrapper.get('time')
     expect(time.attributes('datetime')).toBe('2026-10-01T10:00:00Z')
-    expect(time.text()).toMatch(/Dabei seit 1\. Oktober 2026 um \d{2}:\d{2} Uhr/)
+    expect(time.text()).toMatch(/Dabei seit 01\.10\.2026 um \d{2}:\d{2} Uhr/)
     expect(wrapper.text()).toMatch(/Seit (heute|1 Tag|\d+ Tagen) dabei/)
     wrapper.unmount()
   })

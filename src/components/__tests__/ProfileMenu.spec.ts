@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { de } from '@/i18n/de'
+import { en } from '@/i18n/en'
 import { createHarness, settle, until, useMockServer, visit } from '@/__tests__/harness'
 
 import App from '../../App.vue'
@@ -89,6 +90,24 @@ describe('ProfileMenu', () => {
     expect(menuItem(wrapper, de.theme.dark).attributes('aria-checked')).toBe('true')
     await menuItem(wrapper, de.theme.light).trigger('click')
     expect(document.documentElement.dataset.theme).toBe('light')
+    wrapper.unmount()
+  })
+
+  it('stellt die ganze App auf Englisch um und merkt sich die Wahl', async () => {
+    const { wrapper } = await openApp()
+
+    await wrapper.get(`[aria-label="${de.menu.open}"]`).trigger('click')
+    await menuItem(wrapper, de.language.en).trigger('click')
+    await settle()
+
+    expect(document.documentElement.lang).toBe('en')
+    expect(localStorage.getItem('moviesrus.locale')).toBe('en')
+    expect(wrapper.text()).toContain(en.nav.myMovies)
+    expect(wrapper.text()).not.toContain(de.nav.myMovies)
+    expect(menuItem(wrapper, en.language.en).attributes('aria-checked')).toBe('true')
+    await menuItem(wrapper, en.language.de).trigger('click')
+    await settle()
+    expect(wrapper.text()).toContain(de.nav.myMovies)
     wrapper.unmount()
   })
 

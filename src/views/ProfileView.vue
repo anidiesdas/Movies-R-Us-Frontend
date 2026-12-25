@@ -8,10 +8,16 @@ import FormField from '@/components/FormField.vue'
 import UsernameField from '@/components/UsernameField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { COUNTRIES, countryName, daysSince, formatDateTime } from '@/composables/useFormat'
+import {
+  COUNTRIES,
+  compareText,
+  countryName,
+  daysSince,
+  formatDateTime,
+} from '@/composables/useFormat'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { atName, normalizeUsername } from '@/composables/useUsername'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
 
@@ -38,7 +44,7 @@ const passwordBusy = ref(false)
 const providerCatalog = ref<Provider[]>([])
 const countries = computed(() =>
   [...new Set([...COUNTRIES, profile.country])].sort((a, b) =>
-    countryName(a).localeCompare(countryName(b), 'de'),
+    compareText(countryName(a), countryName(b)),
   ),
 )
 
@@ -102,8 +108,8 @@ async function savePassword(): Promise<void> {
         <RouterLink
           :to="{ name: 'avatar' }"
           class="profile-view__edit-avatar"
-          :aria-label="de.menu.avatar"
-          :title="de.menu.avatar"
+          :aria-label="t.menu.avatar"
+          :title="t.menu.avatar"
         >
           <AppIcon name="edit" :size="18" />
         </RouterLink>
@@ -113,17 +119,17 @@ async function savePassword(): Promise<void> {
         <p class="profile-view__meta">{{ auth.user.email }}</p>
         <p class="profile-view__meta">
           <time :datetime="auth.user.createdAt">
-            {{ de.profile.memberSince(formatDateTime(auth.user.createdAt)) }}
+            {{ t.profile.memberSince(formatDateTime(auth.user.createdAt)) }}
           </time>
           <span class="profile-view__tenure">
-            {{ de.profile.memberFor(daysSince(auth.user.createdAt)) }}
+            {{ t.profile.memberFor(daysSince(auth.user.createdAt)) }}
           </span>
         </p>
       </div>
     </header>
 
     <form class="card profile-view__section" @submit.prevent="saveProfile">
-      <h2 class="section-title">{{ de.profile.detailsTitle }}</h2>
+      <h2 class="section-title">{{ t.profile.detailsTitle }}</h2>
       <UsernameField
         v-model="profile.username"
         :own="auth.user.username"
@@ -131,21 +137,21 @@ async function savePassword(): Promise<void> {
       />
       <div class="profile-view__field">
         <label class="profile-view__field" for="profile-country">
-          <span class="profile-view__label">{{ de.profile.country }}</span>
+          <span class="profile-view__label">{{ t.profile.country }}</span>
           <select id="profile-country" v-model="profile.country" class="profile-view__select">
             <option v-for="code in countries" :key="code" :value="code">
               {{ countryName(code) }}
             </option>
           </select>
         </label>
-        <p class="profile-view__hint">{{ de.profile.countryHint }}</p>
+        <p class="profile-view__hint">{{ t.profile.countryHint }}</p>
       </div>
 
       <fieldset class="profile-view__services">
-        <legend class="profile-view__label">{{ de.profile.servicesTitle }}</legend>
+        <legend class="profile-view__label">{{ t.profile.servicesTitle }}</legend>
         <p class="profile-view__hint">
-          {{ de.profile.servicesIntro }}
-          {{ de.profile.servicesSelected(profile.streamingServices.length) }}
+          {{ t.profile.servicesIntro }}
+          {{ t.profile.servicesSelected(profile.streamingServices.length) }}
         </p>
         <ul class="profile-view__service-list">
           <li v-for="provider in providerCatalog" :key="provider.id">
@@ -175,7 +181,7 @@ async function savePassword(): Promise<void> {
             </button>
           </li>
         </ul>
-        <p class="profile-view__hint">{{ de.providers.attribution }}</p>
+        <p class="profile-view__hint">{{ t.providers.attribution }}</p>
       </fieldset>
 
       <p v-if="profileErrors.message.value" class="notice notice--error" role="alert">
@@ -184,38 +190,38 @@ async function savePassword(): Promise<void> {
       <div class="profile-view__actions">
         <span v-if="profileSaved" class="profile-view__saved" role="status">
           <AppIcon name="check" :size="18" />
-          {{ de.common.saved }}
+          {{ t.common.saved }}
         </span>
         <button type="submit" class="button button--primary" :disabled="profileBusy">
-          {{ de.common.save }}
+          {{ t.common.save }}
         </button>
       </div>
     </form>
 
     <form class="card profile-view__section" @submit.prevent="savePassword">
-      <h2 class="section-title">{{ de.profile.passwordTitle }}</h2>
+      <h2 class="section-title">{{ t.profile.passwordTitle }}</h2>
       <FormField
         v-model="passwords.currentPassword"
-        :label="de.profile.currentPassword"
+        :label="t.profile.currentPassword"
         type="password"
         autocomplete="current-password"
         :error="passwordErrors.field('currentPassword')"
       />
       <FormField
         v-model="passwords.newPassword"
-        :label="de.profile.newPassword"
+        :label="t.profile.newPassword"
         type="password"
         autocomplete="new-password"
-        :hint="de.auth.passwordHint"
+        :hint="t.auth.passwordHint"
         :error="passwordErrors.field('newPassword')"
       />
       <p v-if="passwordErrors.message.value" class="notice notice--error" role="alert">
         {{ passwordErrors.message.value }}
       </p>
-      <p v-if="passwordSaved" class="notice" role="status">{{ de.profile.passwordChanged }}</p>
+      <p v-if="passwordSaved" class="notice" role="status">{{ t.profile.passwordChanged }}</p>
       <div class="profile-view__actions">
         <button type="submit" class="button button--primary" :disabled="passwordBusy">
-          {{ de.common.save }}
+          {{ t.common.save }}
         </button>
       </div>
     </form>

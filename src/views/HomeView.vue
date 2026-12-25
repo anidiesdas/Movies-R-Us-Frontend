@@ -12,7 +12,7 @@ import SearchField from '@/components/SearchField.vue'
 import SpotlightBanner from '@/components/SpotlightBanner.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { atName } from '@/composables/useUsername'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import type { PageTarget } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
 import { MIN_QUERY_LENGTH, useCatalogStore } from '@/stores/catalog'
@@ -60,26 +60,26 @@ onMounted(loadRows)
       <img class="home-view__mascot" :src="logoIcon" alt="" />
       <h1 class="home-view__title">
         <span class="home-view__greeting">{{
-          auth.user ? de.home.greeting(atName(auth.user.username)) : de.home.guestGreeting
+          auth.user ? t.home.greeting(atName(auth.user.username)) : t.home.guestGreeting
         }}</span>
-        {{ de.home.question }}
+        {{ t.home.question }}
       </h1>
       <p v-if="!auth.user" class="home-view__guest">
-        {{ de.home.guestHint }}
+        {{ t.home.guestHint }}
         <RouterLink :to="{ name: 'register' }" class="home-view__guest-link">
-          {{ de.home.guestCta }}
+          {{ t.home.guestCta }}
         </RouterLink>
       </p>
       <SearchField
         v-model="input"
         class="home-view__search"
-        :label="de.home.searchLabel"
-        :placeholder="de.home.searchPlaceholder"
+        :label="t.home.searchLabel"
+        :placeholder="t.home.searchPlaceholder"
       />
     </section>
 
-    <nav v-if="auth.user" class="home-view__modes" :aria-label="de.discoverModes.label">
-      <h2 class="section-title">{{ de.discoverModes.title }}</h2>
+    <nav v-if="auth.user" class="home-view__modes" :aria-label="t.discoverModes.label">
+      <h2 class="section-title">{{ t.discoverModes.title }}</h2>
       <div class="home-view__mode-list">
         <RouterLink
           v-for="mode in DISCOVER_MODES"
@@ -88,33 +88,33 @@ onMounted(loadRows)
           class="home-view__mode"
         >
           <AppIcon :name="mode.icon" :size="26" />
-          {{ de.pageLinks[mode.name] }}
+          {{ t.pageLinks[mode.name] }}
         </RouterLink>
       </div>
     </nav>
 
     <section v-if="searching" class="home-view__results" aria-live="polite">
-      <h2 class="section-title">{{ de.home.searchResults(input.trim()) }}</h2>
+      <h2 class="section-title">{{ t.home.searchResults(input.trim()) }}</h2>
       <p v-if="catalog.searchError" class="notice notice--error" role="alert">
         {{ catalog.searchError }}
       </p>
       <EmptyState
         v-else-if="!catalog.searchLoading && catalog.searchResults.length === 0"
-        :text="de.home.searchEmpty"
+        :text="t.home.searchEmpty"
       />
       <ul class="home-view__grid">
         <li v-for="movie in catalog.searchResults" :key="movie.tmdbId">
           <MovieCard :movie="movie" />
         </li>
       </ul>
-      <p v-if="catalog.searchLoading" class="home-view__loading">{{ de.common.loading }}</p>
+      <p v-if="catalog.searchLoading" class="home-view__loading">{{ t.common.loading }}</p>
       <button
         v-else-if="hasMore"
         type="button"
         class="button home-view__more"
         @click="catalog.loadMoreResults()"
       >
-        {{ de.home.searchMore }}
+        {{ t.home.searchMore }}
       </button>
     </section>
 
@@ -123,7 +123,7 @@ onMounted(loadRows)
       <MovieRow
         v-for="type in ROWS"
         :key="type"
-        :title="de.home.lists[type]"
+        :title="t.home.lists[type]"
         :movies="catalog.list(type).data"
         :loading="catalog.list(type).loading"
         :error="catalog.list(type).error"

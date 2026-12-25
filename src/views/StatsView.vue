@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import PagePlaceholder from '@/components/PagePlaceholder.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
-const t = de.pages.stats
+const text = computed(() => t.pages.stats)
 
 /** Zeiträume und Kategorien wie bei Musik-Statistiken; noch ohne echte Daten */
 const RANGES = ['all', '6m', '4w'] as const
@@ -17,9 +17,9 @@ const category = ref<(typeof CATEGORIES)[number]>('movies')
 
 <template>
   <PagePlaceholder page="stats">
-    <section class="card stats-view__preview" :aria-label="de.placeholder.preview">
+    <section class="card stats-view__preview" :aria-label="t.placeholder.preview">
       <div class="stats-view__filters">
-        <div class="stats-view__group" role="radiogroup" :aria-label="t.rangesLabel">
+        <div class="stats-view__group" role="radiogroup" :aria-label="text.rangesLabel">
           <button
             v-for="value in RANGES"
             :key="value"
@@ -30,10 +30,10 @@ const category = ref<(typeof CATEGORIES)[number]>('movies')
             :aria-checked="range === value"
             @click="range = value"
           >
-            {{ t.ranges[value] }}
+            {{ text.ranges[value] }}
           </button>
         </div>
-        <div class="stats-view__group" role="radiogroup" :aria-label="t.categoriesLabel">
+        <div class="stats-view__group" role="radiogroup" :aria-label="text.categoriesLabel">
           <button
             v-for="value in CATEGORIES"
             :key="value"
@@ -44,18 +44,18 @@ const category = ref<(typeof CATEGORIES)[number]>('movies')
             :aria-checked="category === value"
             @click="category = value"
           >
-            {{ t.categories[value] }}
+            {{ text.categories[value] }}
           </button>
         </div>
       </div>
       <p class="stats-view__hint">
-        {{ de.placeholder.preview }}: {{ t.categories[category] }}, {{ t.ranges[range] }}
+        {{ t.placeholder.preview }}: {{ text.categories[category] }}, {{ text.ranges[range] }}
       </p>
       <ol class="stats-view__ranking">
         <li v-for="rank in SAMPLE_RANKS" :key="rank" class="stats-view__row">
           <span class="stats-view__rank">{{ rank }}</span>
           <span class="stats-view__bar" :style="{ inlineSize: `${String(100 - rank * 15)}%` }" />
-          <span class="stats-view__label">{{ t.sample(rank) }}</span>
+          <span class="stats-view__label">{{ text.sample(rank) }}</span>
         </li>
       </ol>
     </section>

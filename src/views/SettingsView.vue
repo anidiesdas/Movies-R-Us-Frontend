@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { locale, LOCALES, setLocale, t } from '@/i18n'
 import { THEME_PREFERENCES, type ThemePreference, useSettingsStore } from '@/stores/settings'
 
 const settings = useSettingsStore()
@@ -15,13 +15,13 @@ const THEME_ICONS: Record<ThemePreference, IconName> = {
 <template>
   <div class="settings-view">
     <header class="settings-view__header">
-      <h1 class="settings-view__title">{{ de.settings.title }}</h1>
-      <p class="settings-view__intro">{{ de.settings.intro }}</p>
+      <h1 class="settings-view__title">{{ t.settings.title }}</h1>
+      <p class="settings-view__intro">{{ t.settings.intro }}</p>
     </header>
 
     <section class="card settings-view__section">
-      <h2 id="settings-theme-title" class="section-title">{{ de.settings.themeTitle }}</h2>
-      <p id="settings-theme-intro" class="settings-view__intro">{{ de.settings.themeIntro }}</p>
+      <h2 id="settings-theme-title" class="section-title">{{ t.settings.themeTitle }}</h2>
+      <p id="settings-theme-intro" class="settings-view__intro">{{ t.settings.themeIntro }}</p>
       <div
         class="settings-view__themes"
         role="radiogroup"
@@ -45,19 +45,48 @@ const THEME_ICONS: Record<ThemePreference, IconName> = {
             @change="settings.setTheme(preference)"
           />
           <AppIcon :name="THEME_ICONS[preference]" :size="28" />
-          <span>{{ de.theme[preference] }}</span>
+          <span>{{ t.theme[preference] }}</span>
         </label>
       </div>
     </section>
 
     <section class="card settings-view__section">
-      <h2 class="section-title">{{ de.settings.languageTitle }}</h2>
-      <p class="settings-view__intro">{{ de.settings.languageText }}</p>
+      <h2 id="settings-language-title" class="section-title">{{ t.settings.languageTitle }}</h2>
+      <p id="settings-language-intro" class="settings-view__intro">
+        {{ t.settings.languageText }}
+      </p>
+      <div
+        class="settings-view__themes"
+        role="radiogroup"
+        aria-labelledby="settings-language-title"
+        aria-describedby="settings-language-intro"
+      >
+        <label
+          v-for="option in LOCALES"
+          :key="option"
+          class="settings-view__theme"
+          :class="{ 'settings-view__theme--active': locale === option }"
+          :for="`language-${option}`"
+          :lang="option"
+        >
+          <input
+            :id="`language-${option}`"
+            type="radio"
+            name="language"
+            class="settings-view__radio"
+            :value="option"
+            :checked="locale === option"
+            @change="setLocale(option)"
+          />
+          <AppIcon name="globe" :size="28" />
+          <span>{{ t.language[option] }}</span>
+        </label>
+      </div>
     </section>
 
     <section class="card settings-view__section">
-      <h2 class="section-title">{{ de.settings.aboutTitle }}</h2>
-      <p class="settings-view__intro">{{ de.settings.aboutText }}</p>
+      <h2 class="section-title">{{ t.settings.aboutTitle }}</h2>
+      <p class="settings-view__intro">{{ t.settings.aboutText }}</p>
     </section>
   </div>
 </template>

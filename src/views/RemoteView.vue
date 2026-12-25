@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import PagePlaceholder from '@/components/PagePlaceholder.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{ code: string }>()
 </script>
 
 <template>
   <PagePlaceholder page="remote">
-    <p class="card remote-view__code">{{ de.pages.remote.code(props.code) }}</p>
+    <p class="card remote-view__code">{{ t.pages.remote.code(props.code) }}</p>
   </PagePlaceholder>
 </template>
 

@@ -6,7 +6,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import BackendStatus from '@/components/BackendStatus.vue'
 import XpToast from '@/components/XpToast.vue'
-import { de } from '@/i18n/de'
+import { locale, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useProgressStore } from '@/stores/progress'
 
@@ -29,15 +29,20 @@ const bare = computed(() => route.meta.bare === true)
 </script>
 
 <template>
-  <RouterView v-if="bare" />
+  <!-- Ein Sprachwechsel baut die Seite neu auf, damit auch vorbereitete Texte neu gelesen werden -->
+  <RouterView v-if="bare" v-slot="{ Component }">
+    <component :is="Component" :key="locale" />
+  </RouterView>
   <div v-else class="app-shell" :class="{ 'app-shell--tabbed': auth.isAuthenticated }">
-    <a class="app-shell__skip" href="#main">{{ de.app.skipToContent }}</a>
+    <a class="app-shell__skip" href="#main">{{ t.app.skipToContent }}</a>
     <AppHeader :user-name="auth.user?.username ?? null" :email="auth.user?.email ?? null" />
     <main id="main" class="app-shell__main" tabindex="-1">
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <component :is="Component" :key="locale" />
+      </RouterView>
     </main>
     <footer class="app-shell__footer">
-      <p>{{ de.footer.tmdb }}</p>
+      <p>{{ t.footer.tmdb }}</p>
       <BackendStatus />
     </footer>
     <AppTabBar

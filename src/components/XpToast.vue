@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
 /** Kurze Meldung „+10 XP“ nach einer Aktion, bei einem Aufstieg mit dem neuen Level */
@@ -11,15 +11,15 @@ const progress = useProgressStore()
   <div class="xp-toast" role="status" aria-live="polite">
     <p v-if="progress.lastGain !== null" class="xp-toast__card">
       <AppIcon name="sparkle" :size="18" />
-      <span class="xp-toast__points">{{ de.xp.gained(progress.lastGain) }}</span>
+      <span class="xp-toast__points">{{ t.xp.gained(progress.lastGain) }}</span>
       <span v-if="progress.levelUp !== null" class="xp-toast__level">
-        {{ de.xp.levelUp(progress.levelUp) }}
+        {{ t.xp.levelUp(progress.levelUp) }}
       </span>
       <button
         type="button"
         class="xp-toast__close"
-        :aria-label="de.xp.dismiss"
-        :title="de.xp.dismiss"
+        :aria-label="t.xp.dismiss"
+        :title="t.xp.dismiss"
         @click="progress.dismiss()"
       >
         <AppIcon name="close" :size="16" />

@@ -12,7 +12,7 @@ import type {
   Provider,
   Providers,
 } from '@/api/types'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 /** Ein geladener Wert mit Lade- und Fehlerzustand */
 export interface Loadable<T> {
@@ -27,7 +27,7 @@ function emptyLoadable<T>(): Loadable<T> {
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : de.common.unknownError
+  return error instanceof Error ? error.message : t.common.unknownError
 }
 
 /** Mindestlänge der Suche, wie im Backend */

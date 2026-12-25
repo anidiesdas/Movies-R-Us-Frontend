@@ -12,7 +12,7 @@ import SearchField from '@/components/SearchField.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { atName } from '@/composables/useUsername'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { DEMO_ROOM_CODE } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
 import { MIN_QUERY_LENGTH, useCatalogStore } from '@/stores/catalog'
@@ -123,14 +123,14 @@ onBeforeUnmount(() => {
   <div class="group-detail-view">
     <RouterLink class="button button--ghost button--small" :to="{ name: 'groups' }">
       <AppIcon name="back" :size="18" />
-      {{ de.group.back }}
+      {{ t.group.back }}
     </RouterLink>
 
     <section v-if="groups.currentStatus === 404" class="group-detail-view__not-found">
-      <h1 class="group-detail-view__title">{{ de.group.notFoundTitle }}</h1>
-      <EmptyState :text="de.group.notFoundText">
+      <h1 class="group-detail-view__title">{{ t.group.notFoundTitle }}</h1>
+      <EmptyState :text="t.group.notFoundText">
         <RouterLink class="button button--primary" :to="{ name: 'groups' }">
-          {{ de.group.back }}
+          {{ t.group.back }}
         </RouterLink>
       </EmptyState>
     </section>
@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
     >
       <span>{{ groups.currentError }}</span>
       <button type="button" class="button button--small" @click="groups.open(props.id)">
-        {{ de.common.retry }}
+        {{ t.common.retry }}
       </button>
     </div>
     <span v-else-if="!group" class="skeleton group-detail-view__placeholder" aria-busy="true" />
@@ -149,18 +149,18 @@ onBeforeUnmount(() => {
     <template v-if="group">
       <header class="group-detail-view__header">
         <div class="group-detail-view__heading">
-          <span class="chip chip--accent">{{ de.groups.roles[group.myRole] }}</span>
+          <span class="chip chip--accent">{{ t.groups.roles[group.myRole] }}</span>
           <h1 class="group-detail-view__title">{{ group.name }}</h1>
-          <p class="group-detail-view__meta">{{ de.groups.members(group.members.length) }}</p>
+          <p class="group-detail-view__meta">{{ t.groups.members(group.members.length) }}</p>
         </div>
         <div class="group-detail-view__code">
-          <span class="group-detail-view__code-label">{{ de.groups.inviteCode }}</span>
+          <span class="group-detail-view__code-label">{{ t.groups.inviteCode }}</span>
           <span class="group-detail-view__code-value">{{ group.inviteCode }}</span>
           <button type="button" class="button button--accent button--small" @click="copyCode">
             <AppIcon :name="copied ? 'check' : 'copy'" :size="18" />
-            {{ copied ? de.group.codeCopied : de.group.copyCode }}
+            {{ copied ? t.group.codeCopied : t.group.copyCode }}
           </button>
-          <p class="group-detail-view__hint">{{ de.group.shareHint }}</p>
+          <p class="group-detail-view__hint">{{ t.group.shareHint }}</p>
         </div>
       </header>
 
@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
 
       <section class="group-detail-view__shelf" aria-labelledby="group-shelf-title">
         <div class="group-detail-view__section-head">
-          <h2 id="group-shelf-title" class="section-title">{{ de.group.moviesTitle }}</h2>
+          <h2 id="group-shelf-title" class="section-title">{{ t.group.moviesTitle }}</h2>
           <button
             v-if="groups.isAdmin"
             type="button"
@@ -179,15 +179,15 @@ onBeforeUnmount(() => {
             @click="toggleAdding"
           >
             <AppIcon :name="adding ? 'close' : 'plus'" :size="18" />
-            {{ adding ? de.common.close : de.group.addMovie }}
+            {{ adding ? t.common.close : t.group.addMovie }}
           </button>
         </div>
 
         <div v-if="adding" class="card group-detail-view__add">
           <SearchField
             v-model="query"
-            :label="de.group.addMovieSearch"
-            :placeholder="de.group.addMovieSearch"
+            :label="t.group.addMovieSearch"
+            :placeholder="t.group.addMovieSearch"
           />
           <ul v-if="suggestions.length > 0" class="group-detail-view__suggestions">
             <li
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
               </span>
               <span v-if="shelf.has(movie.tmdbId)" class="chip">
                 <AppIcon name="check" :size="16" />
-                {{ de.group.added }}
+                {{ t.group.added }}
               </span>
               <button
                 v-else
@@ -211,13 +211,13 @@ onBeforeUnmount(() => {
                 @click="addMovie(movie.tmdbId)"
               >
                 <AppIcon name="plus" :size="16" />
-                {{ de.group.addMovie }}
+                {{ t.group.addMovie }}
               </button>
             </li>
           </ul>
         </div>
 
-        <EmptyState v-if="groups.currentMovies.length === 0" :text="de.group.moviesEmpty" />
+        <EmptyState v-if="groups.currentMovies.length === 0" :text="t.group.moviesEmpty" />
         <ul v-else class="group-detail-view__grid">
           <li
             v-for="entry in groups.currentMovies"
@@ -226,16 +226,16 @@ onBeforeUnmount(() => {
           >
             <MovieCard v-if="entry.movie" :movie="entry.movie" />
             <span v-else class="card group-detail-view__missing">{{
-              de.group.movieUnavailable
+              t.group.movieUnavailable
             }}</span>
             <span v-if="entry.addedByUsername" class="group-detail-view__meta">
-              {{ de.group.addedBy(atName(entry.addedByUsername)) }}
+              {{ t.group.addedBy(atName(entry.addedByUsername)) }}
             </span>
             <button
               v-if="groups.isAdmin"
               type="button"
               class="button button--ghost button--small group-detail-view__remove"
-              :aria-label="de.group.removeMovie(entry.movie?.title ?? String(entry.tmdbId))"
+              :aria-label="t.group.removeMovie(entry.movie?.title ?? String(entry.tmdbId))"
               :disabled="busy"
               @click="removeMovie(entry.tmdbId)"
             >
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
 
       <div class="group-detail-view__columns">
         <section class="card group-detail-view__panel" aria-labelledby="group-members-title">
-          <h2 id="group-members-title" class="section-title">{{ de.group.membersTitle }}</h2>
+          <h2 id="group-members-title" class="section-title">{{ t.group.membersTitle }}</h2>
           <MemberList
             :members="group.members"
             :my-user-id="myUserId"
@@ -256,14 +256,14 @@ onBeforeUnmount(() => {
           />
           <button type="button" class="button button--ghost" @click="leaveOpen = true">
             <AppIcon name="logout" :size="18" />
-            {{ de.group.leave }}
+            {{ t.group.leave }}
           </button>
         </section>
 
         <section class="card group-detail-view__panel" aria-labelledby="group-settings-title">
-          <h2 id="group-settings-title" class="section-title">{{ de.group.settingsTitle }}</h2>
+          <h2 id="group-settings-title" class="section-title">{{ t.group.settingsTitle }}</h2>
           <fieldset class="group-detail-view__modes" :disabled="!groups.isAdmin || busy">
-            <legend class="group-detail-view__meta">{{ de.group.settingsIntro }}</legend>
+            <legend class="group-detail-view__meta">{{ t.group.settingsIntro }}</legend>
             <label
               v-for="mode in SCORING_MODES"
               :key="mode"
@@ -279,33 +279,33 @@ onBeforeUnmount(() => {
                 :checked="group.scoringMode === mode"
                 @change="changeScoring(mode)"
               />
-              {{ de.group.scoringModes[mode] }}
+              {{ t.group.scoringModes[mode] }}
             </label>
           </fieldset>
         </section>
       </div>
 
       <section class="card group-detail-view__plans" aria-labelledby="group-plans-title">
-        <h2 id="group-plans-title" class="section-title">{{ de.groupPlans.title }}</h2>
+        <h2 id="group-plans-title" class="section-title">{{ t.groupPlans.title }}</h2>
         <ul class="group-detail-view__plan-list">
-          <li v-for="item in de.groupPlans.items" :key="item">{{ item }}</li>
+          <li v-for="item in t.groupPlans.items" :key="item">{{ item }}</li>
         </ul>
-        <p class="group-detail-view__meta">{{ de.groupPlans.screenHint }}</p>
+        <p class="group-detail-view__meta">{{ t.groupPlans.screenHint }}</p>
         <RouterLink
           class="button button--primary group-detail-view__screen"
           :to="{ name: 'screen', params: { code: DEMO_ROOM_CODE } }"
         >
           <AppIcon name="qr" :size="18" />
-          {{ de.groupPlans.screen }}
+          {{ t.groupPlans.screen }}
         </RouterLink>
       </section>
     </template>
 
     <ConfirmDialog
       :open="memberToRemove !== null"
-      :title="de.group.removeDialogTitle"
-      :text="de.group.removeDialogText(memberToRemove ? atName(memberToRemove.username) : '')"
-      :confirm-label="de.group.removeDialogTitle"
+      :title="t.group.removeDialogTitle"
+      :text="t.group.removeDialogText(memberToRemove ? atName(memberToRemove.username) : '')"
+      :confirm-label="t.group.removeDialogTitle"
       danger
       :busy="busy"
       :error="actionErrors.message.value"
@@ -314,9 +314,9 @@ onBeforeUnmount(() => {
     />
     <ConfirmDialog
       :open="leaveOpen"
-      :title="de.group.leaveDialogTitle"
-      :text="de.group.leaveDialogText"
-      :confirm-label="de.group.leave"
+      :title="t.group.leaveDialogTitle"
+      :text="t.group.leaveDialogText"
+      :confirm-label="t.group.leave"
       danger
       :busy="busy"
       :error="actionErrors.message.value"

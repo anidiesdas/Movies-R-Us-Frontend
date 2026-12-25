@@ -23,7 +23,7 @@ describe('TrackerView', () => {
     const item = wrapper.get('.tracker-view__item')
     expect(item.text()).toContain('Chihiros Reise ins Zauberland')
     expect(item.get('time').attributes('datetime')).toBe('2026-11-21')
-    expect(item.text()).toContain('Gesehen am 21. November 2026')
+    expect(item.text()).toContain('Gesehen am 21.11.2026')
     expect(item.text()).toContain(de.tracker.stars(4.5))
     expect(wrapper.get('.tracker-view__stats').text()).toContain('4,5')
     wrapper.unmount()
@@ -34,7 +34,7 @@ describe('TrackerView', () => {
 
     const tab = wrapper.get('[role="tab"][aria-selected="true"]')
     expect(tab.text()).toContain(de.tracker.tabs.WATCHLIST)
-    expect(wrapper.get('.tracker-view__item').text()).toMatch(/Gespeichert am 2\. Dezember 2026/)
+    expect(wrapper.get('.tracker-view__item').text()).toMatch(/Gespeichert am 02\.12\.2026/)
     wrapper.unmount()
   })
 

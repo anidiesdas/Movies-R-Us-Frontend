@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 
 import type { Group } from '@/api/types'
 import UserAvatar from '@/components/UserAvatar.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{ group: Group }>()
 
@@ -14,10 +14,10 @@ const MAX_FACES = 4
   <RouterLink
     class="group-ticket"
     :to="{ name: 'group', params: { id: props.group.id } }"
-    :aria-label="de.groups.open(props.group.name)"
+    :aria-label="t.groups.open(props.group.name)"
   >
     <span class="group-ticket__main">
-      <span class="group-ticket__role">{{ de.groups.roles[props.group.myRole] }}</span>
+      <span class="group-ticket__role">{{ t.groups.roles[props.group.myRole] }}</span>
       <span class="group-ticket__name">{{ props.group.name }}</span>
       <span class="group-ticket__members">
         <span class="group-ticket__faces">
@@ -29,11 +29,11 @@ const MAX_FACES = 4
             size="small"
           />
         </span>
-        {{ de.groups.members(props.group.members.length) }}
+        {{ t.groups.members(props.group.members.length) }}
       </span>
     </span>
     <span class="group-ticket__stub">
-      <span class="group-ticket__admit">{{ de.groups.admitOne }}</span>
+      <span class="group-ticket__admit">{{ t.groups.admitOne }}</span>
       <span class="group-ticket__code">{{ props.group.inviteCode }}</span>
     </span>
   </RouterLink>

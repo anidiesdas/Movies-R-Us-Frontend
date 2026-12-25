@@ -175,9 +175,9 @@ describe('MovieDetailView', () => {
     const wrapper = await open(157336)
 
     await buttonWith(wrapper, de.entry.addWatched).trigger('click')
-    const input = wrapper.get<HTMLInputElement>('#entry-watched-on')
-    expect(input.element.value).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    await input.setValue('2026-12-01')
+    const input = wrapper.get<HTMLInputElement>('.entry-panel__date input')
+    expect(input.element.value).toMatch(/^\d{2}\.\d{2}\.\d{4}$/)
+    await input.setValue('01.12.2026')
     await wrapper.get('#entry-rating').setValue('4')
     await wrapper.get('.entry-panel__form').trigger('submit')
     await settle()
@@ -186,7 +186,7 @@ describe('MovieDetailView', () => {
     expect(stored?.status).toBe('WATCHED')
     expect(stored?.watchedOn).toBe('2026-12-01')
     expect(stored?.rating).toBe(4)
-    expect(wrapper.get('.entry-panel').text()).toMatch(/Gesehen am 1\. Dezember 2026/)
+    expect(wrapper.get('.entry-panel').text()).toMatch(/Gesehen am 01\.12\.2026/)
     wrapper.unmount()
   })
 

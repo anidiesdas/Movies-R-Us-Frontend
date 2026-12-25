@@ -71,9 +71,9 @@ test('Film mit Datum als gesehen speichern und in „Meine Filme“ finden', asy
     .click()
 
   await page.getByRole('button', { name: 'Gesehen', exact: true }).click()
-  await page.getByLabel('Wann hast du ihn gesehen?').fill('2026-12-01')
+  await page.getByLabel('Wann hast du ihn gesehen?').fill('01.12.2026')
   await page.getByRole('button', { name: 'Als gesehen speichern' }).click()
-  await expect(page.getByText('Gesehen am 1. Dezember 2026')).toBeVisible()
+  await expect(page.getByText('Gesehen am 01.12.2026')).toBeVisible()
 
   await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()
@@ -92,6 +92,22 @@ test('Profilmenü: dunkles Design wählen und Privatsphäre öffnen', async ({ p
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page }) => {
+  await signIn(page)
+
+  await page.goto('/settings')
+  await page.locator('label', { hasText: 'English' }).click()
+  await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
+  await expect(page.getByRole('heading', { level: 1, name: 'App settings' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  await page.getByRole('link', { name: 'My movies' }).first().click()
+  await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
 })
 
 test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async ({ page }) => {

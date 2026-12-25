@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import type { MovieSummary } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = withDefaults(defineProps<{ movie: MovieSummary; size?: 'normal' | 'large' }>(), {
   size: 'normal',
@@ -29,14 +29,14 @@ watch(
         v-if="props.movie.posterUrl && !failed"
         class="movie-card__poster"
         :src="props.movie.posterUrl"
-        :alt="de.movie.posterAlt(props.movie.title)"
+        :alt="t.movie.posterAlt(props.movie.title)"
         loading="lazy"
         decoding="async"
         @error="failed = true"
       />
       <span v-else class="movie-card__poster movie-card__poster--missing">
         <AppIcon name="film" :size="32" />
-        <span>{{ de.movie.noPoster }}</span>
+        <span>{{ t.movie.noPoster }}</span>
       </span>
       <span v-if="props.movie.voteAverage" class="movie-card__rating">
         <AppIcon name="star" :size="14" />
