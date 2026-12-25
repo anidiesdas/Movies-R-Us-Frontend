@@ -387,16 +387,17 @@ const groupHandlers = [
       const code = (input.inviteCode ?? '').replace(/[\s-]/g, '').toUpperCase()
       const group = db.groups.find((candidate) => candidate.inviteCode === code)
       if (!group) {
-        return problem(404, 'Diesen Einladungscode gibt es nicht.')
+        return problem(404, 'Zu diesem Code gibt es keine Gruppe.')
       }
-      if (!group.members.some((member) => member.userId === user.id)) {
-        group.members.push({
-          userId: user.id,
-          username: user.username,
-          role: 'MEMBER',
-          joinedAt: new Date().toISOString(),
-        })
+      if (group.members.some((member) => member.userId === user.id)) {
+        return problem(409, 'Du bist schon Mitglied dieser Gruppe.')
       }
+      group.members.push({
+        userId: user.id,
+        username: user.username,
+        role: 'MEMBER',
+        joinedAt: new Date().toISOString(),
+      })
       return HttpResponse.json(groupFor(user, group.id))
     }),
   ),

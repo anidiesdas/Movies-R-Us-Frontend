@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -12,14 +12,34 @@ import { useGroupsStore } from '@/stores/groups'
 
 const groups = useGroupsStore()
 const router = useRouter()
+const route = useRoute()
+
+/** Code aus einem Einladungslink (`/groups?join=CODE`), wie beim Beitreten normalisiert */
+function normalizeCode(value: string): string {
+  return value.replace(/[\s-]/g, '').toUpperCase()
+}
+const invited = computed(() =>
+  typeof route.query.join === 'string' ? normalizeCode(route.query.join) : '',
+)
+/** Wer schon in der Gruppe ist, bekommt statt des Formulars einen Link zu ihr */
+const invitedGroup = computed(() =>
+  invited.value ? groups.groups.find((group) => group.inviteCode === invited.value) : undefined,
+)
 
 const name = ref('')
 const code = ref('')
+const codeFromInvite = ref(false)
 const createErrors = useFormErrors()
 const joinErrors = useFormErrors()
 const busy = ref(false)
 
-onMounted(() => void groups.loadGroups())
+onMounted(() => {
+  if (invited.value) {
+    code.value = invited.value
+    codeFromInvite.value = true
+  }
+  void groups.loadGroups()
+})
 
 async function create(): Promise<void> {
   busy.value = true
@@ -41,6 +61,7 @@ async function join(): Promise<void> {
   try {
     const group = await groups.join(code.value)
     code.value = ''
+    codeFromInvite.value = false
     await router.push({ name: 'group', params: { id: group.id } })
   } catch (error) {
     joinErrors.capture(error)
@@ -86,6 +107,18 @@ async function join(): Promise<void> {
 
       <form class="card groups-view__form" @submit.prevent="join">
         <h2 class="section-title">{{ t.groups.joinTitle }}</h2>
+        <p v-if="invitedGroup" class="notice groups-view__invite" role="status">
+          {{ t.groups.alreadyMember(invitedGroup.name) }}
+          <RouterLink
+            class="button button--primary button--small"
+            :to="{ name: 'group', params: { id: invitedGroup.id } }"
+          >
+            {{ t.groups.openGroup }}
+          </RouterLink>
+        </p>
+        <p v-else-if="codeFromInvite" class="notice groups-view__invite" role="status">
+          {{ t.groups.inviteFilled }}
+        </p>
         <FormField
           v-model="code"
           :label="t.groups.joinCode"
@@ -103,6 +136,13 @@ async function join(): Promise<void> {
 </template>
 
 <style scoped>
+.groups-view__invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
 .groups-view {
   display: flex;
   flex-direction: column;
