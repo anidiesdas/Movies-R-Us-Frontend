@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
@@ -8,7 +8,18 @@ import { useSignOut } from '@/composables/useSignOut'
 import { de } from '@/i18n/de'
 import { THEME_PREFERENCES, type ThemePreference, useSettingsStore } from '@/stores/settings'
 
-const props = defineProps<{ userName: string; email: string }>()
+const props = withDefaults(
+  defineProps<{
+    userName: string
+    email: string
+    /** `up` öffnet das Menü nach oben, für die Tab-Leiste unten am Handy */
+    placement?: 'down' | 'up'
+  }>(),
+  { placement: 'down' },
+)
+
+/** Eigene ID je Menü, weil Kopfzeile und Tab-Leiste je eines haben */
+const panelId = useId()
 
 const settings = useSettingsStore()
 const route = useRoute()
@@ -152,25 +163,30 @@ async function logout(): Promise<void> {
 </script>
 
 <template>
-  <div ref="root" class="profile-menu">
+  <div ref="root" class="profile-menu" :class="`profile-menu--${props.placement}`">
     <button
       ref="trigger"
       type="button"
       class="profile-menu__trigger"
       aria-haspopup="menu"
       :aria-expanded="open"
-      aria-controls="profile-menu-panel"
+      :aria-controls="panelId"
       :aria-label="de.menu.open"
       @click="toggle"
       @keydown="onTriggerKeydown"
     >
       <UserAvatar :name="props.userName" size="small" />
-      <AppIcon name="chevron-down" :size="16" class="profile-menu__chevron" />
+      <AppIcon
+        v-if="props.placement === 'down'"
+        name="chevron-down"
+        :size="16"
+        class="profile-menu__chevron"
+      />
     </button>
 
     <div
       v-show="open"
-      id="profile-menu-panel"
+      :id="panelId"
       ref="panel"
       class="profile-menu__panel"
       role="menu"
@@ -296,6 +312,15 @@ async function logout(): Promise<void> {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lift);
+}
+
+.profile-menu--up .profile-menu__trigger {
+  padding: 0.125rem;
+}
+
+.profile-menu--up .profile-menu__panel {
+  top: auto;
+  bottom: calc(100% + 0.75rem);
 }
 
 .profile-menu__identity {

@@ -2,8 +2,11 @@
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import ProfileMenu from '@/components/ProfileMenu.vue'
 import { de } from '@/i18n/de'
 import { MAIN_AREAS } from '@/router/areas'
+
+const props = defineProps<{ userName: string; email: string }>()
 </script>
 
 <template>
@@ -15,60 +18,67 @@ import { MAIN_AREAS } from '@/router/areas'
       class="app-tab-bar__tab"
       :active-class="tab.exact ? '' : 'app-tab-bar__tab--active'"
       :exact-active-class="tab.exact ? 'app-tab-bar__tab--active' : ''"
+      :aria-label="tab.label"
+      :title="tab.label"
     >
-      <span class="app-tab-bar__icon">
-        <AppIcon :name="tab.icon" />
-      </span>
-      {{ tab.label }}
+      <AppIcon :name="tab.icon" :size="26" />
     </RouterLink>
+    <div class="app-tab-bar__profile">
+      <ProfileMenu :user-name="props.userName" :email="props.email" placement="up" />
+    </div>
   </nav>
 </template>
 
 <style scoped>
+/* Schwebende, abgerundete Leiste mit Symbolen; der aktive Bereich bekommt eine Pille */
 .app-tab-bar {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  left: 0.75rem;
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  height: calc(var(--layout-tab-bar-height) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background-color: var(--color-surface-raised);
-  border-top: 1px solid var(--color-border);
-  box-shadow: var(--shadow-card);
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  height: var(--layout-tab-bar-height);
+  padding: 0 0.375rem;
+  background-color: color-mix(in sRGB, var(--color-surface-raised) 92%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(12px);
 }
 
 .app-tab-bar__tab {
   display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 600;
+  height: calc(var(--layout-tab-bar-height) - 0.75rem);
+  margin: 0 0.125rem;
   color: var(--color-text-muted);
-  text-decoration: none;
+  border-radius: var(--radius-button);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
-.app-tab-bar__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 2rem;
-  border-radius: var(--radius-button);
-  transition: background-color 150ms ease;
+.app-tab-bar__tab:hover {
+  color: var(--color-text);
 }
 
 .app-tab-bar__tab--active {
   color: var(--color-brand-ink);
+  background-color: var(--color-surface-muted);
 }
 
-.app-tab-bar__tab--active .app-tab-bar__icon {
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
+.app-tab-bar__tab:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.app-tab-bar__profile {
+  display: flex;
+  justify-content: center;
 }
 
 @media (width >= 48rem) {

@@ -6,8 +6,8 @@ Noch nicht gebaute Seiten zeigen einen Platzhalter (`PagePlaceholder`) mit Titel
 
 ## Überall erreichbar
 
-- **Kopfzeile** (Desktop) bzw. **Tab-Leiste** (Handy): Entdecken (`/`), Meine Filme (`/list`), Gruppen (`/groups`). Ein Klick aufs Logo führt immer zur Startseite, auch auf der Anmeldeseite.
-- **Profilmenü** am Avatar: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design, Abmelden.
+- **Kopfzeile** (Desktop, Symbol und Text) bzw. schwebende **Tab-Leiste** unten (Handy, nur Symbole): Entdecken (`/`), Meine Filme (`/list`), Gruppen (`/groups`). Ein Klick aufs Logo führt immer zur Startseite, auch auf der Anmeldeseite.
+- **Profilmenü** am Avatar (Desktop oben rechts, Handy ganz rechts in der Tab-Leiste): Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design, Abmelden.
 
 ## Übersicht
 

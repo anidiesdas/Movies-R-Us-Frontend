@@ -26,7 +26,11 @@ const bare = computed(() => route.meta.bare === true)
       <p>{{ de.footer.tmdb }}</p>
       <BackendStatus />
     </footer>
-    <AppTabBar v-if="auth.isAuthenticated" />
+    <AppTabBar
+      v-if="auth.isAuthenticated && auth.user"
+      :user-name="auth.user.displayName"
+      :email="auth.user.email"
+    />
   </div>
 </template>
 
@@ -75,7 +79,7 @@ const bare = computed(() => route.meta.bare === true)
 }
 
 .app-shell--tabbed .app-shell__footer {
-  padding-bottom: calc(var(--layout-tab-bar-height) + env(safe-area-inset-bottom) + 1.5rem);
+  padding-bottom: calc(var(--layout-tab-bar-height) + env(safe-area-inset-bottom) + 2.25rem);
 }
 
 @media (width >= 48rem) {

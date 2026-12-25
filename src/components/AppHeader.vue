@@ -30,7 +30,9 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
             {{ area.label }}
           </RouterLink>
         </nav>
-        <ProfileMenu :user-name="props.userName" :email="props.email ?? ''" />
+        <div class="app-header__profile">
+          <ProfileMenu :user-name="props.userName" :email="props.email ?? ''" />
+        </div>
       </div>
       <nav v-else class="app-header__guest" :aria-label="de.nav.label">
         <RouterLink :to="{ name: 'login' }" class="button button--ghost button--small">
@@ -117,8 +119,14 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
   align-items: center;
 }
 
+/* Am Handy steckt das Profilmenü in der Tab-Leiste unten */
+.app-header__profile {
+  display: none;
+}
+
 @media (width >= 48rem) {
-  .app-header__nav {
+  .app-header__nav,
+  .app-header__profile {
     display: flex;
   }
 
