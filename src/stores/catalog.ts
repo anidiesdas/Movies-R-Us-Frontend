@@ -187,6 +187,18 @@ export const useCatalogStore = defineStore('catalog', () => {
     }
   }
 
+  /**
+   * Erste Trefferseite einer Filmsuche, ohne die Suche der Startseite zu verändern; z. B. für
+   * „Film hinzufügen“ in einer Gruppe. Unter zwei Zeichen ohne Anfrage.
+   */
+  async function findMovies(query: string): Promise<MovieSummary[]> {
+    const trimmed = query.trim()
+    if (trimmed.length < MIN_QUERY_LENGTH) {
+      return []
+    }
+    return (await catalogApi.searchMovies(client, trimmed, 0)).items
+  }
+
   function clearSearch(): void {
     void search('')
   }
@@ -209,6 +221,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     loadProviderCatalog,
     search,
     loadMoreResults,
+    findMovies,
     clearSearch,
   }
 })

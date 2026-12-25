@@ -37,7 +37,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 
 ### Gruppen
 
-- **Gruppen:** gründen, per Code beitreten, austreten, mehrere Gruppen
+- **Gruppen:** gründen, per Code oder Einladungslink beitreten (teilen über das Handy oder als kopierter Text), austreten, mehrere Gruppen; Admins pflegen die Gruppenfilme und entfernen Mitglieder
 - **Gruppenstatistiken:** der Admin wählt den Wertungsmodus, alle Filme der Mitglieder oder nur Gruppenfilme
 - **Gruppenvorschläge für alle:** nur Filme, die jedes Mitglied wirklich schauen würde
 - **Geschmacks-Match:** Übereinstimmung in Prozent, Geschmackszwilling
@@ -213,7 +213,7 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar; später useSwipe, useEventSource, useCamera
+├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar; später useSwipe, useEventSource, useCamera
 ├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche

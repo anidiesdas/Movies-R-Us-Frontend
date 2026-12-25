@@ -14,6 +14,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useAvatarStore } from '@/stores/avatar'
+import { shareOrCopy } from '@/composables/useShare'
 import { useSignOut } from '@/composables/useSignOut'
 import { atName } from '@/composables/useUsername'
 import { locale, LOCALES, type Locale, setLocale, t } from '@/i18n'
@@ -149,19 +150,17 @@ function announce(message: string): void {
 /** Web Share API auf dem Handy, sonst den Link in die Zwischenablage */
 async function share(): Promise<void> {
   close()
-  const data = { title: t.menu.shareTitle, text: t.menu.shareText, url: window.location.origin }
   try {
-    if (typeof navigator.share === 'function') {
-      await navigator.share(data)
-      return
+    const result = await shareOrCopy({
+      title: t.menu.shareTitle,
+      text: t.menu.shareText,
+      url: window.location.origin,
+    })
+    if (result === 'copied') {
+      announce(t.menu.linkCopied)
     }
-    await navigator.clipboard.writeText(`${data.text} ${data.url}`)
-    announce(t.menu.linkCopied)
-  } catch (error) {
-    // Abbrechen im Teilen-Dialog ist kein Fehler
-    if (!(error instanceof DOMException && error.name === 'AbortError')) {
-      announce(t.menu.shareFailed)
-    }
+  } catch {
+    announce(t.menu.shareFailed)
   }
 }
 

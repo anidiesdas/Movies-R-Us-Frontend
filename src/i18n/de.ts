@@ -590,6 +590,9 @@ export const de = {
     deleteConfirm: 'Endgültig löschen',
   },
   groups: {
+    inviteFilled: 'Den Code aus der Einladung haben wir schon eingetragen.',
+    alreadyMember: (name: string) => `Du bist schon Mitglied von „${name}“.`,
+    openGroup: 'Gruppe öffnen',
     title: 'Meine Gruppen',
     intro:
       'Gruppen sind eure gemeinsame Kinoreihe: Filme sammeln, Statistik teilen, Abende planen.',
@@ -617,6 +620,19 @@ export const de = {
     copyCode: 'Code kopieren',
     codeCopied: 'Code kopiert!',
     shareHint: 'Teile den Code mit deinen Leuten. Groß- und Kleinschreibung ist egal.',
+    shareInvite: 'Einladung teilen',
+    inviteCopied: 'Einladung mit Link kopiert!',
+    shareFailed: 'Teilen hat nicht geklappt. Kopiere den Code.',
+    inviteTitle: (name: string) => `Einladung zu „${name}“`,
+    inviteText: (name: string, code: string) =>
+      `Komm in meine Gruppe „${name}“ bei Movies "R" Us! Code: ${code}`,
+    leaveLastText:
+      'Du bist das letzte Mitglied. Wenn du gehst, wird die Gruppe mit allen Gruppenfilmen gelöscht.',
+    leaveLastConfirm: 'Gruppe löschen',
+    removeMovieDialogTitle: 'Film aus der Gruppe entfernen?',
+    removeMovieDialogText: (title: string) =>
+      `„${title}“ verschwindet aus den Gruppenfilmen. Einträge in den Listen der Mitglieder bleiben.`,
+    removeMovieConfirm: 'Entfernen',
     membersTitle: 'Mitglieder',
     you: 'du',
     removeMember: (name: string) => `${name} aus der Gruppe entfernen`,
