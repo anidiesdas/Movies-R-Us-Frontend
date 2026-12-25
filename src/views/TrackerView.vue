@@ -1,0 +1,481 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+
+import type { Entry, EntryStatus } from '@/api/types'
+import AppIcon from '@/components/AppIcon.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import { useBrokenImages } from '@/composables/useBrokenImages'
+import { formatDateTime } from '@/composables/useFormat'
+import { de } from '@/i18n/de'
+import { useEntriesStore } from '@/stores/entries'
+
+const entries = useEntriesStore()
+const route = useRoute()
+const router = useRouter()
+const images = useBrokenImages()
+
+const TABS: EntryStatus[] = ['WATCHED', 'WATCHLIST', 'DROPPED']
+const year = new Date().getFullYear()
+
+/** Der Reiter steht in der Adresse (`?tab=WATCHLIST`), damit Zurück und Teilen funktionieren */
+const active = computed<EntryStatus>(() => {
+  const tab = route.query.tab
+  return TABS.includes(tab as EntryStatus) ? (tab as EntryStatus) : 'WATCHED'
+})
+/** „Abgebrochen“ erscheint erst, wenn es dort etwas gibt */
+const visibleTabs = computed(() =>
+  TABS.filter((tab) => tab !== 'DROPPED' || entries.dropped.length > 0 || active.value === tab),
+)
+const listOf: Record<EntryStatus, () => Entry[]> = {
+  WATCHED: () => entries.watched,
+  WATCHLIST: () => entries.watchlist,
+  DROPPED: () => entries.dropped,
+}
+const shown = computed(() => listOf[active.value]())
+const busyId = ref<number | null>(null)
+const actionError = ref<string | null>(null)
+const tabButtons = useTemplateRef<HTMLButtonElement[]>('tabButtons')
+
+onMounted(() => {
+  if (!entries.loaded) {
+    void entries.loadAll()
+  }
+})
+
+function select(tab: EntryStatus): void {
+  void router.replace({ query: { ...route.query, tab } })
+}
+
+/** Pfeiltasten wechseln den Reiter (WAI-ARIA Tabs) */
+function onTabKeydown(event: KeyboardEvent, index: number): void {
+  const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+  if (step === 0) {
+    return
+  }
+  event.preventDefault()
+  const next = (index + step + visibleTabs.value.length) % visibleTabs.value.length
+  const tab = visibleTabs.value[next]
+  if (tab) {
+    select(tab)
+    tabButtons.value?.[next]?.focus()
+  }
+}
+
+function titleOf(entry: Entry): string {
+  return entry.movie?.title ?? de.tracker.movieUnavailable
+}
+
+async function run(entry: Entry, action: () => Promise<unknown>): Promise<void> {
+  if (busyId.value !== null) {
+    return
+  }
+  busyId.value = entry.id
+  actionError.value = null
+  try {
+    await action()
+  } catch (error) {
+    actionError.value = error instanceof Error ? error.message : de.common.unknownError
+  } finally {
+    busyId.value = null
+  }
+}
+
+function markWatched(entry: Entry): void {
+  void run(entry, () =>
+    entries.update(entry, { status: 'WATCHED', watchedAt: new Date().toISOString() }),
+  )
+}
+
+function remove(entry: Entry): void {
+  void run(entry, () => entries.remove(entry))
+}
+
+function formatRating(value: number): string {
+  return value.toFixed(1).replace('.', ',')
+}
+</script>
+
+<template>
+  <div class="tracker-view">
+    <header class="tracker-view__header">
+      <h1 class="tracker-view__page-title">{{ de.tracker.title }}</h1>
+      <p class="tracker-view__intro">{{ de.tracker.intro }}</p>
+    </header>
+
+    <section class="tracker-view__stats" :aria-label="de.tracker.stats.label">
+      <dl class="tracker-view__stat">
+        <dt>{{ de.tracker.stats.watched }}</dt>
+        <dd>{{ entries.stats.watched }}</dd>
+      </dl>
+      <dl class="tracker-view__stat">
+        <dt>{{ de.tracker.stats.thisYear(year) }}</dt>
+        <dd>{{ entries.stats.watchedThisYear }}</dd>
+      </dl>
+      <dl class="tracker-view__stat">
+        <dt>{{ de.tracker.stats.watchlist }}</dt>
+        <dd>{{ entries.stats.watchlist }}</dd>
+      </dl>
+      <dl class="tracker-view__stat tracker-view__stat--accent">
+        <dt>{{ de.tracker.stats.average }}</dt>
+        <dd>
+          {{
+            entries.stats.averageRating === null
+              ? de.tracker.stats.noRating
+              : formatRating(entries.stats.averageRating)
+          }}
+        </dd>
+      </dl>
+    </section>
+
+    <div class="tracker-view__tabs" role="tablist" :aria-label="de.tracker.tabsLabel">
+      <button
+        v-for="(tab, index) in visibleTabs"
+        :id="`tracker-tab-${tab}`"
+        ref="tabButtons"
+        :key="tab"
+        type="button"
+        role="tab"
+        class="tracker-view__tab"
+        :class="{ 'tracker-view__tab--active': active === tab }"
+        :aria-selected="active === tab"
+        aria-controls="tracker-panel"
+        :tabindex="active === tab ? 0 : -1"
+        @click="select(tab)"
+        @keydown="onTabKeydown($event, index)"
+      >
+        {{ de.tracker.tabs[tab] }}
+        <span class="tracker-view__count">{{ listOf[tab]().length }}</span>
+      </button>
+    </div>
+
+    <section
+      id="tracker-panel"
+      class="tracker-view__panel"
+      role="tabpanel"
+      :aria-labelledby="`tracker-tab-${active}`"
+    >
+      <p v-if="entries.error" class="notice notice--error" role="alert">
+        {{ entries.error }}
+        <button type="button" class="button button--small" @click="entries.loadAll()">
+          {{ de.common.retry }}
+        </button>
+      </p>
+      <p v-if="actionError" class="notice notice--error" role="alert">{{ actionError }}</p>
+
+      <ul v-if="entries.loading && !entries.loaded" class="tracker-view__list" aria-busy="true">
+        <li v-for="index in 3" :key="index" class="tracker-view__item skeleton">
+          <span class="tracker-view__skeleton-line">{{ de.common.loading }}</span>
+        </li>
+      </ul>
+
+      <EmptyState v-else-if="shown.length === 0 && !entries.error" :text="de.tracker.empty[active]">
+        <RouterLink to="/" class="button button--primary">
+          <AppIcon name="compass" :size="18" />
+          {{ de.tracker.discover }}
+        </RouterLink>
+      </EmptyState>
+
+      <ul v-else class="tracker-view__list">
+        <li v-for="entry in shown" :key="entry.id" class="card tracker-view__item">
+          <RouterLink
+            :to="{ name: 'movie', params: { tmdbId: entry.tmdbId } }"
+            class="tracker-view__poster-link"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <img
+              v-if="!images.isBroken(entry.movie?.posterUrl)"
+              class="tracker-view__poster"
+              :src="entry.movie?.posterUrl ?? undefined"
+              alt=""
+              loading="lazy"
+              @error="images.markBroken(entry.movie?.posterUrl)"
+            />
+            <span v-else class="tracker-view__poster tracker-view__poster--empty">
+              <AppIcon name="film" />
+            </span>
+          </RouterLink>
+
+          <div class="tracker-view__body">
+            <h2 class="tracker-view__title">
+              <RouterLink :to="{ name: 'movie', params: { tmdbId: entry.tmdbId } }">
+                {{ titleOf(entry) }}
+              </RouterLink>
+              <span v-if="entry.movie?.year" class="tracker-view__year">
+                {{ entry.movie.year }}
+              </span>
+            </h2>
+            <p class="tracker-view__when">
+              <AppIcon name="clock" :size="16" />
+              <time v-if="entry.watchedAt" :datetime="entry.watchedAt">
+                {{ de.tracker.watchedAt(formatDateTime(entry.watchedAt)) }}
+              </time>
+              <time v-else :datetime="entry.createdAt">
+                {{ de.tracker.savedAt(formatDateTime(entry.createdAt)) }}
+              </time>
+            </p>
+            <p v-if="entry.rating !== null" class="tracker-view__rating">
+              <AppIcon name="star" :size="16" />
+              <span>{{ de.tracker.stars(entry.rating) }}</span>
+            </p>
+            <ul v-if="entry.tags.length > 0" class="tracker-view__tags">
+              <li v-for="tag in entry.tags" :key="tag" class="chip">{{ tag }}</li>
+            </ul>
+          </div>
+
+          <div class="tracker-view__actions">
+            <button
+              v-if="entry.status === 'WATCHLIST'"
+              type="button"
+              class="button button--small button--primary"
+              :disabled="busyId !== null"
+              @click="markWatched(entry)"
+            >
+              <AppIcon name="check" :size="16" />
+              {{ de.entry.markWatched }}
+            </button>
+            <button
+              type="button"
+              class="button button--small button--ghost"
+              :aria-label="de.tracker.remove(titleOf(entry))"
+              :disabled="busyId !== null"
+              @click="remove(entry)"
+            >
+              <AppIcon name="trash" :size="16" />
+            </button>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.tracker-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tracker-view__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tracker-view__page-title {
+  font-size: 2rem;
+}
+
+.tracker-view__intro {
+  color: var(--color-text-muted);
+}
+
+.tracker-view__stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.tracker-view__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.125rem;
+  padding: 1rem;
+  margin: 0;
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-card);
+}
+
+.tracker-view__stat dt {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.tracker-view__stat dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.tracker-view__stat--accent {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+
+.tracker-view__stat--accent dt {
+  color: var(--color-on-accent);
+}
+
+.tracker-view__tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tracker-view__tab {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  margin-bottom: -1px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+}
+
+.tracker-view__tab:hover {
+  color: var(--color-text);
+}
+
+.tracker-view__tab--active {
+  color: var(--color-brand-ink);
+  border-bottom-color: var(--color-brand-ink);
+}
+
+.tracker-view__count {
+  min-width: 1.5rem;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  text-align: center;
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-button);
+}
+
+.tracker-view__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tracker-view__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.tracker-view__item {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 0.5rem 1rem;
+  align-items: start;
+  padding: 0.75rem;
+}
+
+.tracker-view__skeleton-line {
+  grid-column: 1 / -1;
+  min-height: 5rem;
+  color: transparent;
+}
+
+.tracker-view__poster-link {
+  grid-row: span 2;
+}
+
+.tracker-view__poster {
+  display: block;
+  width: 4rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-poster);
+}
+
+.tracker-view__poster--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-muted);
+}
+
+.tracker-view__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.tracker-view__title {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tracker-view__title a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.tracker-view__title a:hover {
+  text-decoration: underline;
+}
+
+.tracker-view__year {
+  margin-left: 0.375rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.tracker-view__when,
+.tracker-view__rating {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.tracker-view__rating {
+  color: var(--color-text);
+}
+
+.tracker-view__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  list-style: none;
+}
+
+.tracker-view__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 0.5rem;
+}
+
+@media (width >= 48rem) {
+  .tracker-view__stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .tracker-view__item {
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+  }
+
+  .tracker-view__poster {
+    width: 4.5rem;
+  }
+
+  .tracker-view__poster-link {
+    grid-row: auto;
+  }
+
+  .tracker-view__actions {
+    grid-column: 3;
+    justify-content: flex-end;
+  }
+}
+</style>

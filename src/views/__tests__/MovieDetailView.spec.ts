@@ -159,4 +159,80 @@ describe('MovieDetailView', () => {
     expect(wrapper.find('.trailer-player__thumbnail').exists()).toBe(false)
     wrapper.unmount()
   })
+
+  it('setzt einen Film auf die Watchlist', async () => {
+    const wrapper = await open(157336)
+
+    await buttonWith(wrapper, de.entry.addWatchlist).trigger('click')
+    await settle()
+
+    expect(db.entries.get(1)?.find((entry) => entry.tmdbId === 157336)?.status).toBe('WATCHLIST')
+    expect(wrapper.get('.entry-panel').text()).toContain(de.entry.onWatchlist)
+    wrapper.unmount()
+  })
+
+  it('speichert „gesehen“ mit gewähltem Datum, Uhrzeit und Bewertung', async () => {
+    const wrapper = await open(157336)
+
+    await buttonWith(wrapper, de.entry.addWatched).trigger('click')
+    const input = wrapper.get<HTMLInputElement>('#entry-watched-at')
+    expect(input.element.value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+    await input.setValue('2026-12-01T21:30')
+    await wrapper.get('#entry-rating').setValue('4')
+    await wrapper.get('.entry-panel__form').trigger('submit')
+    await settle()
+
+    const stored = db.entries.get(1)?.find((entry) => entry.tmdbId === 157336)
+    expect(stored?.status).toBe('WATCHED')
+    expect(stored?.watchedAt).toBe(new Date('2026-12-01T21:30').toISOString())
+    expect(stored?.rating).toBe(4)
+    expect(wrapper.get('.entry-panel').text()).toMatch(/Gesehen am 1\. Dezember 2026 um 21:30 Uhr/)
+    wrapper.unmount()
+  })
+
+  it('zeigt einen vorhandenen Eintrag statt der Knöpfe zum Hinzufügen', async () => {
+    const wrapper = await open(129)
+
+    const panel = wrapper.get('.entry-panel')
+    expect(panel.text()).toContain(de.entry.watched)
+    expect(panel.text()).not.toContain(de.entry.addWatchlist)
+    wrapper.unmount()
+  })
+
+  it('bietet bei einem doppelten Eintrag an, ihn zu öffnen', async () => {
+    const wrapper = await open(157336)
+    // Ein anderes Gerät hat den Film inzwischen eingetragen
+    db.entries.set(1, [
+      ...(db.entries.get(1) ?? []),
+      {
+        id: 99,
+        tmdbId: 157336,
+        status: 'WATCHLIST',
+        rating: null,
+        watchedAt: null,
+        rewatchCount: 0,
+        tags: [],
+        version: 0,
+        createdAt: '2026-12-10T10:00:00Z',
+        updatedAt: '2026-12-10T10:00:00Z',
+        movie: null,
+      },
+    ])
+
+    await buttonWith(wrapper, de.entry.addWatchlist).trigger('click')
+    await settle()
+
+    expect(wrapper.text()).toContain(de.entry.duplicate)
+    expect(wrapper.text()).toContain(de.entry.openEntry)
+    expect(wrapper.get('.entry-panel').text()).toContain(de.entry.onWatchlist)
+    wrapper.unmount()
+  })
 })
+
+function buttonWith(wrapper: Awaited<ReturnType<typeof open>>, text: string) {
+  const button = wrapper.findAll('button').find((candidate) => candidate.text().includes(text))
+  if (!button) {
+    throw new Error(`Knopf „${text}“ fehlt`)
+  }
+  return button
+}

@@ -21,6 +21,16 @@ export type IconName =
   | 'ticket'
   | 'film'
   | 'devices'
+  | 'compass'
+  | 'bookmark'
+  | 'share'
+  | 'shield'
+  | 'settings'
+  | 'sun'
+  | 'moon'
+  | 'monitor'
+  | 'edit'
+  | 'chevron-down'
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 })
 
@@ -60,6 +70,22 @@ const PATHS: Record<IconName, string[]> = {
     'M15 6v12',
   ],
   devices: ['M4 15V6h12v3', 'M2.5 18h11', 'M15 10h6v10h-6z', 'M17.5 17.5h1'],
+  compass: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'm15.5 8.5-2 5-5 2 2-5 5-2Z'],
+  bookmark: ['M6.5 4h11v16.5L12 16.5l-5.5 4V4Z'],
+  share: ['M12 15V3.5', 'M8 7.5l4-4 4 4', 'M5 12v8h14v-8'],
+  shield: ['M12 3.5 19 6v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-2.5Z', 'm9 12 2 2 4-4'],
+  settings: [
+    'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+    'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+  ],
+  sun: [
+    'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+    'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  ],
+  moon: ['M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z'],
+  monitor: ['M3.5 5h17v11h-17z', 'M9 20h6', 'M12 16v4'],
+  edit: ['M4 20h4L19 9l-4-4L4 16v4Z', 'm13.5 6.5 4 4'],
+  'chevron-down': ['m6 9 6 6 6-6'],
   film: ['M4 4h16v16H4z', 'M8 4v16', 'M16 4v16', 'M4 9h4', 'M4 15h4', 'M16 9h4', 'M16 15h4'],
 }
 </script>

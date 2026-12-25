@@ -1,5 +1,6 @@
 import type {
   Collection,
+  Entry,
   Group,
   GroupMovie,
   MovieDetail,
@@ -190,6 +191,8 @@ export interface MockDb {
   accounts: MockAccount[]
   groups: Group[]
   groupMovies: Map<number, GroupMovie[]>
+  /** Filmliste je Person (Schlüssel: User-ID) */
+  entries: Map<number, Entry[]>
   nextId: number
 }
 
@@ -223,10 +226,39 @@ function initialDb(): MockDb {
       movie: toSummary(MOCK_MOVIES[2] as MovieDetail),
     },
   ]
+  const entries: Entry[] = [
+    {
+      id: 11,
+      tmdbId: 129,
+      status: 'WATCHED',
+      rating: 4.5,
+      watchedAt: '2026-11-21T20:15:00Z',
+      rewatchCount: 0,
+      tags: ['kino'],
+      version: 0,
+      createdAt: '2026-11-21T22:40:00Z',
+      updatedAt: '2026-11-21T22:40:00Z',
+      movie: toSummary(MOCK_MOVIES[2] as MovieDetail),
+    },
+    {
+      id: 12,
+      tmdbId: 496243,
+      status: 'WATCHLIST',
+      rating: null,
+      watchedAt: null,
+      rewatchCount: 0,
+      tags: [],
+      version: 0,
+      createdAt: '2026-12-02T18:05:00Z',
+      updatedAt: '2026-12-02T18:05:00Z',
+      movie: toSummary(MOCK_MOVIES[3] as MovieDetail),
+    },
+  ]
   return {
     accounts: [{ user: ani, password: MOCK_PASSWORD }],
     groups: [group],
     groupMovies: new Map([[group.id, shelf]]),
+    entries: new Map([[ani.id, entries]]),
     nextId: 100,
   }
 }

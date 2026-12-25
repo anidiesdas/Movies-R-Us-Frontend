@@ -75,6 +75,14 @@ export type GroupMovie = Nullable<
   'addedByUserId' | 'addedByName'
 > & { movie: MovieSummary | null }
 
+export type EntryStatus = Schemas['EntryStatus']
+export type Entry = Nullable<
+  Omit<Strict<Schemas['EntryResponse']>, 'movie'>,
+  'rating' | 'watchedAt'
+> & { movie: MovieSummary | null }
+export type EntryCreateRequest = Schemas['EntryCreateRequest']
+export type EntryUpdateRequest = Schemas['EntryUpdateRequest']
+
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const
 export type MovieListType = (typeof MOVIE_LISTS)[number]

@@ -1,24 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 
 import type { Provider } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
-import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FormField from '@/components/FormField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { COUNTRIES, countryName, formatDate } from '@/composables/useFormat'
+import { COUNTRIES, countryName, daysSince, formatDateTime } from '@/composables/useFormat'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { de } from '@/i18n/de'
 import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
-import { useGroupsStore } from '@/stores/groups'
 
 const auth = useAuthStore()
 const catalog = useCatalogStore()
-const groups = useGroupsStore()
-const router = useRouter()
 
 /** Logos sind Schmuck neben dem Namen; lädt eines nicht, verschwindet es */
 const images = useBrokenImages()
@@ -36,11 +31,6 @@ const passwords = reactive({ currentPassword: '', newPassword: '' })
 const passwordErrors = useFormErrors()
 const passwordSaved = ref(false)
 const passwordBusy = ref(false)
-
-const deleteOpen = ref(false)
-const deletePassword = ref('')
-const deleteBusy = ref(false)
-const deleteErrors = useFormErrors()
 
 const providerCatalog = ref<Provider[]>([])
 const countries = computed(() =>
@@ -99,33 +89,6 @@ async function savePassword(): Promise<void> {
     passwordBusy.value = false
   }
 }
-
-async function logout(allDevices: boolean): Promise<void> {
-  await auth.logout(allDevices)
-  groups.reset()
-  await router.replace({ name: 'login' })
-}
-
-function openDelete(): void {
-  deletePassword.value = ''
-  deleteErrors.reset()
-  deleteOpen.value = true
-}
-
-async function confirmDelete(): Promise<void> {
-  deleteBusy.value = true
-  deleteErrors.reset()
-  try {
-    await auth.deleteAccount(deletePassword.value)
-    groups.reset()
-    deleteOpen.value = false
-    await router.replace({ name: 'register' })
-  } catch (error) {
-    deleteErrors.capture(error)
-  } finally {
-    deleteBusy.value = false
-  }
-}
 </script>
 
 <template>
@@ -136,7 +99,12 @@ async function confirmDelete(): Promise<void> {
         <h1 class="profile-view__name">{{ auth.user.displayName }}</h1>
         <p class="profile-view__meta">{{ auth.user.email }}</p>
         <p class="profile-view__meta">
-          {{ de.profile.memberSince(formatDate(auth.user.createdAt)) }}
+          <time :datetime="auth.user.createdAt">
+            {{ de.profile.memberSince(formatDateTime(auth.user.createdAt)) }}
+          </time>
+          <span class="profile-view__tenure">
+            {{ de.profile.memberFor(daysSince(auth.user.createdAt)) }}
+          </span>
         </p>
       </div>
     </header>
@@ -240,52 +208,6 @@ async function confirmDelete(): Promise<void> {
         </button>
       </div>
     </form>
-
-    <section class="card profile-view__section">
-      <h2 class="section-title">{{ de.profile.sessionsTitle }}</h2>
-      <p class="profile-view__hint">{{ de.profile.sessionsIntro }}</p>
-      <div class="profile-view__buttons">
-        <button type="button" class="button" @click="logout(false)">
-          <AppIcon name="logout" :size="18" />
-          {{ de.profile.logout }}
-        </button>
-        <button type="button" class="button" @click="logout(true)">
-          <AppIcon name="devices" :size="18" />
-          {{ de.profile.logoutAll }}
-        </button>
-      </div>
-    </section>
-
-    <section class="card profile-view__section profile-view__danger">
-      <h2 class="section-title section-title--danger">{{ de.profile.dangerTitle }}</h2>
-      <p class="profile-view__hint">{{ de.profile.dangerIntro }}</p>
-      <div class="profile-view__buttons">
-        <button type="button" class="button button--danger" @click="openDelete">
-          <AppIcon name="trash" :size="18" />
-          {{ de.profile.deleteButton }}
-        </button>
-      </div>
-    </section>
-
-    <ConfirmDialog
-      :open="deleteOpen"
-      :title="de.profile.deleteDialogTitle"
-      :text="de.profile.deleteDialogText"
-      :confirm-label="de.profile.deleteConfirm"
-      danger
-      :busy="deleteBusy"
-      :error="deleteErrors.message.value"
-      @cancel="deleteOpen = false"
-      @confirm="confirmDelete"
-    >
-      <FormField
-        v-model="deletePassword"
-        :label="de.auth.password"
-        type="password"
-        autocomplete="current-password"
-        :error="deleteErrors.field('password')"
-      />
-    </ConfirmDialog>
   </div>
 </template>
 
@@ -324,6 +246,18 @@ async function confirmDelete(): Promise<void> {
 .profile-view__meta {
   overflow-wrap: anywhere;
   opacity: 90%;
+}
+
+.profile-view__tenure {
+  display: block;
+  width: fit-content;
+  padding: 0.125rem 0.625rem;
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-radius: var(--radius-button);
 }
 
 .profile-view__section {
@@ -415,15 +349,5 @@ async function confirmDelete(): Promise<void> {
   gap: 0.375rem;
   align-items: center;
   color: var(--color-success);
-}
-
-.profile-view__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.profile-view__danger {
-  border-color: var(--color-danger-text);
 }
 </style>
