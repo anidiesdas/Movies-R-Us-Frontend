@@ -141,16 +141,16 @@ describe('Verwaltung', () => {
     expect(row('body_1').find('[id$="-blocks-hair-back"]').exists()).toBe(false)
 
     await wrapper.get('select[id$="-layer"]').setValue('HAIR_FRONT')
-    await until(() => wrapper.find('[data-key="hair_fringe_brown"]').exists())
+    await until(() => wrapper.find('[data-key="hair_parted_brown"]').exists())
 
     expect(row('hair_shaggy_brown').text()).toContain(de.admin.cosmetics.blocksHairBackShort)
-    expect(row('hair_fringe_brown').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
+    expect(row('hair_parted_brown').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
 
-    await edit('hair_fringe_brown')
-    await row('hair_fringe_brown').get('[id$="-blocks-hair-back"]').setValue(true)
-    await row('hair_fringe_brown').get('form').trigger('submit')
+    await edit('hair_parted_brown')
+    await row('hair_parted_brown').get('[id$="-blocks-hair-back"]').setValue(true)
+    await row('hair_parted_brown').get('form').trigger('submit')
     await until(() =>
-      row('hair_fringe_brown').text().includes(de.admin.cosmetics.blocksHairBackShort),
+      row('hair_parted_brown').text().includes(de.admin.cosmetics.blocksHairBackShort),
     )
     wrapper.unmount()
   })

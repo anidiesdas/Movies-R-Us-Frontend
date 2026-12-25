@@ -127,9 +127,9 @@ describe('AvatarView', () => {
     expect(wrapper.get('#avatar-part-hair_back_long_brown').attributes('disabled')).toBeDefined()
     expect(wrapper.find('#avatar-part-hair_back_ponytail').exists()).toBe(false)
 
-    // Der Pony lässt Haare hinten zu; sie liegen hinter der Figur
+    // Der Mittelscheitel lässt Haare hinten zu; sie liegen hinter der Figur
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
-    await pick(wrapper, 'avatar-part-hair_fringe_brown')
+    await pick(wrapper, 'avatar-part-hair_parted_brown')
     await pick(wrapper, 'avatar-category-HAIR_BACK')
     expect(wrapper.text()).not.toContain(de.avatar.hairBackBlocked)
     await pick(wrapper, 'avatar-part-hair_back_long_brown')
@@ -142,7 +142,7 @@ describe('AvatarView', () => {
     // Eine Haarfarbe für beide Ebenen
     await pick(wrapper, 'avatar-hair-color-red')
     expect(checked('avatar-part-hair_back_long_red')).toBe(true)
-    expect(layer('HAIR_FRONT').attributes('href')).toContain('hair-fringe-red')
+    expect(layer('HAIR_FRONT').attributes('href')).toContain('hair-parted-red')
 
     // Zurück zu einer kurzen Frisur: Die Haare hinten fallen weg
     await pick(wrapper, 'avatar-category-HAIR_FRONT')

@@ -71,7 +71,7 @@ export const SHOE_KEYS = [
 export const HAIR_COLORS = ['blond', 'brown', 'black', 'red', 'grey'] as const
 export type HairColor = (typeof HAIR_COLORS)[number]
 /** Frisuren (vorne), jede in allen Haarfarben, je eine Datei `hair-<schnitt>-<farbe>.webp` */
-export const HAIR_STYLES = ['shaggy', 'quiff', 'swept', 'wavy', 'fringe'] as const
+export const HAIR_STYLES = ['shaggy', 'quiff', 'swept', 'wavy', 'parted'] as const
 export type HairStyle = (typeof HAIR_STYLES)[number]
 /** Haare hinten, jede in allen Haarfarben, je eine Datei `hair-back-<schnitt>-<farbe>.webp` */
 export const HAIR_BACK_STYLES = ['long'] as const

@@ -80,9 +80,9 @@ describe('useAvatar', () => {
   })
 
   it('liest Schnitt und Farbe vorne und hinten und wechselt nur die Farbe', () => {
-    expect(hairOf('hair_fringe_red')).toEqual({ style: 'fringe', color: 'red' })
+    expect(hairOf('hair_parted_red')).toEqual({ style: 'parted', color: 'red' })
     expect(hairOf('hair_back_long_grey')).toEqual({ style: 'long', color: 'grey' })
-    expect(hairOf('hair_back_fringe_grey')).toBeNull()
+    expect(hairOf('hair_back_parted_grey')).toBeNull()
     expect(hairOf('hair_popcorn_bun')).toBeNull()
     expect(hairInColor('hair_back_long_brown', 'blond')).toBe('hair_back_long_blond')
     expect(hairInColor('hair_popcorn_bun', 'blond')).toBeNull()
@@ -91,10 +91,10 @@ describe('useAvatar', () => {
   it('lässt Haare hinten nur zu Frisuren zu, die sie nicht sperren', () => {
     const cosmetics = [
       { ...cosmetic('hair_shaggy_brown', 'HAIR_FRONT'), blocksHairBack: true },
-      cosmetic('hair_fringe_brown', 'HAIR_FRONT'),
+      cosmetic('hair_parted_brown', 'HAIR_FRONT'),
     ]
     const short = { ...DEFAULT_PARTS, HAIR_BACK: 'hair_back_long_brown' }
-    const long = { ...short, HAIR_FRONT: 'hair_fringe_brown' }
+    const long = { ...short, HAIR_FRONT: 'hair_parted_brown' }
 
     expect(withoutBlockedHairBack(cosmetics, short).HAIR_BACK).toBeUndefined()
     expect(withoutBlockedHairBack(cosmetics, long)).toBe(long)
