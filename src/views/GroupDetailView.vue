@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
-import type { Member, ScoringMode } from '@/api/types'
+import type { Member, MovieSummary, ScoringMode } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -11,11 +11,12 @@ import MovieCard from '@/components/MovieCard.vue'
 import SearchField from '@/components/SearchField.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { shareOrCopy } from '@/composables/useShare'
 import { atName } from '@/composables/useUsername'
 import { t } from '@/i18n'
 import { DEMO_ROOM_CODE } from '@/router/sitemap'
 import { useAuthStore } from '@/stores/auth'
-import { MIN_QUERY_LENGTH, useCatalogStore } from '@/stores/catalog'
+import { useCatalogStore } from '@/stores/catalog'
 import { useGroupsStore } from '@/stores/groups'
 
 const props = defineProps<{ id: number }>()
@@ -52,6 +53,36 @@ async function copyCode(): Promise<void> {
   copiedTimer = setTimeout(() => (copied.value = false), COPIED_DURATION_MS)
 }
 
+const shareStatus = ref<string | null>(null)
+let shareTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Link, der auf „Meine Gruppen“ den Code schon einträgt; ohne Anmeldung führt er über den Login */
+function inviteUrl(code: string): string {
+  const target = router.resolve({ name: 'groups', query: { join: code } })
+  return new URL(target.href, window.location.origin).toString()
+}
+
+async function shareInvite(): Promise<void> {
+  if (!group.value) {
+    return
+  }
+  const { name, inviteCode } = group.value
+  let message: string | null
+  try {
+    const result = await shareOrCopy({
+      title: t.group.inviteTitle(name),
+      text: t.group.inviteText(name, inviteCode),
+      url: inviteUrl(inviteCode),
+    })
+    message = result === 'copied' ? t.group.inviteCopied : null
+  } catch {
+    message = t.group.shareFailed
+  }
+  shareStatus.value = message
+  clearTimeout(shareTimer)
+  shareTimer = setTimeout(() => (shareStatus.value = null), COPIED_DURATION_MS)
+}
+
 const actionErrors = useFormErrors()
 const busy = ref(false)
 
@@ -75,6 +106,8 @@ function changeScoring(mode: ScoringMode): void {
 
 const memberToRemove = ref<Member | null>(null)
 const leaveOpen = ref(false)
+/** Geht das letzte Mitglied, löscht das Backend die ganze Gruppe */
+const lastMember = computed(() => group.value?.members.length === 1)
 
 async function confirmRemove(): Promise<void> {
   const member = memberToRemove.value
@@ -93,29 +126,47 @@ async function confirmLeave(): Promise<void> {
 const adding = ref(false)
 const query = ref('')
 const debouncedQuery = useDebouncedRef('')
+const suggestions = ref<MovieSummary[]>([])
+/** Spätere Eingaben verwerfen ältere Antworten */
+let searchRun = 0
 watch(query, (value) => (debouncedQuery.value = value))
-watch(debouncedQuery, (value) => void catalog.search(value))
-const suggestions = computed(() =>
-  query.value.trim().length >= MIN_QUERY_LENGTH ? catalog.searchResults.slice(0, SEARCH_LIMIT) : [],
-)
+watch(debouncedQuery, async (value) => {
+  const current = ++searchRun
+  try {
+    const found = await catalog.findMovies(value)
+    if (current === searchRun) {
+      suggestions.value = found.slice(0, SEARCH_LIMIT)
+    }
+  } catch (error) {
+    if (current === searchRun) {
+      suggestions.value = []
+      actionErrors.capture(error)
+    }
+  }
+})
 
 function toggleAdding(): void {
   adding.value = !adding.value
   query.value = ''
-  catalog.clearSearch()
+  suggestions.value = []
 }
 
 function addMovie(tmdbId: number): void {
   void run(() => groups.addMovie(tmdbId))
 }
 
-function removeMovie(tmdbId: number): void {
-  void run(() => groups.removeMovie(tmdbId))
+const movieToRemove = ref<{ tmdbId: number; title: string } | null>(null)
+
+async function confirmRemoveMovie(): Promise<void> {
+  const movie = movieToRemove.value
+  if (movie && (await run(() => groups.removeMovie(movie.tmdbId)))) {
+    movieToRemove.value = null
+  }
 }
 
 onBeforeUnmount(() => {
   clearTimeout(copiedTimer)
-  catalog.clearSearch()
+  clearTimeout(shareTimer)
 })
 </script>
 
@@ -160,6 +211,13 @@ onBeforeUnmount(() => {
             <AppIcon :name="copied ? 'check' : 'copy'" :size="18" />
             {{ copied ? t.group.codeCopied : t.group.copyCode }}
           </button>
+          <button type="button" class="button button--small" @click="shareInvite">
+            <AppIcon name="share" :size="18" />
+            {{ t.group.shareInvite }}
+          </button>
+          <p v-if="shareStatus" class="group-detail-view__hint" role="status">
+            {{ shareStatus }}
+          </p>
           <p class="group-detail-view__hint">{{ t.group.shareHint }}</p>
         </div>
       </header>
@@ -237,7 +295,12 @@ onBeforeUnmount(() => {
               class="button button--ghost button--small group-detail-view__remove"
               :aria-label="t.group.removeMovie(entry.movie?.title ?? String(entry.tmdbId))"
               :disabled="busy"
-              @click="removeMovie(entry.tmdbId)"
+              @click="
+                movieToRemove = {
+                  tmdbId: entry.tmdbId,
+                  title: entry.movie?.title ?? String(entry.tmdbId),
+                }
+              "
             >
               <AppIcon name="trash" :size="16" />
             </button>
@@ -315,13 +378,24 @@ onBeforeUnmount(() => {
     <ConfirmDialog
       :open="leaveOpen"
       :title="t.group.leaveDialogTitle"
-      :text="t.group.leaveDialogText"
-      :confirm-label="t.group.leave"
+      :text="lastMember ? t.group.leaveLastText : t.group.leaveDialogText"
+      :confirm-label="lastMember ? t.group.leaveLastConfirm : t.group.leave"
       danger
       :busy="busy"
       :error="actionErrors.message.value"
       @cancel="leaveOpen = false"
       @confirm="confirmLeave"
+    />
+    <ConfirmDialog
+      :open="movieToRemove !== null"
+      :title="t.group.removeMovieDialogTitle"
+      :text="t.group.removeMovieDialogText(movieToRemove?.title ?? '')"
+      :confirm-label="t.group.removeMovieConfirm"
+      danger
+      :busy="busy"
+      :error="actionErrors.message.value"
+      @cancel="movieToRemove = null"
+      @confirm="confirmRemoveMovie"
     />
   </div>
 </template>

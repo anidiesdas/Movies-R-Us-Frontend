@@ -587,6 +587,9 @@ export const en: Messages = {
     deleteConfirm: 'Delete for good',
   },
   groups: {
+    inviteFilled: 'We’ve filled in the code from your invite.',
+    alreadyMember: (name: string) => `You’re already a member of “${name}”.`,
+    openGroup: 'Open group',
     title: 'My groups',
     intro: 'Groups are your shared movie club: collect movies, share statistics, plan evenings.',
     empty: 'You aren’t in a group yet. Start one or join with a code.',
@@ -612,6 +615,19 @@ export const en: Messages = {
     copyCode: 'Copy code',
     codeCopied: 'Code copied!',
     shareHint: 'Share the code with your people. Upper or lower case doesn’t matter.',
+    shareInvite: 'Share invite',
+    inviteCopied: 'Invite with link copied!',
+    shareFailed: 'Sharing didn’t work. Copy the code instead.',
+    inviteTitle: (name: string) => `Invite to “${name}”`,
+    inviteText: (name: string, code: string) =>
+      `Join my group “${name}” on Movies "R" Us! Code: ${code}`,
+    leaveLastText:
+      'You are the last member. If you leave, the group and all its movies will be deleted.',
+    leaveLastConfirm: 'Delete group',
+    removeMovieDialogTitle: 'Remove movie from the group?',
+    removeMovieDialogText: (title: string) =>
+      `“${title}” will be removed from the group’s movies. Members’ own lists stay as they are.`,
+    removeMovieConfirm: 'Remove',
     membersTitle: 'Members',
     you: 'you',
     removeMember: (name: string) => `Remove ${name} from the group`,

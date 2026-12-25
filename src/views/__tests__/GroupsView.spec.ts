@@ -52,7 +52,7 @@ describe('GroupsView', () => {
     await settle()
 
     expect(wrapper.text()).toContain('Der Name braucht mindestens 2 Zeichen.')
-    expect(wrapper.text()).toContain('Diesen Einladungscode gibt es nicht.')
+    expect(wrapper.text()).toContain('Zu diesem Code gibt es keine Gruppe.')
     wrapper.unmount()
   })
 
@@ -75,6 +75,50 @@ describe('GroupsView', () => {
     const { wrapper } = await openGroups()
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('trägt den Code aus einem Einladungslink ein', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const group = db.groups[0]
+    if (group) {
+      group.members = group.members.filter((member) => member.username !== 'ani')
+    }
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/groups?join=k7mx-2pqa')
+
+    expect(wrapper.text()).toContain(de.groups.inviteFilled)
+    const input = wrapper.findAll('input').find((item) => item.element.value === 'K7MX2PQA')
+    expect(input).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('zeigt bei einer Einladung in eine eigene Gruppe den Weg dorthin', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/groups?join=K7MX2PQA')
+
+    expect(wrapper.text()).toContain(de.groups.alreadyMember('Filmclub Lichtenberg'))
+    const link = wrapper.get('.groups-view__invite a')
+    expect(link.attributes('href')).toBe('/groups/3')
+    expect(link.text()).toBe(de.groups.openGroup)
+    wrapper.unmount()
+  })
+
+  it('meldet einen doppelten Beitritt wie das Backend', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/groups')
+
+    const input = wrapper.findAll('form')[1]?.get('input')
+    await input?.setValue('K7MX2PQA')
+    await wrapper.findAll('form')[1]?.trigger('submit')
+    await settle()
+
+    expect(wrapper.text()).toContain('Du bist schon Mitglied dieser Gruppe.')
     wrapper.unmount()
   })
 })
