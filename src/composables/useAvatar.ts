@@ -112,7 +112,7 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
   BODY: [1, 2, 3, 4, 5].map((tone) => `body_${String(tone)}`),
   FACE: EYE_SHAPES.map((shape) => `eyes_${shape}`),
   MOUTH: MOUTH_SHAPES.map((shape) => `mouth_${shape}`),
-  OUTFIT: ['blue', 'black', 'grey'].map((color) => `outfit_sweater_${color}_jeans`),
+  OUTFIT: ['blue', 'light_blue', 'black', 'grey'].map((color) => `outfit_sweater_${color}_jeans`),
   FRAME: [
     'frame_simple',
     'frame_gold_reel',

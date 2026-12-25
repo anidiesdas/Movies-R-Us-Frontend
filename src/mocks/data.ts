@@ -213,6 +213,7 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
   ...MOUTH_SHAPES.map((shape) => starter(`mouth_${shape}`, 'MOUTH')),
   ...[
     'outfit_sweater_blue_jeans',
+    'outfit_sweater_light_blue_jeans',
     'outfit_sweater_black_jeans',
     'outfit_sweater_grey_jeans',
     'outfit_hoodie',

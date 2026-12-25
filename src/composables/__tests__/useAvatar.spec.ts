@@ -59,6 +59,9 @@ describe('useAvatar', () => {
   })
 
   it('kennt für die Auswahl nur Bilder der Teile, ohne Figur', () => {
+    expect(partImage('OUTFIT', 'outfit_sweater_light_blue_jeans')?.href).toContain(
+      'outfit-sweater-light-blue-jeans',
+    )
     expect(partImage('OUTFIT', 'outfit_sweater_grey_jeans')?.href).toContain(
       'outfit-sweater-grey-jeans',
     )
