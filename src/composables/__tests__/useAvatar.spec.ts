@@ -11,6 +11,7 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
   rarity: 'COMMON',
   unlockType: unlocked ? 'STARTER' : 'LEVEL',
   unlockValue: unlocked ? null : 5,
+  unlockBadge: null,
   unlocked,
 })
 

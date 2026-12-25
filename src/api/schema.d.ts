@@ -2214,7 +2214,8 @@ export interface components {
      *       "progress": 7,
      *       "goal": 10,
      *       "detail": null,
-     *       "available": true
+     *       "available": true,
+     *       "reward": "outfit_usher_vest"
      *     }
      */
     BadgeResponse: {
@@ -2228,6 +2229,7 @@ export interface components {
       goal?: number
       detail?: string
       available?: boolean
+      reward?: string
     }
     CollectionRef: {
       /** Format: int64 */
@@ -2255,6 +2257,7 @@ export interface components {
      *       "rarity": "COMMON",
      *       "unlockType": "LEVEL",
      *       "unlockValue": 5,
+     *       "unlockBadge": null,
      *       "unlocked": false
      *     }
      */
@@ -2265,6 +2268,7 @@ export interface components {
       unlockType?: components['schemas']['UnlockType']
       /** Format: int32 */
       unlockValue?: number
+      unlockBadge?: components['schemas']['BadgeKey']
       unlocked?: boolean
     }
     /**

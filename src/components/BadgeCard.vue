@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import type { Badge } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import { cosmeticName } from '@/composables/useAvatar'
 import { formatDate } from '@/composables/useFormat'
 import { t } from '@/i18n'
 
@@ -52,6 +53,10 @@ const state = computed(() =>
           <template v-if="badge.detail">· {{ t.badges.collectionDetail(badge.detail) }}</template>
         </p>
       </template>
+      <p v-if="badge.reward" class="badge-card__reward">
+        <AppIcon name="sparkle" :size="14" />
+        {{ t.badges.reward(cosmeticName(badge.reward)) }}
+      </p>
     </div>
   </article>
 </template>
@@ -109,6 +114,15 @@ const state = computed(() =>
 
 .badge-card--soon .badge-card__name {
   color: var(--color-text-muted);
+}
+
+.badge-card__reward {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-brand-ink);
 }
 
 .badge-card__bar {

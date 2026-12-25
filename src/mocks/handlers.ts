@@ -828,6 +828,7 @@ function badgesOf(userId: number): Badge[] {
       goal: value.goal,
       detail: value.detail,
       available,
+      reward: MOCK_COSMETICS.find((cosmetic) => cosmetic.unlockBadge === key)?.key ?? null,
     }
   })
 }
@@ -870,14 +871,21 @@ export function progressOf(userId: number): Progress {
   }
 }
 
-/** Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level */
+/**
+ * Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level,
+ * Abzeichen-Teile mit ihrem Abzeichen
+ */
 function cosmeticsFor(userId: number): Cosmetic[] {
   const { level } = progressOf(userId)
+  const earned = db.badges.get(userId) ?? new Map<string, string>()
   return MOCK_COSMETICS.map((cosmetic) => ({
     ...cosmetic,
     unlocked:
       cosmetic.unlockType === 'STARTER' ||
-      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)),
+      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)) ||
+      (cosmetic.unlockType === 'BADGE' &&
+        cosmetic.unlockBadge !== null &&
+        earned.has(cosmetic.unlockBadge)),
   }))
 }
 

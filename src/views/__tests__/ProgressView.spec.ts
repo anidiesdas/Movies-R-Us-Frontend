@@ -66,6 +66,7 @@ describe('ProgressView', () => {
     expect(ten?.text()).toContain(de.badges.items.MOVIES_10.how)
     expect(ten?.text()).toContain(de.badges.progress(1, 10))
     expect(ten?.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
+    expect(ten?.text()).toContain(de.badges.reward(de.avatar.parts.outfit_usher_vest ?? ''))
     wrapper.unmount()
   })
 
