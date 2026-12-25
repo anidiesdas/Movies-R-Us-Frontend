@@ -21,6 +21,26 @@ export type IconName =
   | 'ticket'
   | 'film'
   | 'devices'
+  | 'compass'
+  | 'bookmark'
+  | 'share'
+  | 'shield'
+  | 'settings'
+  | 'sun'
+  | 'moon'
+  | 'monitor'
+  | 'edit'
+  | 'chevron-down'
+  | 'chart'
+  | 'trophy'
+  | 'upload'
+  | 'camera'
+  | 'calendar'
+  | 'swap'
+  | 'qr'
+  | 'repeat'
+  | 'globe'
+  | 'lock'
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 })
 
@@ -41,6 +61,19 @@ const PATHS: Record<IconName, string[]> = {
   plus: ['M12 5v14', 'M5 12h14'],
   copy: ['M9 9h10v11H9z', 'M5 15V4h10'],
   check: ['m5 12.5 4.5 4.5L19 7.5'],
+  globe: [
+    'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
+    'M3.5 9h17',
+    'M3.5 15h17',
+    'M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3Z',
+  ],
+  lock: ['M6 11h12v9.5H6Z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  repeat: [
+    'M4 12a8 8 0 0 1 13.7-5.6L20 8.5',
+    'M20 4v4.5h-4.5',
+    'M20 12a8 8 0 0 1-13.7 5.6L4 15.5',
+    'M4 20v-4.5h4.5',
+  ],
   close: ['M6 6l12 12', 'M18 6 6 18'],
   trash: ['M4 7h16', 'M9.5 7V4.5h5V7', 'M6.5 7l1 13h9l1-13', 'M10.5 11v5.5', 'M13.5 11v5.5'],
   logout: ['M14 4h5v16h-5', 'M10 8l-4 4 4 4', 'M6 12h10'],
@@ -60,6 +93,42 @@ const PATHS: Record<IconName, string[]> = {
     'M15 6v12',
   ],
   devices: ['M4 15V6h12v3', 'M2.5 18h11', 'M15 10h6v10h-6z', 'M17.5 17.5h1'],
+  compass: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'm15.5 8.5-2 5-5 2 2-5 5-2Z'],
+  bookmark: ['M6.5 4h11v16.5L12 16.5l-5.5 4V4Z'],
+  share: ['M12 15V3.5', 'M8 7.5l4-4 4 4', 'M5 12v8h14v-8'],
+  shield: ['M12 3.5 19 6v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-2.5Z', 'm9 12 2 2 4-4'],
+  settings: [
+    'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+    'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+  ],
+  sun: [
+    'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+    'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  ],
+  moon: ['M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z'],
+  monitor: ['M3.5 5h17v11h-17z', 'M9 20h6', 'M12 16v4'],
+  edit: ['M4 20h4L19 9l-4-4L4 16v4Z', 'm13.5 6.5 4 4'],
+  'chevron-down': ['m6 9 6 6 6-6'],
+  chart: ['M4 20h16', 'M7 16v-5', 'M12 16V6', 'M17 16v-8'],
+  trophy: [
+    'M8 4h8v5a4 4 0 0 1-8 0V4Z',
+    'M8 6H5a3 3 0 0 0 3 4',
+    'M16 6h3a3 3 0 0 1-3 4',
+    'M12 13v4',
+    'M8.5 20h7',
+  ],
+  upload: ['M12 15V4', 'm7.5 8.5 4.5-4.5 4.5 4.5', 'M4.5 15v4.5h15V15'],
+  camera: ['M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17z', 'M12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+  calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8.5 3.5V7', 'M15.5 3.5V7'],
+  swap: ['M7 4 3.5 7.5 7 11', 'M3.5 7.5h13', 'M17 13l3.5 3.5L17 20', 'M20.5 16.5h-13'],
+  qr: [
+    'M4 4h6v6H4z',
+    'M14 4h6v6h-6z',
+    'M4 14h6v6H4z',
+    'M14 14h2v2h-2z',
+    'M18 18h2v2h-2z',
+    'M14 18h2',
+  ],
   film: ['M4 4h16v16H4z', 'M8 4v16', 'M16 4v16', 'M4 9h4', 'M4 15h4', 'M16 9h4', 'M16 15h4'],
 }
 </script>

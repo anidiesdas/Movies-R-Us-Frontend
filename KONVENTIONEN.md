@@ -31,14 +31,15 @@ Alles auf einmal prüfen: `npm run check`. Automatisch korrigieren: `npm run for
 
 ## 1. Sprache
 
-| Was                                           | Sprache                          |
-| --------------------------------------------- | -------------------------------- |
-| Code: Dateien, Variablen, Funktionen, Typen   | Englisch                         |
-| Kommentare, Commit-Texte, Pull Requests, Doku | Deutsch                          |
-| Texte in der Oberfläche                       | Deutsch, nur in `src/i18n/de.ts` |
+| Was                                           | Sprache                                  |
+| --------------------------------------------- | ---------------------------------------- |
+| Code: Dateien, Variablen, Funktionen, Typen   | Englisch                                 |
+| Kommentare, Commit-Texte, Pull Requests, Doku | Deutsch                                  |
+| Texte in der Oberfläche                       | Deutsch und Englisch, nur in `src/i18n/` |
 
-Feste Texte im Template sind nicht erlaubt. Komponenten holen ihre Texte aus `de` in
-`src/i18n/de.ts`. So bleibt eine spätere Übersetzung möglich und alle Texte stehen an einer Stelle.
+Feste Texte im Template sind nicht erlaubt. Komponenten holen ihre Texte über `t` aus `@/i18n`;
+die Texte stehen in `src/i18n/de.ts` und `src/i18n/en.ts` (gleicher Aufbau, per Typ geprüft). So
+stehen alle Texte an einer Stelle, und keine Sprache vergisst einen.
 Fachbegriffe übersetzen wir wie im Backend: Eintrag `entry`, Gruppe `group`, Filmabend `event`,
 Abzeichen `badge`, Erfahrungspunkte `xp`, Spielfeld `board`, Geschmacksprofil `tasteProfile`.
 
@@ -139,7 +140,9 @@ die Klasse Utilities wiederverwenden.
 - Farbwerte stehen **nur** in `src/styles/tokens.css`. Überall sonst `var(--color-…)` oder die
   passende Tailwind-Klasse (`bg-primary`, `text-neutral-700`). Stylelint meldet jeden Verstoß.
 - Text auf Gelb ist immer dunkel (`--color-on-accent`), nie weiß. Text auf Blau nutzt `--color-on-primary`.
-- Hell ist Standard, Dunkel folgt der Systemeinstellung. Neue Tokens brauchen beide Werte.
+- Hell ist Standard, Dunkel folgt der Systemeinstellung. Neue Tokens brauchen beide Werte. Ausnahme
+  sind die Farben der gezeichneten Avatar-Figur (`--color-avatar-*`): Sie gehören zur Zeichnung
+  und bleiben in beiden Designs gleich.
 - Schriften nur über Tokens: `--font-sans` (Rubik) für Text, `--font-display` (Special Gothic Expanded One) für Überschriften, `--font-brand` (Toys R Us) nur für den Namen der App. Keine weiteren Schriften.
 
 ## 7. Barrierefreiheit
@@ -181,7 +184,7 @@ Eine Aufgabe ist fertig, wenn:
 
 1. `npm run check` grün ist und die CI im Pull Request grün ist.
 2. Klassen nach BEM benannt sind und Farben nur aus den Tokens kommen.
-3. Texte in `src/i18n/de.ts` stehen.
+3. Texte in `src/i18n/de.ts` und `src/i18n/en.ts` stehen.
 4. Tests den Erfolgsfall und die wichtigen Fehlerfälle abdecken.
 5. Die Ansicht auf Smartphone und Desktop, hell und dunkel, geprüft ist.
 6. Die Checkliste „Stand“ in der CLAUDE.md aktualisiert ist.

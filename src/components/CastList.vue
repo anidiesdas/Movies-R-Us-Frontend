@@ -2,7 +2,7 @@
 import type { Person } from '@/api/types'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{ people: Person[] }>()
 
@@ -12,14 +12,14 @@ const images = useBrokenImages()
 
 <template>
   <section v-if="props.people.length > 0" class="cast-list">
-    <h2 class="section-title">{{ de.movie.cast }}</h2>
+    <h2 class="section-title">{{ t.movie.cast }}</h2>
     <ul class="cast-list__track">
       <li v-for="person in props.people" :key="person.id" class="cast-list__person">
         <img
           v-if="!images.isBroken(person.profileUrl)"
           class="cast-list__photo"
           :src="person.profileUrl ?? undefined"
-          :alt="de.movie.profileAlt(person.name)"
+          :alt="t.movie.profileAlt(person.name)"
           loading="lazy"
           @error="images.markBroken(person.profileUrl)"
         />

@@ -73,7 +73,7 @@ describe('App', () => {
     wrapper.unmount()
   })
 
-  it('registriert ein neues Konto', async () => {
+  it('registriert ein neues Konto und startet das Onboarding', async () => {
     const harness = createHarness()
     const wrapper = harness.mount(App)
     await visit(harness.router, '/register')
@@ -82,14 +82,30 @@ describe('App', () => {
     for (const input of inputs) {
       const type = input.attributes('type')
       await input.setValue(
-        type === 'email' ? 'neu@example.org' : type === 'password' ? 'lang-genug-123' : 'Neu',
+        type === 'email' ? 'neu@example.org' : type === 'password' ? 'lang-genug-123' : 'neu.ling',
       )
     }
     await wrapper.get('form').trigger('submit')
-    await settle()
+    // Registrieren, Profil, Fortschritt und Avatar laden nacheinander; auf langsamen CI-Rechnern
+    // reicht eine feste Zahl von Runden nicht
+    await until(() => harness.router.currentRoute.value.name === 'onboarding')
 
-    expect(harness.router.currentRoute.value.name).toBe('home')
+    expect(harness.router.currentRoute.value.name).toBe('onboarding')
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('mock-refresh-100')
+    wrapper.unmount()
+  })
+
+  it('zeigt bei der Registrierung, ob der Nutzername frei ist', async () => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, '/register')
+    const input = wrapper.get('input[autocomplete="username"]')
+
+    await input.setValue('Ani')
+    await until(() => wrapper.text().includes(de.username.taken))
+    await input.setValue('ani_neu')
+    await until(() => wrapper.text().includes(de.username.available))
+    expect(wrapper.find('.form-field__prefix').text()).toBe('@')
     wrapper.unmount()
   })
 
@@ -101,7 +117,7 @@ describe('App', () => {
     await visit(harness.router, '/login')
 
     expect(harness.router.currentRoute.value.name).toBe('home')
-    expect(wrapper.text()).toContain(de.home.greeting('Ani'))
+    expect(wrapper.text()).toContain(de.home.greeting('@ani'))
     wrapper.unmount()
   })
 

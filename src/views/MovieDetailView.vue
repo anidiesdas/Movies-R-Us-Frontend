@@ -4,13 +4,14 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import CastList from '@/components/CastList.vue'
+import EntryPanel from '@/components/EntryPanel.vue'
 import MovieRow from '@/components/MovieRow.vue'
 import ProviderList from '@/components/ProviderList.vue'
 import TrailerPlayer from '@/components/TrailerPlayer.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import { formatRuntime } from '@/composables/useFormat'
 import { usePosterColors } from '@/composables/usePosterColors'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
 import { useGroupsStore } from '@/stores/groups'
@@ -130,9 +131,9 @@ async function addToGroup(): Promise<void> {
   groupError.value = null
   try {
     await groups.addMovieTo(groupChoice.value, props.tmdbId)
-    groupMessage.value = de.group.added
+    groupMessage.value = t.group.added
   } catch (error) {
-    groupError.value = error instanceof Error ? error.message : de.common.unknownError
+    groupError.value = error instanceof Error ? error.message : t.common.unknownError
   }
 }
 </script>
@@ -141,11 +142,11 @@ async function addToGroup(): Promise<void> {
   <article ref="root" class="movie-detail-view">
     <button type="button" class="button button--ghost movie-detail-view__back" @click="goBack">
       <AppIcon name="back" :size="18" />
-      {{ de.common.back }}
+      {{ t.common.back }}
     </button>
 
     <p v-if="entry.error" class="notice notice--error" role="alert">
-      {{ entry.status === 404 ? de.movie.notFound : entry.error }}
+      {{ entry.status === 404 ? t.movie.notFound : entry.error }}
     </p>
     <div v-else-if="!movie" class="movie-detail-view__loading" aria-busy="true">
       <span class="skeleton movie-detail-view__skeleton" />
@@ -165,7 +166,7 @@ async function addToGroup(): Promise<void> {
             v-if="!images.isBroken(movie.posterUrl)"
             class="movie-detail-view__poster"
             :src="movie.posterUrl ?? undefined"
-            :alt="de.movie.posterAlt(movie.title)"
+            :alt="t.movie.posterAlt(movie.title)"
             @error="images.markBroken(movie.posterUrl)"
           />
           <div class="movie-detail-view__heading">
@@ -179,37 +180,37 @@ async function addToGroup(): Promise<void> {
               v-if="movie.originalTitle && movie.originalTitle !== movie.title"
               class="movie-detail-view__original"
             >
-              {{ de.movie.originalTitle(movie.originalTitle) }}
+              {{ t.movie.originalTitle(movie.originalTitle) }}
             </p>
             <p v-if="movie.tagline" class="movie-detail-view__tagline">„{{ movie.tagline }}“</p>
             <ul class="movie-detail-view__facts">
               <li v-if="movie.voteAverage" class="chip chip--accent">
                 <AppIcon name="star" :size="14" />
-                <span class="visually-hidden">{{ de.movie.voteAverage }}:</span>
-                {{ de.common.rating(movie.voteAverage) }}
+                <span class="visually-hidden">{{ t.movie.voteAverage }}:</span>
+                {{ t.common.rating(movie.voteAverage) }}
               </li>
               <li v-if="movie.year" class="chip">{{ movie.year }}</li>
               <li v-if="movie.runtime" class="chip">
                 <AppIcon name="clock" :size="14" />
                 {{ formatRuntime(movie.runtime) }}
               </li>
-              <li v-if="movie.ageRating" class="chip">{{ de.movie.ageRating(movie.ageRating) }}</li>
+              <li v-if="movie.ageRating" class="chip">{{ t.movie.ageRating(movie.ageRating) }}</li>
             </ul>
             <p v-if="movie.directors.length > 0" class="movie-detail-view__directors">
-              {{ de.movie.directedBy }}:
+              {{ t.movie.directedBy }}:
               {{ movie.directors.map((person) => person.name).join(', ') }}
             </p>
           </div>
         </div>
       </header>
 
-      <p v-if="movie.stale" class="notice" role="status">{{ de.movie.stale }}</p>
+      <p v-if="movie.stale" class="notice" role="status">{{ t.movie.stale }}</p>
 
       <div class="movie-detail-view__body">
         <div class="movie-detail-view__main">
           <section>
-            <h2 class="section-title">{{ de.movie.overview }}</h2>
-            <p class="movie-detail-view__overview">{{ movie.overview ?? de.movie.noOverview }}</p>
+            <h2 class="section-title">{{ t.movie.overview }}</h2>
+            <p class="movie-detail-view__overview">{{ movie.overview ?? t.movie.noOverview }}</p>
           </section>
           <TrailerPlayer :videos="movie.videos" :preview-url="movie.backdropUrl" />
           <CastList :people="movie.cast" />
@@ -226,25 +227,31 @@ async function addToGroup(): Promise<void> {
             />
           </div>
 
+          <EntryPanel
+            v-if="auth.isAuthenticated"
+            :tmdb-id="props.tmdbId"
+            :title="movie?.title ?? ''"
+          />
+
           <section v-if="!auth.isAuthenticated" class="card movie-detail-view__guest">
-            <h2 class="section-title">{{ de.movie.guestTitle }}</h2>
-            <p>{{ de.movie.guestText }}</p>
+            <h2 class="section-title">{{ t.movie.guestTitle }}</h2>
+            <p>{{ t.movie.guestText }}</p>
             <RouterLink
               :to="{ name: 'login', query: { redirect: route.fullPath } }"
               class="button button--primary"
             >
-              {{ de.nav.login }}
+              {{ t.nav.login }}
             </RouterLink>
           </section>
 
           <form
-            v-else-if="adminGroups.length > 0"
+            v-if="auth.isAuthenticated && adminGroups.length > 0"
             class="card movie-detail-view__group"
             @submit.prevent="addToGroup"
           >
-            <h2 class="section-title">{{ de.movie.addToGroup }}</h2>
+            <h2 class="section-title">{{ t.movie.addToGroup }}</h2>
             <label class="movie-detail-view__select-label" for="movie-detail-group">
-              <span class="visually-hidden">{{ de.nav.groups }}</span>
+              <span class="visually-hidden">{{ t.nav.groups }}</span>
               <select
                 id="movie-detail-group"
                 v-model="groupChoice"
@@ -257,7 +264,7 @@ async function addToGroup(): Promise<void> {
             </label>
             <button type="submit" class="button button--primary" :disabled="groupChoice === null">
               <AppIcon name="plus" :size="18" />
-              {{ de.group.addMovie }}
+              {{ t.group.addMovie }}
             </button>
             <p v-if="groupMessage" class="notice" role="status">{{ groupMessage }}</p>
             <p v-if="groupError" class="notice notice--error" role="alert">{{ groupError }}</p>
@@ -267,7 +274,7 @@ async function addToGroup(): Promise<void> {
 
       <section v-if="movie.collection" class="movie-detail-view__collection">
         <MovieRow
-          :title="`${de.movie.collection}: ${movie.collection.name}`"
+          :title="`${t.movie.collection}: ${movie.collection.name}`"
           :movies="otherParts"
           :loading="collection?.loading ?? false"
           :error="collection?.error ?? null"

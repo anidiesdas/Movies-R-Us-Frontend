@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import type { MovieSummary } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{ movie: MovieSummary }>()
 
@@ -23,7 +23,7 @@ const images = useBrokenImages()
     <div class="spotlight-banner__content">
       <p class="spotlight-banner__label">
         <AppIcon name="sparkle" :size="16" />
-        {{ de.home.spotlight }}
+        {{ t.home.spotlight }}
       </p>
       <h2 class="spotlight-banner__title">{{ props.movie.title }}</h2>
       <p v-if="props.movie.overview" class="spotlight-banner__overview">
@@ -34,7 +34,7 @@ const images = useBrokenImages()
         :to="{ name: 'movie', params: { tmdbId: props.movie.tmdbId } }"
       >
         <AppIcon name="play" :size="18" />
-        {{ de.home.toDetails }}
+        {{ t.home.toDetails }}
       </RouterLink>
     </div>
   </article>

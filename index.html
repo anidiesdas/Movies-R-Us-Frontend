@@ -5,6 +5,20 @@
     <link rel="icon" href="/favicon.png" type="image/png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Movies "R" Us</title>
+    <script>
+      // Theme vor dem ersten Zeichnen setzen, damit das dunkle Design nicht hell aufblitzt.
+      // Gleicher Schlüssel und gleiche Regeln wie in src/stores/settings.ts.
+      ;(function () {
+        var saved = null
+        try {
+          saved = localStorage.getItem('moviesrus.theme')
+        } catch (e) {}
+        var dark =
+          saved === 'dark' ||
+          (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

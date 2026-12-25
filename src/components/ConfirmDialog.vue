@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, useId, watch } from 'vue'
 
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -52,7 +52,7 @@ watch(
       <p v-if="props.error" class="notice notice--error" role="alert">{{ props.error }}</p>
       <div class="confirm-dialog__actions">
         <button type="button" class="button button--ghost" @click="emit('cancel')">
-          {{ de.common.cancel }}
+          {{ t.common.cancel }}
         </button>
         <button
           type="submit"
