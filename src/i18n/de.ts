@@ -119,7 +119,7 @@ export const de = {
     guestCta: 'Kostenlos registrieren',
     question: 'Was schauen wir heute?',
     searchLabel: 'Filme, Personen und Nutzer suchen',
-    searchPlaceholder: 'Titel, Name oder @nutzername',
+    searchPlaceholder: 'Titel, Name oder Nutzername',
     guestSearchLabel: 'Filme und Personen suchen',
     guestSearchPlaceholder: 'Titel oder Name, z. B. Interstellar',
     searchResults: (query: string) => `Ergebnisse für „${query}“`,

@@ -72,7 +72,14 @@ describe('HomeView', () => {
       expect.stringContaining(de.search.scopes.users),
     ])
     expect(tabs[2]?.attributes('aria-label')).toBe(de.search.count(de.search.scopes.users, 2))
-    expect(tabs[0]?.attributes('aria-selected')).toBe('true')
+    // Filme und Personen finden nichts, also springt die Suche ohne @ zu den Nutzern
+    expect(tabs[2]?.attributes('aria-selected')).toBe('true')
+
+    // Ein selbst gewählter Reiter bleibt, auch wenn er leer ist
+    await tabs[0]?.trigger('click')
+    await settle()
+    expect(wrapper.findAll('[role="tab"]')[0]?.attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('[role="tabpanel"]').text()).toContain(de.home.searchEmpty)
 
     await tabs[2]?.trigger('click')
     const panel = wrapper.get('[role="tabpanel"]')
@@ -112,7 +119,7 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it('bietet Gästen keine Nutzersuche an und springt mit @ angemeldet zu Nutzern', async () => {
+  it('bietet Gästen keine Nutzersuche an und findet angemeldet Nutzer auch ohne @', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
     const guest = createHarness()
     const guestView = guest.mount(HomeView)
@@ -128,7 +135,7 @@ describe('HomeView', () => {
     await harness.signIn()
     const wrapper = harness.mount(HomeView)
     await settle()
-    await wrapper.get('input[type="search"]').setValue('@nora')
+    await wrapper.get('input[type="search"]').setValue('nora')
     vi.advanceTimersByTime(400)
     await settle()
     expect(wrapper.findAll('[role="tab"]')[2]?.attributes('aria-selected')).toBe('true')

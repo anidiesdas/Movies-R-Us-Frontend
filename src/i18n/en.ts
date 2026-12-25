@@ -121,7 +121,7 @@ export const en: Messages = {
     guestCta: 'Sign up for free',
     question: 'What are we watching today?',
     searchLabel: 'Search movies, people and users',
-    searchPlaceholder: 'Title, name or @username',
+    searchPlaceholder: 'Title, name or username',
     guestSearchLabel: 'Search movies and people',
     guestSearchPlaceholder: 'Title or name, e.g. Interstellar',
     searchResults: (query: string) => `Results for “${query}”`,

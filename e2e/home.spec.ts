@@ -164,7 +164,12 @@ test('Suche: Filme, Personen und Nutzer über Reiter', async ({ page }) => {
   await expect(people.getByRole('heading', { name: 'Christopher Nolan' })).toBeVisible()
   await expect(people.getByText('Regie')).toBeVisible()
 
-  // Mit @ springt die Suche zu den Nutzern
+  // Auch ohne @ landet die Suche bei den Nutzern, wenn nur dort etwas gefunden wird
+  await search.fill('nora')
+  await expect(page.getByRole('tab', { name: /^Nutzer/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tabpanel').getByText('@nora.films')).toBeVisible()
+
+  // Mit @ springt die Suche sofort zu den Nutzern
   await search.fill('@ani')
   await expect(page.getByRole('tab', { name: /^Nutzer/ })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tabpanel').getByText('@anime.ani')).toBeVisible()

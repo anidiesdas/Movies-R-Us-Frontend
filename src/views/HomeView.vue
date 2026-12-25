@@ -51,7 +51,11 @@ watch(input, (value) => {
     people.scope = 'users'
   }
 })
+/** Ob der Reiter für diese Eingabe selbst gewählt wurde; dann wechselt die Suche nicht von allein */
+const scopeChosen = ref(false)
+
 watch(debounced, (value) => {
+  scopeChosen.value = false
   void catalog.search(value)
   void people.search(value)
 })
@@ -63,6 +67,7 @@ const scopes = computed<readonly SearchScope[]>(() =>
 const scope = computed<SearchScope>({
   get: () => (scopes.value.includes(people.scope) ? people.scope : 'movies'),
   set: (value) => {
+    scopeChosen.value = true
     people.scope = value
   },
 })
@@ -71,6 +76,21 @@ const counts = computed<Record<SearchScope, number | null>>(() => ({
   people: people.peopleLoading && people.people.length === 0 ? null : people.peopleTotal,
   users: people.usersLoading ? null : people.users.length,
 }))
+/**
+ * Findet der aktuelle Reiter nichts, ein anderer aber schon, springt die Suche dorthin. So findet
+ * „nora“ Nutzer auch ohne @ und ohne Klick auf den Reiter.
+ */
+watch(counts, (current) => {
+  const values = scopes.value.map((item) => current[item])
+  if (scopeChosen.value || values.includes(null) || current[scope.value] !== 0) {
+    return
+  }
+  const found = scopes.value.find((item) => (current[item] ?? 0) > 0)
+  if (found) {
+    people.scope = found
+  }
+})
+
 const hasMorePeople = computed(() => people.people.length < people.peopleTotal)
 
 const searching = computed(() => input.value.trim().length >= MIN_QUERY_LENGTH)
