@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { Cosmetic } from '@/api/types'
 import { setLocale } from '@/i18n'
 
+import { partImage } from '../useAvatarImages'
 import {
-  bodyVariant,
   cosmeticName,
   DEFAULT_PARTS,
   drawnPart,
@@ -26,7 +26,7 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
 
 describe('useAvatar', () => {
   it('zeichnet unbekannte Teile wie das Standardteil der Kategorie', () => {
-    expect(drawnPart({ BODY: 'body_male_2' }, 'BODY')).toBe('body_male_2')
+    expect(drawnPart({ BODY: 'body_2' }, 'BODY')).toBe('body_2')
     expect(drawnPart({ BODY: 'body_robot' }, 'BODY')).toBe(DEFAULT_PARTS.BODY)
     expect(drawnPart({}, 'FRAME')).toBe(DEFAULT_PARTS.FRAME)
   })
@@ -39,28 +39,32 @@ describe('useAvatar', () => {
   })
 
   it('nennt Teile in der Sprache der App, unbekannte mit Schlüssel', () => {
-    expect(cosmeticName('body_female_1')).toBe('Weiblich, Hautfarbe 1')
+    expect(cosmeticName('body_1')).toBe('Hautfarbe 1')
     expect(cosmeticName('hair_unknown')).toBe('hair_unknown')
     setLocale('en')
-    expect(cosmeticName('body_female_1')).toBe('Female, Skin tone 1')
+    expect(cosmeticName('body_1')).toBe('Skin tone 1')
   })
 
   it('würfelt nur freigeschaltete Pflicht-Teile und lässt freiwillige Ebenen stehen', () => {
     const cosmetics = [
-      cosmetic('body_female_1', 'BODY'),
-      cosmetic('body_male_5', 'BODY'),
+      cosmetic('body_1', 'BODY'),
+      cosmetic('body_5', 'BODY'),
       cosmetic('hair_curly', 'HAIR_FRONT', false),
     ]
     const next = randomParts(cosmetics, { ...DEFAULT_PARTS, PET: 'pet_cat' }, () => 0.99)
 
-    expect(next.BODY).toBe('body_male_5')
+    expect(next.BODY).toBe('body_5')
     expect(next.HAIR_FRONT).toBe(DEFAULT_PARTS.HAIR_FRONT)
     expect(next.PET).toBe('pet_cat')
   })
 
-  it('liest Figur und Hautfarbe aus dem Körper', () => {
-    expect(bodyVariant('body_male_4')).toEqual({ figure: 'male', tone: 4 })
-    expect(bodyVariant('body_robot')).toBeNull()
+  it('kennt für die Auswahl nur Bilder der Teile, ohne Figur', () => {
+    expect(partImage('OUTFIT', 'outfit_sweater_grey_jeans')?.href).toContain(
+      'outfit-sweater-grey-jeans',
+    )
+    expect(partImage('FACE', 'eyes_wink')?.viewBox).toBe('66 56 380 380')
+    expect(partImage('BACKGROUND', 'background_cinema')).toBeNull()
+    expect(partImage('HAIR_FRONT', 'hair_short')).toBeNull()
   })
 
   it('vergleicht Auswahlen unabhängig von der Reihenfolge', () => {

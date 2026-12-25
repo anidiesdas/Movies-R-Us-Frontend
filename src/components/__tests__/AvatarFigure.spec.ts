@@ -9,7 +9,7 @@ import AvatarFigure from '../AvatarFigure.vue'
 const PARTS = {
   BACKGROUND: 'background_drive_in',
   AURA: 'aura_sparkle',
-  BODY: 'body_male_4',
+  BODY: 'body_4',
   FACE: 'eyes_dot',
   MOUTH: 'mouth_smile',
   OUTFIT: 'outfit_sweater_blue_jeans',
@@ -35,10 +35,9 @@ describe('AvatarFigure', () => {
     ])
     expect(order).toEqual(LAYERS.filter((layer) => order.includes(layer)))
     expect(wrapper.find('.avatar-figure__screen').exists()).toBe(true)
-    expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-male-4')
-    // Kleidung passt zur Figur
+    expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-4')
     expect(wrapper.get('[data-layer="OUTFIT"]').attributes('href')).toContain(
-      'outfit-sweater-blue-jeans-male',
+      'outfit-sweater-blue-jeans',
     )
     expect(wrapper.find('.avatar-figure__frame--gold-reel').exists()).toBe(true)
     expect(wrapper.findAll('.avatar-figure__popcorn')).toHaveLength(5)
@@ -53,7 +52,7 @@ describe('AvatarFigure', () => {
     expect(labelled.attributes('aria-label')).toBe('Avatar von @ani')
   })
 
-  it('zeichnet ohne Auswahl die weibliche Figur im Kinosaal, ohne freiwillige Ebenen', () => {
+  it('zeichnet ohne Auswahl die Figur im Kinosaal, ohne freiwillige Ebenen', () => {
     const pair = defineComponent({
       render: () => h('div', [h(AvatarFigure, { parts: {} }), h(AvatarFigure, { parts: {} })]),
     })
@@ -61,7 +60,7 @@ describe('AvatarFigure', () => {
     const [first, second] = wrapper.findAll('clipPath')
 
     expect(wrapper.find('.avatar-figure__curtain').exists()).toBe(true)
-    expect(wrapper.get('image').attributes('href')).toContain('body-female')
+    expect(wrapper.get('image').attributes('href')).toContain('body-3')
     expect(wrapper.find('[data-layer="FRAME"]').exists()).toBe(false)
     expect(first?.attributes('id')).not.toBe(second?.attributes('id'))
   })
@@ -115,6 +114,14 @@ describe('AvatarFigure', () => {
     expect(mouth({ mouthHeight: 3 }).width).toBe(middle.width)
     expect(mouth({ mouthSize: 1 }).width).toBeLessThan(middle.width)
     expect(mouth({ mouthSize: 1 }).y).toBeCloseTo(middle.y)
+  })
+
+  it('zeichnet mit `only` nur eine Ebene, z. B. für die Auswahl', () => {
+    const wrapper = mount(AvatarFigure, { props: { parts: PARTS, only: 'FRAME' } })
+
+    expect(wrapper.findAll('[data-layer]').map((layer) => layer.attributes('data-layer'))).toEqual([
+      'FRAME',
+    ])
   })
 
   it('übergeht Teile ohne Grafik, z. B. Frisuren vor den 3D-Grafiken', () => {

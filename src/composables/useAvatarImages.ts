@@ -1,0 +1,57 @@
+import type { CosmeticCategory } from '@/api/types'
+
+/** Bilder nach Dateiname mit `_` statt `-`, z. B. `body_3` für `body-3.webp` */
+function byName(files: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(files).map(([path, url]) => [
+      (path.split('/').pop() ?? '').replace('.webp', '').replace(/-/g, '_'),
+      url,
+    ]),
+  )
+}
+
+/** Figur, je Hautfarbe ein Bild (432 × 576), z. B. `body_3` */
+export const BODIES = byName(
+  import.meta.glob<string>('@/assets/avatar/body/*.webp', { eager: true, import: 'default' }),
+)
+/** Augen mit Brauen (512 × 512, beide Augen in einem Bild), z. B. `eyes_dot` */
+export const FACES = byName(
+  import.meta.glob<string>('@/assets/avatar/face/*.webp', { eager: true, import: 'default' }),
+)
+/** Münder (512 × 512, Mund in der Mitte), z. B. `mouth_smile` */
+export const MOUTHS = byName(
+  import.meta.glob<string>('@/assets/avatar/mouth/*.webp', { eager: true, import: 'default' }),
+)
+/** Kleidung, passend auf die Figur (432 × 576), z. B. `outfit_sweater_blue_jeans` */
+export const OUTFITS = byName(
+  import.meta.glob<string>('@/assets/avatar/outfit/*.webp', { eager: true, import: 'default' }),
+)
+
+/**
+ * Bild eines Teils für die Auswahl: Größe des Bildes und Ausschnitt, in dem das Teil liegt, damit es
+ * ohne Figur groß zu sehen ist.
+ */
+export interface PartImage {
+  href: string
+  width: number
+  height: number
+  viewBox: string
+}
+
+const FIGURE = { width: 432, height: 576 }
+const SQUARE = { width: 512, height: 512 }
+const SOURCES: Partial<
+  Record<CosmeticCategory, { images: Record<string, string>; size: typeof FIGURE; viewBox: string }>
+> = {
+  BODY: { images: BODIES, size: FIGURE, viewBox: '56 50 320 500' },
+  FACE: { images: FACES, size: SQUARE, viewBox: '66 56 380 380' },
+  MOUTH: { images: MOUTHS, size: SQUARE, viewBox: '96 127 320 320' },
+  OUTFIT: { images: OUTFITS, size: FIGURE, viewBox: '85 223 260 260' },
+}
+
+/** Bild eines Teils ohne Figur, oder `null` für Teile, die als SVG gezeichnet werden oder noch fehlen */
+export function partImage(category: CosmeticCategory, key: string): PartImage | null {
+  const source = SOURCES[category]
+  const href = source?.images[key]
+  return source && href ? { href, ...source.size, viewBox: source.viewBox } : null
+}

@@ -41,11 +41,6 @@ export type IconName =
   | 'repeat'
   | 'globe'
   | 'lock'
-  | 'minus'
-  | 'arrow-up'
-  | 'arrow-down'
-  | 'arrow-left'
-  | 'arrow-right'
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 })
 
@@ -64,11 +59,6 @@ const PATHS: Record<IconName, string[]> = {
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7.5V12l3 2'],
   back: ['M15 5 8 12l7 7'],
   plus: ['M12 5v14', 'M5 12h14'],
-  minus: ['M5 12h14'],
-  'arrow-up': ['M12 19V5', 'm6 11 6-6 6 6'],
-  'arrow-down': ['M12 5v14', 'm6 13 6 6 6-6'],
-  'arrow-left': ['M19 12H5', 'm11 6-6 6 6 6'],
-  'arrow-right': ['M5 12h14', 'm13 6 6 6-6 6'],
   copy: ['M9 9h10v11H9z', 'M5 15V4h10'],
   check: ['m5 12.5 4.5 4.5L19 7.5'],
   globe: [

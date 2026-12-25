@@ -41,8 +41,10 @@ describe('AvatarView', () => {
     expect(wrapper.text()).toContain(de.avatar.suggestion)
     expect(wrapper.text()).toContain(de.avatar.firstXpHint(25))
     expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe(de.avatar.previewLabel)
-    expect(wrapper.get<HTMLInputElement>('#avatar-figure-female').element.checked).toBe(true)
-    expect(wrapper.get<HTMLInputElement>('#avatar-tone-3').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_3').element.checked).toBe(true)
+    // Die Auswahl zeigt nur das Teil, ohne ganze Figur
+    expect(wrapper.find('label[for="avatar-part-body_3"] .avatar-part image').exists()).toBe(true)
+    expect(wrapper.find('label[for="avatar-part-body_3"] .avatar-figure').exists()).toBe(false)
     // Freiwillige Ebenen wie „In der Hand“ starten mit „Ohne“
     await pick(wrapper, 'avatar-category-HAND_ITEM')
     expect(wrapper.get<HTMLInputElement>('#avatar-part-none-HAND_ITEM').element.checked).toBe(true)
@@ -55,14 +57,13 @@ describe('AvatarView', () => {
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     await pick(wrapper, 'avatar-part-hair_curly')
     await pick(wrapper, 'avatar-category-BODY')
-    await pick(wrapper, 'avatar-figure-male')
-    await pick(wrapper, 'avatar-tone-5')
+    await pick(wrapper, 'avatar-part-body_5')
     await saveButton(wrapper).trigger('click')
     await settle()
 
     expect(db.avatars.get(1)?.parts).toMatchObject({
       HAIR_FRONT: 'hair_curly',
-      BODY: 'body_male_5',
+      BODY: 'body_5',
     })
     expect(db.bonusXp.get(1)).toBe(25)
     expect(wrapper.text()).toContain(de.avatar.saved)
@@ -71,29 +72,30 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
-  it('stellt Augen und Mund unabhängig in drei Stufen ein', async () => {
+  it('stellt Augen und Mund mit Schiebereglern unabhängig in drei Stufen ein', async () => {
     const { wrapper } = await open()
-    await pick(wrapper, 'avatar-category-FACE')
-    const step = (label: string) => {
-      const button = wrapper.find(`button[aria-label="${label}"]`)
-      if (!button.exists()) {
-        throw new Error(`Knopf „${label}“ fehlt`)
-      }
-      return button
+    const slide = async (setting: string, level: number) => {
+      await wrapper.get(`#avatar-slider-${setting}`).setValue(String(level))
     }
     const settings = de.avatar.face.settings
 
+    await pick(wrapper, 'avatar-category-FACE')
     expect(wrapper.text()).toContain(de.avatar.face.eyesTitle)
-    await step(settings.eyeHeight.more).trigger('click')
-    expect(step(settings.eyeHeight.more).attributes('disabled')).toBeDefined()
-    expect(step(settings.eyeHeight.less).attributes('disabled')).toBeUndefined()
-    await step(settings.eyeSpacing.less).trigger('click')
-    expect(step(settings.eyeSpacing.less).attributes('disabled')).toBeDefined()
-    expect(wrapper.text()).toContain(settings.eyeHeight.more)
+    const height = wrapper.get('#avatar-slider-eyeHeight')
+    expect(height.attributes('min')).toBe('1')
+    expect(height.attributes('max')).toBe('3')
+    expect(height.attributes('aria-valuetext')).toBe(de.avatar.face.default)
+    await slide('eyeHeight', 3)
+    expect(height.attributes('aria-valuetext')).toBe(settings.eyeHeight.more)
+    await slide('eyeSpacing', 1)
+    expect(wrapper.get('#avatar-slider-eyeSpacing').attributes('aria-valuetext')).toBe(
+      settings.eyeSpacing.less,
+    )
     await pick(wrapper, 'avatar-part-eyes_hearts')
     await pick(wrapper, 'avatar-category-MOUTH')
     expect(wrapper.text()).toContain(de.avatar.face.mouthTitle)
-    await step(settings.mouthSize.more).trigger('click')
+    expect(wrapper.find('#avatar-slider-eyeHeight').exists()).toBe(false)
+    await slide('mouthSize', 3)
     await pick(wrapper, 'avatar-part-mouth_tongue')
     await saveButton(wrapper).trigger('click')
     await settle()
@@ -109,7 +111,7 @@ describe('AvatarView', () => {
     db.avatars.set(1, {
       parts: {
         BACKGROUND: 'background_night_sky',
-        BODY: 'body_male_2',
+        BODY: 'body_2',
         FACE: 'eyes_dot',
         OUTFIT: 'outfit_usher',
         HAIR_FRONT: 'hair_short',
@@ -121,18 +123,17 @@ describe('AvatarView', () => {
     })
     const { harness, wrapper } = await open()
 
-    expect(wrapper.get<HTMLInputElement>('#avatar-figure-male').element.checked).toBe(true)
-    expect(wrapper.get<HTMLInputElement>('#avatar-tone-2').element.checked).toBe(true)
-    await pick(wrapper, 'avatar-figure-female')
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_2').element.checked).toBe(true)
+    await pick(wrapper, 'avatar-part-body_4')
     expect(wrapper.text()).toContain(de.avatar.unsaved)
     const undo = wrapper.findAll('button').find((b) => b.text() === de.avatar.undo)
     await undo?.trigger('click')
-    expect(wrapper.get<HTMLInputElement>('#avatar-figure-male').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_2').element.checked).toBe(true)
 
-    await pick(wrapper, 'avatar-figure-female')
+    await pick(wrapper, 'avatar-part-body_4')
     await saveButton(wrapper).trigger('click')
     await settle()
-    expect(db.avatars.get(1)?.parts.BODY).toBe('body_female_2')
+    expect(db.avatars.get(1)?.parts.BODY).toBe('body_4')
     expect(db.bonusXp.get(1)).toBeUndefined()
     expect(useProgressStore(harness.pinia).lastGain).toBeNull()
     wrapper.unmount()
@@ -206,7 +207,7 @@ describe('AvatarView', () => {
     db.avatars.set(1, {
       parts: {
         BACKGROUND: 'background_cinema',
-        BODY: 'body_female_3',
+        BODY: 'body_3',
         FACE: 'eyes_dot',
         OUTFIT: 'outfit_hoodie',
         HAIR_FRONT: 'hair_popcorn_bun',
@@ -218,11 +219,11 @@ describe('AvatarView', () => {
     })
     const { wrapper } = await open()
 
-    await pick(wrapper, 'avatar-figure-male')
+    await pick(wrapper, 'avatar-part-body_1')
     await saveButton(wrapper).trigger('click')
     await settle()
     expect(wrapper.get('[role="alert"]').text()).toBe('Dieses Teil ist noch nicht freigeschaltet.')
-    expect(db.avatars.get(1)?.parts.BODY).toBe('body_female_3')
+    expect(db.avatars.get(1)?.parts.BODY).toBe('body_3')
     wrapper.unmount()
   })
 

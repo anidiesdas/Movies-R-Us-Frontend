@@ -43,7 +43,7 @@ export const EYE_SHAPES = [
   'skeptical',
 ] as const
 
-/** Münder, ein Bild für alle Figuren, z. B. `mouth_smile` */
+/** Münder, je eine Datei `mouth-<form>.webp` */
 export const MOUTH_SHAPES = [
   'smile',
   'laugh',
@@ -96,8 +96,8 @@ export function faceOf(face: Partial<FaceSettings> | null | undefined): FaceSett
 
 /**
  * Teile mit Grafik. Körper sind Bilder (eines je Hautfarbe), Hintergründe, Aura, Rahmen und
- * Status-Bubble zeichnet `AvatarFigure` als SVG. Augen und Münder sind je ein Bild für alle Figuren, Kleidung ein
- * Bild je Figur. Haare, weitere Kleidung und Gegenstände brauchen Bilder im Stil der 3D-Figuren und folgen später; bis
+ * Status-Bubble zeichnet `AvatarFigure` als SVG. Augen, Münder und Kleidung sind Bilder, die auf die Figur
+ * passen. Haare, weitere Kleidung und Gegenstände brauchen Bilder im Stil der 3D-Figur und folgen später; bis
  * dahin lassen sie sich wählen und speichern, sind aber nicht zu sehen.
  */
 export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
@@ -109,9 +109,7 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
     'background_starry_night',
   ],
   AURA: ['aura_sparkle'],
-  BODY: ['female', 'male'].flatMap((figure) =>
-    [1, 2, 3, 4, 5].map((tone) => `body_${figure}_${String(tone)}`),
-  ),
+  BODY: [1, 2, 3, 4, 5].map((tone) => `body_${String(tone)}`),
   FACE: EYE_SHAPES.map((shape) => `eyes_${shape}`),
   MOUTH: MOUTH_SHAPES.map((shape) => `mouth_${shape}`),
   OUTFIT: ['blue', 'black', 'grey'].map((color) => `outfit_sweater_${color}_jeans`),
@@ -128,7 +126,7 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
 /** Vorschlag für den ersten Avatar, nur aus dem Starter-Set */
 export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
-  BODY: 'body_female_3',
+  BODY: 'body_3',
   FACE: 'eyes_dot',
   MOUTH: 'mouth_smile',
   OUTFIT: 'outfit_sweater_blue_jeans',
@@ -181,10 +179,4 @@ export function randomParts(
 export function sameParts(a: AvatarParts, b: AvatarParts): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<CosmeticCategory>
   return [...keys].every((key) => a[key] === b[key])
-}
-
-/** Figur und Hautfarbe aus einem Körper-Schlüssel wie `body_male_4`; andere Körper liefern `null` */
-export function bodyVariant(key: string): { figure: 'female' | 'male'; tone: number } | null {
-  const match = /^body_(female|male)_(\d+)$/.exec(key)
-  return match ? { figure: match[1] as 'female' | 'male', tone: Number(match[2]) } : null
 }

@@ -5,8 +5,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import type { AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import AvatarFigure from '@/components/AvatarFigure.vue'
+import AvatarPart from '@/components/AvatarPart.vue'
 import {
-  bodyVariant,
   cosmeticName,
   DEFAULT_FACE,
   DEFAULT_PARTS,
@@ -57,32 +57,7 @@ const changed = computed(
 const categories = computed(() =>
   AVATAR_CATEGORIES.filter((candidate) => (store.byCategory.get(candidate) ?? []).length > 0),
 )
-/** Figuren in Hautfarben wählt man getrennt nach Figur und Hautfarbe, alle anderen Teile im Raster */
-const options = computed(() =>
-  (store.byCategory.get(category.value) ?? []).filter(
-    (cosmetic) => category.value !== 'BODY' || bodyVariant(cosmetic.key) === null,
-  ),
-)
-const FIGURES = ['female', 'male'] as const
-const body = computed(() => bodyVariant(draft.value.BODY ?? DEFAULT_PARTS.BODY))
-const tone = computed(() => body.value?.tone ?? 3)
-const figure = computed(() => body.value?.figure ?? null)
-const tones = computed(() =>
-  (store.byCategory.get('BODY') ?? [])
-    .map((cosmetic) => bodyVariant(cosmetic.key))
-    .filter((variant) => variant !== null && variant.figure === (figure.value ?? 'female'))
-    .map((variant) => variant?.tone ?? 0)
-    .sort((a, b) => a - b),
-)
-
-function bodyKey(name: string, skin: number): string {
-  return `body_${name}_${String(skin)}`
-}
-
-function chooseBody(key: string): void {
-  draft.value = { ...draft.value, BODY: key }
-  status.value = null
-}
+const options = computed(() => store.byCategory.get(category.value) ?? [])
 const optional = computed(() => OPTIONAL_CATEGORIES.includes(category.value))
 
 async function load(): Promise<void> {
@@ -100,10 +75,6 @@ async function load(): Promise<void> {
 }
 
 onMounted(load)
-
-function preview(cosmetic: Cosmetic): AvatarParts {
-  return { ...draft.value, [cosmetic.category]: cosmetic.key }
-}
 
 function choose(key: string | null): void {
   const next = Object.fromEntries(
@@ -129,13 +100,13 @@ function shuffle(): void {
   status.value = null
 }
 
-/** Eine Stufe weniger (-1) oder mehr (+1); jede Einstellung ist unabhängig von den anderen */
-function step(setting: FaceSetting, delta: -1 | 1): void {
-  const next = face.value[setting] + delta
-  if (next < FACE_STEP_MIN || next > FACE_STEP_MAX) {
+/** Neue Stufe aus dem Schieberegler; jede Einstellung ist unabhängig von den anderen */
+function setLevel(setting: FaceSetting, event: Event): void {
+  const level = Number((event.target as HTMLInputElement).value)
+  if (level < FACE_STEP_MIN || level > FACE_STEP_MAX) {
     return
   }
-  face.value = { ...face.value, [setting]: next }
+  face.value = { ...face.value, [setting]: level }
   status.value = null
 }
 
@@ -147,15 +118,6 @@ function levelText(setting: FaceSetting): string {
   }
   return level > DEFAULT_FACE[setting] ? texts.more : t.avatar.face.default
 }
-
-/** Pfeile je Einstellung: Höhe nach unten und oben, Abstand nach links und rechts, Größe minus und plus */
-const STEP_ICONS = {
-  eyeHeight: { less: 'arrow-down', more: 'arrow-up' },
-  eyeSpacing: { less: 'arrow-left', more: 'arrow-right' },
-  eyeSize: { less: 'minus', more: 'plus' },
-  mouthHeight: { less: 'arrow-down', more: 'arrow-up' },
-  mouthSize: { less: 'minus', more: 'plus' },
-} as const
 
 /** Einstellungen unter den Teilen einer Kategorie: Augen unter „Augen“, Mund unter „Mund“ */
 const faceControls = computed(() => {
@@ -296,101 +258,36 @@ const statusText = computed(() => {
           </label>
         </div>
 
-        <template v-if="category === 'BODY'">
-          <div class="avatar-view__options" role="radiogroup" :aria-label="t.avatar.figure">
-            <label
-              v-for="name in FIGURES"
-              :key="name"
-              class="avatar-view__option"
-              :class="{ 'avatar-view__option--active': figure === name }"
-              :for="`avatar-figure-${name}`"
-            >
-              <input
-                :id="`avatar-figure-${name}`"
-                type="radio"
-                class="visually-hidden"
-                name="avatar-figure"
-                :checked="figure === name"
-                @change="chooseBody(bodyKey(name, tone))"
-              />
-              <span class="avatar-view__thumb">
-                <AvatarFigure :parts="{ ...draft, BODY: bodyKey(name, tone) }" :face="face" />
-              </span>
-              <span class="avatar-view__name">{{ t.avatar.figures[name] }}</span>
-            </label>
-          </div>
-          <h3 id="avatar-tone-title" class="avatar-view__subtitle">{{ t.avatar.skinTone }}</h3>
-          <div class="avatar-view__tones" role="radiogroup" aria-labelledby="avatar-tone-title">
-            <label
-              v-for="skin in tones"
-              :key="skin"
-              class="avatar-view__tone"
-              :class="{ 'avatar-view__tone--active': tone === skin }"
-              :for="`avatar-tone-${skin}`"
-            >
-              <input
-                :id="`avatar-tone-${skin}`"
-                type="radio"
-                class="visually-hidden"
-                name="avatar-tone"
-                :checked="tone === skin"
-                @change="chooseBody(bodyKey(figure ?? 'female', skin))"
-              />
-              <AvatarFigure
-                :parts="{ BODY: bodyKey(figure ?? 'female', skin) }"
-                crop="head"
-                :label="t.avatar.skinToneNumber(skin)"
-              />
-            </label>
-          </div>
-        </template>
-
         <fieldset v-if="faceControls" class="avatar-view__face">
           <legend class="avatar-view__subtitle">{{ faceControls.title }}</legend>
-          <div
+          <label
             v-for="setting in faceControls.settings"
             :key="setting"
-            class="avatar-view__step-row"
-            role="group"
-            :aria-labelledby="`avatar-step-${setting}`"
+            class="avatar-view__slider"
+            :for="`avatar-slider-${setting}`"
           >
-            <span :id="`avatar-step-${setting}`" class="avatar-view__step-label">
+            <span class="avatar-view__slider-label">
               {{ t.avatar.face.settings[setting].label }}
             </span>
-            <button
-              type="button"
-              class="avatar-view__step"
-              :aria-label="t.avatar.face.settings[setting].less"
-              :title="t.avatar.face.settings[setting].less"
-              :disabled="face[setting] <= FACE_STEP_MIN"
-              @click="step(setting, -1)"
-            >
-              <AppIcon :name="STEP_ICONS[setting].less" :size="18" />
-            </button>
-            <span class="avatar-view__step-level">
-              <span class="avatar-view__step-dots" aria-hidden="true">
-                <span
-                  v-for="level in FACE_STEP_MAX"
-                  :key="level"
-                  class="avatar-view__step-dot"
-                  :class="{ 'avatar-view__step-dot--active': face[setting] === level }"
-                />
-              </span>
-              <span class="avatar-view__step-value" aria-live="polite">
-                {{ levelText(setting) }}
-              </span>
+            <span class="avatar-view__slider-end" aria-hidden="true">
+              {{ t.avatar.face.settings[setting].less }}
             </span>
-            <button
-              type="button"
-              class="avatar-view__step"
-              :aria-label="t.avatar.face.settings[setting].more"
-              :title="t.avatar.face.settings[setting].more"
-              :disabled="face[setting] >= FACE_STEP_MAX"
-              @click="step(setting, 1)"
-            >
-              <AppIcon :name="STEP_ICONS[setting].more" :size="18" />
-            </button>
-          </div>
+            <input
+              :id="`avatar-slider-${setting}`"
+              type="range"
+              class="avatar-view__range"
+              :min="FACE_STEP_MIN"
+              :max="FACE_STEP_MAX"
+              step="1"
+              :value="face[setting]"
+              :aria-label="t.avatar.face.settings[setting].label"
+              :aria-valuetext="levelText(setting)"
+              @input="setLevel(setting, $event)"
+            />
+            <span class="avatar-view__slider-end" aria-hidden="true">
+              {{ t.avatar.face.settings[setting].more }}
+            </span>
+          </label>
         </fieldset>
 
         <div
@@ -413,8 +310,8 @@ const statusText = computed(() => {
               :checked="draft[category] === undefined"
               @change="choose(null)"
             />
-            <span class="avatar-view__thumb">
-              <AvatarFigure :parts="{ ...draft, [category]: undefined }" :face="face" />
+            <span class="avatar-view__thumb avatar-view__none" aria-hidden="true">
+              <AppIcon name="close" :size="28" />
             </span>
             <span class="avatar-view__name">{{ t.avatar.none }}</span>
           </label>
@@ -444,11 +341,7 @@ const statusText = computed(() => {
                 @change="choose(cosmetic.key)"
               />
               <span class="avatar-view__thumb">
-                <AvatarFigure
-                  class="avatar-view__drawing"
-                  :parts="preview(cosmetic)"
-                  :face="face"
-                />
+                <AvatarPart :category="category" :cosmetic-key="cosmetic.key" />
               </span>
               <span class="avatar-view__name">{{ cosmeticName(cosmetic.key) }}</span>
               <span v-if="!hasArtwork(category, cosmetic.key)" class="avatar-view__note">
@@ -588,26 +481,6 @@ const statusText = computed(() => {
   font-size: 1rem;
 }
 
-.avatar-view__tones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.avatar-view__tone {
-  position: relative;
-  width: 3.5rem;
-  overflow: hidden;
-  cursor: pointer;
-  border: 2px solid var(--color-border);
-  border-radius: 50%;
-}
-
-.avatar-view__tone--active {
-  border-color: var(--color-brand-ink);
-  box-shadow: 0 0 0 2px var(--color-brand-ink);
-}
-
 .avatar-view__face {
   display: grid;
   gap: 0.5rem;
@@ -616,70 +489,61 @@ const statusText = computed(() => {
   border: 0;
 }
 
-.avatar-view__step-row {
+.avatar-view__slider {
   display: grid;
-  grid-template-columns: 5rem auto 7rem auto;
-  gap: 0.75rem;
+  grid-template-columns: 4.5rem minmax(6rem, 1fr) 4.5rem;
+  gap: 0.25rem 0.75rem;
   align-items: center;
-  justify-content: start;
 }
 
-.avatar-view__step-label {
+.avatar-view__slider-label {
+  grid-column: 1 / -1;
   font-weight: 600;
 }
 
-.avatar-view__step {
-  display: inline-grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  color: var(--color-text);
-  cursor: pointer;
-  background-color: var(--color-surface);
-  border: 2px solid var(--color-border-field);
-  border-radius: 50%;
+.avatar-view__slider-end {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
 }
 
-.avatar-view__step:focus-visible {
+.avatar-view__slider-end:last-child {
+  text-align: end;
+}
+
+@media (width >= 40rem) {
+  .avatar-view__slider {
+    grid-template-columns: 5rem 4.5rem minmax(8rem, 16rem) 4.5rem;
+    justify-content: start;
+  }
+
+  .avatar-view__slider-label {
+    grid-column: auto;
+  }
+
+  .avatar-view__slider-end:last-child {
+    text-align: start;
+  }
+}
+
+.avatar-view__range {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.avatar-view__range:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-.avatar-view__step:disabled {
-  cursor: not-allowed;
-  opacity: 40%;
-}
-
-.avatar-view__step:hover:not(:disabled) {
-  border-color: var(--color-primary);
-}
-
-.avatar-view__step-level {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  align-items: center;
-}
-
-.avatar-view__step-dots {
-  display: flex;
-  gap: 0.375rem;
-}
-
-.avatar-view__step-dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  background-color: var(--color-border);
-  border-radius: 50%;
-}
-
-.avatar-view__step-dot--active {
-  background-color: var(--color-primary);
-}
-
-.avatar-view__step-value {
-  font-size: 0.875rem;
+.avatar-view__none {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
   color: var(--color-text-muted);
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-card);
 }
 
 .avatar-view__option {
@@ -697,8 +561,7 @@ const statusText = computed(() => {
 }
 
 .avatar-view__category:has(:focus-visible),
-.avatar-view__option:has(:focus-visible),
-.avatar-view__tone:has(:focus-visible) {
+.avatar-view__option:has(:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }

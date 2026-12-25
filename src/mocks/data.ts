@@ -208,9 +208,7 @@ export const MOCK_COSMETICS: MockCosmetic[] = [
   ...['hair_back_long', 'hair_back_ponytail', 'hair_back_bun'].map((key) =>
     starter(key, 'HAIR_BACK'),
   ),
-  ...['female', 'male'].flatMap((figure) =>
-    [1, 2, 3, 4, 5].map((tone) => starter(`body_${figure}_${String(tone)}`, 'BODY')),
-  ),
+  ...[1, 2, 3, 4, 5].map((tone) => starter(`body_${String(tone)}`, 'BODY')),
   ...EYE_SHAPES.map((shape) => starter(`eyes_${shape}`, 'FACE')),
   ...MOUTH_SHAPES.map((shape) => starter(`mouth_${shape}`, 'MOUTH')),
   ...[

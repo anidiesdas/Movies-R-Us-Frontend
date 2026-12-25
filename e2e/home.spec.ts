@@ -110,7 +110,7 @@ test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page 
   await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
 })
 
-test('Avatar erstellen: Figur und Hautfarbe wählen, speichern, +25 XP und Avatar im Menü', async ({
+test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü', async ({
   page,
 }) => {
   await signIn(page)
@@ -124,17 +124,16 @@ test('Avatar erstellen: Figur und Hautfarbe wählen, speichern, +25 XP und Avata
   )
   expect(overflow).toBe(0)
 
-  // Weiblich links, männlich rechts, darunter die Hautfarben; jede Variante ist ein eigenes Bild
-  await page.locator('label[for="avatar-figure-male"]').click()
-  await page.locator('label[for="avatar-tone-5"]').click()
+  // Eine Figur in fünf Hautfarben; die Auswahl zeigt nur das Teil, nicht die ganze Figur
+  await page.locator('label[for="avatar-part-body_5"]').click()
   const figure = page.locator('.avatar-view__figure')
-  await expect(figure.locator('[data-layer="BODY"]')).toHaveAttribute('href', /body-male-5/)
-  // Farbvarianten der Kleidung sind von Anfang an frei und passen zur Figur
+  await expect(figure.locator('[data-layer="BODY"]')).toHaveAttribute('href', /body-5/)
+  // Farbvarianten der Kleidung sind von Anfang an frei
   await page.locator('label[for="avatar-category-OUTFIT"]').click()
   await page.locator('label[for="avatar-part-outfit_sweater_black_jeans"]').click()
   await expect(figure.locator('[data-layer="OUTFIT"]')).toHaveAttribute(
     'href',
-    /outfit-sweater-black-jeans-male/,
+    /outfit-sweater-black-jeans/,
   )
 
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
@@ -149,13 +148,15 @@ test('Avatar erstellen: Figur und Hautfarbe wählen, speichern, +25 XP und Avata
   await page.locator('label[for="avatar-category-FACE"]').click()
   const eyes = figure.locator('[data-layer="FACE"] svg').first()
   const eyeY = Number(await eyes.getAttribute('y'))
-  await page.getByRole('button', { name: 'Höher' }).click()
-  await expect(page.getByRole('button', { name: 'Höher' })).toBeDisabled()
+  const eyeHeight = page.getByRole('slider', { name: 'Höhe' })
+  await eyeHeight.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(eyeHeight).toHaveValue('3')
   expect(Number(await eyes.getAttribute('y'))).toBeLessThan(eyeY)
   await page.locator('label[for="avatar-category-MOUTH"]').click()
   await page.locator('label[for="avatar-part-mouth_laugh"]').click()
   await expect(figure.locator('[data-layer="MOUTH"]')).toHaveAttribute('href', /mouth-laugh/)
-  await page.getByRole('button', { name: 'Größer' }).click()
+  await page.getByRole('slider', { name: 'Größe' }).fill('3')
   await page.getByRole('button', { name: 'Avatar speichern' }).click()
 
   await expect(page.getByText('Avatar gespeichert.')).toBeVisible()

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import type { AvatarParts } from '@/api/types'
+import type { AvatarParts, CosmeticCategory } from '@/api/types'
 import {
-  bodyVariant,
   DEFAULT_FACE,
   DEFAULT_PARTS,
   drawnPart,
   type FaceSettings,
   optionalPart,
 } from '@/composables/useAvatar'
+import { BODIES, FACES, MOUTHS, OUTFITS } from '@/composables/useAvatarImages'
 
 /**
  * Zeichnet den Avatar in Ebenen von hinten nach vorne (siehe `LAYERS`). Der Körper ist eine
@@ -23,38 +23,16 @@ const props = withDefaults(
     face?: FaceSettings | null
     label?: string | null
     crop?: 'full' | 'head'
+    /** Nur diese Ebene zeichnen, z. B. einen Hintergrund allein für die Auswahl im Editor */
+    only?: CosmeticCategory | null
   }>(),
-  { face: null, label: null, crop: 'full' },
-)
-
-/** Bilder nach Dateiname mit `_` statt `-`, z. B. `body_female_3` für `body-female-3.webp` */
-function byName(files: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(files).map(([path, url]) => [
-      (path.split('/').pop() ?? '').replace('.webp', '').replace(/-/g, '_'),
-      url,
-    ]),
-  )
-}
-
-/** Figuren, je Hautfarbe ein Bild */
-const BODIES = byName(
-  import.meta.glob<string>('@/assets/avatar/body/*.webp', { eager: true, import: 'default' }),
-)
-/** Augen mit Brauen, ein Bild für alle Figuren, z. B. `eyes_dot` */
-const FACES = byName(
-  import.meta.glob<string>('@/assets/avatar/face/*.webp', { eager: true, import: 'default' }),
-)
-/** Münder, ein Bild für alle Figuren, z. B. `mouth_smile` */
-const MOUTHS = byName(
-  import.meta.glob<string>('@/assets/avatar/mouth/*.webp', { eager: true, import: 'default' }),
-)
-/** Kleidung, je Figur ein Bild, z. B. `outfit_sweater_blue_jeans_male` */
-const OUTFITS = byName(
-  import.meta.glob<string>('@/assets/avatar/outfit/*.webp', { eager: true, import: 'default' }),
+  { face: null, label: null, crop: 'full', only: null },
 )
 
 const clipId = `avatar-clip-${useId()}`
+function shows(layer: CosmeticCategory): boolean {
+  return props.only === null || props.only === layer
+}
 const head = computed(() => props.crop === 'head')
 const viewBox = computed(() => (head.value ? '106 56 220 220' : '0 0 432 576'))
 
@@ -63,17 +41,14 @@ const body = computed(() => drawnPart(props.parts, 'BODY'))
 const aura = computed(() => optionalPart(props.parts, 'AURA'))
 const frame = computed(() => optionalPart(props.parts, 'FRAME'))
 const bodyImage = computed(() => BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY])
-const outfitImage = computed(() => {
-  const figure = bodyVariant(body.value)?.figure ?? 'female'
-  return OUTFITS[`${drawnPart(props.parts, 'OUTFIT')}_${figure}`] ?? null
-})
+const outfitImage = computed(() => OUTFITS[drawnPart(props.parts, 'OUTFIT')] ?? null)
 const status = computed(() => optionalPart(props.parts, 'STATUS'))
 
 /**
  * Augen: Das Bild (1024 × 1024 gedacht) zeigt beide Augen; jede Hälfte wird für sich verschoben und
- * um die eigene Mitte vergrößert. Mitte der Augen je Figur, Verschiebung je Stufe in Bildpunkten.
+ * um die eigene Mitte vergrößert. Mitte der Augen auf der Figur, Verschiebung je Stufe in Bildpunkten.
  */
-const EYE_CENTER = { female: { x: 216, y: 164 }, male: { x: 216, y: 182 } }
+const EYE_CENTER = { x: 216, y: 164 }
 const EYE_WIDTH = 164
 const EYE_SPACING_STEP = 7
 const EYE_HEIGHT_STEP = 8
@@ -81,7 +56,7 @@ const EYE_SIZES = [0.85, 1, 1.15]
 const faceImage = computed(() => FACES[drawnPart(props.parts, 'FACE')] ?? null)
 const eyeHalves = computed(() => {
   const eyes = props.face ?? DEFAULT_FACE
-  const center = EYE_CENTER[bodyVariant(body.value)?.figure ?? 'female']
+  const center = EYE_CENTER
   const width = EYE_WIDTH * (EYE_SIZES[eyes.eyeSize - 1] ?? 1)
   const spread = (eyes.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE_SPACING_STEP
   const lift = (eyes.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE_HEIGHT_STEP
@@ -99,16 +74,16 @@ const eyeHalves = computed(() => {
 
 /**
  * Mund: Das Bild (1024 × 1024 gedacht) hat den Mund in der Mitte; vergrößert wird um diese Mitte.
- * Mitte des Munds je Figur, Verschiebung je Stufe in Bildpunkten.
+ * Mitte des Munds auf der Figur, Verschiebung je Stufe in Bildpunkten.
  */
-const MOUTH_CENTER = { female: { x: 216, y: 208 }, male: { x: 216, y: 228 } }
+const MOUTH_CENTER = { x: 216, y: 208 }
 const MOUTH_WIDTH = 110
 const MOUTH_HEIGHT_STEP = 6
 const MOUTH_SIZES = [0.8, 1, 1.2]
 const mouthImage = computed(() => MOUTHS[drawnPart(props.parts, 'MOUTH')] ?? null)
 const mouth = computed(() => {
   const face = props.face ?? DEFAULT_FACE
-  const center = MOUTH_CENTER[bodyVariant(body.value)?.figure ?? 'female']
+  const center = MOUTH_CENTER
   const width = MOUTH_WIDTH * (MOUTH_SIZES[face.mouthSize - 1] ?? 1)
   const lift = (face.mouthHeight - DEFAULT_FACE.mouthHeight) * MOUTH_HEIGHT_STEP
   return { x: center.x - width / 2, y: center.y - lift - width / 2, width }
@@ -238,7 +213,7 @@ const POPCORN = [
 
     <g :clip-path="`url(#${clipId})`">
       <!-- Ebene 1: Hintergrund (Raster 120 × 160) -->
-      <g transform="scale(3.6)" data-layer="BACKGROUND">
+      <g v-if="shows('BACKGROUND')" transform="scale(3.6)" data-layer="BACKGROUND">
         <g v-if="background === 'background_night_sky'">
           <rect class="avatar-figure__night" width="120" height="160" />
           <circle class="avatar-figure__moon" cx="92" cy="26" r="10" />
@@ -294,7 +269,7 @@ const POPCORN = [
       </g>
 
       <!-- Ebene 2: Aura -->
-      <g v-if="aura === 'aura_sparkle'" data-layer="AURA">
+      <g v-if="shows('AURA') && aura === 'aura_sparkle'" data-layer="AURA">
         <ellipse class="avatar-figure__aura" cx="216" cy="300" rx="160" ry="240" />
         <path
           v-for="([x, y, size], index) in SPARKLES"
@@ -305,8 +280,9 @@ const POPCORN = [
       </g>
 
       <!-- Ebenen 3–11: Haare hinten, Körper, Gesicht, Kleidung, Hand-Item, Frisur, Brille,
-           Kopfbedeckung und Begleiter. Bisher gibt es Bilder für Figuren, Augen und Kleidung. -->
+           Kopfbedeckung und Begleiter. Bisher gibt es Bilder für die Figur, Augen, Münder und Kleidung. -->
       <image
+        v-if="shows('BODY')"
         data-layer="BODY"
         :href="bodyImage"
         x="0"
@@ -315,7 +291,7 @@ const POPCORN = [
         height="576"
         preserveAspectRatio="xMidYMid meet"
       />
-      <g v-if="faceImage" data-layer="FACE">
+      <g v-if="shows('FACE') && faceImage" data-layer="FACE">
         <svg
           v-for="half in eyeHalves"
           :key="half.side"
@@ -329,7 +305,7 @@ const POPCORN = [
         </svg>
       </g>
       <image
-        v-if="mouthImage"
+        v-if="shows('MOUTH') && mouthImage"
         data-layer="MOUTH"
         :href="mouthImage"
         :x="mouth.x"
@@ -338,7 +314,7 @@ const POPCORN = [
         :height="mouth.width"
       />
       <image
-        v-if="outfitImage"
+        v-if="shows('OUTFIT') && outfitImage"
         data-layer="OUTFIT"
         :href="outfitImage"
         x="0"
@@ -350,7 +326,7 @@ const POPCORN = [
     </g>
 
     <!-- Ebene 12: Rahmen -->
-    <g v-if="frame" data-layer="FRAME" :style="{ '--frame-scale': frameWidth }">
+    <g v-if="shows('FRAME') && frame" data-layer="FRAME" :style="{ '--frame-scale': frameWidth }">
       <circle
         v-if="head"
         class="avatar-figure__frame"
@@ -396,7 +372,7 @@ const POPCORN = [
 
     <!-- Ebene 13: Status-Bubble -->
     <g
-      v-if="status === 'status_popcorn'"
+      v-if="shows('STATUS') && status === 'status_popcorn'"
       data-layer="STATUS"
       :transform="head ? 'translate(262 58) scale(0.55)' : 'translate(312 22)'"
     >

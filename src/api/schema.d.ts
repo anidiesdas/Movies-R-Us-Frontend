@@ -2174,7 +2174,7 @@ export interface components {
      * @example {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
-     *         "BODY": "body_female_3",
+     *         "BODY": "body_3",
      *         "FACE": "eyes_dot",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
@@ -2201,7 +2201,7 @@ export interface components {
      * @example {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
-     *         "BODY": "body_female_3",
+     *         "BODY": "body_3",
      *         "FACE": "eyes_dot",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
