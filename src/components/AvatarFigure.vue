@@ -12,7 +12,9 @@ import {
   skinTone,
 } from '@/composables/useAvatar'
 import {
+  BACKGROUNDS,
   BODIES,
+  HAIRS,
   FACES,
   MOUTHS,
   NOSES,
@@ -46,7 +48,7 @@ function shows(layer: CosmeticCategory): boolean {
   return props.only === null || props.only === layer
 }
 const head = computed(() => props.crop === 'head')
-const viewBox = computed(() => (head.value ? '106 56 220 220' : '0 0 432 576'))
+const viewBox = computed(() => (head.value ? '106 40 220 220' : '0 0 432 576'))
 
 const background = computed(() => drawnPart(props.parts, 'BACKGROUND'))
 const body = computed(() => drawnPart(props.parts, 'BODY'))
@@ -74,6 +76,10 @@ const UPLOAD_ONLY: CosmeticCategory[] = [
 ]
 /** Lage eines Bildes, das genau auf die Figur passt */
 const FULL = { x: 0, y: 0, width: 432, height: 576, preserveAspectRatio: 'xMidYMid meet' }
+/** Hintergründe als Bild (Studio in fünf Farben oder hochgeladen); die übrigen zeichnet das SVG */
+const backgroundImage = computed(
+  () => uploads.value.BACKGROUND ?? BACKGROUNDS[background.value] ?? null,
+)
 const bodyImage = computed(
   () => uploads.value.BODY ?? BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY],
 )
@@ -81,6 +87,13 @@ const bodyImage = computed(
 const shoesImage = computed(() => {
   const shoes = optionalPart(props.parts, 'SHOES')
   return uploads.value.SHOES ?? (shoes ? (SHOES[shoes] ?? null) : null)
+})
+/** Bilder über der Kleidung: Frisuren der App, sonst nur hochgeladene Bilder */
+const overlays = computed(() => {
+  const result: Partial<Record<CosmeticCategory, string>> = { ...uploads.value }
+  const hair = optionalPart(props.parts, 'HAIR_FRONT')
+  result.HAIR_FRONT ??= hair ? HAIRS[hair] : undefined
+  return result
 })
 const outfitImage = computed(
   () => uploads.value.OUTFIT ?? OUTFITS[drawnPart(props.parts, 'OUTFIT')] ?? null,
@@ -149,7 +162,7 @@ const mouth = computed(() => {
 })
 
 /** Kreis für den Kopf-Ausschnitt, abgerundetes Rechteck für die ganze Figur */
-const CIRCLE = { cx: 216, cy: 166, r: 106 }
+const CIRCLE = { cx: 216, cy: 150, r: 106 }
 const RECT = { x: 10, y: 10, width: 412, height: 556, rx: 36 }
 
 /** Punkte gleichmäßig auf dem Rahmen, z. B. für die Löcher einer Filmrolle */
@@ -273,9 +286,9 @@ const POPCORN = [
     <g :clip-path="`url(#${clipId})`">
       <!-- Ebene 1: Hintergrund (Raster 120 × 160) -->
       <image
-        v-if="shows('BACKGROUND') && uploads.BACKGROUND"
+        v-if="shows('BACKGROUND') && backgroundImage"
         data-layer="BACKGROUND"
-        :href="uploads.BACKGROUND"
+        :href="backgroundImage"
         v-bind="FULL"
       />
       <g v-else-if="shows('BACKGROUND')" transform="scale(3.6)" data-layer="BACKGROUND">
@@ -423,9 +436,9 @@ const POPCORN = [
       />
       <template v-for="layer in UPLOAD_ONLY" :key="layer">
         <image
-          v-if="shows(layer) && uploads[layer]"
+          v-if="shows(layer) && overlays[layer]"
           :data-layer="layer"
-          :href="uploads[layer]"
+          :href="overlays[layer]"
           v-bind="FULL"
         />
       </template>

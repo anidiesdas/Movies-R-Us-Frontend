@@ -56,15 +56,17 @@ describe('AvatarFigure', () => {
     expect(labelled.attributes('aria-label')).toBe('Avatar von @ani')
   })
 
-  it('zeichnet ohne Auswahl die Figur im Kinosaal, ohne freiwillige Ebenen', () => {
+  it('zeichnet ohne Auswahl die Figur im Studio, ohne freiwillige Ebenen', () => {
     const pair = defineComponent({
       render: () => h('div', [h(AvatarFigure, { parts: {} }), h(AvatarFigure, { parts: {} })]),
     })
     const wrapper = mount(pair)
     const [first, second] = wrapper.findAll('clipPath')
 
-    expect(wrapper.find('.avatar-figure__curtain').exists()).toBe(true)
-    expect(wrapper.get('image').attributes('href')).toContain('body-3')
+    expect(wrapper.get('[data-layer="BACKGROUND"]').attributes('href')).toContain(
+      'background-studio-cream',
+    )
+    expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-3')
     expect(wrapper.find('[data-layer="FRAME"]').exists()).toBe(false)
     expect(first?.attributes('id')).not.toBe(second?.attributes('id'))
   })
@@ -72,7 +74,8 @@ describe('AvatarFigure', () => {
   it('zeigt im Kopf-Ausschnitt nur den Kopf mit rundem Rahmen', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS, crop: 'head' } })
 
-    expect(wrapper.attributes('viewBox')).toBe('106 56 220 220')
+    // Etwas höher als der Kopf, damit auch hohe Frisuren wie die Tolle ganz zu sehen sind
+    expect(wrapper.attributes('viewBox')).toBe('106 40 220 220')
     expect(wrapper.find('circle.avatar-figure__frame').exists()).toBe(true)
   })
 

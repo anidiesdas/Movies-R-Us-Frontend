@@ -67,6 +67,25 @@ export const SHOE_KEYS = [
   'shoes_loafer_brown',
 ]
 
+/** Haarfarben der Frisuren, in der Reihenfolge der Farbkreise */
+export const HAIR_COLORS = ['blond', 'brown', 'black', 'red', 'grey'] as const
+export type HairColor = (typeof HAIR_COLORS)[number]
+/** Schnitte, jeder in allen Haarfarben, je eine Datei `hair-<schnitt>-<farbe>.webp` */
+export const HAIR_STYLES = ['shaggy', 'quiff', 'swept', 'wavy'] as const
+export type HairStyle = (typeof HAIR_STYLES)[number]
+
+export function hairKey(style: HairStyle, color: HairColor): string {
+  return `hair_${style}_${color}`
+}
+
+/** Schnitt und Farbe einer Frisur, oder `null` für Frisuren, die es nicht in allen Farben gibt */
+export function hairOf(key: string | undefined): { style: HairStyle; color: HairColor } | null {
+  const match = /^hair_([a-z]+)_([a-z]+)$/.exec(key ?? '')
+  const style = HAIR_STYLES.find((candidate) => candidate === match?.[1])
+  const color = HAIR_COLORS.find((candidate) => candidate === match?.[2])
+  return style && color ? { style, color } : null
+}
+
 /** Münder, je eine Datei `mouth-<form>.webp` */
 export const MOUTH_SHAPES = [
   'smile',
@@ -123,6 +142,9 @@ export function faceOf(face: Partial<FaceSettings> | null | undefined): FaceSett
   ) as unknown as FaceSettings
 }
 
+/** Farben der Studio-Hintergründe, je ein Bild vom Team */
+const STUDIO_COLORS = ['cream', 'sage', 'blue', 'rose', 'sand']
+
 /**
  * Teile mit Grafik. Körper sind Bilder (eines je Hautfarbe), Hintergründe, Aura, Rahmen und
  * Status-Bubble zeichnet `AvatarFigure` als SVG. Augen, Nasen, Münder und Kleidung sind Bilder, die auf
@@ -132,6 +154,7 @@ export function faceOf(face: Partial<FaceSettings> | null | undefined): FaceSett
  */
 export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
   BACKGROUND: [
+    ...STUDIO_COLORS.map((color) => `background_studio_${color}`),
     'background_cinema',
     'background_night_sky',
     'background_drive_in',
@@ -145,6 +168,7 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
   MOUTH: MOUTH_SHAPES.map((shape) => `mouth_${shape}`),
   SHOES: SHOE_KEYS,
   OUTFIT: ['blue', 'light_blue', 'black', 'grey'].map((color) => `outfit_sweater_${color}_jeans`),
+  HAIR_FRONT: HAIR_STYLES.flatMap((style) => HAIR_COLORS.map((color) => hairKey(style, color))),
   FRAME: [
     'frame_simple',
     'frame_gold_reel',
@@ -164,6 +188,13 @@ export interface VariantFamily {
 
 /** Jede Variante bleibt ein eigenes Teil mit eigenem Bild; `color` wählt das Token `--color-avatar-<color>` */
 export const VARIANT_FAMILIES: VariantFamily[] = [
+  {
+    family: 'background_studio',
+    variants: STUDIO_COLORS.map((color) => ({
+      key: `background_studio_${color}`,
+      color: `studio-${color}`,
+    })),
+  },
   {
     family: 'outfit_sweater_jeans',
     variants: ['blue', 'light_blue', 'black', 'grey'].map((color) => ({
@@ -197,14 +228,14 @@ export function variantFamily(key: string | undefined): VariantFamily | null {
 
 /** Vorschlag für den ersten Avatar, nur aus dem Starter-Set */
 export const DEFAULT_PARTS = {
-  BACKGROUND: 'background_cinema',
+  BACKGROUND: 'background_studio_cream',
   BODY: 'body_3',
   FACE: 'eyes_dot',
   NOSE: 'nose_round',
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_black',
   OUTFIT: 'outfit_sweater_blue_jeans',
-  HAIR_FRONT: 'hair_short',
+  HAIR_FRONT: 'hair_shaggy_brown',
   FRAME: 'frame_simple',
 } as const satisfies AvatarParts
 

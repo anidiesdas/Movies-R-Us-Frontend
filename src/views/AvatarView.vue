@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import type { AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
@@ -13,6 +13,10 @@ import {
   FACE_SETTINGS,
   FACE_STEP_MAX,
   FACE_STEP_MIN,
+  HAIR_COLORS,
+  type HairColor,
+  hairKey,
+  hairOf,
   type FaceSetting,
   type FaceSettings,
   faceOf,
@@ -69,6 +73,10 @@ const optional = computed(() => OPTIONAL_CATEGORIES.includes(category.value))
 const tiles = computed(() => {
   const current = draft.value[category.value]
   return options.value.filter((cosmetic) => {
+    const hair = hairOf(cosmetic.key)
+    if (hair) {
+      return hair.color === hairColor.value
+    }
     const family = variantFamily(cosmetic.key)
     if (!family) {
       return true
@@ -80,8 +88,46 @@ const tiles = computed(() => {
   })
 })
 
-/** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“ */
+/**
+ * Haarfarbe: Bei Frisuren wählt man zuerst die Farbe, dann zeigen alle Kacheln ihren Schnitt in dieser
+ * Farbe. Sie folgt der gewählten Frisur, auch nach „Verwerfen“ und „Zufällig“.
+ */
+const hairColor = ref<HairColor>('brown')
+watch(
+  () => hairOf(draft.value.HAIR_FRONT)?.color,
+  (color) => {
+    if (color) {
+      hairColor.value = color
+    }
+  },
+  { immediate: true },
+)
+const hairColors = computed(() =>
+  category.value === 'HAIR_FRONT'
+    ? HAIR_COLORS.filter((color) =>
+        options.value.some((cosmetic) => hairOf(cosmetic.key)?.color === color),
+      )
+    : [],
+)
+
+/** Andere Haarfarbe: Die gewählte Frisur wechselt mit, wenn es ihren Schnitt in der Farbe gibt */
+function chooseHairColor(color: HairColor): void {
+  hairColor.value = color
+  const hair = hairOf(draft.value.HAIR_FRONT)
+  const next = hair
+    ? options.value.find((cosmetic) => cosmetic.key === hairKey(hair.style, color))
+    : null
+  if (next?.unlocked) {
+    choose(next.key)
+  }
+}
+
+/** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“, bei Frisuren der Schnitt */
 function tileName(key: string): string {
+  const hair = hairOf(key)
+  if (hair) {
+    return t.avatar.hairStyles[hair.style]
+  }
   const family = variantFamily(key)
   return family ? (t.avatar.families[family.family] ?? store.nameOf(key)) : store.nameOf(key)
 }
@@ -342,6 +388,33 @@ const statusText = computed(() => {
               />
               <span class="avatar-view__thumb-knob" aria-hidden="true"></span>
             </span>
+          </label>
+        </fieldset>
+
+        <fieldset v-if="hairColors.length > 0" class="avatar-view__colors">
+          <legend class="avatar-view__colors-title">{{ t.avatar.hairColor }}</legend>
+          <label
+            v-for="color in hairColors"
+            :key="color"
+            class="avatar-view__color"
+            :class="{ 'avatar-view__color--active': hairColor === color }"
+            :for="`avatar-hair-color-${color}`"
+            :title="t.avatar.hairColors[color]"
+          >
+            <input
+              :id="`avatar-hair-color-${color}`"
+              type="radio"
+              class="visually-hidden"
+              name="avatar-hair-color"
+              :checked="hairColor === color"
+              :aria-label="t.avatar.hairColors[color]"
+              @change="chooseHairColor(color)"
+            />
+            <span
+              class="avatar-view__swatch"
+              :class="`avatar-view__swatch--hair-${color}`"
+              aria-hidden="true"
+            ></span>
           </label>
         </fieldset>
 
@@ -608,6 +681,46 @@ const statusText = computed(() => {
   height: 2rem;
   border: 1px solid var(--color-border-field);
   border-radius: 50%;
+}
+
+.avatar-view__swatch--studio-cream {
+  background: var(--color-avatar-studio-cream);
+}
+
+.avatar-view__swatch--studio-sage {
+  background: var(--color-avatar-studio-sage);
+}
+
+.avatar-view__swatch--studio-blue {
+  background: var(--color-avatar-studio-blue);
+}
+
+.avatar-view__swatch--studio-rose {
+  background: var(--color-avatar-studio-rose);
+}
+
+.avatar-view__swatch--studio-sand {
+  background: var(--color-avatar-studio-sand);
+}
+
+.avatar-view__swatch--hair-blond {
+  background: var(--color-avatar-hair-blond);
+}
+
+.avatar-view__swatch--hair-brown {
+  background: var(--color-avatar-hair-brown);
+}
+
+.avatar-view__swatch--hair-black {
+  background: var(--color-avatar-hair-black);
+}
+
+.avatar-view__swatch--hair-red {
+  background: var(--color-avatar-hair-red);
+}
+
+.avatar-view__swatch--hair-grey {
+  background: var(--color-avatar-hair-grey);
 }
 
 .avatar-view__swatch--jeans-blue {

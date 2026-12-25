@@ -1,4 +1,13 @@
-import { EYE_SHAPES, LAYERS, MOUTH_SHAPES, NOSE_SHAPES, SHOE_KEYS } from '@/composables/useAvatar'
+import {
+  EYE_SHAPES,
+  HAIR_COLORS,
+  HAIR_STYLES,
+  hairKey,
+  LAYERS,
+  MOUTH_SHAPES,
+  NOSE_SHAPES,
+  SHOE_KEYS,
+} from '@/composables/useAvatar'
 import type {
   AdminCosmetic,
   AdminMilestone,
@@ -268,11 +277,17 @@ function initialMilestones(): MockMilestone[] {
   return [...badges, ...levels]
 }
 
+/** Platzhalter-Frisuren ohne Bild; V13 schaltet sie aus, wer sie trägt, behält sie */
+const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
+
 type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, milestone?: string]
 
-/** Cosmetics wie nach den Backend-Migrationen V7 bis V12: Starter-Set, Level- und Abzeichen-Teile */
+/** Cosmetics wie nach den Backend-Migrationen V7 bis V13: Starter-Set, Level- und Abzeichen-Teile */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
-  ...['background_cinema', 'background_night_sky'].map((key): CosmeticSeed => [key, 'BACKGROUND']),
+  ...['cream', 'sage', 'blue', 'rose', 'sand']
+    .map((color) => `background_studio_${color}`)
+    .concat('background_cinema', 'background_night_sky')
+    .map((key): CosmeticSeed => [key, 'BACKGROUND']),
   ...['hair_back_long', 'hair_back_ponytail', 'hair_back_bun'].map((key): CosmeticSeed => [
     key,
     'HAIR_BACK',
@@ -292,10 +307,10 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'outfit_usher',
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...SHOE_KEYS.map((key): CosmeticSeed => [key, 'SHOES']),
-  ...['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz'].map((key): CosmeticSeed => [
-    key,
-    'HAIR_FRONT',
-  ]),
+  ...HAIR_STYLES.flatMap((style) =>
+    HAIR_COLORS.map((color): CosmeticSeed => [hairKey(style, color), 'HAIR_FRONT']),
+  ),
+  ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
   ['glasses_round', 'FACE_ACCESSORY'],
   ['frame_simple', 'FRAME'],
   ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'LEVEL_5'],
@@ -333,7 +348,7 @@ function initialCosmetics(): MockCosmetic[] {
       milestoneKey: milestone ?? null,
       nameDe: de.avatar.parts[key] ?? key,
       nameEn: en.avatar.parts[key] ?? key,
-      enabled: true,
+      enabled: !DISABLED_HAIR.includes(key),
       sortOrder: position * 10,
       imageUrl: null,
     }

@@ -67,6 +67,16 @@
    * Design gleich, so wie ein Poster in beiden Designs gleich aussieht.
    */
   --color-avatar-ink: rgb(30 30 40);
+  --color-avatar-studio-cream: rgb(238 233 226);
+  --color-avatar-studio-sage: rgb(203 211 198);
+  --color-avatar-studio-blue: rgb(197 209 216);
+  --color-avatar-studio-rose: rgb(220 195 184);
+  --color-avatar-studio-sand: rgb(223 212 198);
+  --color-avatar-hair-blond: rgb(199 163 90);
+  --color-avatar-hair-brown: rgb(114 80 56);
+  --color-avatar-hair-black: rgb(57 57 57);
+  --color-avatar-hair-red: rgb(165 87 60);
+  --color-avatar-hair-grey: rgb(133 134 134);
   --color-avatar-jeans-blue: rgb(36 54 92);
   --color-avatar-jeans-light-blue: rgb(126 150 178);
   --color-avatar-jeans-black: rgb(28 28 30);

@@ -55,20 +55,64 @@ describe('AvatarView', () => {
     const { harness, wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
-    await pick(wrapper, 'avatar-part-hair_curly')
+    await pick(wrapper, 'avatar-hair-color-red')
+    await pick(wrapper, 'avatar-part-hair_wavy_red')
     await pick(wrapper, 'avatar-category-BODY')
     await pick(wrapper, 'avatar-part-body_5')
     await saveButton(wrapper).trigger('click')
     await settle()
 
     expect(db.avatars.get(1)?.parts).toMatchObject({
-      HAIR_FRONT: 'hair_curly',
+      HAIR_FRONT: 'hair_wavy_red',
       BODY: 'body_5',
     })
     expect(db.bonusXp.get(1)).toBe(25)
     expect(wrapper.text()).toContain(de.avatar.saved)
     expect(useProgressStore(harness.pinia).lastGain).toBe(25)
     expect(saveButton(wrapper).attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('wählt bei Frisuren zuerst die Farbe, dann den Schnitt in dieser Farbe', async () => {
+    const { wrapper } = await open()
+    const hairTiles = () =>
+      wrapper
+        .findAll('.avatar-view__options input[type="radio"]')
+        .map((input) => input.attributes('value'))
+        .filter((key) => /^hair_(shaggy|quiff|swept|wavy)_/.test(key ?? ''))
+    const preview = () =>
+      wrapper.get('.avatar-view__figure [data-layer="HAIR_FRONT"]').attributes('href')
+
+    await pick(wrapper, 'avatar-category-HAIR_FRONT')
+    expect(wrapper.text()).toContain(de.avatar.hairColor)
+    // Vorschlag: strubbelig in Braun; alle Kacheln zeigen ihren Schnitt in Braun
+    expect(wrapper.get<HTMLInputElement>('#avatar-hair-color-brown').element.checked).toBe(true)
+    expect(hairTiles()).toEqual([
+      'hair_shaggy_brown',
+      'hair_quiff_brown',
+      'hair_swept_brown',
+      'hair_wavy_brown',
+    ])
+    expect(preview()).toContain('hair-shaggy-brown')
+    // Platzhalter ohne Bild sind ausgeschaltet und erscheinen nicht mehr
+    expect(wrapper.find('#avatar-part-hair_curly').exists()).toBe(false)
+
+    await pick(wrapper, 'avatar-part-hair_quiff_brown')
+    await pick(wrapper, 'avatar-hair-color-blond')
+    // Die gewählte Frisur wechselt mit, Kacheln und Vorschau zeigen Blond
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-hair_quiff_blond').element.checked).toBe(
+      true,
+    )
+    expect(hairTiles()).toEqual([
+      'hair_shaggy_blond',
+      'hair_quiff_blond',
+      'hair_swept_blond',
+      'hair_wavy_blond',
+    ])
+    expect(wrapper.find('label[for="avatar-part-hair_quiff_blond"]').text()).toContain(
+      de.avatar.hairStyles.quiff,
+    )
+    expect(preview()).toContain('hair-quiff-blond')
     wrapper.unmount()
   })
 

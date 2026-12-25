@@ -12,6 +12,10 @@ function byName(files: Record<string, string>): Record<string, string> {
   )
 }
 
+/** Hintergründe als Bild (432 × 576), z. B. `background_studio_cream` */
+export const BACKGROUNDS = byName(
+  import.meta.glob<string>('@/assets/avatar/background/*.webp', { eager: true, import: 'default' }),
+)
 /** Figur, je Hautfarbe ein Bild (432 × 576), z. B. `body_3` */
 export const BODIES = byName(
   import.meta.glob<string>('@/assets/avatar/body/*.webp', { eager: true, import: 'default' }),
@@ -31,6 +35,10 @@ export const MOUTHS = byName(
 /** Schuhe, passend auf die Figur (432 × 576), z. B. `shoes_sneaker_black` */
 export const SHOES = byName(
   import.meta.glob<string>('@/assets/avatar/shoes/*.webp', { eager: true, import: 'default' }),
+)
+/** Frisuren, passend auf den Kopf der Figur (432 × 576), z. B. `hair_quiff_red` */
+export const HAIRS = byName(
+  import.meta.glob<string>('@/assets/avatar/hair/*.webp', { eager: true, import: 'default' }),
 )
 /** Kleidung, passend auf die Figur (432 × 576), z. B. `outfit_sweater_blue_jeans` */
 export const OUTFITS = byName(
@@ -54,12 +62,14 @@ const NOSE = { width: 256, height: 256 }
 const SOURCES: Partial<
   Record<CosmeticCategory, { images: Record<string, string>; size: typeof FIGURE; viewBox: string }>
 > = {
+  BACKGROUND: { images: BACKGROUNDS, size: FIGURE, viewBox: '0 0 432 576' },
   BODY: { images: BODIES, size: FIGURE, viewBox: '56 50 320 500' },
   FACE: { images: FACES, size: SQUARE, viewBox: '66 56 380 380' },
   NOSE: { images: NOSES, size: NOSE, viewBox: '-16 -16 288 288' },
   MOUTH: { images: MOUTHS, size: SQUARE, viewBox: '96 127 320 320' },
   SHOES: { images: SHOES, size: FIGURE, viewBox: '146 409 140 140' },
   OUTFIT: { images: OUTFITS, size: FIGURE, viewBox: '85 223 260 260' },
+  HAIR_FRONT: { images: HAIRS, size: FIGURE, viewBox: '101 -2 230 230' },
 }
 
 /**
