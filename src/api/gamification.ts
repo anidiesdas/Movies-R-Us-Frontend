@@ -1,10 +1,16 @@
 import type { ApiClient } from './client'
 import { ApiError } from './errors'
-import type { Avatar, AvatarParts, Cosmetic, Progress } from './types'
+import type { Avatar, AvatarParts, Badge, Cosmetic, Progress } from './types'
 
 /** Eigene Erfahrungspunkte, Level und Platz auf dem Spielfeld */
 export async function fetchProgress(client: ApiClient): Promise<Progress> {
   const response = await client.get<Progress>('/me/progress')
+  return response.data
+}
+
+/** Alle Abzeichen mit Ziel und Fortschritt; erreichte verleiht das Backend dabei */
+export async function fetchBadges(client: ApiClient): Promise<Badge[]> {
+  const response = await client.get<Badge[]>('/me/badges')
   return response.data
 }
 

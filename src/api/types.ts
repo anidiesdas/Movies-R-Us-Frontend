@@ -95,6 +95,9 @@ export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
+export type BadgeKey = Schemas['BadgeKey']
+export type BadgeCategory = Schemas['BadgeCategory']
+export type Badge = Nullable<Strict<Schemas['BadgeResponse']>, 'earnedAt' | 'detail'>
 
 export type CosmeticCategory = Schemas['CosmeticCategory']
 export type Rarity = Schemas['Rarity']

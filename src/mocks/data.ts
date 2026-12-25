@@ -244,6 +244,8 @@ export interface MockDb {
   bonusXp: Map<number, number>
   /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
   avatars: Map<number, Avatar>
+  /** Erhaltene Abzeichen je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
+  badges: Map<number, Map<string, string>>
   nextId: number
 }
 
@@ -328,6 +330,7 @@ function initialDb(): MockDb {
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
     avatars: new Map(),
+    badges: new Map(),
     nextId: 100,
   }
 }

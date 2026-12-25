@@ -1,20 +1,33 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
+
 import AppIcon from '@/components/AppIcon.vue'
 import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
-/** Kurze Meldung „+10 XP“ nach einer Aktion, bei einem Aufstieg mit dem neuen Level */
+/** Kurze Meldung „+10 XP“ nach einer Aktion, mit neuem Level und neuen Abzeichen */
 const progress = useProgressStore()
 </script>
 
 <template>
   <div class="xp-toast" role="status" aria-live="polite">
-    <p v-if="progress.lastGain !== null" class="xp-toast__card">
+    <p v-if="progress.lastGain !== null || progress.newBadges.length > 0" class="xp-toast__card">
       <AppIcon name="sparkle" :size="18" />
-      <span class="xp-toast__points">{{ t.xp.gained(progress.lastGain) }}</span>
+      <span v-if="progress.lastGain !== null" class="xp-toast__points">
+        {{ t.xp.gained(progress.lastGain) }}
+      </span>
       <span v-if="progress.levelUp !== null" class="xp-toast__level">
         {{ t.xp.levelUp(progress.levelUp) }}
       </span>
+      <RouterLink
+        v-for="key in progress.newBadges"
+        :key="key"
+        :to="{ name: 'progress', hash: '#badges' }"
+        class="xp-toast__badge"
+      >
+        <AppIcon name="trophy" :size="16" />
+        {{ t.badges.earnedToast(t.badges.items[key].name) }}
+      </RouterLink>
       <button
         type="button"
         class="xp-toast__close"
@@ -42,8 +55,10 @@ const progress = useProgressStore()
 
 .xp-toast__card {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+  max-inline-size: calc(100% - 2rem);
   padding: 0.5rem 0.5rem 0.5rem 1rem;
   font-weight: 700;
   color: var(--color-on-accent);
@@ -56,6 +71,18 @@ const progress = useProgressStore()
 
 .xp-toast__level {
   font-weight: 600;
+}
+
+.xp-toast__badge {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-weight: 600;
+  color: inherit;
+}
+
+.xp-toast__badge:focus-visible {
+  outline: 3px solid var(--color-focus);
 }
 
 .xp-toast__close {

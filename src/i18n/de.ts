@@ -1,3 +1,5 @@
+import type { BadgeKey } from '@/api/types'
+
 /**
  * Alle Texte der Oberfläche an einer Stelle (KONVENTIONEN.md, Abschnitt 1).
  */
@@ -486,9 +488,51 @@ export const de = {
       { action: 'Film bewerten', points: 5 },
       { action: 'Film nochmal gesehen', points: 2 },
       { action: 'Avatar erstellen (einmalig)', points: 25 },
+      { action: 'Abzeichen erhalten (je Abzeichen)', points: 25 },
     ],
-    later: 'Abzeichen, Timeline und Challenges kommen in Meilenstein 8.',
+    later: 'Timeline und Challenges kommen in Meilenstein 8.',
     error: 'Fortschritt konnte nicht geladen werden.',
+  },
+  badges: {
+    title: 'Abzeichen',
+    intro: 'Hier siehst du alle Abzeichen und was dir noch fehlt. Jedes bringt einmal 25 XP.',
+    summary: (earned: number, total: number) => `${String(earned)} von ${String(total)} Abzeichen`,
+    categories: {
+      MOVIES: 'Filme',
+      VARIETY: 'Vielfalt',
+      MOMENTS: 'Momente',
+      SOCIAL: 'Gemeinsam',
+    } as Record<string, string>,
+    earned: 'Erhalten',
+    earnedOn: (date: string) => `Erhalten am ${date}`,
+    progress: (current: number, goal: number) => `${String(current)} von ${String(goal)}`,
+    progressLabel: (name: string) => `Fortschritt für ${name}`,
+    comingSoon: 'Kommt bald',
+    noCollection: 'Noch keine Filmreihe angefangen.',
+    collectionDetail: (name: string) => `Am weitesten: ${name}`,
+    earnedToast: (name: string) => `Abzeichen: ${name}`,
+    hiddenLater: 'Versteckte Erfolge kommen später dazu.',
+    error: 'Abzeichen konnten nicht geladen werden.',
+    items: {
+      FIRST_MOVIE: { name: 'Erster Film', how: 'Trag deinen ersten Film als gesehen ein.' },
+      MOVIES_10: { name: '10 Filme', how: 'Sieh 10 verschiedene Filme.' },
+      MOVIES_50: { name: '50 Filme', how: 'Sieh 50 verschiedene Filme.' },
+      MOVIES_100: { name: '100 Filme', how: 'Sieh 100 verschiedene Filme.' },
+      MOVIES_500: { name: '500 Filme', how: 'Sieh 500 verschiedene Filme.' },
+      SIX_DECADES: {
+        name: 'Zeitreise',
+        how: 'Sieh Filme aus sechs verschiedenen Jahrzehnten.',
+      },
+      TEN_GENRES: { name: 'Allesgucker', how: 'Sieh Filme aus zehn verschiedenen Genres.' },
+      MARATHON: { name: 'Marathon', how: 'Sieh drei Filme an einem Tag.' },
+      COLLECTION_COMPLETE: {
+        name: 'Reihe komplett',
+        how: 'Sieh alle erschienenen Teile einer Filmreihe, z. B. alle Avengers-Filme.',
+      },
+      ONBOARDING_DONE: { name: 'Gut gestartet', how: 'Schließ das Onboarding ab.' },
+      FIRST_MOVIE_NIGHT: { name: 'Erster Filmabend', how: 'Sei bei einem Filmabend dabei.' },
+      FIRST_QUIZ_WIN: { name: 'Posterprofi', how: 'Gewinn ein Poster-Quiz.' },
+    } as Record<BadgeKey, { name: string; how: string }>,
   },
   avatar: {
     title: 'Dein Avatar',
