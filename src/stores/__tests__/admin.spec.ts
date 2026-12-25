@@ -129,12 +129,12 @@ describe('Verwaltungs-Store', () => {
     const { admin } = await signedInAdmin()
 
     await admin.moveCosmetic('shoes_sneaker_green', -1)
-    await admin.moveMilestone('MOVIES_10', -1)
+    await admin.moveMilestone('ONBOARDING_DONE', -1)
 
     expect(admin.cosmeticsByCategory.get('SHOES')?.map((cosmetic) => cosmetic.key)[0]).toBe(
       'shoes_sneaker_green',
     )
-    expect(admin.milestones[0]?.key).toBe('MOVIES_10')
+    expect(admin.milestones[0]?.key).toBe('ONBOARDING_DONE')
   })
 
   it('blendet ausgeschaltete Teile in der App aus', async () => {

@@ -27,7 +27,7 @@ describe('Fortschritts-Store', () => {
     // 10 gesehen + 5 bewertet + 25 für das Abzeichen
     expect(progress.lastGain).toBe(40)
     const toast = mount(XpToast, { global: { plugins: [harness.pinia, harness.router] } })
-    expect(toast.text()).toContain(de.badges.earnedToast('Erster Film'))
+    expect(toast.text()).toContain(de.badges.earnedToast('Klappe, die Erste!'))
     expect(toast.get('a').attributes('href')).toBe('/progress#badges')
     toast.unmount()
   })

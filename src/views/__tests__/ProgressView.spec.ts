@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { setLocale } from '@/i18n'
 import { de } from '@/i18n/de'
 import type { Entry } from '@/api/types'
 import { createHarness, db, settle, useMockServer } from '@/__tests__/harness'
@@ -21,7 +22,7 @@ describe('ProgressView', () => {
     const wrapper = await open()
 
     expect(wrapper.text()).toContain(de.progress.level(1))
-    // 15 XP aus der Filmliste und 25 XP für das Abzeichen „Erster Film“
+    // 15 XP aus der Filmliste und 25 XP für das Abzeichen „Klappe, die Erste!“
     expect(wrapper.text()).toContain(de.progress.xpTotal(40))
     expect(wrapper.text()).toContain(de.progress.toNext(60, 2))
     expect(wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('40')
@@ -53,27 +54,63 @@ describe('ProgressView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt alle Abzeichen nach Gruppen mit Fortschritt und Hinweis, wie man sie bekommt', async () => {
+  it('zeigt Abzeichen in der Reihenfolge des Sheets mit Voraussetzung und Fortschritt', async () => {
     const wrapper = await open()
 
-    expect(wrapper.text()).toContain(de.badges.summary(1, 12))
-    const groups = wrapper.findAll('.progress-view__group-title').map((title) => title.text())
-    expect(groups).toEqual(['Filme', 'Vielfalt', 'Momente', 'Gemeinsam'])
-    const first = wrapper.findAll('.badge-card')[0]
-    expect(first?.classes()).toContain('badge-card--earned')
-    expect(first?.text()).toContain('Erster Film')
-    const ten = wrapper.findAll('.badge-card').find((card) => card.text().includes('10 Filme'))
-    expect(ten?.text()).toContain(de.milestones.text('MOVIES_WATCHED', 10))
+    expect(wrapper.text()).toContain(de.badges.summary(1, 13))
+    const cards = wrapper.findAll('.badge-card')
+    expect(cards.map((card) => card.get('.badge-card__name').text()).slice(0, 4)).toEqual([
+      'Klappe, die Erste!',
+      'Vorspann vorbei',
+      'Zurückspulen',
+      'Kleine Tüte Popcorn',
+    ])
+    expect(cards[0]?.classes()).toContain('badge-card--earned')
+    expect(cards[0]?.text()).toContain('Den ersten Film als gesehen eintragen')
+    const ten = cards[3]
+    expect(ten?.text()).toContain('10 Filme gesehen')
     expect(ten?.text()).toContain(de.badges.progress(1, 10))
     expect(ten?.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
     expect(ten?.text()).toContain(de.badges.reward(de.avatar.parts.outfit_usher_vest ?? ''))
     wrapper.unmount()
   })
 
+  it('verrät versteckte Abzeichen erst, wenn man sie erreicht hat', async () => {
+    const before = await open()
+    expect(before.text()).not.toContain('Reine Zeitverschwendung')
+    expect(before.text()).toContain(de.badges.hiddenLater)
+    before.unmount()
+
+    const own = db.entries.get(1) ?? []
+    db.entries.set(
+      1,
+      own.map((entry) => (entry.status === 'WATCHED' ? { ...entry, rating: 0.5 } : entry)),
+    )
+    const wrapper = await open()
+
+    const secret = wrapper
+      .findAll('.badge-card')
+      .find((card) => card.text().includes('Reine Zeitverschwendung'))
+    expect(secret?.classes()).toContain('badge-card--earned')
+    expect(secret?.text()).toContain(de.badges.hidden)
+    wrapper.unmount()
+  })
+
+  it('zeigt die Voraussetzung auf Englisch', async () => {
+    setLocale('en')
+    try {
+      const wrapper = await open()
+      expect(wrapper.findAll('.badge-card')[0]?.text()).toContain('Log your first movie as watched')
+      wrapper.unmount()
+    } finally {
+      setLocale('de')
+    }
+  })
+
   it('zeigt Abzeichen für spätere Funktionen als „Kommt bald“ ohne Balken', async () => {
     const wrapper = await open()
 
-    const quiz = wrapper.findAll('.badge-card').find((card) => card.text().includes('Posterprofi'))
+    const quiz = wrapper.findAll('.badge-card').find((card) => card.text().includes('Pixel-Orakel'))
     expect(quiz?.classes()).toContain('badge-card--soon')
     expect(quiz?.text()).toContain(de.badges.comingSoon)
     expect(quiz?.find('[role="progressbar"]').exists()).toBe(false)

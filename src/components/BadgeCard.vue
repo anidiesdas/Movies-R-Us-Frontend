@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import type { Badge } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import { formatDate } from '@/composables/useFormat'
-import { localName, t } from '@/i18n'
+import { localName, requirementText, t } from '@/i18n'
 import { useAvatarStore } from '@/stores/avatar'
 
 /** Ein Abzeichen: Name, was man dafür tun muss, und wie weit man ist */
@@ -13,7 +13,7 @@ const props = defineProps<{ badge: Badge }>()
 const avatar = useAvatarStore()
 const name = computed(() => localName(props.badge))
 /** Was man dafür tun muss, z. B. „100 Filme gesehen“ */
-const milestone = computed(() => t.milestones.text(props.badge.type, props.badge.goal))
+const milestone = computed(() => requirementText({ ...props.badge, target: props.badge.goal }))
 const rewardNames = computed(() => props.badge.rewards.map((key) => avatar.nameOf(key)).join(', '))
 const percent = computed(() =>
   Math.round((Math.min(props.badge.progress, props.badge.goal) / props.badge.goal) * 100),
@@ -36,7 +36,10 @@ const state = computed(() =>
       <AppIcon :name="state === 'soon' ? 'lock' : 'trophy'" :size="26" />
     </span>
     <div class="badge-card__body">
-      <h4 class="badge-card__name">{{ name }}</h4>
+      <h3 class="badge-card__name">
+        {{ name }}
+        <span v-if="badge.hidden" class="chip">{{ t.badges.hidden }}</span>
+      </h3>
       <p class="badge-card__how">{{ milestone }}</p>
       <p v-if="badge.earned && badge.earnedAt" class="badge-card__status">
         {{ t.badges.earnedOn(formatDate(badge.earnedAt)) }}
@@ -108,6 +111,10 @@ const state = computed(() =>
 }
 
 .badge-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 700;
@@ -120,6 +127,10 @@ const state = computed(() =>
 }
 
 .badge-card--soon .badge-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
   color: var(--color-text-muted);
 }
 

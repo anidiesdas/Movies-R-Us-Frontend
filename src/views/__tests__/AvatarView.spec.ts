@@ -331,7 +331,23 @@ describe('AvatarView', () => {
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hand_ticket_stub')
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(
-      de.avatar.unlockable('1 Film gesehen'),
+      de.avatar.unlockable('Den ersten Film als gesehen eintragen'),
+    )
+    wrapper.unmount()
+  })
+
+  it('verrät bei gesperrten Teilen keinen versteckten Meilenstein', async () => {
+    db.entries.set(1, [])
+    const ticket = db.cosmetics.find((cosmetic) => cosmetic.key === 'hand_ticket_stub')
+    if (ticket) {
+      ticket.milestoneKey = 'HALF_STAR'
+    }
+    const { wrapper } = await open()
+
+    await pick(wrapper, 'avatar-category-HAND_ITEM')
+
+    expect(wrapper.get('#avatar-lock-hand_ticket_stub').text()).toBe(
+      de.avatar.unlockable(de.avatar.unlockHidden),
     )
     wrapper.unmount()
   })

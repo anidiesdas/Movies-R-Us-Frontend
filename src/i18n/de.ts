@@ -512,7 +512,9 @@ export const de = {
     noCollection: 'Noch keine Filmreihe angefangen.',
     collectionDetail: (name: string) => `Am weitesten: ${name}`,
     earnedToast: (name: string) => `Abzeichen: ${name}`,
-    hiddenLater: 'Versteckte Erfolge kommen später dazu.',
+    hidden: 'Versteckt',
+    hiddenLater:
+      'Dazu kommen versteckte Abzeichen. Du siehst sie erst, wenn du sie freigeschaltet hast.',
     error: 'Abzeichen konnten nicht geladen werden.',
   },
   milestones: {
@@ -527,6 +529,7 @@ export const de = {
       ONBOARDING_FINISHED: 'Onboarding abgeschlossen',
       MOVIE_NIGHTS_JOINED: 'Filmabenden beigetreten',
       QUIZZES_WON: 'Poster-Quiz gewonnen',
+      SPECIAL: 'Eigene Regel',
     } as Record<MilestoneType, string>,
     /** Meilenstein nach dem Muster Zahl, Subjekt, Partizip, z. B. „100 Filme gesehen“ */
     text: (type: MilestoneType, target: number): string => {
@@ -553,6 +556,8 @@ export const de = {
           return `${n} ${one ? 'Filmabend' : 'Filmabenden'} beigetreten`
         case 'QUIZZES_WON':
           return `${n} Poster-Quiz gewonnen`
+        case 'SPECIAL':
+          return 'Eigene Regel'
       }
     },
   },
@@ -622,6 +627,7 @@ export const de = {
     none: 'Ohne',
     locked: 'Gesperrt',
     unlockChallenge: '1 Challenge geschafft',
+    unlockHidden: 'Ein versteckter Meilenstein',
     unlockable: (milestone: string) => `Freischaltbar: ${milestone}`,
     rarity: {
       COMMON: 'Gewöhnlich',
@@ -852,7 +858,7 @@ export const de = {
     nameEn: 'Name auf Englisch',
     milestones: {
       intro:
-        'Ein Meilenstein ist eine Regel mit Zielwert, z. B. „100 Filme gesehen“. Mit Gruppe und Namen wird er ein Abzeichen (25 XP). Teile verbindest du unter „Cosmetics“.',
+        'Ein Meilenstein ist eine Regel mit Zielwert, z. B. „100 Filme gesehen“. Mit Gruppe und Namen wird er ein Abzeichen (25 XP). Teile verbindest du unter „Cosmetics“. Titel, Reihenfolge und Voraussetzung der meisten kommen aus dem Google Sheet; die nächste Übertragung überschreibt Änderungen daran.',
       add: 'Neuer Meilenstein',
       keyHint: 'Großbuchstaben, Ziffern und _, z. B. MOVIES_250. Bleibt danach fest.',
       type: 'Regel',
@@ -861,6 +867,8 @@ export const de = {
       category: 'Gruppe',
       badgeLabel: 'Abzeichen',
       notAvailable: 'Regel kommt später',
+      hidden: 'Versteckt',
+      ruleFromSheet: 'Regel und Zielwert kommen aus dem Google Sheet.',
       reachedBy: (count: number) => `${String(count)}× erreicht`,
       rewards: (names: string) => `Schaltet frei: ${names}`,
       noRewards: 'Schaltet noch kein Teil frei',

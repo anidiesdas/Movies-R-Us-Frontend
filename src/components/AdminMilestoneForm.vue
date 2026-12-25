@@ -3,7 +3,7 @@ import { computed, reactive, ref, useId } from 'vue'
 
 import type { AdminMilestone, BadgeCategory, MilestoneType } from '@/api/types'
 import { useFormErrors } from '@/composables/useFormErrors'
-import { t } from '@/i18n'
+import { requirementText, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 
 /** Meilenstein anlegen (ohne `milestone`) oder ändern; der Schlüssel bleibt nach dem Anlegen fest */
@@ -45,7 +45,15 @@ const form = reactive({
 })
 
 const editing = computed(() => props.milestone !== null)
-const preview = computed(() => t.milestones.text(form.type, form.target || 1))
+/** Regel und Zielwert von Meilensteinen aus dem Google Sheet stehen fest */
+const fromSheet = computed(() => (props.milestone?.descriptionDe ?? null) !== null)
+/** Eigene Regeln gibt es nur für Meilensteine aus dem Google Sheet */
+const types = computed(() => (fromSheet.value ? [form.type] : TYPES))
+const preview = computed(() =>
+  fromSheet.value && props.milestone
+    ? requirementText(props.milestone)
+    : t.milestones.text(form.type, form.target || 1),
+)
 
 async function submit(): Promise<void> {
   busy.value = true
@@ -96,11 +104,20 @@ async function submit(): Promise<void> {
       </label>
       <label class="admin-form__field" :for="`${id}-type`">
         <span class="admin-form__label">{{ t.admin.milestones.type }}</span>
-        <select :id="`${id}-type`" v-model="form.type" class="admin-form__input">
-          <option v-for="type in TYPES" :key="type" :value="type">
+        <select
+          :id="`${id}-type`"
+          v-model="form.type"
+          class="admin-form__input"
+          :disabled="fromSheet"
+          :aria-describedby="fromSheet ? `${id}-type-hint` : undefined"
+        >
+          <option v-for="type in types" :key="type" :value="type">
             {{ t.milestones.types[type] }}
           </option>
         </select>
+        <span v-if="fromSheet" :id="`${id}-type-hint`" class="admin-form__hint">
+          {{ t.admin.milestones.ruleFromSheet }}
+        </span>
       </label>
       <label class="admin-form__field" :for="`${id}-target`">
         <span class="admin-form__label">{{ t.admin.milestones.target }}</span>
@@ -113,6 +130,7 @@ async function submit(): Promise<void> {
           max="100000"
           step="1"
           required
+          :disabled="fromSheet"
           :aria-describedby="`${id}-target-hint`"
           :aria-invalid="errors.field('target') !== null"
         />

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { de } from './de'
 import { en } from './en'
 import type { Messages } from './messages'
+import type { MilestoneType } from '@/api/types'
 
 /** Sprachen der Oberfläche; Deutsch ist die Hauptsprache (CLAUDE.md) */
 export type Locale = 'de' | 'en'
@@ -74,4 +75,18 @@ export const t: Messages = new Proxy({} as Messages, {
 export function localName(item: { nameDe: string | null; nameEn: string | null }): string {
   const name = locale.value === 'en' ? item.nameEn : item.nameDe
   return name ?? item.nameDe ?? item.nameEn ?? ''
+}
+
+/**
+ * Was man für einen Meilenstein tun muss: die Voraussetzung aus dem Google Sheet, sonst ein Text aus
+ * Regel und Zielwert, z. B. „Level 5 erreicht“
+ */
+export function requirementText(milestone: {
+  type: MilestoneType
+  target: number
+  descriptionDe: string | null
+  descriptionEn: string | null
+}): string {
+  const description = locale.value === 'en' ? milestone.descriptionEn : milestone.descriptionDe
+  return description ?? t.milestones.text(milestone.type, milestone.target)
 }

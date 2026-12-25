@@ -99,18 +99,21 @@ export type BadgeCategory = Schemas['BadgeCategory']
 /** Regel eines Meilensteins; mit dem Zielwert ergibt sie z. B. „100 Filme gesehen“ */
 export type MilestoneType = Schemas['MilestoneType']
 /** Abzeichen mit Fortschritt; Namen kommen aus der Verwaltung */
-export type Badge = Nullable<Strict<Schemas['BadgeResponse']>, 'earnedAt' | 'detail'>
+export type Badge = Nullable<
+  Strict<Schemas['BadgeResponse']>,
+  'earnedAt' | 'detail' | 'descriptionDe' | 'descriptionEn'
+>
 /** Meilenstein in Kurzform; Namen haben nur Abzeichen */
 export type MilestoneSummary = Nullable<
   Strict<Schemas['MilestoneSummaryResponse']>,
-  'nameDe' | 'nameEn'
+  'nameDe' | 'nameEn' | 'descriptionDe' | 'descriptionEn'
 >
 
 export type CosmeticCategory = Schemas['CosmeticCategory']
 export type Rarity = Schemas['Rarity']
 export type UnlockType = Schemas['UnlockType']
 /**
- * Teil für den Avatar; `milestone` schaltet es frei (bei Starter-Teilen `null`), `imageUrl` ist ein
+ * Teil für den Avatar; `milestone` schaltet es frei (`null` bei Starter-Teilen und solange er versteckt ist), `imageUrl` ist ein
  * in der Verwaltung hochgeladenes Bild (sonst zeichnet die App ihr eigenes)
  */
 export type Cosmetic = Omit<
@@ -125,7 +128,7 @@ export type AdminToken = Strict<Schemas['AdminTokenResponse']>
 /** Meilenstein in der Verwaltung, auch ausgeschaltet */
 export type AdminMilestone = Nullable<
   Strict<Schemas['MilestoneAdminResponse']>,
-  'badgeCategory' | 'nameDe' | 'nameEn'
+  'badgeCategory' | 'nameDe' | 'nameEn' | 'descriptionDe' | 'descriptionEn'
 >
 export type MilestoneCreateRequest = Schemas['MilestoneCreateRequest']
 export type MilestoneUpdateRequest = Schemas['MilestoneUpdateRequest']

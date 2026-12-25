@@ -6,7 +6,7 @@ import type { AdminMilestone } from '@/api/types'
 import AdminMilestoneForm from '@/components/AdminMilestoneForm.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { localName, t } from '@/i18n'
+import { localName, requirementText, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 
 /**
@@ -28,7 +28,7 @@ const cosmeticNames = computed(
 )
 
 function title(milestone: AdminMilestone): string {
-  const rule = t.milestones.text(milestone.type, milestone.target)
+  const rule = requirementText(milestone)
   return milestone.badgeCategory ? localName(milestone) || rule : rule
 }
 
@@ -135,11 +135,12 @@ async function confirmDelete(): Promise<void> {
             </p>
             <p class="admin-list__meta">
               <code class="admin-list__key">{{ milestone.key }}</code>
-              <span>{{ t.milestones.text(milestone.type, milestone.target) }}</span>
+              <span>{{ requirementText(milestone) }}</span>
               <span v-if="milestone.badgeCategory" class="chip">
                 {{ t.admin.milestones.badgeLabel }} ·
                 {{ t.badges.categories[milestone.badgeCategory] }}
               </span>
+              <span v-if="milestone.hidden" class="chip">{{ t.admin.milestones.hidden }}</span>
               <span v-if="!milestone.available" class="chip">
                 {{ t.admin.milestones.notAvailable }}
               </span>

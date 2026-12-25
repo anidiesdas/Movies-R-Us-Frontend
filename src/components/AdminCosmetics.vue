@@ -8,7 +8,7 @@ import { backendUrl } from '@/api/urls'
 import AdminCosmeticForm from '@/components/AdminCosmeticForm.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AvatarPart from '@/components/AvatarPart.vue'
-import { localName, t } from '@/i18n'
+import { localName, requirementText, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 import { AVATAR_CATEGORIES } from '@/stores/avatar'
 
@@ -40,7 +40,7 @@ function unlockText(cosmetic: AdminCosmetic): string {
   }
   const milestone = cosmetic.milestoneKey ? milestones.value.get(cosmetic.milestoneKey) : undefined
   if (cosmetic.unlockType === 'MILESTONE' && milestone) {
-    return t.milestones.text(milestone.type, milestone.target)
+    return requirementText(milestone)
   }
   return t.admin.cosmetics.challengeLocked
 }

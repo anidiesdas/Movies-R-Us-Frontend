@@ -49,6 +49,7 @@ import {
   MOCK_MOVIES,
   MOCK_PROVIDERS,
   type MockCosmetic,
+  type MockMilestone,
   rewardsOf,
   sortedCosmetics,
   sortedMilestones,
@@ -750,6 +751,8 @@ interface MilestoneStats {
   collectionSeen: number
   collectionParts: number
   level: number
+  /** Stand der eigenen Regeln (`SPECIAL`) je Schlüssel, wie `SpecialRules` im Backend */
+  special: Record<string, number>
 }
 
 /** Stand eines Meilensteins: bisher, Ziel und bei Filmreihen deren Name */
@@ -785,13 +788,16 @@ function statsOf(userId: number, level: number): MilestoneStats {
     collectionSeen: parts.filter((id) => watched.some((entry) => entry.tmdbId === id)).length,
     collectionParts: parts.length,
     level,
+    special: {
+      FIRST_REWATCH: watched.filter((entry) => entry.rewatchCount > 0).length,
+      HALF_STAR: watched.filter((entry) => entry.rating === 0.5).length,
+    },
   }
 }
 
 /** Rechnet wie `MilestoneRules.progress` im Backend */
 function milestoneProgress(
-  type: MilestoneType,
-  target: number,
+  { key, type, target }: MockMilestone,
   stats: MilestoneStats,
 ): MilestoneProgress {
   const plain = (value: number): MilestoneProgress => ({
@@ -812,6 +818,8 @@ function milestoneProgress(
       return plain(stats.bestDay)
     case 'LEVEL_REACHED':
       return plain(stats.level)
+    case 'SPECIAL':
+      return plain(stats.special[key] ?? 0)
     case 'COLLECTIONS_COMPLETED': {
       const complete = stats.collectionParts >= 2 && stats.collectionSeen === stats.collectionParts
       if (target > 1) {
@@ -867,7 +875,7 @@ function syncBadges(userId: number): Map<string, string> {
       milestone.enabled &&
       !UNAVAILABLE.includes(milestone.type) &&
       !earned.has(milestone.key) &&
-      reached(milestoneProgress(milestone.type, milestone.target, stats))
+      reached(milestoneProgress(milestone, stats))
     ) {
       earned.set(milestone.key, new Date().toISOString())
     }
@@ -882,8 +890,9 @@ function badgesOf(userId: number): Badge[] {
   const stats = statsOf(userId, progressOf(userId).level)
   return sortedMilestones()
     .filter((milestone) => milestone.badgeCategory !== null && milestone.enabled)
+    .filter((milestone) => !milestone.hidden || earned.has(milestone.key))
     .map((milestone) => {
-      const value = milestoneProgress(milestone.type, milestone.target, stats)
+      const value = milestoneProgress(milestone, stats)
       const earnedAt = earned.get(milestone.key) ?? null
       return {
         key: milestone.key,
@@ -898,6 +907,9 @@ function badgesOf(userId: number): Badge[] {
         detail: value.detail,
         available: !UNAVAILABLE.includes(milestone.type),
         rewards: rewardsOf(milestone.key),
+        hidden: milestone.hidden,
+        descriptionDe: milestone.descriptionDe,
+        descriptionEn: milestone.descriptionEn,
       }
     })
 }
@@ -934,16 +946,21 @@ export function progressOf(userId: number): Progress {
   }
 }
 
-/** Kurzform eines Meilensteins für `CosmeticResponse.milestone` */
-function milestoneSummary(key: string | null): MilestoneSummary | null {
+/** Kurzform für `CosmeticResponse.milestone`; versteckte bleiben geheim, bis man sie erreicht hat */
+function milestoneSummary(
+  key: string | null,
+  earned: Map<string, string>,
+): MilestoneSummary | null {
   const milestone = db.milestones.find((candidate) => candidate.key === key)
-  return milestone
+  return milestone && (!milestone.hidden || earned.has(milestone.key))
     ? {
         key: milestone.key,
         type: milestone.type,
         target: milestone.target,
         nameDe: milestone.nameDe,
         nameEn: milestone.nameEn,
+        descriptionDe: milestone.descriptionDe,
+        descriptionEn: milestone.descriptionEn,
       }
     : null
 }
@@ -974,7 +991,7 @@ function cosmeticsFor(userId: number): Cosmetic[] {
       category: cosmetic.category,
       rarity: cosmetic.rarity,
       unlockType: cosmetic.unlockType,
-      milestone: milestoneSummary(cosmetic.milestoneKey),
+      milestone: milestoneSummary(cosmetic.milestoneKey, earned),
       nameDe: cosmetic.nameDe,
       nameEn: cosmetic.nameEn,
       imageUrl: cosmetic.imageUrl,

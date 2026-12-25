@@ -69,7 +69,7 @@ const milestoneList = () => sortedMilestones().map(milestoneResponse)
 const cosmeticList = () => sortedCosmetics().map(cosmeticResponse)
 
 /** Prüft Zielwert und Namen wie die Bean Validation im Backend */
-function milestoneProblem(sent: Partial<MilestoneCreateRequest>) {
+function milestoneProblem(sent: Partial<MilestoneCreateRequest>, fromSheet = false) {
   const fields: { field: string; message: string }[] = []
   const target = sent.target ?? TARGET_MIN
   if (target < TARGET_MIN || target > TARGET_MAX) {
@@ -79,6 +79,9 @@ function milestoneProblem(sent: Partial<MilestoneCreateRequest>) {
     if ((sent[field] ?? '').length > NAME_MAX) {
       fields.push({ field, message: 'Ein Name darf höchstens 60 Zeichen lang sein.' })
     }
+  }
+  if (sent.type === 'SPECIAL' && !fromSheet) {
+    return problem(400, 'Eigene Regeln gibt es nur für Meilensteine aus dem Google Sheet.')
   }
   if (!sent.type) {
     fields.push({ field: 'type', message: 'Bitte eine Regel wählen.' })
@@ -223,6 +226,9 @@ export const adminHandlers = [
         badgeCategory: null,
         nameDe: null,
         nameEn: null,
+        descriptionDe: null,
+        descriptionEn: null,
+        hidden: false,
         enabled: false,
         sortOrder: Math.max(0, ...db.milestones.map((item) => item.sortOrder)) + STEP,
       }
@@ -251,7 +257,11 @@ export const adminHandlers = [
         return problem(404, 'Diesen Meilenstein gibt es nicht.')
       }
       const sent = await body<MilestoneUpdateRequest>(request)
-      const invalid = milestoneProblem(sent)
+      const fromSheet = milestone.descriptionDe !== null
+      if (fromSheet && (sent.type !== milestone.type || sent.target !== milestone.target)) {
+        return problem(400, 'Regel und Zielwert dieses Meilensteins kommen aus dem Google Sheet.')
+      }
+      const invalid = milestoneProblem(sent, fromSheet)
       if (invalid) {
         return invalid
       }

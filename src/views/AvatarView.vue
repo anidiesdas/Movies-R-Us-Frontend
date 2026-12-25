@@ -27,7 +27,7 @@ import {
   variantFamily,
   withoutBlockedHairBack,
 } from '@/composables/useAvatar'
-import { t } from '@/i18n'
+import { requirementText, t } from '@/i18n'
 import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores/avatar'
 
 /** XP für den ersten Avatar (Backend: `moviesrus.xp.avatar-created`) */
@@ -146,9 +146,10 @@ function choose(key: string | null): void {
 /** Meilenstein, der das Teil freischaltet, z. B. „100 Filme gesehen“ oder „Level 5 erreicht“ */
 function milestoneText(cosmetic: Cosmetic): string {
   if (cosmetic.milestone !== null) {
-    return t.milestones.text(cosmetic.milestone.type, cosmetic.milestone.target)
+    return requirementText(cosmetic.milestone)
   }
-  return t.avatar.unlockChallenge
+  // Versteckte Meilensteine verrät das Backend nicht
+  return cosmetic.unlockType === 'MILESTONE' ? t.avatar.unlockHidden : t.avatar.unlockChallenge
 }
 
 function shuffle(): void {

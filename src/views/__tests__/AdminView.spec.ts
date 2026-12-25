@@ -57,12 +57,33 @@ describe('Verwaltung', () => {
     const { wrapper } = await openAdmin()
 
     const first = wrapper.get('[data-key="FIRST_MOVIE"]')
-    expect(first.text()).toContain('Erster Film')
-    expect(first.text()).toContain(de.milestones.text('MOVIES_WATCHED', 1))
+    expect(first.text()).toContain('Klappe, die Erste!')
+    expect(first.text()).toContain('Den ersten Film als gesehen eintragen')
     expect(first.text()).toContain(de.admin.milestones.rewards('Kinokarte'))
     expect(first.text()).toContain(de.admin.milestones.reachedBy(0))
     // Meilensteine mit Teilen lassen sich nur ausschalten, nicht löschen
     expect(first.text()).not.toContain(de.admin.milestones.delete)
+    wrapper.unmount()
+  })
+
+  it('sperrt Regel und Zielwert von Meilensteinen aus dem Google Sheet', async () => {
+    const { wrapper } = await openAdmin()
+
+    expect(wrapper.get('[data-key="HALF_STAR"]').text()).toContain(de.admin.milestones.hidden)
+    await wrapper
+      .get('[data-key="FIRST_REWATCH"]')
+      .findAll('button')
+      .find((button) => button.text().includes(de.admin.edit))
+      ?.trigger('click')
+
+    const form = wrapper.get('[data-key="FIRST_REWATCH"] form')
+    expect(form.get('select').attributes('disabled')).toBeDefined()
+    expect(form.get('input[type="number"]').attributes('disabled')).toBeDefined()
+    expect(form.text()).toContain(de.admin.milestones.ruleFromSheet)
+    await form.trigger('submit')
+    await settle()
+
+    expect(wrapper.get('[role="status"]').text()).toBe(de.admin.saved)
     wrapper.unmount()
   })
 

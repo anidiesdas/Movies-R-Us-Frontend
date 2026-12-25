@@ -4,7 +4,7 @@ import { computed, reactive, ref, useId } from 'vue'
 import type { AdminCosmetic, CosmeticCategory, Rarity, UnlockType } from '@/api/types'
 import { LAYERS } from '@/composables/useAvatar'
 import { useFormErrors } from '@/composables/useFormErrors'
-import { localName, t } from '@/i18n'
+import { localName, requirementText, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 
 /**
@@ -43,7 +43,7 @@ const editing = computed(() => props.cosmetic !== null)
 /** Meilensteine zur Auswahl, z. B. „Erster Film · 1 Film gesehen“ */
 const milestoneOptions = computed(() =>
   admin.milestones.map((milestone) => {
-    const rule = t.milestones.text(milestone.type, milestone.target)
+    const rule = requirementText(milestone)
     const name = milestone.badgeCategory ? localName(milestone) : null
     return { key: milestone.key, label: name ? `${name} · ${rule}` : rule }
   }),

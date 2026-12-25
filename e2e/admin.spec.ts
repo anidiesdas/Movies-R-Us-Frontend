@@ -26,7 +26,9 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
     'aria-selected',
     'true',
   )
-  await expect(page.locator('[data-key="FIRST_MOVIE"]')).toContainText('1 Film gesehen')
+  await expect(page.locator('[data-key="FIRST_MOVIE"]')).toContainText(
+    'Den ersten Film als gesehen eintragen',
+  )
 
   await page.getByRole('tab', { name: 'Cosmetics' }).click()
   await page.getByLabel('Ebene').selectOption('HAIR_FRONT')

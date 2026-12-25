@@ -511,7 +511,8 @@ export const en: Messages = {
     noCollection: 'No series started yet.',
     collectionDetail: (name: string) => `Furthest along: ${name}`,
     earnedToast: (name: string) => `Badge: ${name}`,
-    hiddenLater: 'Hidden achievements will be added later.',
+    hidden: 'Hidden',
+    hiddenLater: 'There are hidden badges too. You only see them once you’ve unlocked them.',
     error: 'Badges couldn’t be loaded.',
   },
   milestones: {
@@ -526,6 +527,7 @@ export const en: Messages = {
       ONBOARDING_FINISHED: 'Onboarding completed',
       MOVIE_NIGHTS_JOINED: 'Movie nights joined',
       QUIZZES_WON: 'Poster quizzes won',
+      SPECIAL: 'Custom rule',
     },
     text: (type: MilestoneType, target: number): string => {
       const n = String(target)
@@ -551,6 +553,8 @@ export const en: Messages = {
           return `${n} movie ${one ? 'night' : 'nights'} joined`
         case 'QUIZZES_WON':
           return `${n} poster ${one ? 'quiz' : 'quizzes'} won`
+        case 'SPECIAL':
+          return 'Custom rule'
       }
     },
   },
@@ -620,6 +624,7 @@ export const en: Messages = {
     none: 'None',
     locked: 'Locked',
     unlockChallenge: '1 challenge completed',
+    unlockHidden: 'A hidden milestone',
     unlockable: (milestone: string) => `Unlockable: ${milestone}`,
     rarity: {
       COMMON: 'Common',
@@ -846,7 +851,7 @@ export const en: Messages = {
     nameEn: 'Name in English',
     milestones: {
       intro:
-        'A milestone is a rule with a target, e.g. “100 movies watched”. With a group and names it becomes a badge (25 XP). Link items under “Cosmetics”.',
+        'A milestone is a rule with a target, e.g. “100 movies watched”. With a group and names it becomes a badge (25 XP). Link items under “Cosmetics”. Title, order and requirement of most of them come from the Google Sheet; the next sync overwrites changes to them.',
       add: 'New milestone',
       keyHint: 'Capital letters, digits and _, e.g. MOVIES_250. Cannot be changed later.',
       type: 'Rule',
@@ -855,6 +860,8 @@ export const en: Messages = {
       category: 'Group',
       badgeLabel: 'Badge',
       notAvailable: 'Rule coming later',
+      hidden: 'Hidden',
+      ruleFromSheet: 'Rule and target come from the Google Sheet.',
       reachedBy: (count: number) => `Reached ${String(count)}×`,
       rewards: (names: string) => `Unlocks: ${names}`,
       noRewards: 'Unlocks no item yet',

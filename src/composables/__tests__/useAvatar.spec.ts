@@ -29,7 +29,15 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
   unlockType: unlocked ? 'STARTER' : 'MILESTONE',
   milestone: unlocked
     ? null
-    : { key: 'LEVEL_5', type: 'LEVEL_REACHED', target: 5, nameDe: null, nameEn: null },
+    : {
+        key: 'LEVEL_5',
+        type: 'LEVEL_REACHED',
+        target: 5,
+        nameDe: null,
+        nameEn: null,
+        descriptionDe: null,
+        descriptionEn: null,
+      },
   nameDe: key,
   nameEn: key,
   imageUrl: null,

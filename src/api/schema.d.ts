@@ -2924,8 +2924,11 @@ export interface components {
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_parted",
+     *         "HAIR_BACK": "hair_back_long",
      *         "FRAME": "frame_simple"
      *       },
+     *       "skinTone": "SKIN_3",
+     *       "hairColor": "CHESTNUT",
      *       "face": {
      *         "eyeHeight": 2,
      *         "eyeSpacing": 3,
@@ -2953,8 +2956,11 @@ export interface components {
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_parted",
+     *         "HAIR_BACK": "hair_back_long",
      *         "FRAME": "frame_simple"
      *       },
+     *       "skinTone": "SKIN_3",
+     *       "hairColor": "CHESTNUT",
      *       "face": {
      *         "eyeHeight": 2,
      *         "eyeSpacing": 3,
@@ -2995,7 +3001,10 @@ export interface components {
      *       "available": true,
      *       "rewards": [
      *         "outfit_usher_vest"
-     *       ]
+     *       ],
+     *       "hidden": false,
+     *       "descriptionDe": "10 Filme gesehen",
+     *       "descriptionEn": "10 movies watched"
      *     }
      */
     BadgeResponse: {
@@ -3013,6 +3022,9 @@ export interface components {
       detail?: string
       available?: boolean
       rewards?: string[]
+      hidden?: boolean
+      descriptionDe?: string
+      descriptionEn?: string
     }
     CollectionRef: {
       /** Format: int64 */
@@ -3368,7 +3380,10 @@ export interface components {
      *       "reachedBy": 3,
      *       "rewards": [
      *         "outfit_usher_vest"
-     *       ]
+     *       ],
+     *       "hidden": false,
+     *       "descriptionDe": "10 Filme gesehen",
+     *       "descriptionEn": "10 movies watched"
      *     }
      */
     MilestoneAdminResponse: {
@@ -3386,6 +3401,9 @@ export interface components {
       /** Format: int64 */
       reachedBy?: number
       rewards?: string[]
+      hidden?: boolean
+      descriptionDe?: string
+      descriptionEn?: string
     }
     /**
      * @description Neuer Meilenstein
@@ -3429,7 +3447,9 @@ export interface components {
      *       "type": "MOVIES_WATCHED",
      *       "target": 10,
      *       "nameDe": "10 Filme",
-     *       "nameEn": "10 movies"
+     *       "nameEn": "10 movies",
+     *       "descriptionDe": null,
+     *       "descriptionEn": null
      *     }
      */
     MilestoneSummaryResponse: {
@@ -3439,6 +3459,8 @@ export interface components {
       target?: number
       nameDe?: string
       nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
     }
     /** @enum {string} */
     MilestoneType:
@@ -3452,6 +3474,7 @@ export interface components {
       | 'ONBOARDING_FINISHED'
       | 'MOVIE_NIGHTS_JOINED'
       | 'QUIZZES_WON'
+      | 'SPECIAL'
     /**
      * @description Geänderter Meilenstein
      * @example {

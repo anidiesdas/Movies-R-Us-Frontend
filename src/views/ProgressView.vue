@@ -2,7 +2,6 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
-import type { Badge, BadgeCategory } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import BadgeCard from '@/components/BadgeCard.vue'
 import { t } from '@/i18n'
@@ -11,8 +10,6 @@ import { useProgressStore } from '@/stores/progress'
 /** Jede Welt hat zehn Felder; jedes fünfte ist ein Belohnungsfeld (Backend-CLAUDE.md) */
 const FIELDS_PER_WORLD = 10
 const REWARD_EVERY = 5
-/** Reihenfolge der Gruppen wie im Backend (`BadgeCategory`) */
-const BADGE_CATEGORIES: BadgeCategory[] = ['MOVIES', 'VARIETY', 'MOMENTS', 'SOCIAL']
 
 const progress = useProgressStore()
 const route = useRoute()
@@ -37,25 +34,7 @@ onMounted(() => {
     })
 })
 
-/** Abzeichen je Gruppe; erhaltene zuerst, dann die, bei denen man am weitesten ist */
-const badgeGroups = computed(() => {
-  const list = progress.badges ?? []
-  return BADGE_CATEGORIES.map((category) => ({
-    category,
-    badges: list.filter((badge) => badge.category === category).sort(compareBadges),
-  })).filter((group) => group.badges.length > 0)
-})
-
 const earnedCount = computed(() => (progress.badges ?? []).filter((badge) => badge.earned).length)
-
-function compareBadges(a: Badge, b: Badge): number {
-  return rank(a) - rank(b)
-}
-
-/** Erhalten vor offen vor „kommt bald“; die Reihenfolge des Backends bleibt sonst erhalten */
-function rank(badge: Badge): number {
-  return badge.earned ? 0 : badge.available ? 1 : 2
-}
 
 const current = computed(() => progress.progress)
 
@@ -164,21 +143,12 @@ function stateText(state: 'done' | 'current' | 'open'): string {
         <p class="progress-view__summary">
           {{ t.badges.summary(earnedCount, progress.badges.length) }}
         </p>
-        <section
-          v-for="group in badgeGroups"
-          :key="group.category"
-          class="progress-view__badge-group"
-          :aria-labelledby="`badges-${group.category}`"
-        >
-          <h3 :id="`badges-${group.category}`" class="progress-view__group-title">
-            {{ t.badges.categories[group.category] }}
-          </h3>
-          <ul class="progress-view__badge-list">
-            <li v-for="badge in group.badges" :key="badge.key">
-              <BadgeCard :badge="badge" />
-            </li>
-          </ul>
-        </section>
+        <!-- Reihenfolge wie im Google Sheet der Meilensteine; das Backend liefert sie so -->
+        <ul class="progress-view__badge-list">
+          <li v-for="badge in progress.badges" :key="badge.key">
+            <BadgeCard :badge="badge" />
+          </li>
+        </ul>
         <p class="progress-view__later">{{ t.badges.hiddenLater }}</p>
       </template>
     </section>
@@ -293,16 +263,6 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 .progress-view__summary {
   font-weight: 700;
   color: var(--color-brand-ink);
-}
-
-.progress-view__group-title {
-  margin-bottom: 0.5rem;
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .progress-view__badge-list {
