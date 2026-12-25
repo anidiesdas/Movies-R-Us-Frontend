@@ -103,14 +103,17 @@ const FRONT: CosmeticCategory[] = [
 const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
 
 /**
- * Augen, Nase und Mund wie bei Spielfiguren: Jede Stufe verschiebt oder vergrößert das Bild um die Mitte
- * des Teils auf der Leinwand. Die Augen werden in zwei Hälften gezeichnet, damit sich ihr Abstand ändern
- * lässt. Mitten und Schritte in Bildpunkten der Leinwand, passend zum Gesicht der Figur.
+ * Augen, Nase und Mund wie bei Spielfiguren: Jede Stufe verschiebt oder vergrößert das Bild um einen festen
+ * Punkt des Teils auf der Leinwand. Augen und Nase stehen mit ihrem tiefsten Pixel auf einer gemeinsamen
+ * Grundlinie (`BASELINE`) und wachsen von dort aus, damit sie bei jeder Größe darauf stehen bleiben. Die
+ * Augen werden in zwei Hälften gezeichnet, damit sich ihr Abstand ändern lässt. Punkte und Schritte in
+ * Bildpunkten der Zeichenfläche, passend zum Gesicht der Figur.
  */
 const FACE_CENTER_X = CANVAS.width / 2
-const EYE = { y: 184, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
-const NOSE = { y: 213, heightStep: 4, sizes: [0.8, 1, 1.25] }
-const MOUTH = { y: 229, heightStep: 6, sizes: [0.8, 1, 1.2] }
+const BASELINE = 202
+const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
+const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.8, 1, 1.25] }
+const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
 
 function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
   const [cx, cy] = [String(x), String(y)]
