@@ -33,7 +33,7 @@
     "axios": "^1.22.0",
     "node-vibrant": "^4.0.4",
     "pinia": "^4.1.0",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-router": "^5.7.6"
   },
   "devDependencies": {
