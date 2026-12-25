@@ -36,6 +36,14 @@ export type Page<T> = Omit<Strict<Schemas['PageResponseMovieSummaryResponse']>, 
   items: T[]
 }
 export type Person = Nullable<Strict<Schemas['Person']>, 'role' | 'profileUrl'>
+export type KnownFor = Strict<Schemas['KnownFor']>
+/** Treffer der Personensuche: Schauspiel, Regie usw. mit bis zu drei bekannten Filmen */
+export type PersonSummary = Nullable<
+  Omit<Strict<Schemas['PersonSummaryResponse']>, 'knownFor'>,
+  'department' | 'profileUrl'
+> & { knownFor: KnownFor[] }
+/** Treffer der Nutzersuche: nur ID und Nutzername, nie die E-Mail */
+export type UserSummary = Strict<Schemas['UserSummaryResponse']>
 export type Video = Nullable<Strict<Schemas['Video']>, 'language'>
 export type Genre = Strict<Schemas['GenreRef']>
 export type CollectionRef = Nullable<Strict<Schemas['CollectionRef']>, 'posterUrl'>

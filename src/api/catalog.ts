@@ -5,6 +5,7 @@ import type {
   MovieListType,
   MovieSummary,
   Page,
+  PersonSummary,
   Provider,
   Providers,
 } from './types'
@@ -15,6 +16,18 @@ export async function searchMovies(
   page = 0,
 ): Promise<Page<MovieSummary>> {
   const response = await client.get<Page<MovieSummary>>('/movies/search', {
+    params: { q: query, page },
+  })
+  return response.data
+}
+
+/** Personen bei TMDB suchen (Schauspiel, Regie …); öffentlich wie die Filmsuche */
+export async function searchPeople(
+  client: ApiClient,
+  query: string,
+  page = 0,
+): Promise<Page<PersonSummary>> {
+  const response = await client.get<Page<PersonSummary>>('/people/search', {
     params: { q: query, page },
   })
   return response.data

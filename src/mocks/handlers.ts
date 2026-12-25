@@ -16,10 +16,12 @@ import type {
   GroupMovie,
   MovieDetail,
   Page,
+  PersonSummary,
   Progress,
   Providers,
   ScoringMode,
   User,
+  UserSummary,
   World,
 } from '@/api/types'
 
@@ -40,6 +42,7 @@ const REFRESH_PREFIX = 'mock-refresh-'
 const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
+const MAX_USER_RESULTS = 20
 
 function problem(status: number, message: string, fields?: ErrorResponse['fields']) {
   return HttpResponse.json<ErrorResponse>(
@@ -185,6 +188,12 @@ const userHandlers = [
     })
   }),
   http.get(
+    '*/api/users/search',
+    authed(({ request }) =>
+      HttpResponse.json(searchUsernames(new URL(request.url).searchParams.get('q') ?? '')),
+    ),
+  ),
+  http.get(
     '*/api/me',
     authed(({ user }) => HttpResponse.json(user)),
   ),
@@ -242,7 +251,71 @@ const userHandlers = [
   ),
 ]
 
+/** Personen aus Besetzung und Regie der Beispielfilme, mit ihren Filmen als „bekannt für“ */
+function mockPeople(): PersonSummary[] {
+  const people = new Map<number, PersonSummary>()
+  for (const movie of MOCK_MOVIES) {
+    const credits = [
+      ...movie.directors.map((person) => ({ person, department: 'Directing' })),
+      ...movie.cast.map((person) => ({ person, department: 'Acting' })),
+    ]
+    for (const { person, department } of credits) {
+      const known = people.get(person.id)
+      const film = { tmdbId: movie.tmdbId, title: movie.title }
+      if (known) {
+        known.knownFor = [...known.knownFor, film].slice(0, 3)
+      } else {
+        people.set(person.id, {
+          tmdbId: person.id,
+          name: person.name,
+          department,
+          profileUrl: person.profileUrl,
+          knownFor: [film],
+        })
+      }
+    }
+  }
+  return [...people.values()]
+}
+
+/** Nutzersuche wie im Backend: Teil des Namens, gleicher Anfang zuerst, dann kürzere Namen */
+function searchUsernames(input: string): UserSummary[] {
+  let term = input.trim().toLowerCase()
+  if (term.startsWith('@')) {
+    term = term.slice(1)
+  }
+  if (term.length < MIN_QUERY_LENGTH || !/^[a-z0-9._]+$/.test(term)) {
+    return []
+  }
+  return db.accounts
+    .map((account) => account.user)
+    .filter((user) => user.username.includes(term))
+    .sort(
+      (a, b) =>
+        Number(!a.username.startsWith(term)) - Number(!b.username.startsWith(term)) ||
+        a.username.length - b.username.length ||
+        a.username.localeCompare(b.username),
+    )
+    .slice(0, MAX_USER_RESULTS)
+    .map((user) => ({ id: user.id, username: user.username }))
+}
+
 const catalogHandlers = [
+  http.get('*/api/people/search', ({ request }) => {
+    const url = new URL(request.url)
+    const query = (url.searchParams.get('q') ?? '').trim().toLowerCase()
+    const page = Number(url.searchParams.get('page') ?? '0')
+    const hits =
+      query.length < MIN_QUERY_LENGTH
+        ? []
+        : mockPeople().filter((person) => person.name.toLowerCase().includes(query))
+    return HttpResponse.json<Page<PersonSummary>>({
+      items: hits.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+      page,
+      size: PAGE_SIZE,
+      total: hits.length,
+    })
+  }),
   http.get('*/api/movies/search', ({ request }) => {
     const url = new URL(request.url)
     const query = (url.searchParams.get('q') ?? '').trim().toLowerCase()

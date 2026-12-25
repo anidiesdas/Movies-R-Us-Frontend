@@ -44,14 +44,14 @@ describe('PrivacyView', () => {
     await dialog.get('input[type="password"]').setValue('falsch-falsch')
     await dialog.get('form').trigger('submit')
     await settle()
-    expect(db.accounts).toHaveLength(1)
+    expect(db.accounts.some((account) => account.user.id === 1)).toBe(true)
     expect(dialog.text()).toContain('Das Passwort stimmt nicht.')
 
     await dialog.get('input[type="password"]').setValue(MOCK_PASSWORD)
     await dialog.get('form').trigger('submit')
     await until(() => harness.router.currentRoute.value.name === 'register')
 
-    expect(db.accounts).toHaveLength(0)
+    expect(db.accounts.some((account) => account.user.id === 1)).toBe(false)
     expect(db.entries.has(1)).toBe(false)
     wrapper.unmount()
   })

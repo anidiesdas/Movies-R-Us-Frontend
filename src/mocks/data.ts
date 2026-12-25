@@ -247,6 +247,9 @@ export interface MockDb {
   nextId: number
 }
 
+/** Weitere Konten, damit die Nutzersuche etwas findet (z. B. „ani“ findet zwei Namen) */
+const OTHER_USERNAMES = ['anime.ani', 'nora.films', 'kino_fan.berlin']
+
 function initialDb(): MockDb {
   const ani: User = {
     id: 1,
@@ -306,7 +309,20 @@ function initialDb(): MockDb {
     },
   ]
   return {
-    accounts: [{ user: ani, password: MOCK_PASSWORD }],
+    accounts: [
+      { user: ani, password: MOCK_PASSWORD },
+      ...OTHER_USERNAMES.map((username, index) => ({
+        user: {
+          id: 4 + index,
+          email: `${username.replace(/[._]/g, '-')}@example.org`,
+          username,
+          country: 'DE',
+          streamingServices: [],
+          createdAt: '2026-11-01T12:00:00Z',
+        },
+        password: MOCK_PASSWORD,
+      })),
+    ],
     groups: [group],
     groupMovies: new Map([[group.id, shelf]]),
     entries: new Map([[ani.id, entries]]),
