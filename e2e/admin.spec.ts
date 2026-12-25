@@ -30,15 +30,19 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
 
   await page.getByRole('tab', { name: 'Cosmetics' }).click()
   await page.getByLabel('Ebene').selectOption('HAIR_FRONT')
-  const curly = page.locator('[data-key="hair_curly"]')
-  await curly.getByLabel('Bild für Locken hochladen').setInputFiles({
-    name: 'locken.png',
+  // Ein hochgeladenes Bild ersetzt das Bild der App
+  const shaggy = page.locator('[data-key="hair_shaggy_brown"]')
+  await shaggy.getByLabel('Bild für Strubbelig braun hochladen').setInputFiles({
+    name: 'strubbelig.png',
     mimeType: 'image/png',
     buffer: PNG,
   })
-  await expect(curly.getByRole('img', { name: 'Vorschau: Locken' })).toBeVisible()
-  await curly.getByRole('button', { name: 'Locken nach oben' }).click()
-  await expect(page.locator('.admin-list__item').nth(1)).toHaveAttribute('data-key', 'hair_curly')
+  await expect(shaggy.getByRole('img', { name: 'Vorschau: Strubbelig braun' })).toBeVisible()
+  await shaggy.getByRole('button', { name: 'Strubbelig braun nach oben' }).click()
+  await expect(page.locator('.admin-list__item').first()).toHaveAttribute(
+    'data-key',
+    'hair_shaggy_brown',
+  )
 
   // Ohne Neuladen weiter, damit die Mocks den Stand behalten
   await page.getByRole('link', { name: 'Zur App' }).click()
@@ -51,7 +55,7 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
-  await page.locator('label[for="avatar-part-hair_curly"]').click()
+  await page.locator('label[for="avatar-part-hair_shaggy_brown"]').click()
   await expect(page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')).toHaveAttribute(
     'href',
     /^data:image\/png;base64,/,

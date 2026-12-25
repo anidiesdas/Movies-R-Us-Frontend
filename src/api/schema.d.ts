@@ -3037,7 +3037,8 @@ export interface components {
      *       "nameEn": "Popcorn bun",
      *       "enabled": true,
      *       "sortOrder": 50,
-     *       "imageUrl": null
+     *       "imageUrl": null,
+     *       "blocksHairBack": false
      *     }
      */
     CosmeticAdminResponse: {
@@ -3052,6 +3053,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number
       imageUrl?: string
+      blocksHairBack?: boolean
     }
     /** @enum {string} */
     CosmeticCategory:
@@ -3081,7 +3083,8 @@ export interface components {
      *       "milestoneKey": "MOVIES_50",
      *       "nameDe": "Regie-Kappe",
      *       "nameEn": "Director's cap",
-     *       "enabled": true
+     *       "enabled": true,
+     *       "blocksHairBack": false
      *     }
      */
     CosmeticCreateRequest: {
@@ -3093,6 +3096,7 @@ export interface components {
       nameDe: string
       nameEn: string
       enabled?: boolean
+      blocksHairBack?: boolean
     }
     /**
      * @description Neue Reihenfolge der Teile einer Ebene
@@ -3126,7 +3130,8 @@ export interface components {
      *       "nameDe": "Popcorn-Dutt",
      *       "nameEn": "Popcorn bun",
      *       "imageUrl": null,
-     *       "unlocked": false
+     *       "unlocked": false,
+     *       "blocksHairBack": false
      *     }
      */
     CosmeticResponse: {
@@ -3139,6 +3144,7 @@ export interface components {
       nameEn?: string
       imageUrl?: string
       unlocked?: boolean
+      blocksHairBack?: boolean
     }
     /**
      * @description Geändertes Cosmetic
@@ -3148,7 +3154,8 @@ export interface components {
      *       "milestoneKey": "LEVEL_5",
      *       "nameDe": "Popcorn-Dutt",
      *       "nameEn": "Popcorn bun",
-     *       "enabled": false
+     *       "enabled": false,
+     *       "blocksHairBack": false
      *     }
      */
     CosmeticUpdateRequest: {
@@ -3158,6 +3165,7 @@ export interface components {
       nameDe: string
       nameEn: string
       enabled?: boolean
+      blocksHairBack?: boolean
     }
     /**
      * @description Film eintragen

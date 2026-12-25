@@ -975,6 +975,7 @@ function cosmeticsFor(userId: number): Cosmetic[] {
       nameEn: cosmetic.nameEn,
       imageUrl: cosmetic.imageUrl,
       unlocked: isUnlocked(cosmetic, level, earned),
+      blocksHairBack: cosmetic.blocksHairBack,
     }))
 }
 
@@ -1002,6 +1003,10 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
     if (!cosmetic.unlocked) {
       return 'Dieses Teil ist noch nicht freigeschaltet.'
     }
+  }
+  const front = db.cosmetics.find((candidate) => candidate.key === parts.HAIR_FRONT)
+  if (front?.blocksHairBack && parts.HAIR_BACK) {
+    return 'Zu dieser Frisur passen keine Haare hinten.'
   }
   return null
 }

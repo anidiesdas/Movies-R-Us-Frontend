@@ -8,10 +8,13 @@ import {
   cosmeticName,
   DEFAULT_PARTS,
   drawnPart,
+  hairInColor,
+  hairOf,
   hasArtwork,
   optionalPart,
   randomParts,
   sameParts,
+  withoutBlockedHairBack,
 } from '../useAvatar'
 
 const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true): Cosmetic => ({
@@ -26,6 +29,7 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
   nameEn: key,
   imageUrl: null,
   unlocked,
+  blocksHairBack: false,
 })
 
 describe('useAvatar', () => {
@@ -73,6 +77,29 @@ describe('useAvatar', () => {
     expect(next.BODY).toBe('body_5')
     expect(next.HAIR_FRONT).toBe(DEFAULT_PARTS.HAIR_FRONT)
     expect(next.PET).toBe('pet_cat')
+  })
+
+  it('liest Schnitt und Farbe vorne und hinten und wechselt nur die Farbe', () => {
+    expect(hairOf('hair_fringe_red')).toEqual({ style: 'fringe', color: 'red' })
+    expect(hairOf('hair_back_long_grey')).toEqual({ style: 'long', color: 'grey' })
+    expect(hairOf('hair_back_fringe_grey')).toBeNull()
+    expect(hairOf('hair_popcorn_bun')).toBeNull()
+    expect(hairInColor('hair_back_long_brown', 'blond')).toBe('hair_back_long_blond')
+    expect(hairInColor('hair_popcorn_bun', 'blond')).toBeNull()
+  })
+
+  it('lässt Haare hinten nur zu Frisuren zu, die sie nicht sperren', () => {
+    const cosmetics = [
+      { ...cosmetic('hair_shaggy_brown', 'HAIR_FRONT'), blocksHairBack: true },
+      cosmetic('hair_fringe_brown', 'HAIR_FRONT'),
+    ]
+    const short = { ...DEFAULT_PARTS, HAIR_BACK: 'hair_back_long_brown' }
+    const long = { ...short, HAIR_FRONT: 'hair_fringe_brown' }
+
+    expect(withoutBlockedHairBack(cosmetics, short).HAIR_BACK).toBeUndefined()
+    expect(withoutBlockedHairBack(cosmetics, long)).toBe(long)
+    // Würfelt „Zufällig“ eine kurze Frisur, fallen die Haare hinten weg
+    expect(randomParts(cosmetics.slice(0, 1), long).HAIR_BACK).toBeUndefined()
   })
 
   it('kennt für die Auswahl nur Bilder der Teile, ohne Figur', () => {

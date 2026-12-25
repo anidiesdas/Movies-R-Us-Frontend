@@ -125,6 +125,36 @@ describe('Verwaltung', () => {
     wrapper.unmount()
   })
 
+  it('legt bei Frisuren fest, ob sie Haare hinten sperren', async () => {
+    const { harness, wrapper } = await openAdmin()
+    const row = (key: string) => wrapper.get(`[data-key="${key}"]`)
+    const edit = async (key: string) => {
+      const button = row(key)
+        .findAll('button')
+        .find((candidate) => candidate.text() === de.admin.edit)
+      await button?.trigger('click')
+      await settle()
+    }
+    await visit(harness.router, '/admin?tab=cosmetics')
+    await until(() => wrapper.find('[data-key="body_1"]').exists())
+    await edit('body_1')
+    expect(row('body_1').find('[id$="-blocks-hair-back"]').exists()).toBe(false)
+
+    await wrapper.get('select[id$="-layer"]').setValue('HAIR_FRONT')
+    await until(() => wrapper.find('[data-key="hair_fringe_brown"]').exists())
+
+    expect(row('hair_shaggy_brown').text()).toContain(de.admin.cosmetics.blocksHairBackShort)
+    expect(row('hair_fringe_brown').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
+
+    await edit('hair_fringe_brown')
+    await row('hair_fringe_brown').get('[id$="-blocks-hair-back"]').setValue(true)
+    await row('hair_fringe_brown').get('form').trigger('submit')
+    await until(() =>
+      row('hair_fringe_brown').text().includes(de.admin.cosmetics.blocksHairBackShort),
+    )
+    wrapper.unmount()
+  })
+
   it('meldet ab und führt zurück zum Login der Verwaltung', async () => {
     const { harness, wrapper } = await openAdmin()
 

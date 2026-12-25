@@ -70,20 +70,37 @@ export const SHOE_KEYS = [
 /** Haarfarben der Frisuren, in der Reihenfolge der Farbkreise */
 export const HAIR_COLORS = ['blond', 'brown', 'black', 'red', 'grey'] as const
 export type HairColor = (typeof HAIR_COLORS)[number]
-/** Schnitte, jeder in allen Haarfarben, je eine Datei `hair-<schnitt>-<farbe>.webp` */
-export const HAIR_STYLES = ['shaggy', 'quiff', 'swept', 'wavy'] as const
+/** Frisuren (vorne), jede in allen Haarfarben, je eine Datei `hair-<schnitt>-<farbe>.webp` */
+export const HAIR_STYLES = ['shaggy', 'quiff', 'swept', 'wavy', 'fringe'] as const
 export type HairStyle = (typeof HAIR_STYLES)[number]
+/** Haare hinten, jede in allen Haarfarben, je eine Datei `hair-back-<schnitt>-<farbe>.webp` */
+export const HAIR_BACK_STYLES = ['long'] as const
+export type HairBackStyle = (typeof HAIR_BACK_STYLES)[number]
+export type HairCut = HairStyle | HairBackStyle
 
 export function hairKey(style: HairStyle, color: HairColor): string {
   return `hair_${style}_${color}`
 }
 
-/** Schnitt und Farbe einer Frisur, oder `null` für Frisuren, die es nicht in allen Farben gibt */
-export function hairOf(key: string | undefined): { style: HairStyle; color: HairColor } | null {
-  const match = /^hair_([a-z]+)_([a-z]+)$/.exec(key ?? '')
-  const style = HAIR_STYLES.find((candidate) => candidate === match?.[1])
-  const color = HAIR_COLORS.find((candidate) => candidate === match?.[2])
+export function hairBackKey(style: HairBackStyle, color: HairColor): string {
+  return `hair_back_${style}_${color}`
+}
+
+/**
+ * Schnitt und Farbe einer Frisur oder der Haare hinten, oder `null` für Teile, die es nicht in allen
+ * Farben gibt
+ */
+export function hairOf(key: string | undefined): { style: HairCut; color: HairColor } | null {
+  const match = /^hair_(back_)?([a-z]+)_([a-z]+)$/.exec(key ?? '')
+  const styles: readonly HairCut[] = match?.[1] ? HAIR_BACK_STYLES : HAIR_STYLES
+  const style = styles.find((candidate) => candidate === match?.[2])
+  const color = HAIR_COLORS.find((candidate) => candidate === match?.[3])
   return style && color ? { style, color } : null
+}
+
+/** Dasselbe Haar in einer anderen Farbe, z. B. `hair_back_long_red` für `hair_back_long_brown` */
+export function hairInColor(key: string, color: HairColor): string | null {
+  return hairOf(key) ? key.replace(/_[a-z]+$/, `_${color}`) : null
 }
 
 /** Münder, je eine Datei `mouth-<form>.webp` */
@@ -168,6 +185,9 @@ export const DRAWN_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
   MOUTH: MOUTH_SHAPES.map((shape) => `mouth_${shape}`),
   SHOES: SHOE_KEYS,
   OUTFIT: ['blue', 'light_blue', 'black', 'grey'].map((color) => `outfit_sweater_${color}_jeans`),
+  HAIR_BACK: HAIR_BACK_STYLES.flatMap((style) =>
+    HAIR_COLORS.map((color) => hairBackKey(style, color)),
+  ),
   HAIR_FRONT: HAIR_STYLES.flatMap((style) => HAIR_COLORS.map((color) => hairKey(style, color))),
   FRAME: [
     'frame_simple',
@@ -263,7 +283,24 @@ export function cosmeticName(key: string): string {
   return t.avatar.parts[key] ?? key
 }
 
-/** Zufälliger Avatar aus den freigeschalteten Teilen; freiwillige Ebenen bleiben wie sie sind */
+/** Ob die gewählte Frisur keine Haare hinten zulässt (kurze Frisuren, `blocksHairBack` vom Backend) */
+export function hairBackBlocked(cosmetics: Cosmetic[], parts: AvatarParts): boolean {
+  return cosmetics.some((item) => item.key === parts.HAIR_FRONT && item.blocksHairBack)
+}
+
+/** Entfernt die Haare hinten, wenn die Frisur sie nicht zulässt */
+export function withoutBlockedHairBack(cosmetics: Cosmetic[], parts: AvatarParts): AvatarParts {
+  if (!parts.HAIR_BACK || !hairBackBlocked(cosmetics, parts)) {
+    return parts
+  }
+  const { HAIR_BACK: _removed, ...rest } = parts
+  return rest
+}
+
+/**
+ * Zufälliger Avatar aus den freigeschalteten Teilen; freiwillige Ebenen bleiben wie sie sind, nur die
+ * Haare hinten fallen weg, wenn die neue Frisur sie sperrt
+ */
 export function randomParts(
   cosmetics: Cosmetic[],
   current: AvatarParts,
@@ -277,7 +314,7 @@ export function randomParts(
       next[category] = pick.key
     }
   }
-  return next
+  return withoutBlockedHairBack(cosmetics, next)
 }
 
 /** Gleiche Auswahl, auch wenn die Reihenfolge der Kategorien abweicht */

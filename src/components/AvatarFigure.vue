@@ -14,6 +14,7 @@ import {
 import {
   BACKGROUNDS,
   BODIES,
+  HAIR_BACKS,
   HAIRS,
   FACES,
   MOUTHS,
@@ -83,6 +84,11 @@ const backgroundImage = computed(
 const bodyImage = computed(
   () => uploads.value.BODY ?? BODIES[body.value] ?? BODIES[DEFAULT_PARTS.BODY],
 )
+/** Haare hinten liegen hinter der Figur; Frisuren vorne fallen über Kopf und Schultern */
+const hairBackImage = computed(() => {
+  const hair = optionalPart(props.parts, 'HAIR_BACK')
+  return uploads.value.HAIR_BACK ?? (hair ? (HAIR_BACKS[hair] ?? null) : null)
+})
 /** Schuhe liegen unter der Kleidung, damit die Hose darüber fällt */
 const shoesImage = computed(() => {
   const shoes = optionalPart(props.parts, 'SHOES')
@@ -367,9 +373,9 @@ const POPCORN = [
            Kopfbedeckung und Begleiter. Die App hat Bilder für Figur, Augen, Nasen, Münder, Schuhe und
            Kleidung; die übrigen Ebenen zeichnet sie, sobald die Verwaltung ein Bild hochgeladen hat. -->
       <image
-        v-if="shows('HAIR_BACK') && uploads.HAIR_BACK"
+        v-if="shows('HAIR_BACK') && hairBackImage"
         data-layer="HAIR_BACK"
-        :href="uploads.HAIR_BACK"
+        :href="hairBackImage"
         v-bind="FULL"
       />
       <image v-if="shows('BODY')" data-layer="BODY" :href="bodyImage" v-bind="FULL" />

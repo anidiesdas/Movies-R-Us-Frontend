@@ -35,6 +35,7 @@ const form = reactive({
   nameEn: props.cosmetic?.nameEn ?? '',
   // Neue Teile sind aus, bis ihr Bild hochgeladen ist
   enabled: props.cosmetic?.enabled ?? false,
+  blocksHairBack: props.cosmetic?.blocksHairBack ?? false,
 })
 
 const editing = computed(() => props.cosmetic !== null)
@@ -59,6 +60,7 @@ async function submit(): Promise<void> {
     nameDe: form.nameDe.trim(),
     nameEn: form.nameEn.trim(),
     enabled: form.enabled,
+    blocksHairBack: form.category === 'HAIR_FRONT' && form.blocksHairBack,
   }
   try {
     const saved = props.cosmetic
@@ -164,6 +166,20 @@ async function submit(): Promise<void> {
         </select>
       </label>
     </div>
+
+    <label
+      v-if="form.category === 'HAIR_FRONT'"
+      class="admin-form__check"
+      :for="`${id}-blocks-hair-back`"
+    >
+      <input
+        :id="`${id}-blocks-hair-back`"
+        v-model="form.blocksHairBack"
+        type="checkbox"
+        class="admin-form__box"
+      />
+      {{ t.admin.cosmetics.blocksHairBack }}
+    </label>
 
     <label class="admin-form__check" :for="`${id}-enabled`">
       <input :id="`${id}-enabled`" v-model="form.enabled" type="checkbox" class="admin-form__box" />

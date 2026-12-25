@@ -138,7 +138,13 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   )
 
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
-  await page.locator('label[for="avatar-part-hair_curly"]').click()
+  // Erst die Haarfarbe, dann der Schnitt in dieser Farbe
+  await page.locator('label[for="avatar-hair-color-red"]').click()
+  await page.locator('label[for="avatar-part-hair_quiff_red"]').click()
+  await expect(figure.locator('[data-layer="HAIR_FRONT"]')).toHaveAttribute(
+    'href',
+    /hair-quiff-red/,
+  )
   await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
   // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Meilenstein
   const lock = page.getByRole('button', { name: 'Freischaltbar: Level 5 erreicht' })

@@ -15,7 +15,8 @@ import {
   FACE_STEP_MIN,
   HAIR_COLORS,
   type HairColor,
-  hairKey,
+  hairBackBlocked,
+  hairInColor,
   hairOf,
   type FaceSetting,
   type FaceSettings,
@@ -27,6 +28,7 @@ import {
   sameParts,
   skinTone,
   variantFamily,
+  withoutBlockedHairBack,
 } from '@/composables/useAvatar'
 import { t } from '@/i18n'
 import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores/avatar'
@@ -88,13 +90,16 @@ const tiles = computed(() => {
   })
 })
 
+/** Frisur und Haare hinten teilen sich eine Haarfarbe */
+const HAIR_CATEGORIES: CosmeticCategory[] = ['HAIR_FRONT', 'HAIR_BACK']
+
 /**
- * Haarfarbe: Bei Frisuren wählt man zuerst die Farbe, dann zeigen alle Kacheln ihren Schnitt in dieser
- * Farbe. Sie folgt der gewählten Frisur, auch nach „Verwerfen“ und „Zufällig“.
+ * Haarfarbe: Bei Frisuren und Haaren hinten wählt man zuerst die Farbe, dann zeigen alle Kacheln ihren
+ * Schnitt in dieser Farbe. Sie folgt den gewählten Haaren, auch nach „Verwerfen“ und „Zufällig“.
  */
 const hairColor = ref<HairColor>('brown')
 watch(
-  () => hairOf(draft.value.HAIR_FRONT)?.color,
+  () => hairOf(draft.value.HAIR_FRONT)?.color ?? hairOf(draft.value.HAIR_BACK)?.color,
   (color) => {
     if (color) {
       hairColor.value = color
@@ -103,23 +108,33 @@ watch(
   { immediate: true },
 )
 const hairColors = computed(() =>
-  category.value === 'HAIR_FRONT'
+  HAIR_CATEGORIES.includes(category.value)
     ? HAIR_COLORS.filter((color) =>
         options.value.some((cosmetic) => hairOf(cosmetic.key)?.color === color),
       )
     : [],
 )
 
-/** Andere Haarfarbe: Die gewählte Frisur wechselt mit, wenn es ihren Schnitt in der Farbe gibt */
+/** Kurze Frisuren haben keine Haare hinten: Unter „Haare hinten“ ist dann alles außer „Ohne“ gesperrt */
+const backBlocked = computed(
+  () => category.value === 'HAIR_BACK' && hairBackBlocked(store.cosmetics, draft.value),
+)
+
+/**
+ * Andere Haarfarbe: Frisur und Haare hinten wechseln mit, wenn es ihren Schnitt in der Farbe gibt und
+ * er freigeschaltet ist
+ */
 function chooseHairColor(color: HairColor): void {
   hairColor.value = color
-  const hair = hairOf(draft.value.HAIR_FRONT)
-  const next = hair
-    ? options.value.find((cosmetic) => cosmetic.key === hairKey(hair.style, color))
-    : null
-  if (next?.unlocked) {
-    choose(next.key)
+  const next = { ...draft.value }
+  for (const layer of HAIR_CATEGORIES) {
+    const key = hairInColor(next[layer] ?? '', color)
+    if (key && store.cosmetics.some((cosmetic) => cosmetic.key === key && cosmetic.unlocked)) {
+      next[layer] = key
+    }
   }
+  draft.value = next
+  status.value = null
 }
 
 /** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“, bei Frisuren der Schnitt */
@@ -164,7 +179,10 @@ function choose(key: string | null): void {
   const next = Object.fromEntries(
     Object.entries(draft.value).filter(([candidate]) => candidate !== category.value),
   ) as AvatarParts
-  draft.value = key === null ? next : { ...next, [category.value]: key }
+  draft.value = withoutBlockedHairBack(
+    store.cosmetics,
+    key === null ? next : { ...next, [category.value]: key },
+  )
   status.value = null
 }
 
@@ -449,6 +467,8 @@ const statusText = computed(() => {
           </label>
         </fieldset>
 
+        <p v-if="backBlocked" class="notice avatar-view__blocked">{{ t.avatar.hairBackBlocked }}</p>
+
         <div
           v-if="options.length > 0 || optional"
           class="avatar-view__options"
@@ -485,6 +505,7 @@ const statusText = computed(() => {
               :class="{
                 'avatar-view__option--active': draft[category] === cosmetic.key,
                 'avatar-view__option--locked': !cosmetic.unlocked,
+                'avatar-view__option--blocked': backBlocked,
               }"
               :for="`avatar-part-${cosmetic.key}`"
             >
@@ -495,7 +516,7 @@ const statusText = computed(() => {
                 :name="`avatar-part-${category}`"
                 :value="cosmetic.key"
                 :checked="draft[category] === cosmetic.key"
-                :disabled="!cosmetic.unlocked"
+                :disabled="!cosmetic.unlocked || backBlocked"
                 :aria-describedby="cosmetic.unlocked ? undefined : `avatar-lock-${cosmetic.key}`"
                 @change="choose(cosmetic.key)"
               />
@@ -767,6 +788,10 @@ const statusText = computed(() => {
   font-size: 1rem;
 }
 
+.avatar-view__blocked {
+  margin: 0 0 1rem;
+}
+
 .avatar-view__face {
   display: grid;
   gap: 0.5rem;
@@ -901,7 +926,8 @@ const statusText = computed(() => {
   box-shadow: 0 0 0 2px var(--color-brand-ink);
 }
 
-.avatar-view__option--locked {
+.avatar-view__option--locked,
+.avatar-view__option--blocked {
   cursor: not-allowed;
   background-color: var(--color-surface-muted);
 }
@@ -913,7 +939,8 @@ const statusText = computed(() => {
 }
 
 /* Gesperrte Teile ausgegraut; Name und Hinweis bleiben lesbar */
-.avatar-view__option--locked .avatar-view__thumb {
+.avatar-view__option--locked .avatar-view__thumb,
+.avatar-view__option--blocked .avatar-view__thumb {
   opacity: 50%;
   filter: grayscale(100%);
 }

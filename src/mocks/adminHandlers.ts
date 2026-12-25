@@ -136,6 +136,7 @@ function applyCosmetic(cosmetic: MockCosmetic, sent: Partial<CosmeticUpdateReque
     nameDe: sent.nameDe?.trim() ?? cosmetic.nameDe,
     nameEn: sent.nameEn?.trim() ?? cosmetic.nameEn,
     enabled: sent.enabled ?? false,
+    blocksHairBack: cosmetic.category === 'HAIR_FRONT' && (sent.blocksHairBack ?? false),
   })
 }
 
@@ -317,6 +318,7 @@ export const adminHandlers = [
         enabled: false,
         sortOrder: Math.max(0, ...siblings.map((item) => item.sortOrder)) + STEP,
         imageUrl: null,
+        blocksHairBack: false,
       }
       applyCosmetic(cosmetic, sent)
       db.cosmetics.push(cosmetic)

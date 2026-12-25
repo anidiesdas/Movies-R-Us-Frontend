@@ -116,6 +116,41 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
+  it('sperrt Haare hinten bei kurzen Frisuren und färbt vorne und hinten gemeinsam', async () => {
+    const { wrapper } = await open()
+    const layer = (name: string) => wrapper.find(`.avatar-view__figure [data-layer="${name}"]`)
+    const checked = (id: string) => wrapper.get<HTMLInputElement>(`#${id}`).element.checked
+
+    // Vorschlag ist eine kurze Frisur: Haare hinten sind gesperrt, nur „Ohne“ bleibt
+    await pick(wrapper, 'avatar-category-HAIR_BACK')
+    expect(wrapper.text()).toContain(de.avatar.hairBackBlocked)
+    expect(wrapper.get('#avatar-part-hair_back_long_brown').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('#avatar-part-hair_back_ponytail').exists()).toBe(false)
+
+    // Der Pony lässt Haare hinten zu; sie liegen hinter der Figur
+    await pick(wrapper, 'avatar-category-HAIR_FRONT')
+    await pick(wrapper, 'avatar-part-hair_fringe_brown')
+    await pick(wrapper, 'avatar-category-HAIR_BACK')
+    expect(wrapper.text()).not.toContain(de.avatar.hairBackBlocked)
+    await pick(wrapper, 'avatar-part-hair_back_long_brown')
+    const layers = wrapper
+      .findAll('.avatar-view__figure [data-layer]')
+      .map((item) => item.attributes('data-layer'))
+    expect(layers.indexOf('HAIR_BACK')).toBeLessThan(layers.indexOf('BODY'))
+    expect(layer('HAIR_BACK').attributes('href')).toContain('hair-back-long-brown')
+
+    // Eine Haarfarbe für beide Ebenen
+    await pick(wrapper, 'avatar-hair-color-red')
+    expect(checked('avatar-part-hair_back_long_red')).toBe(true)
+    expect(layer('HAIR_FRONT').attributes('href')).toContain('hair-fringe-red')
+
+    // Zurück zu einer kurzen Frisur: Die Haare hinten fallen weg
+    await pick(wrapper, 'avatar-category-HAIR_FRONT')
+    await pick(wrapper, 'avatar-part-hair_wavy_red')
+    expect(layer('HAIR_BACK').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('stellt Augen, Nase und Mund mit Schiebereglern unabhängig in drei Stufen ein', async () => {
     const { wrapper } = await open()
     const slide = async (setting: string, level: number) => {

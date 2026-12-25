@@ -176,6 +176,9 @@ function saved(cosmetic: AdminCosmetic): void {
               <code class="admin-list__key">{{ cosmetic.key }}</code>
               <span>{{ t.admin.cosmetics.rarities[cosmetic.rarity] }}</span>
               <span class="chip">{{ unlockText(cosmetic) }}</span>
+              <span v-if="cosmetic.blocksHairBack" class="chip">
+                {{ t.admin.cosmetics.blocksHairBackShort }}
+              </span>
               <span>
                 {{ t.admin.cosmetics.image }}:
                 {{ cosmetic.imageUrl ? t.admin.cosmetics.uploaded : t.admin.cosmetics.appImage }}

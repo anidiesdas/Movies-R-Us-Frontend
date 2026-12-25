@@ -1,7 +1,9 @@
 import {
   EYE_SHAPES,
   HAIR_COLORS,
+  HAIR_BACK_STYLES,
   HAIR_STYLES,
+  hairBackKey,
   hairKey,
   LAYERS,
   MOUTH_SHAPES,
@@ -277,21 +279,24 @@ function initialMilestones(): MockMilestone[] {
   return [...badges, ...levels]
 }
 
-/** Platzhalter-Frisuren ohne Bild; V13 schaltet sie aus, wer sie trägt, behält sie */
+/** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
+const DISABLED_HAIR_BACK = ['hair_back_long', 'hair_back_ponytail', 'hair_back_bun']
+/** Kurze Frisuren sperren die Haare hinten (V14) */
+const SHORT_HAIR = /^hair_(shaggy|quiff|swept|wavy)_/
 
 type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, milestone?: string]
 
-/** Cosmetics wie nach den Backend-Migrationen V7 bis V13: Starter-Set, Level- und Abzeichen-Teile */
+/** Cosmetics wie nach den Backend-Migrationen V7 bis V14: Starter-Set, Level- und Abzeichen-Teile */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
   ...['cream', 'sage', 'blue', 'rose', 'sand']
     .map((color) => `background_studio_${color}`)
     .concat('background_cinema', 'background_night_sky')
     .map((key): CosmeticSeed => [key, 'BACKGROUND']),
-  ...['hair_back_long', 'hair_back_ponytail', 'hair_back_bun'].map((key): CosmeticSeed => [
-    key,
-    'HAIR_BACK',
-  ]),
+  ...HAIR_BACK_STYLES.flatMap((style) =>
+    HAIR_COLORS.map((color): CosmeticSeed => [hairBackKey(style, color), 'HAIR_BACK']),
+  ),
+  ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
   ...[1, 2, 3, 4, 5].map((tone): CosmeticSeed => [`body_${String(tone)}`, 'BODY']),
   ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
   ...MOUTH_SHAPES.map((shape): CosmeticSeed => [`mouth_${shape}`, 'MOUTH']),
@@ -348,9 +353,10 @@ function initialCosmetics(): MockCosmetic[] {
       milestoneKey: milestone ?? null,
       nameDe: de.avatar.parts[key] ?? key,
       nameEn: en.avatar.parts[key] ?? key,
-      enabled: !DISABLED_HAIR.includes(key),
+      enabled: !DISABLED_HAIR.includes(key) && !DISABLED_HAIR_BACK.includes(key),
       sortOrder: position * 10,
       imageUrl: null,
+      blocksHairBack: SHORT_HAIR.test(key),
     }
   })
 }

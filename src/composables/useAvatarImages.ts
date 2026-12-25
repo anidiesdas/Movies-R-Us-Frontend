@@ -40,6 +40,10 @@ export const SHOES = byName(
 export const HAIRS = byName(
   import.meta.glob<string>('@/assets/avatar/hair/*.webp', { eager: true, import: 'default' }),
 )
+/** Haare hinten, liegen hinter der Figur (432 × 576), z. B. `hair_back_long_red` */
+export const HAIR_BACKS = byName(
+  import.meta.glob<string>('@/assets/avatar/hair-back/*.webp', { eager: true, import: 'default' }),
+)
 /** Kleidung, passend auf die Figur (432 × 576), z. B. `outfit_sweater_blue_jeans` */
 export const OUTFITS = byName(
   import.meta.glob<string>('@/assets/avatar/outfit/*.webp', { eager: true, import: 'default' }),
@@ -70,6 +74,7 @@ const SOURCES: Partial<
   SHOES: { images: SHOES, size: FIGURE, viewBox: '146 409 140 140' },
   OUTFIT: { images: OUTFITS, size: FIGURE, viewBox: '85 223 260 260' },
   HAIR_FRONT: { images: HAIRS, size: FIGURE, viewBox: '101 -2 230 230' },
+  HAIR_BACK: { images: HAIR_BACKS, size: FIGURE, viewBox: '-14 60 460 460' },
 }
 
 /**
