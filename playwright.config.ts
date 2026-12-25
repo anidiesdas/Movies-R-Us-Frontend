@@ -23,6 +23,8 @@ export default defineConfig({
     baseURL: `http://localhost:${String(E2E_PORT)}`,
     trace: 'on-first-retry',
     headless: true,
+    // Die App wählt ihre Sprache nach dem Browser; die Tests prüfen die deutschen Texte
+    locale: 'de-DE',
     // Optional: vorinstallierter Browser, z. B. in Cloud-Umgebungen
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH }

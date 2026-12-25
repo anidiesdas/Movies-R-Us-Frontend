@@ -5,10 +5,10 @@ import { useApiClient } from '@/api/injection'
 import { ApiError } from '@/api/errors'
 import * as groupApi from '@/api/group'
 import type { Group, GroupMovie, ScoringMode } from '@/api/types'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : de.common.unknownError
+  return error instanceof Error ? error.message : t.common.unknownError
 }
 
 /** Eigene Gruppen und die gerade geöffnete Gruppe mit ihren Filmen */

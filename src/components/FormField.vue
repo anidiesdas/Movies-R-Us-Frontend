@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue'
 
 import AppIcon from '@/components/AppIcon.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -14,6 +14,10 @@ const props = withDefaults(
     error?: string | null
     required?: boolean
     maxlength?: number
+    /** Fest vor der Eingabe angezeigtes Zeichen, z. B. „@“ beim Nutzernamen */
+    prefix?: string
+    /** Hinweis als Bestätigung hervorheben, z. B. „Nutzername ist frei“ */
+    hintSuccess?: boolean
   }>(),
   {
     type: 'text',
@@ -23,6 +27,8 @@ const props = withDefaults(
     error: null,
     required: false,
     maxlength: undefined,
+    prefix: undefined,
+    hintSuccess: false,
   },
 )
 
@@ -47,7 +53,10 @@ const describedBy = computed(() =>
         :id="id"
         v-model="model"
         class="form-field__input"
-        :class="{ 'form-field__input--toggle': props.type === 'password' }"
+        :class="{
+          'form-field__input--toggle': props.type === 'password',
+          'form-field__input--prefixed': props.prefix !== undefined,
+        }"
         :type="inputType"
         :autocomplete="props.autocomplete"
         :placeholder="props.placeholder"
@@ -56,19 +65,29 @@ const describedBy = computed(() =>
         :aria-invalid="props.error ? 'true' : undefined"
         :aria-describedby="describedBy || undefined"
       />
+      <span v-if="props.prefix" class="form-field__prefix" aria-hidden="true">
+        {{ props.prefix }}
+      </span>
     </label>
     <button
       v-if="props.type === 'password'"
       type="button"
       class="form-field__toggle"
-      :aria-label="revealed ? de.auth.hidePassword : de.auth.showPassword"
+      :aria-label="revealed ? t.auth.hidePassword : t.auth.showPassword"
       :aria-pressed="revealed"
       @click="revealed = !revealed"
     >
       <AppIcon :name="revealed ? 'eye-off' : 'eye'" />
     </button>
     <p v-if="props.error" :id="`${id}-error`" class="form-field__error">{{ props.error }}</p>
-    <p v-else-if="props.hint" :id="`${id}-hint`" class="form-field__hint">{{ props.hint }}</p>
+    <p
+      v-else-if="props.hint"
+      :id="`${id}-hint`"
+      class="form-field__hint"
+      :class="{ 'form-field__hint--success': props.hintSuccess }"
+    >
+      {{ props.hint }}
+    </p>
   </div>
 </template>
 
@@ -105,6 +124,20 @@ const describedBy = computed(() =>
   border: 2px solid var(--color-border-field);
   border-radius: var(--radius-field);
   transition: border-color 150ms ease;
+}
+
+.form-field__input--prefixed {
+  padding-left: 2.125rem;
+}
+
+.form-field > .form-field__wrap > .form-field__prefix {
+  grid-row: 2;
+  grid-column: 1;
+  place-self: center start;
+  padding-left: 1rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  pointer-events: none;
 }
 
 .form-field__input--toggle {
@@ -147,5 +180,10 @@ const describedBy = computed(() =>
 .form-field__hint {
   font-size: 0.875rem;
   color: var(--color-text-muted);
+}
+
+.form-field__hint--success {
+  font-weight: 600;
+  color: var(--color-success);
 }
 </style>

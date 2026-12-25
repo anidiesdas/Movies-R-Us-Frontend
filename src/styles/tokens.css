@@ -62,6 +62,39 @@
   --shadow-lift: 0 2px 4px rgb(12 18 36 / 10%), 0 18px 40px rgb(15 80 194 / 22%);
   --shadow-poster: 0 12px 30px rgb(12 18 36 / 35%);
 
+  /*
+   * Avatar: Farben der gezeichneten Figur. Sie gehören zur Zeichnung und bleiben im dunklen
+   * Design gleich, so wie ein Poster in beiden Designs gleich aussieht.
+   */
+  --color-avatar-skin-1: rgb(255 226 200);
+  --color-avatar-skin-2: rgb(243 198 158);
+  --color-avatar-skin-3: rgb(226 174 128);
+  --color-avatar-skin-4: rgb(198 136 94);
+  --color-avatar-skin-5: rgb(146 92 60);
+  --color-avatar-skin-6: rgb(94 58 38);
+  --color-avatar-shade: rgb(0 0 0 / 14%);
+  --color-avatar-blush: rgb(240 110 110 / 30%);
+  --color-avatar-ink: rgb(30 30 40);
+  --color-avatar-hair-dark: rgb(42 32 30);
+  --color-avatar-hair-brown: rgb(112 72 42);
+  --color-avatar-hair-blond: rgb(222 182 104);
+  --color-avatar-hair-auburn: rgb(156 64 34);
+  --color-avatar-popcorn: rgb(255 248 226);
+  --color-avatar-hoodie: var(--color-primary);
+  --color-avatar-tshirt: var(--color-accent);
+  --color-avatar-cardigan: rgb(112 118 130);
+  --color-avatar-shirt: rgb(248 248 250);
+  --color-avatar-usher: rgb(168 30 46);
+  --color-avatar-gold: rgb(234 184 62);
+  --color-avatar-curtain: rgb(150 26 42);
+  --color-avatar-curtain-fold: rgb(112 16 30);
+  --color-avatar-night: rgb(20 30 72);
+  --color-avatar-moon: rgb(250 240 202);
+  --color-avatar-dusk: rgb(64 44 112);
+  --color-avatar-screen: rgb(232 236 246);
+  --color-avatar-ground: rgb(32 32 44);
+  --color-avatar-frame: rgb(255 255 255);
+
   /* Schrift */
 
   /* Fließtext: Rubik; Überschriften: Special Gothic Expanded One */
@@ -82,24 +115,28 @@
   --layout-tab-bar-height: 4.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-surface: rgb(11 15 26);
-    --color-surface-muted: rgb(20 26 42);
-    --color-surface-raised: rgb(24 31 50);
-    --color-border: rgb(48 57 80);
-    --color-text: rgb(236 239 244);
-    --color-text-muted: var(--color-neutral);
-    --color-link: rgb(132 172 245);
-    --color-focus: rgb(132 172 245);
-    --color-focus-ring: rgb(132 172 245 / 30%);
-    --color-border-field: rgb(118 128 150);
-    --color-brand-ink: rgb(132 172 245);
-    --color-glow: rgb(0 0 0 / 45%);
-    --color-success: rgb(88 200 130);
-    --color-danger-text: rgb(255 140 140);
-    --color-danger-soft: rgb(240 110 110 / 16%);
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
-    --shadow-lift: 0 2px 4px rgb(0 0 0 / 40%), 0 18px 40px rgb(0 0 0 / 45%);
-  }
+/*
+ * Dunkles Design: `data-theme` an <html> setzt der Einstellungs-Store (Hell, Dunkel oder wie das
+ * System); ein kleines Skript in index.html setzt es schon vor dem ersten Zeichnen.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-surface: rgb(11 15 26);
+  --color-surface-muted: rgb(20 26 42);
+  --color-surface-raised: rgb(24 31 50);
+  --color-border: rgb(48 57 80);
+  --color-text: rgb(236 239 244);
+  --color-text-muted: var(--color-neutral);
+  --color-link: rgb(132 172 245);
+  --color-focus: rgb(132 172 245);
+  --color-focus-ring: rgb(132 172 245 / 30%);
+  --color-border-field: rgb(118 128 150);
+  --color-brand-ink: rgb(132 172 245);
+  --color-glow: rgb(0 0 0 / 45%);
+  --color-success: rgb(88 200 130);
+  --color-danger-text: rgb(255 140 140);
+  --color-danger-soft: rgb(240 110 110 / 16%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 40%), 0 18px 40px rgb(0 0 0 / 45%);
 }

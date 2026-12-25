@@ -16,11 +16,11 @@ describe('Auth-Store', () => {
     await auth.register({
       email: 'neu@example.org',
       password: 'lang-genug-123',
-      displayName: 'Neu',
+      username: 'neu.ling',
     })
 
     expect(auth.isAuthenticated).toBe(true)
-    expect(auth.user?.displayName).toBe('Neu')
+    expect(auth.user?.username).toBe('neu.ling')
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).not.toBeNull()
   })
 
@@ -67,7 +67,7 @@ describe('Auth-Store', () => {
     await signIn()
     const auth = useAuthStore(pinia)
 
-    await auth.updateProfile({ displayName: 'Ani K.', country: 'AT', streamingServices: [8, 9] })
+    await auth.updateProfile({ username: 'ani.k', country: 'AT', streamingServices: [8, 9] })
 
     expect(auth.user?.country).toBe('AT')
     expect(auth.user?.streamingServices).toEqual([8, 9])
@@ -92,7 +92,7 @@ describe('Auth-Store', () => {
     await auth.deleteAccount(MOCK_PASSWORD)
 
     expect(auth.isAuthenticated).toBe(false)
-    expect(db.accounts).toHaveLength(0)
+    expect(db.accounts.some((account) => account.user.id === 1)).toBe(false)
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull()
   })
 

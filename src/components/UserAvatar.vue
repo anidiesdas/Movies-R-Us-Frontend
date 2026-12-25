@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import type { AvatarParts } from '@/api/types'
+import AvatarFigure from '@/components/AvatarFigure.vue'
 import { initials } from '@/composables/useFormat'
 
-const props = withDefaults(defineProps<{ name: string; size?: 'small' | 'medium' | 'large' }>(), {
-  size: 'medium',
-})
+/** Gezeichneter Avatar, wenn `parts` da ist (bisher nur der eigene), sonst die Initialen */
+const props = withDefaults(
+  defineProps<{
+    name: string
+    size?: 'small' | 'medium' | 'large'
+    parts?: AvatarParts | null
+  }>(),
+  { size: 'medium', parts: null },
+)
 
 /** Vier Varianten aus den Markenfarben; dieselbe Person bekommt immer dieselbe */
 const VARIANTS = ['blue', 'yellow', 'grey', 'night'] as const
@@ -21,6 +29,15 @@ const variant = computed(() => {
 
 <template>
   <span
+    v-if="props.parts"
+    class="user-avatar user-avatar--drawn"
+    :class="`user-avatar--${props.size}`"
+    aria-hidden="true"
+  >
+    <AvatarFigure :parts="props.parts" />
+  </span>
+  <span
+    v-else
     class="user-avatar"
     :class="[`user-avatar--${variant}`, `user-avatar--${props.size}`]"
     aria-hidden="true"
@@ -54,6 +71,11 @@ const variant = computed(() => {
   height: 5.5rem;
   font-size: 1.75rem;
   border-width: 4px;
+}
+
+.user-avatar--drawn {
+  overflow: hidden;
+  border: none;
 }
 
 .user-avatar--blue {

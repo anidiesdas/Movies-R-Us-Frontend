@@ -1,30 +1,36 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 
 import type { Provider } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
-import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FormField from '@/components/FormField.vue'
+import UsernameField from '@/components/UsernameField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import { useAvatarStore } from '@/stores/avatar'
 import { useBrokenImages } from '@/composables/useBrokenImages'
-import { COUNTRIES, countryName, formatDate } from '@/composables/useFormat'
+import {
+  COUNTRIES,
+  compareText,
+  countryName,
+  daysSince,
+  formatDateTime,
+} from '@/composables/useFormat'
 import { useFormErrors } from '@/composables/useFormErrors'
-import { de } from '@/i18n/de'
+import { atName, normalizeUsername } from '@/composables/useUsername'
+import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
-import { useGroupsStore } from '@/stores/groups'
 
 const auth = useAuthStore()
+const avatar = useAvatarStore()
 const catalog = useCatalogStore()
-const groups = useGroupsStore()
-const router = useRouter()
 
 /** Logos sind Schmuck neben dem Namen; lädt eines nicht, verschwindet es */
 const images = useBrokenImages()
 
 const profile = reactive({
-  displayName: auth.user?.displayName ?? '',
+  username: auth.user?.username ?? '',
   country: auth.user?.country ?? 'DE',
   streamingServices: [...(auth.user?.streamingServices ?? [])],
 })
@@ -37,15 +43,10 @@ const passwordErrors = useFormErrors()
 const passwordSaved = ref(false)
 const passwordBusy = ref(false)
 
-const deleteOpen = ref(false)
-const deletePassword = ref('')
-const deleteBusy = ref(false)
-const deleteErrors = useFormErrors()
-
 const providerCatalog = ref<Provider[]>([])
 const countries = computed(() =>
   [...new Set([...COUNTRIES, profile.country])].sort((a, b) =>
-    countryName(a).localeCompare(countryName(b), 'de'),
+    compareText(countryName(a), countryName(b)),
   ),
 )
 
@@ -75,7 +76,7 @@ async function saveProfile(): Promise<void> {
   profileSaved.value = false
   profileErrors.reset()
   try {
-    await auth.updateProfile({ ...profile })
+    await auth.updateProfile({ ...profile, username: normalizeUsername(profile.username) })
     profileSaved.value = true
   } catch (error) {
     profileErrors.capture(error)
@@ -99,74 +100,60 @@ async function savePassword(): Promise<void> {
     passwordBusy.value = false
   }
 }
-
-async function logout(allDevices: boolean): Promise<void> {
-  await auth.logout(allDevices)
-  groups.reset()
-  await router.replace({ name: 'login' })
-}
-
-function openDelete(): void {
-  deletePassword.value = ''
-  deleteErrors.reset()
-  deleteOpen.value = true
-}
-
-async function confirmDelete(): Promise<void> {
-  deleteBusy.value = true
-  deleteErrors.reset()
-  try {
-    await auth.deleteAccount(deletePassword.value)
-    groups.reset()
-    deleteOpen.value = false
-    await router.replace({ name: 'register' })
-  } catch (error) {
-    deleteErrors.capture(error)
-  } finally {
-    deleteBusy.value = false
-  }
-}
 </script>
 
 <template>
   <div v-if="auth.user" class="profile-view">
     <header class="profile-view__header">
-      <UserAvatar :name="auth.user.displayName" size="large" />
+      <div class="profile-view__avatar">
+        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
+        <RouterLink
+          :to="{ name: 'avatar' }"
+          class="profile-view__edit-avatar"
+          :aria-label="t.menu.avatar"
+          :title="t.menu.avatar"
+        >
+          <AppIcon name="edit" :size="18" />
+        </RouterLink>
+      </div>
       <div>
-        <h1 class="profile-view__name">{{ auth.user.displayName }}</h1>
+        <h1 class="profile-view__name">{{ atName(auth.user.username) }}</h1>
         <p class="profile-view__meta">{{ auth.user.email }}</p>
         <p class="profile-view__meta">
-          {{ de.profile.memberSince(formatDate(auth.user.createdAt)) }}
+          <time :datetime="auth.user.createdAt">
+            {{ t.profile.memberSince(formatDateTime(auth.user.createdAt)) }}
+          </time>
+          <span class="profile-view__tenure">
+            {{ t.profile.memberFor(daysSince(auth.user.createdAt)) }}
+          </span>
         </p>
       </div>
     </header>
 
     <form class="card profile-view__section" @submit.prevent="saveProfile">
-      <h2 class="section-title">{{ de.profile.detailsTitle }}</h2>
-      <FormField
-        v-model="profile.displayName"
-        :label="de.auth.displayName"
-        autocomplete="nickname"
-        :maxlength="30"
-        :error="profileErrors.field('displayName')"
+      <h2 class="section-title">{{ t.profile.detailsTitle }}</h2>
+      <UsernameField
+        v-model="profile.username"
+        :own="auth.user.username"
+        :error="profileErrors.field('username')"
       />
       <div class="profile-view__field">
         <label class="profile-view__field" for="profile-country">
-          <span class="profile-view__label">{{ de.profile.country }}</span>
+          <span class="profile-view__label">{{ t.profile.country }}</span>
           <select id="profile-country" v-model="profile.country" class="profile-view__select">
             <option v-for="code in countries" :key="code" :value="code">
               {{ countryName(code) }}
             </option>
           </select>
         </label>
-        <p class="profile-view__hint">{{ de.profile.countryHint }}</p>
+        <p class="profile-view__hint">{{ t.profile.countryHint }}</p>
       </div>
 
       <fieldset class="profile-view__services">
-        <legend class="profile-view__label">{{ de.profile.servicesTitle }}</legend>
+        <legend class="profile-view__label">{{ t.profile.servicesTitle }}</legend>
         <p class="profile-view__hint">
-          {{ de.profile.servicesIntro }}
-          {{ de.profile.servicesSelected(profile.streamingServices.length) }}
+          {{ t.profile.servicesIntro }}
+          {{ t.profile.servicesSelected(profile.streamingServices.length) }}
         </p>
         <ul class="profile-view__service-list">
           <li v-for="provider in providerCatalog" :key="provider.id">
@@ -196,7 +183,7 @@ async function confirmDelete(): Promise<void> {
             </button>
           </li>
         </ul>
-        <p class="profile-view__hint">{{ de.providers.attribution }}</p>
+        <p class="profile-view__hint">{{ t.providers.attribution }}</p>
       </fieldset>
 
       <p v-if="profileErrors.message.value" class="notice notice--error" role="alert">
@@ -205,87 +192,41 @@ async function confirmDelete(): Promise<void> {
       <div class="profile-view__actions">
         <span v-if="profileSaved" class="profile-view__saved" role="status">
           <AppIcon name="check" :size="18" />
-          {{ de.common.saved }}
+          {{ t.common.saved }}
         </span>
         <button type="submit" class="button button--primary" :disabled="profileBusy">
-          {{ de.common.save }}
+          {{ t.common.save }}
         </button>
       </div>
     </form>
 
     <form class="card profile-view__section" @submit.prevent="savePassword">
-      <h2 class="section-title">{{ de.profile.passwordTitle }}</h2>
+      <h2 class="section-title">{{ t.profile.passwordTitle }}</h2>
       <FormField
         v-model="passwords.currentPassword"
-        :label="de.profile.currentPassword"
+        :label="t.profile.currentPassword"
         type="password"
         autocomplete="current-password"
         :error="passwordErrors.field('currentPassword')"
       />
       <FormField
         v-model="passwords.newPassword"
-        :label="de.profile.newPassword"
+        :label="t.profile.newPassword"
         type="password"
         autocomplete="new-password"
-        :hint="de.auth.passwordHint"
+        :hint="t.auth.passwordHint"
         :error="passwordErrors.field('newPassword')"
       />
       <p v-if="passwordErrors.message.value" class="notice notice--error" role="alert">
         {{ passwordErrors.message.value }}
       </p>
-      <p v-if="passwordSaved" class="notice" role="status">{{ de.profile.passwordChanged }}</p>
+      <p v-if="passwordSaved" class="notice" role="status">{{ t.profile.passwordChanged }}</p>
       <div class="profile-view__actions">
         <button type="submit" class="button button--primary" :disabled="passwordBusy">
-          {{ de.common.save }}
+          {{ t.common.save }}
         </button>
       </div>
     </form>
-
-    <section class="card profile-view__section">
-      <h2 class="section-title">{{ de.profile.sessionsTitle }}</h2>
-      <p class="profile-view__hint">{{ de.profile.sessionsIntro }}</p>
-      <div class="profile-view__buttons">
-        <button type="button" class="button" @click="logout(false)">
-          <AppIcon name="logout" :size="18" />
-          {{ de.profile.logout }}
-        </button>
-        <button type="button" class="button" @click="logout(true)">
-          <AppIcon name="devices" :size="18" />
-          {{ de.profile.logoutAll }}
-        </button>
-      </div>
-    </section>
-
-    <section class="card profile-view__section profile-view__danger">
-      <h2 class="section-title section-title--danger">{{ de.profile.dangerTitle }}</h2>
-      <p class="profile-view__hint">{{ de.profile.dangerIntro }}</p>
-      <div class="profile-view__buttons">
-        <button type="button" class="button button--danger" @click="openDelete">
-          <AppIcon name="trash" :size="18" />
-          {{ de.profile.deleteButton }}
-        </button>
-      </div>
-    </section>
-
-    <ConfirmDialog
-      :open="deleteOpen"
-      :title="de.profile.deleteDialogTitle"
-      :text="de.profile.deleteDialogText"
-      :confirm-label="de.profile.deleteConfirm"
-      danger
-      :busy="deleteBusy"
-      :error="deleteErrors.message.value"
-      @cancel="deleteOpen = false"
-      @confirm="confirmDelete"
-    >
-      <FormField
-        v-model="deletePassword"
-        :label="de.auth.password"
-        type="password"
-        autocomplete="current-password"
-        :error="deleteErrors.field('password')"
-      />
-    </ConfirmDialog>
   </div>
 </template>
 
@@ -316,6 +257,30 @@ async function confirmDelete(): Promise<void> {
   box-shadow: 0 0 0 4px var(--color-accent);
 }
 
+.profile-view__avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profile-view__edit-avatar {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+}
+
+.profile-view__edit-avatar:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
 .profile-view__name {
   font-size: 1.75rem;
   overflow-wrap: anywhere;
@@ -324,6 +289,18 @@ async function confirmDelete(): Promise<void> {
 .profile-view__meta {
   overflow-wrap: anywhere;
   opacity: 90%;
+}
+
+.profile-view__tenure {
+  display: block;
+  width: fit-content;
+  padding: 0.125rem 0.625rem;
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-radius: var(--radius-button);
 }
 
 .profile-view__section {
@@ -415,15 +392,5 @@ async function confirmDelete(): Promise<void> {
   gap: 0.375rem;
   align-items: center;
   color: var(--color-success);
-}
-
-.profile-view__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.profile-view__danger {
-  border-color: var(--color-danger-text);
 }
 </style>
