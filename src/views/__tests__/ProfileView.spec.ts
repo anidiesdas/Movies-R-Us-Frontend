@@ -25,10 +25,10 @@ function buttonByText(wrapper: Awaited<ReturnType<typeof openProfile>>['wrapper'
 }
 
 describe('ProfileView', () => {
-  it('speichert Anzeigename, Land und Streamingdienste', async () => {
+  it('speichert Nutzername, Land und Streamingdienste', async () => {
     const { wrapper } = await openProfile()
 
-    await wrapper.get('input[autocomplete="nickname"]').setValue('Ani K.')
+    await wrapper.get('input[autocomplete="username"]').setValue('Ani.K')
     await wrapper.get('select').setValue('AT')
     await settle()
     await buttonByText(wrapper, 'Disney Plus').trigger('click')
@@ -36,7 +36,7 @@ describe('ProfileView', () => {
     await settle()
 
     expect(db.accounts[0]?.user).toMatchObject({
-      displayName: 'Ani K.',
+      username: 'ani.k',
       country: 'AT',
       streamingServices: [8, 337],
     })
@@ -44,14 +44,45 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt Feldfehler beim Profil', async () => {
+  it('zeigt Regeln des Nutzernamens schon beim Tippen', async () => {
     const { wrapper } = await openProfile()
+    const input = wrapper.get('input[autocomplete="username"]')
 
-    await wrapper.get('input[autocomplete="nickname"]').setValue('A')
+    await input.setValue('a')
+    expect(wrapper.text()).toContain(de.username.length)
+    await input.setValue('jürgen')
+    expect(wrapper.text()).toContain(de.username.characters)
+    await input.setValue('.ani')
+    expect(wrapper.text()).toContain(de.username.dots)
+    await input.setValue('@ani')
+    expect(wrapper.text()).toContain(de.username.noAt)
+    wrapper.unmount()
+  })
+
+  it('meldet einen vergebenen Nutzernamen, der eigene gilt als frei', async () => {
+    db.accounts.push({
+      user: {
+        id: 2,
+        email: 'mika@example.org',
+        username: 'mika.k',
+        country: 'DE',
+        streamingServices: [],
+        createdAt: '2026-10-05T18:00:00Z',
+      },
+      password: MOCK_PASSWORD,
+    })
+    const { wrapper } = await openProfile()
+    const input = wrapper.get('input[autocomplete="username"]')
+
+    await input.setValue('ANI')
+    await until(() => wrapper.text().includes(de.username.available))
+
+    await input.setValue('Mika.K')
+    await until(() => wrapper.text().includes(de.username.taken))
+
     await wrapper.findAll('form')[0]?.trigger('submit')
     await settle()
-
-    expect(wrapper.text()).toContain('Der Anzeigename braucht 2 bis 30 Zeichen.')
+    expect(db.accounts[0]?.user.username).toBe('ani')
     wrapper.unmount()
   })
 
@@ -72,40 +103,13 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
-  it('löscht das Konto erst nach Bestätigung mit Passwort', async () => {
-    const { harness, wrapper } = await openProfile()
+  it('zeigt Registrierung mit Datum, Uhrzeit und Dauer', async () => {
+    const { wrapper } = await openProfile()
 
-    await buttonByText(wrapper, de.profile.deleteButton).trigger('click')
-    await settle()
-    const dialog = wrapper.get('dialog')
-    expect(dialog.attributes('open')).toBeDefined()
-
-    await dialog.get('input[type="password"]').setValue('falsch-falsch')
-    await dialog.get('form').trigger('submit')
-    await settle()
-    expect(db.accounts).toHaveLength(1)
-    expect(dialog.text()).toContain('Das Passwort stimmt nicht.')
-
-    await dialog.get('input[type="password"]').setValue(MOCK_PASSWORD)
-    await dialog.get('form').trigger('submit')
-    await until(() => harness.router.currentRoute.value.name === 'register')
-
-    expect(db.accounts).toHaveLength(0)
-    expect(harness.router.currentRoute.value.name).toBe('register')
-    wrapper.unmount()
-  })
-
-  it('bricht das Löschen ab und meldet ab', async () => {
-    const { harness, wrapper } = await openProfile()
-
-    await buttonByText(wrapper, de.profile.deleteButton).trigger('click')
-    await buttonByText(wrapper, de.common.cancel).trigger('click')
-    await settle()
-    expect(wrapper.get('dialog').attributes('open')).toBeUndefined()
-
-    await buttonByText(wrapper, de.profile.logoutAll).trigger('click')
-    await until(() => harness.router.currentRoute.value.name === 'login')
-    expect(harness.router.currentRoute.value.name).toBe('login')
+    const time = wrapper.get('time')
+    expect(time.attributes('datetime')).toBe('2026-10-01T10:00:00Z')
+    expect(time.text()).toMatch(/Dabei seit 01\.10\.2026 um \d{2}:\d{2} Uhr/)
+    expect(wrapper.text()).toMatch(/Seit (heute|1 Tag|\d+ Tagen) dabei/)
     wrapper.unmount()
   })
 })

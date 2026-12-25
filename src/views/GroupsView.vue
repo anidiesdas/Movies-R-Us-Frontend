@@ -7,7 +7,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import FormField from '@/components/FormField.vue'
 import GroupTicket from '@/components/GroupTicket.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 import { useGroupsStore } from '@/stores/groups'
 
 const groups = useGroupsStore()
@@ -53,15 +53,15 @@ async function join(): Promise<void> {
 <template>
   <div class="groups-view">
     <header class="groups-view__header">
-      <h1 class="groups-view__title">{{ de.groups.title }}</h1>
-      <p class="groups-view__intro">{{ de.groups.intro }}</p>
+      <h1 class="groups-view__title">{{ t.groups.title }}</h1>
+      <p class="groups-view__intro">{{ t.groups.intro }}</p>
     </header>
 
     <p v-if="groups.error" class="notice notice--error" role="alert">{{ groups.error }}</p>
     <div v-else-if="groups.loading && !groups.loaded" class="groups-view__list" aria-busy="true">
       <span v-for="index in 2" :key="index" class="skeleton groups-view__placeholder" />
     </div>
-    <EmptyState v-else-if="groups.groups.length === 0" :text="de.groups.empty" />
+    <EmptyState v-else-if="groups.groups.length === 0" :text="t.groups.empty" />
     <ul v-else class="groups-view__list">
       <li v-for="group in groups.groups" :key="group.id">
         <GroupTicket :group="group" />
@@ -70,32 +70,32 @@ async function join(): Promise<void> {
 
     <div class="groups-view__forms">
       <form class="card groups-view__form" @submit.prevent="create">
-        <h2 class="section-title">{{ de.groups.createTitle }}</h2>
+        <h2 class="section-title">{{ t.groups.createTitle }}</h2>
         <FormField
           v-model="name"
-          :label="de.groups.createName"
-          :placeholder="de.groups.createPlaceholder"
+          :label="t.groups.createName"
+          :placeholder="t.groups.createPlaceholder"
           :maxlength="40"
           :error="createErrors.field('name') ?? createErrors.message.value"
         />
         <button type="submit" class="button button--primary" :disabled="busy">
           <AppIcon name="plus" :size="18" />
-          {{ de.groups.createSubmit }}
+          {{ t.groups.createSubmit }}
         </button>
       </form>
 
       <form class="card groups-view__form" @submit.prevent="join">
-        <h2 class="section-title">{{ de.groups.joinTitle }}</h2>
+        <h2 class="section-title">{{ t.groups.joinTitle }}</h2>
         <FormField
           v-model="code"
-          :label="de.groups.joinCode"
-          :placeholder="de.groups.joinPlaceholder"
+          :label="t.groups.joinCode"
+          :placeholder="t.groups.joinPlaceholder"
           autocomplete="off"
           :error="joinErrors.field('inviteCode') ?? joinErrors.message.value"
         />
         <button type="submit" class="button button--accent" :disabled="busy">
           <AppIcon name="ticket" :size="18" />
-          {{ de.groups.joinSubmit }}
+          {{ t.groups.joinSubmit }}
         </button>
       </form>
     </div>

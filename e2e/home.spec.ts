@@ -9,14 +9,14 @@ async function signIn(page: Page): Promise<void> {
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, Ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
 }
 
 test('Anmelden, Film suchen und Details öffnen', async ({ page }) => {
   await signIn(page)
   await expect(page.getByAltText('Movies "R" Us mit dem Wolf-Maskottchen')).toBeVisible()
 
-  await page.getByRole('searchbox', { name: 'Film suchen' }).fill('inter')
+  await page.getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' }).fill('inter')
   await page
     .getByRole('link', { name: /Interstellar/ })
     .first()
@@ -44,7 +44,7 @@ test('Ohne Konto stöbern: Trends, Suche und Filmdetails', async ({ page }) => {
   await expect(page.getByText('Willkommen im Kinosaal!')).toBeVisible()
   await expect(page.getByText('Gerade angesagt')).toBeVisible()
 
-  await page.getByRole('searchbox', { name: 'Film suchen' }).fill('inter')
+  await page.getByRole('searchbox', { name: 'Filme und Personen suchen' }).fill('inter')
   await page
     .getByRole('link', { name: /Interstellar/ })
     .first()
@@ -60,4 +60,128 @@ test('Eigene Seiten führen ohne Anmeldung zum Login', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/login\?redirect=\/profile/)
   await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible()
+})
+
+test('Film mit Datum als gesehen speichern und in „Meine Filme“ finden', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' }).fill('inter')
+  await page
+    .getByRole('link', { name: /Interstellar/ })
+    .first()
+    .click()
+
+  await page.getByRole('button', { name: 'Gesehen', exact: true }).click()
+  await page.getByLabel('Wann hast du ihn gesehen?').fill('01.12.2026')
+  await page.getByRole('button', { name: 'Als gesehen speichern' }).click()
+  await expect(page.getByText('Gesehen am 01.12.2026')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Interstellar' })).toBeVisible()
+})
+
+test('Profilmenü: dunkles Design wählen und Privatsphäre öffnen', async ({ page }) => {
+  await signIn(page)
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitemradio', { name: 'Dunkel' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  await page.getByRole('menuitem', { name: 'Privatsphäre' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Privatsphäre' })).toBeVisible()
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page }) => {
+  await signIn(page)
+
+  await page.goto('/settings')
+  await page.locator('label', { hasText: 'English' }).click()
+  await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
+  await expect(page.getByRole('heading', { level: 1, name: 'App settings' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  await page.getByRole('link', { name: 'My movies' }).first().click()
+  await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
+})
+
+test('Avatar erstellen: Frisur wählen, speichern, +25 XP und Avatar im Menü', async ({ page }) => {
+  await signIn(page)
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
+  // Die scrollbare Kategorie-Leiste darf die Seite am Handy nicht breiter machen
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBe(0)
+
+  await page.locator('label', { hasText: 'Frisur' }).click()
+  await page.locator('label', { hasText: 'Locken' }).click()
+  await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Avatar speichern' }).click()
+
+  await expect(page.getByText('Avatar gespeichert.')).toBeVisible()
+  await expect(page.getByText('+25 XP')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Profilmenü öffnen' }).locator('svg.avatar-figure').first(),
+  ).toBeAttached()
+})
+
+test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async ({ page }) => {
+  await signIn(page)
+
+  await page.goto('/list')
+  await page.getByRole('link', { name: 'Avatar bearbeiten' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Avatar speichern' })).toBeVisible()
+
+  // Kopfzeile am Desktop, Tab-Leiste am Handy: jeweils der sichtbare Link
+  await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).first().click()
+  await page.getByRole('link', { name: 'Statistiken' }).click()
+  await expect(page).toHaveURL(/\/stats$/)
+  await page.getByRole('radio', { name: '4 Wochen' }).check()
+  await expect(page.getByRole('radio', { name: '4 Wochen' })).toBeChecked()
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await expect(page).toHaveURL(/\/avatar$/)
+})
+
+test('Suche: Filme, Personen und Nutzer über Reiter', async ({ page }) => {
+  await signIn(page)
+  const search = page.getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' })
+
+  await search.fill('nolan')
+  await page.getByRole('tab', { name: /^Personen/ }).click()
+  const people = page.getByRole('tabpanel')
+  await expect(people.getByRole('heading', { name: 'Christopher Nolan' })).toBeVisible()
+  await expect(people.getByText('Regie')).toBeVisible()
+
+  // Auch ohne @ landet die Suche bei den Nutzern, wenn nur dort etwas gefunden wird
+  await search.fill('nora')
+  await expect(page.getByRole('tab', { name: /^Nutzer/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tabpanel').getByText('@nora.films')).toBeVisible()
+
+  // Mit @ springt die Suche sofort zu den Nutzern
+  await search.fill('@ani')
+  await expect(page.getByRole('tab', { name: /^Nutzer/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tabpanel').getByText('@anime.ani')).toBeVisible()
+  await expect(page.getByRole('tabpanel').getByText('Du', { exact: true })).toBeVisible()
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBe(0)
+
+  await search.fill('nolan')
+  await page.getByRole('tab', { name: /^Personen/ }).click()
+  await page.getByRole('tabpanel').getByRole('link', { name: 'Interstellar' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Interstellar' })).toBeVisible()
 })

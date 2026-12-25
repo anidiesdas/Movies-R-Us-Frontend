@@ -3,7 +3,7 @@ import { useId } from 'vue'
 
 import type { MovieSummary } from '@/api/types'
 import MovieCard from '@/components/MovieCard.vue'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 const props = defineProps<{
   title: string
@@ -24,7 +24,7 @@ const PLACEHOLDERS = 6
     <div v-if="props.error" class="notice notice--error movie-row__error" role="alert">
       <span>{{ props.error }}</span>
       <button type="button" class="button button--small" @click="emit('retry')">
-        {{ de.common.retry }}
+        {{ t.common.retry }}
       </button>
     </div>
     <ul
@@ -36,7 +36,7 @@ const PLACEHOLDERS = 6
         <span class="skeleton movie-row__placeholder" />
       </li>
     </ul>
-    <p v-else-if="props.movies.length === 0" class="notice">{{ de.home.listEmpty }}</p>
+    <p v-else-if="props.movies.length === 0" class="notice">{{ t.home.listEmpty }}</p>
     <ul v-else class="movie-row__track">
       <li v-for="movie in props.movies" :key="movie.tmdbId" class="movie-row__item">
         <MovieCard :movie="movie" />

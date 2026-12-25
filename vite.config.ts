@@ -13,7 +13,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       vue(),
-      vueDevTools(),
+      // Die Devtools-Leiste liegt unten mittig über der Tab-Leiste und fängt in E2E-Tests Klicks ab
+      ...(mode === 'e2e' ? [] : [vueDevTools()]),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',

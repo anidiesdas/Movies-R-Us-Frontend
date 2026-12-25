@@ -28,14 +28,17 @@ describe('AppHeader', () => {
     expect(wrapper.text()).not.toContain(de.nav.groups)
   })
 
-  it('zeigt Angemeldeten Navigation und Profil', () => {
+  it('zeigt Angemeldeten die drei Bereiche und das Profilmenü', () => {
     const wrapper = mount(AppHeader, {
-      props: { userName: 'Ani' },
-      global: { stubs: { RouterLink: RouterLinkStub } },
+      props: { userName: 'Ani', email: 'ani@example.org' },
+      global: { stubs: { RouterLink: RouterLinkStub, ProfileMenu: true } },
     })
 
+    expect(wrapper.text()).toContain(de.nav.home)
+    expect(wrapper.text()).toContain(de.nav.myMovies)
     expect(wrapper.text()).toContain(de.nav.groups)
     expect(wrapper.text()).not.toContain(de.nav.register)
+    expect(wrapper.findComponent({ name: 'ProfileMenu' }).exists()).toBe(true)
   })
 
   it('legt keine Fläche hinter das Logo', () => {

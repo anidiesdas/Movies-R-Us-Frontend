@@ -8,17 +8,20 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
+Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Profil und Einstellungen öffnet ein Menü am Avatar, am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
+
 ### Start und eigene Filme
 
+- **Deutsch und Englisch:** die ganze Oberfläche in beiden Sprachen, Datum als `17.12.2026` bzw. `17/12/2026`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
-- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten
+- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
 - **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
 - **Duell-Bewertung:** Extra-Modus, zwei Filme vergleichen, daraus entsteht eine persönliche Rangliste
-- **Filmsuche** über das Backend (Daten von TMDB) mit Detailansicht
+- **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
-- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum und Tags
+- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde
 - **Import und Export:** Letterboxd, IMDb, Netflix (CSV) übernehmen; Export als CSV
 - **Regal- und Plakat-Scan:** Regal oder Plakat fotografieren, erkannte Filme mit einem Tipp eintragen
 
@@ -47,7 +50,8 @@ Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im F
 
 ### Überall
 
-- **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen
+- **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen (unter Privatsphäre)
+- **Hell und dunkel:** Design wählbar im Profilmenü und in den App-Einstellungen, standardmäßig wie das System
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
 
@@ -159,22 +163,27 @@ Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören *
 src/
 ├── views/              Seiten (eine Gruppe je Fachmodul)
 │   ├── LoginView.vue
-│   ├── OnboardingView.vue      Swipe-Onboarding
-│   ├── HomeView.vue
+│   ├── OnboardingView.vue      Checkliste nach der Registrierung (Avatar, Import oder Swipe)
+│   ├── OnboardingSwipeView.vue Swipe in vier Richtungen
+│   ├── HomeView.vue            Trends und Suche nach Filmen, Personen und Nutzern
 │   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
 │   ├── TrailerFeedView.vue
 │   ├── DuelView.vue
-│   ├── TrackerView.vue         Filmliste, Import und Export
+│   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Watchlist; später Import und Export
 │   ├── ScanView.vue
 │   ├── MovieDetailView.vue
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
 │   ├── RecapView.vue
 │   ├── ProgressView.vue        Spielfeld mit Level und Timeline
+│   ├── AvatarView.vue          Avatar ändern (Profilmenü, Stift in „Meine Filme“)
+│   ├── ImportView.vue          Import und Export
 │   ├── GroupsView.vue
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
 │   ├── RemoteView.vue          Handy als Fernbedienung
-│   └── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden, Konto löschen
+│   ├── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden
+│   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
+│   └── PrivacyView.vue         Daten, Sitzungen, Konto löschen
 ├── components/         Wiederverwendbare UI-Komponenten
 │   ├── FilmCard.vue
 │   ├── RatingStars.vue
@@ -186,14 +195,17 @@ src/
 │   ├── LuckyWheel.vue
 │   ├── MoodPicker.vue
 │   ├── TrailerFeed.vue
+│   ├── SearchScopeTabs.vue     Reiter der Suche mit Trefferzahl (WAI-ARIA „Tabs“)
+│   ├── PersonCard.vue          Treffer der Personensuche mit bekannten Filmen
 │   ├── ProviderList.vue        mit Länderauswahl und JustWatch-Hinweis
+│   ├── ProfileMenu.vue         Menü am Avatar (Profil, Teilen, Privatsphäre, Einstellungen, Design)
+│   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum
 │   ├── TasteMap.vue            PixiJS-Karte mit Klängen
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeGrid.vue
-│   ├── AvatarView.vue          zeichnet einen Avatar aus seinen Teilen
-│   ├── AvatarEditor.vue        Teile auswählen, gesperrte Cosmetics mit Hinweis
+│   ├── AvatarFigure.vue        zeichnet einen Avatar aus seinen Teilen (SVG)
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
 │   ├── LevelBadge.vue          Level und XP-Fortschritt
@@ -201,15 +213,14 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat; später useSwipe, useEventSource, useCamera
-├── stores/             Pinia-Stores: auth, entries, groups, stats, discovery, gamification, progress, events, rooms
+├── composables/        usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar; später useSwipe, useEventSource, useCamera
+├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
-├── router/             Routen und Login-Guard (Startseite und Filmdetails öffentlich)
-├── i18n/               Texte der Oberfläche (de.ts)
+├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche
+├── i18n/               Texte der Oberfläche (de.ts, en.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo, Maskottchen, Icons
 ├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
-├── assets/avatar/      SVG-Teile für Avatare und Cosmetics
 ├── assets/board/       Grafiken der Spielfeld-Welten
 ├── styles/             tokens.css (Design-Tokens), main.css (Tailwind-Einstieg)
 ├── **/__tests__/       Vitest und Vue Test Utils, neben dem getesteten Code
@@ -218,7 +229,11 @@ e2e/                    Playwright
 docs/                   Designkonzept
 ```
 
-Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `ProfileView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `catalog` und `groups`.
+Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search` und `settings`.
+
+## Seitenplan
+
+Wie die Seiten zueinander liegen und über welche Knöpfe man sie erreicht, steht als Diagramm und Tabelle in [`docs/seitenplan.md`](docs/seitenplan.md). Noch nicht gebaute Seiten zeigen einen Platzhalter mit Plan und Links, damit sich alle Wege schon durchklicken lassen.
 
 ## Komponentenarchitektur
 
@@ -239,10 +254,10 @@ Logik, die mehrere Komponenten brauchen (Gesten, Posterfarben, Kamera, Live-Verb
 
 | Geste | Bedeutung |
 |---|---|
-| rechts | gefällt |
-| links | gefällt nicht |
-| hoch | auf die Watchlist |
-| runter | kein Interesse |
+| rechts | gesehen, hat gefallen |
+| links | gesehen, hat nicht gefallen |
+| hoch | nicht gesehen, auf die Watchlist |
+| runter | nicht gesehen, kein Interesse |
 
 Am Desktop gibt es dieselben Aktionen über die Pfeiltasten und Knöpfe. Eine Karte kann eine ganze **Filmreihe** sein; dann zeigt sie drei Poster nebeneinander, und der Swipe gilt für alle Teile. Ein Fortschrittsbalken zeigt, wie gut das Profil schon ist.
 
@@ -312,7 +327,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 ### Level, Avatar und Spielfeld
 
-- **Avatar:** In `AvatarEditor` stellt man sich einen Avatar aus Teilen zusammen: Grundform, Hautton, Frisur, Outfit, Accessoire, Hintergrund und Rahmen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit dem Hinweis, wie man sie freischaltet (z. B. „ab Level 15“). `AvatarView` zeichnet den Avatar überall dort, wo eine Person erscheint: Profil, Mitgliederliste, Gruppen-Match, Großbild-Modus, Quiz.
+- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar aus Teilen zusammen: Kopfform, Hautton, Frisur, Outfit, Zubehör (sobald es welches gibt), Hintergrund und Rahmen. Jede Auswahl zeigt eine kleine Vorschau der ganzen Figur; „Zufällig“ würfelt aus den freigeschalteten Teilen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (z. B. „Ab Level 5“). Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar als SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.
@@ -350,6 +365,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
 - Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf. Die Logos stehen immer direkt auf dem Seitenhintergrund, ohne Fläche dahinter.
 - Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
+- **Dunkles Design:** `tokens.css` setzt die dunklen Werte unter `:root[data-theme='dark']`. Der Store `settings` setzt `data-theme` nach der Wahl im Profilmenü (Hell, Dunkel, wie das System) und merkt sie sich im `localStorage`; ein kleines Skript in `index.html` setzt es schon vor dem ersten Zeichnen.
 - Einzige Ausnahme von den festen Farben sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.
 - Das Designkonzept „Premiere“ mit Motiven, Typografie und Komponenten beschreibt [docs/designkonzept.md](docs/designkonzept.md).
 

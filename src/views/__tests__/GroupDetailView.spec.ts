@@ -37,9 +37,9 @@ describe('GroupDetailView', () => {
 
     expect(wrapper.get('h1').text()).toBe('Filmclub Lichtenberg')
     expect(wrapper.text()).toContain('K7MX2PQA')
-    expect(wrapper.text()).toContain('Mika')
+    expect(wrapper.text()).toContain('@mika.k')
     expect(wrapper.text()).toContain('Chihiros Reise ins Zauberland')
-    expect(wrapper.text()).toContain(de.group.addedBy('Ani'))
+    expect(wrapper.text()).toContain(de.group.addedBy('@ani'))
     wrapper.unmount()
   })
 
@@ -102,13 +102,13 @@ describe('GroupDetailView', () => {
   it('entfernt ein Mitglied nach Rückfrage', async () => {
     const { wrapper } = await openGroup()
 
-    await wrapper.get(`button[aria-label="${de.group.removeMember('Mika')}"]`).trigger('click')
+    await wrapper.get(`button[aria-label="${de.group.removeMember('@mika.k')}"]`).trigger('click')
     await settle()
     const dialog = wrapper.findAll('dialog').find((item) => item.attributes('open') !== undefined)
     await dialog?.get('form').trigger('submit')
     await settle()
 
-    expect(db.groups[0]?.members.map((member) => member.displayName)).toEqual(['Ani'])
+    expect(db.groups[0]?.members.map((member) => member.username)).toEqual(['ani'])
     wrapper.unmount()
   })
 

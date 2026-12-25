@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 
 import { useApiClient } from '@/api/injection'
 import { fetchStatus } from '@/api/status'
-import { de } from '@/i18n/de'
+import { t } from '@/i18n'
 
 type State = 'checking' | 'online' | 'offline'
 
@@ -25,7 +25,7 @@ onMounted(async () => {
 <template>
   <p class="backend-status" :class="`backend-status--${state}`" role="status">
     <span class="backend-status__dot" aria-hidden="true" />
-    {{ de.backendStatus[state] }}
+    {{ t.backendStatus[state] }}
     <span v-if="state === 'online'" class="backend-status__version">({{ version }})</span>
   </p>
 </template>

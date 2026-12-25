@@ -4,16 +4,31 @@ import type { ErrorResponse } from '@/api/errors'
 import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
+  Avatar,
+  AvatarParts,
+  Cosmetic,
+  Entry,
+  EntryCreateRequest,
+  EntryRewatchRequest,
+  EntryStatus,
+  EntryUpdateRequest,
   Group,
   GroupMovie,
   MovieDetail,
   Page,
+  PersonSummary,
+  Progress,
   Providers,
   ScoringMode,
   User,
+  UserSummary,
+  World,
 } from '@/api/types'
 
-import { db, MOCK_COLLECTION, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
+import { toDay } from '@/composables/useFormat'
+import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
+
+import { db, MOCK_COLLECTION, MOCK_COSMETICS, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -27,6 +42,7 @@ const REFRESH_PREFIX = 'mock-refresh-'
 const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
+const MAX_USER_RESULTS = 20
 
 function problem(status: number, message: string, fields?: ErrorResponse['fields']) {
   return HttpResponse.json<ErrorResponse>(
@@ -95,10 +111,29 @@ type IdParams = { id: string }
 type GroupMovieParams = { id: string; tmdbId: string }
 type MemberParams = { id: string; userId: string }
 
+const USERNAME_TAKEN = 'Dieser Nutzername ist schon vergeben.'
+
+/** Wie im Backend: vergeben ist ein Name auch in anderer Schreibweise, außer für einen selbst */
+function usernameTaken(username: string, ownId?: number): boolean {
+  return db.accounts.some(
+    (account) => account.user.username === username && account.user.id !== ownId,
+  )
+}
+
+/** Prüft einen Nutzernamen; liefert die passende Fehlerantwort oder `null` */
+function usernameError(username: string, ownId?: number) {
+  const message = usernameProblem(username)
+  if (message) {
+    return problem(400, 'Bitte prüfe deine Eingaben.', [{ field: 'username', message }])
+  }
+  return usernameTaken(username, ownId) ? problem(409, USERNAME_TAKEN) : null
+}
+
 const authHandlers = [
   http.post('*/api/auth/register', async ({ request }) => {
-    const input = await body<{ email: string; password: string; displayName: string }>(request)
+    const input = await body<{ email: string; password: string; username: string }>(request)
     const email = (input.email ?? '').trim().toLowerCase()
+    const username = normalizeUsername(input.username ?? '')
     if (db.accounts.some((account) => account.user.email === email)) {
       return problem(409, 'Diese E-Mail ist schon registriert.', [
         { field: 'email', message: 'Diese E-Mail ist schon registriert.' },
@@ -109,10 +144,14 @@ const authHandlers = [
         { field: 'password', message: 'Mindestens 10 Zeichen.' },
       ])
     }
+    const invalid = usernameError(username)
+    if (invalid) {
+      return invalid
+    }
     const user: User = {
       id: db.nextId++,
       email,
-      displayName: input.displayName ?? '',
+      username,
       country: 'DE',
       streamingServices: [],
       createdAt: new Date().toISOString(),
@@ -141,6 +180,19 @@ const authHandlers = [
 ]
 
 const userHandlers = [
+  http.get('*/api/users/username-available', ({ request }) => {
+    const username = normalizeUsername(new URL(request.url).searchParams.get('username') ?? '')
+    return HttpResponse.json({
+      username,
+      available: usernameProblem(username) === null && !usernameTaken(username),
+    })
+  }),
+  http.get(
+    '*/api/users/search',
+    authed(({ request }) =>
+      HttpResponse.json(searchUsernames(new URL(request.url).searchParams.get('q') ?? '')),
+    ),
+  ),
   http.get(
     '*/api/me',
     authed(({ user }) => HttpResponse.json(user)),
@@ -149,14 +201,13 @@ const userHandlers = [
     '*/api/me',
     authed(async ({ request, user }) => {
       const input = await body<User>(request)
-      const name = (input.displayName ?? '').trim()
-      if (name.length < 2 || name.length > 30) {
-        return problem(400, 'Bitte prüfe deine Eingaben.', [
-          { field: 'displayName', message: 'Der Anzeigename braucht 2 bis 30 Zeichen.' },
-        ])
+      const username = normalizeUsername(input.username ?? '')
+      const invalid = usernameError(username, user.id)
+      if (invalid) {
+        return invalid
       }
       Object.assign(user, {
-        displayName: name,
+        username,
         country: input.country ?? user.country,
         streamingServices: input.streamingServices ?? user.streamingServices,
       })
@@ -188,6 +239,9 @@ const userHandlers = [
         ])
       }
       db.accounts = db.accounts.filter((candidate) => candidate !== account)
+      db.entries.delete(user.id)
+      db.avatars.delete(user.id)
+      db.bonusXp.delete(user.id)
       db.groups = db.groups.map((group) => ({
         ...group,
         members: group.members.filter((member) => member.userId !== user.id),
@@ -197,7 +251,71 @@ const userHandlers = [
   ),
 ]
 
+/** Personen aus Besetzung und Regie der Beispielfilme, mit ihren Filmen als „bekannt für“ */
+function mockPeople(): PersonSummary[] {
+  const people = new Map<number, PersonSummary>()
+  for (const movie of MOCK_MOVIES) {
+    const credits = [
+      ...movie.directors.map((person) => ({ person, department: 'Directing' })),
+      ...movie.cast.map((person) => ({ person, department: 'Acting' })),
+    ]
+    for (const { person, department } of credits) {
+      const known = people.get(person.id)
+      const film = { tmdbId: movie.tmdbId, title: movie.title }
+      if (known) {
+        known.knownFor = [...known.knownFor, film].slice(0, 3)
+      } else {
+        people.set(person.id, {
+          tmdbId: person.id,
+          name: person.name,
+          department,
+          profileUrl: person.profileUrl,
+          knownFor: [film],
+        })
+      }
+    }
+  }
+  return [...people.values()]
+}
+
+/** Nutzersuche wie im Backend: Teil des Namens, gleicher Anfang zuerst, dann kürzere Namen */
+function searchUsernames(input: string): UserSummary[] {
+  let term = input.trim().toLowerCase()
+  if (term.startsWith('@')) {
+    term = term.slice(1)
+  }
+  if (term.length < MIN_QUERY_LENGTH || !/^[a-z0-9._]+$/.test(term)) {
+    return []
+  }
+  return db.accounts
+    .map((account) => account.user)
+    .filter((user) => user.username.includes(term))
+    .sort(
+      (a, b) =>
+        Number(!a.username.startsWith(term)) - Number(!b.username.startsWith(term)) ||
+        a.username.length - b.username.length ||
+        a.username.localeCompare(b.username),
+    )
+    .slice(0, MAX_USER_RESULTS)
+    .map((user) => ({ id: user.id, username: user.username }))
+}
+
 const catalogHandlers = [
+  http.get('*/api/people/search', ({ request }) => {
+    const url = new URL(request.url)
+    const query = (url.searchParams.get('q') ?? '').trim().toLowerCase()
+    const page = Number(url.searchParams.get('page') ?? '0')
+    const hits =
+      query.length < MIN_QUERY_LENGTH
+        ? []
+        : mockPeople().filter((person) => person.name.toLowerCase().includes(query))
+    return HttpResponse.json<Page<PersonSummary>>({
+      items: hits.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+      page,
+      size: PAGE_SIZE,
+      total: hits.length,
+    })
+  }),
   http.get('*/api/movies/search', ({ request }) => {
     const url = new URL(request.url)
     const query = (url.searchParams.get('q') ?? '').trim().toLowerCase()
@@ -274,7 +392,7 @@ const groupHandlers = [
       if (!group.members.some((member) => member.userId === user.id)) {
         group.members.push({
           userId: user.id,
-          displayName: user.displayName,
+          username: user.username,
           role: 'MEMBER',
           joinedAt: new Date().toISOString(),
         })
@@ -299,7 +417,7 @@ const groupHandlers = [
         inviteCode: inviteCode(),
         scoringMode: 'ALL_MOVIES',
         myRole: 'ADMIN',
-        members: [{ userId: user.id, displayName: user.displayName, role: 'ADMIN', joinedAt: now }],
+        members: [{ userId: user.id, username: user.username, role: 'ADMIN', joinedAt: now }],
         createdAt: now,
       }
       db.groups.push(group)
@@ -377,7 +495,7 @@ const groupHandlers = [
       const entry: GroupMovie = {
         tmdbId: movie.tmdbId,
         addedByUserId: user.id,
-        addedByName: user.displayName,
+        addedByUsername: user.username,
         addedAt: new Date().toISOString(),
         movie: toSummary(movie),
       }
@@ -405,6 +523,318 @@ const groupHandlers = [
   http.put('*/api/groups/:id/proposals/:proposalId', () => problem(501, 'Noch nicht umgesetzt.')),
 ]
 
+const RATING_STEPS = 2
+const MAX_RATING = 5
+
+/** Heutiger Kalendertag wie im Backend, z. B. „2026-12-17“ */
+function today(): string {
+  return toDay(new Date())
+}
+
+/** Prüft die Regeln des Backends für Status, Bewertung und Zeitpunkt; liefert die Fehlermeldung */
+function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
+  const watched = input.status === 'WATCHED'
+  if (input.rating !== undefined) {
+    if (!watched) {
+      return 'Bewerten kannst du nur Filme, die du gesehen hast.'
+    }
+    const steps = input.rating * RATING_STEPS
+    if (input.rating < 0.5 || input.rating > MAX_RATING || !Number.isInteger(steps)) {
+      return 'Die Bewertung muss zwischen 0,5 und 5 Sternen in halben Schritten liegen.'
+    }
+  }
+  if (input.watchedOn !== undefined) {
+    if (!watched) {
+      return 'Ein Gesehen-Datum gibt es nur bei gesehenen Filmen.'
+    }
+    if (input.watchedOn > today()) {
+      return 'Das Gesehen-Datum darf nicht in der Zukunft liegen.'
+    }
+  }
+  return null
+}
+
+function normalizeTags(tags: string[] | undefined): string[] {
+  return [...new Set((tags ?? []).map((tag) => tag.trim().toLowerCase()).filter(Boolean))]
+}
+
+function entriesOf(user: User): Entry[] {
+  return db.entries.get(user.id) ?? []
+}
+
+/** Wie im Backend: neueste zuerst, gesehene nach Gesehen-Zeitpunkt, sonst nach dem Speichern */
+function sortKey(entry: Entry): number {
+  return new Date(entry.watchedOn ?? entry.createdAt).getTime()
+}
+
+const entryHandlers = [
+  http.get(
+    '*/api/me/entries',
+    authed(({ request, user }) => {
+      const url = new URL(request.url)
+      const status = url.searchParams.get('status') as EntryStatus | null
+      const tmdbId = url.searchParams.get('tmdbId')
+      const page = Number(url.searchParams.get('page') ?? '0')
+      const size = Number(url.searchParams.get('size') ?? String(PAGE_SIZE))
+      const matching = entriesOf(user)
+        .filter((entry) => !status || entry.status === status)
+        .filter((entry) => !tmdbId || entry.tmdbId === Number(tmdbId))
+        .sort((a, b) => sortKey(b) - sortKey(a) || b.id - a.id)
+      return HttpResponse.json<JsonBodyType>({
+        items: matching.slice(page * size, (page + 1) * size),
+        page,
+        size,
+        total: matching.length,
+      })
+    }),
+  ),
+  http.post(
+    '*/api/me/entries',
+    authed(async ({ request, user }) => {
+      const input = await body<EntryCreateRequest>(request)
+      const movie = findMovie(Number(input.tmdbId))
+      if (!movie) {
+        return notFound()
+      }
+      if (entriesOf(user).some((entry) => entry.tmdbId === movie.tmdbId)) {
+        return problem(409, 'Dieser Film ist bereits in deiner Liste.')
+      }
+      const message = entryProblem(input)
+      if (message) {
+        return problem(400, message)
+      }
+      const now = new Date().toISOString()
+      const watched = input.status === 'WATCHED'
+      const entry: Entry = {
+        id: db.nextId++,
+        tmdbId: movie.tmdbId,
+        status: input.status ?? 'WATCHLIST',
+        rating: input.rating ?? null,
+        watchedOn: watched ? (input.watchedOn ?? today()) : null,
+        rewatchCount: 0,
+        tags: normalizeTags(input.tags),
+        version: 0,
+        createdAt: now,
+        updatedAt: now,
+        movie: toSummary(movie),
+      }
+      db.entries.set(user.id, [entry, ...entriesOf(user)])
+      return HttpResponse.json(entry, { status: 201 })
+    }),
+  ),
+  http.put<IdParams>(
+    '*/api/me/entries/:id',
+    authed<IdParams>(async ({ request, params, user }) => {
+      const current = entriesOf(user).find((entry) => entry.id === Number(params.id))
+      if (!current) {
+        return notFound()
+      }
+      const input = await body<EntryUpdateRequest>(request)
+      if (input.version !== current.version) {
+        return problem(
+          409,
+          'Der Eintrag wurde inzwischen auf einem anderen Gerät geändert. Lade ihn neu und versuche es nochmal.',
+        )
+      }
+      const message = entryProblem(input)
+      if (message) {
+        return problem(400, message)
+      }
+      const watched = input.status === 'WATCHED'
+      const updated: Entry = {
+        ...current,
+        status: input.status ?? current.status,
+        rating: input.rating ?? null,
+        watchedOn: watched ? (input.watchedOn ?? current.watchedOn ?? today()) : null,
+        tags: normalizeTags(input.tags),
+        version: current.version + 1,
+        updatedAt: new Date().toISOString(),
+      }
+      db.entries.set(
+        user.id,
+        entriesOf(user).map((entry) => (entry.id === updated.id ? updated : entry)),
+      )
+      return HttpResponse.json(updated)
+    }),
+  ),
+  http.post<IdParams>(
+    '*/api/me/entries/:id/rewatch',
+    authed<IdParams>(async ({ request, params, user }) => {
+      const current = entriesOf(user).find((entry) => entry.id === Number(params.id))
+      if (!current) {
+        return notFound()
+      }
+      const input = await body<EntryRewatchRequest>(request)
+      if (input.version !== current.version) {
+        return problem(409, 'Der Eintrag wurde inzwischen geändert. Lade ihn neu.')
+      }
+      if (current.status !== 'WATCHED') {
+        return problem(400, 'Nochmal sehen geht nur bei Filmen, die du schon gesehen hast.')
+      }
+      const watchedOn = input.watchedOn ?? today()
+      if (watchedOn > today()) {
+        return problem(400, 'Das Gesehen-Datum darf nicht in der Zukunft liegen.')
+      }
+      const latest =
+        current.watchedOn && current.watchedOn > watchedOn ? current.watchedOn : watchedOn
+      const updated: Entry = {
+        ...current,
+        rewatchCount: current.rewatchCount + 1,
+        watchedOn: latest,
+        version: current.version + 1,
+        updatedAt: new Date().toISOString(),
+      }
+      db.entries.set(
+        user.id,
+        entriesOf(user).map((entry) => (entry.id === updated.id ? updated : entry)),
+      )
+      return HttpResponse.json(updated)
+    }),
+  ),
+  http.delete<IdParams>(
+    '*/api/me/entries/:id',
+    authed<IdParams>(({ params, user }) => {
+      const id = Number(params.id)
+      if (!entriesOf(user).some((entry) => entry.id === id)) {
+        return notFound()
+      }
+      db.entries.set(
+        user.id,
+        entriesOf(user).filter((entry) => entry.id !== id),
+      )
+      return new HttpResponse(null, { status: 204 })
+    }),
+  ),
+]
+
+/** Welten des Spielfelds in der Reihenfolge der Backend-CLAUDE.md, je 10 Level */
+const WORLDS: { world: World; name: string }[] = [
+  { world: 'CINEMA_HALL', name: 'Kinosaal' },
+  { world: 'DRIVE_IN', name: 'Autokino' },
+  { world: 'FILM_STUDIO', name: 'Filmstudio' },
+  { world: 'FILM_FESTIVAL', name: 'Filmfestival' },
+  { world: 'WALK_OF_FAME', name: 'Walk of Fame' },
+  { world: 'SCI_FI_STATION', name: 'Sci-Fi-Station' },
+  { world: 'HAUNTED_CASTLE', name: 'Gruselschloss' },
+  { world: 'WESTERN_TOWN', name: 'Western-Stadt' },
+  { world: 'ANIMATION_WORLD', name: 'Animationswelt' },
+  { world: 'OSCAR_GALA', name: 'Oscar-Gala' },
+]
+const MAX_LEVEL = 100
+const LEVELS_PER_WORLD = 10
+const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25 }
+
+/** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
+function xpForLevel(level: number): number {
+  return 50 * level * (level - 1)
+}
+
+/** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
+export function progressOf(userId: number): Progress {
+  const entries = db.entries.get(userId) ?? []
+  const xp =
+    entries.reduce(
+      (sum, entry) =>
+        sum +
+        (entry.status === 'WATCHED' ? XP.watched : 0) +
+        (entry.rating === null ? 0 : XP.rated) +
+        entry.rewatchCount * XP.rewatch,
+      0,
+    ) + (db.bonusXp.get(userId) ?? 0)
+  let level = 1
+  while (level < MAX_LEVEL && xpForLevel(level + 1) <= xp) {
+    level++
+  }
+  const worldIndex = Math.floor((level - 1) / LEVELS_PER_WORLD)
+  const world = WORLDS[worldIndex] ?? WORLDS[0]
+  return {
+    xp,
+    level,
+    maxLevel: MAX_LEVEL,
+    levelXp: xpForLevel(level),
+    nextLevelXp: level === MAX_LEVEL ? null : xpForLevel(level + 1),
+    world: world?.world ?? 'CINEMA_HALL',
+    worldName: world?.name ?? 'Kinosaal',
+    worldNumber: worldIndex + 1,
+    fieldInWorld: ((level - 1) % LEVELS_PER_WORLD) + 1,
+  }
+}
+
+/** Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level */
+function cosmeticsFor(userId: number): Cosmetic[] {
+  const { level } = progressOf(userId)
+  return MOCK_COSMETICS.map((cosmetic) => ({
+    ...cosmetic,
+    unlocked:
+      cosmetic.unlockType === 'STARTER' ||
+      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)),
+  }))
+}
+
+const REQUIRED_CATEGORIES = ['BASE', 'SKIN_TONE', 'HAIR', 'OUTFIT', 'BACKGROUND', 'FRAME'] as const
+
+/** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
+function avatarProblem(userId: number, parts: AvatarParts): string | null {
+  if (REQUIRED_CATEGORIES.some((category) => !parts[category])) {
+    return 'Bitte wähle für jede Kategorie ein Teil.'
+  }
+  const available = cosmeticsFor(userId)
+  for (const [category, key] of Object.entries(parts)) {
+    const cosmetic = available.find((candidate) => candidate.key === key)
+    if (!cosmetic) {
+      return 'Dieses Teil gibt es nicht.'
+    }
+    if (cosmetic.category !== category) {
+      return 'Dieses Teil passt nicht in diese Kategorie.'
+    }
+    if (!cosmetic.unlocked) {
+      return 'Dieses Teil ist noch nicht freigeschaltet.'
+    }
+  }
+  return null
+}
+
+const gamificationHandlers = [
+  http.get(
+    '*/api/me/progress',
+    authed(({ user }) => HttpResponse.json(progressOf(user.id))),
+  ),
+  http.get(
+    '*/api/cosmetics',
+    authed(({ user }) => HttpResponse.json(cosmeticsFor(user.id))),
+  ),
+  http.get(
+    '*/api/me/avatar',
+    authed(({ user }) => {
+      const avatar = db.avatars.get(user.id)
+      return avatar
+        ? HttpResponse.json({ ...avatar, xpAwarded: 0 })
+        : problem(404, 'Du hast noch keinen Avatar.')
+    }),
+  ),
+  http.put(
+    '*/api/me/avatar',
+    authed(async ({ request, user }) => {
+      const parts = (await body<{ parts: AvatarParts }>(request)).parts ?? {}
+      const invalid = avatarProblem(user.id, parts)
+      if (invalid) {
+        return problem(400, invalid)
+      }
+      const first = !db.avatars.has(user.id)
+      if (first) {
+        db.bonusXp.set(user.id, (db.bonusXp.get(user.id) ?? 0) + XP.avatar)
+      }
+      const avatar: Avatar = {
+        parts,
+        updatedAt: new Date().toISOString(),
+        xpAwarded: first ? XP.avatar : 0,
+      }
+      db.avatars.set(user.id, avatar)
+      return HttpResponse.json(avatar)
+    }),
+  ),
+]
+
 export const handlers = [
   http.get('*/api/status', () =>
     HttpResponse.json<ServerStatus>({
@@ -416,5 +846,7 @@ export const handlers = [
   ...authHandlers,
   ...userHandlers,
   ...catalogHandlers,
+  ...entryHandlers,
   ...groupHandlers,
+  ...gamificationHandlers,
 ]

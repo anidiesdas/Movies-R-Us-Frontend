@@ -2,8 +2,8 @@
 import { computed, useId } from 'vue'
 
 import type { Provider, Providers } from '@/api/types'
-import { countryName } from '@/composables/useFormat'
-import { de } from '@/i18n/de'
+import { compareText, countryName } from '@/composables/useFormat'
+import { t } from '@/i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -40,7 +40,7 @@ const groups = computed(() => {
 
 const countries = computed(() => {
   const codes = new Set([country.value, ...(props.providers?.availableCountries ?? [])])
-  return [...codes].sort((a, b) => countryName(a).localeCompare(countryName(b), 'de'))
+  return [...codes].sort((a, b) => compareText(countryName(a), countryName(b)))
 })
 
 function isMine(provider: Provider): boolean {
@@ -55,9 +55,9 @@ function sortMineFirst(items: Provider[]): Provider[] {
 <template>
   <section class="provider-list" :aria-labelledby="headingId">
     <div class="provider-list__head">
-      <h2 :id="headingId" class="section-title">{{ de.providers.title }}</h2>
+      <h2 :id="headingId" class="section-title">{{ t.providers.title }}</h2>
       <label class="provider-list__country" :for="selectId">
-        <span class="visually-hidden">{{ de.providers.country }}</span>
+        <span class="visually-hidden">{{ t.providers.country }}</span>
         <select :id="selectId" v-model="country" class="provider-list__select">
           <option v-for="code in countries" :key="code" :value="code">
             {{ countryName(code) }}
@@ -68,10 +68,10 @@ function sortMineFirst(items: Provider[]): Provider[] {
 
     <p v-if="props.error" class="notice notice--error" role="alert">{{ props.error }}</p>
     <div v-else-if="props.loading" class="skeleton provider-list__placeholder" aria-busy="true" />
-    <p v-else-if="groups.length === 0" class="notice">{{ de.providers.none }}</p>
+    <p v-else-if="groups.length === 0" class="notice">{{ t.providers.none }}</p>
     <div v-else class="provider-list__groups">
       <div v-for="group in groups" :key="group.kind" class="provider-list__group">
-        <h3 class="provider-list__kind">{{ de.providers[group.kind] }}</h3>
+        <h3 class="provider-list__kind">{{ t.providers[group.kind] }}</h3>
         <ul class="provider-list__items">
           <li
             v-for="provider in group.items"
@@ -89,7 +89,7 @@ function sortMineFirst(items: Provider[]): Provider[] {
             />
             <span class="provider-list__name">{{ provider.name }}</span>
             <span v-if="isMine(provider)" class="chip chip--accent provider-list__mine">
-              {{ de.providers.mine }}
+              {{ t.providers.mine }}
             </span>
           </li>
         </ul>
@@ -97,14 +97,14 @@ function sortMineFirst(items: Provider[]): Provider[] {
     </div>
 
     <p class="provider-list__attribution">
-      {{ props.providers?.attribution ?? de.providers.attribution }}
+      {{ t.providers.attribution }}
       <a
         v-if="props.providers?.link"
         :href="props.providers.link"
         target="_blank"
         rel="noopener noreferrer"
       >
-        {{ de.providers.more }}
+        {{ t.providers.more }}
       </a>
     </p>
   </section>
