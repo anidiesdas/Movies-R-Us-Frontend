@@ -16,7 +16,7 @@ const PARTS = {
   EYEBROWS: 'brows_soft',
   NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
-  SHOES: 'shoes_sneaker_green',
+  SHOES: 'shoes_runner_green',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_medium',
   FRAME: 'frame_gold_reel',
@@ -25,7 +25,7 @@ const PARTS = {
 
 /** Bilder der Teile, die das Team noch liefert, als hochgeladene Bilder */
 const UPLOADS = Object.fromEntries(
-  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_sneaker_green']
+  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_runner_green']
     .concat('outfit_sweater_blue_jeans', 'hair_medium')
     .map((key) => [key, `https://example.org/${key}.webp`]),
 )
@@ -56,9 +56,9 @@ describe('AvatarFigure', () => {
       'EYEBROWS',
       'NOSE',
       'MOUTH',
-      'SHOES',
       'HAIR_FRONT',
       'OUTFIT',
+      'SHOES',
       'FRAME',
       'STATUS',
     ])
@@ -316,10 +316,10 @@ describe('AvatarFigure', () => {
     expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1.25)')
   })
 
-  it('zeichnet die Schuhe und die Frisur unter der Kleidung', () => {
+  it('zeichnet die Frisur unter und die Schuhe über der Kleidung', () => {
     const order = layers(mount(AvatarFigure, { props: { parts: PARTS } }))
 
-    expect(order.indexOf('SHOES')).toBeLessThan(order.indexOf('OUTFIT'))
+    expect(order.indexOf('SHOES')).toBeGreaterThan(order.indexOf('OUTFIT'))
     expect(order.indexOf('HAIR_FRONT')).toBeLessThan(order.indexOf('OUTFIT'))
     expect(order.indexOf('HAIR_BACK')).toBeLessThan(order.indexOf('BODY'))
   })
