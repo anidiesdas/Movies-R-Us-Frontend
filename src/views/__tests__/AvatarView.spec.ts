@@ -326,12 +326,12 @@ describe('AvatarView', () => {
   })
 
   it('graut Teile über dem eigenen Level aus und nennt beim Antippen den Meilenstein', async () => {
-    link('hair_popcorn_bun', 'LEVEL_5')
+    link('hair_popcorn_bun', 'LEVEL_11')
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
     const locked = wrapper.get<HTMLInputElement>('#avatar-part-hair_popcorn_bun')
-    const hint = 'Schalte „Level 5 erreicht“ frei'
+    const hint = 'Schalte „Level 11 erreicht“ frei'
     expect(locked.element.disabled).toBe(true)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').text()).toBe(hint)
     expect(wrapper.get('#avatar-lock-hair_popcorn_bun').attributes('role')).toBe('tooltip')

@@ -57,7 +57,7 @@ describe('ProgressView', () => {
   it('zeigt Abzeichen in der Reihenfolge des Sheets mit Voraussetzung und Fortschritt', async () => {
     const wrapper = await open()
 
-    expect(wrapper.text()).toContain(de.badges.summary(1, 13))
+    expect(wrapper.text()).toContain(de.badges.summary(1, 17))
     const cards = wrapper.findAll('.badge-card')
     expect(cards.map((card) => card.get('.badge-card__name').text()).slice(0, 4)).toEqual([
       'Klappe, die Erste!',
