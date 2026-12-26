@@ -264,6 +264,28 @@ describe('AvatarFigure', () => {
     )
   })
 
+  it('zeichnet die Glanzlichter der Frisur ungefärbt über den gefärbten Haaren', () => {
+    const placements = { HAIR_FRONT: { height: 12, size: 110, spacing: 0 } }
+    const wrapper = mount(AvatarFigure, {
+      props: { parts: { ...PARTS, HAIR_FRONT: 'hair_bob' }, placements },
+    })
+    const hair = wrapper.get('[data-layer="HAIR_FRONT"]')
+    const highlight = wrapper.get('[data-highlight]')
+
+    expect(hair.attributes('href')).toContain('hair-bob')
+    expect(hair.attributes('filter')).toBeDefined()
+    expect(highlight.attributes('href')).toContain('hair-bob-highlight')
+    expect(highlight.attributes('filter')).toBeUndefined()
+    expect(highlight.attributes('transform')).toBe(hair.attributes('transform'))
+    expect(hair.element.nextElementSibling).toBe(highlight.element)
+  })
+
+  it('zeichnet bei hochgeladenen Frisuren keine Glanzlichter der App', () => {
+    // `hair_medium` hat in UPLOADS ein hochgeladenes Bild
+    const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
+    expect(wrapper.find('[data-highlight]').exists()).toBe(false)
+  })
+
   it('verschiebt und vergrößert Nase und Mund je Stufe', () => {
     const transform = (layer: string, settings: Partial<FaceSettings>) =>
       mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
