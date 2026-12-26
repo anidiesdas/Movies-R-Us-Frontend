@@ -51,6 +51,13 @@ export const routes: RouteRecordRaw[] = [
   },
   { path: '/list', name: 'list', component: () => import('@/views/TrackerView.vue') },
   { path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue') },
+  {
+    // Profilseite einer Person wie bei Steam, z. B. /users/nora.films
+    path: '/users/:username',
+    name: 'user-profile',
+    component: () => import('@/views/UserProfileView.vue'),
+    props: true,
+  },
   { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
   {
     path: '/settings/privacy',

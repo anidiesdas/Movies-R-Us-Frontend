@@ -44,6 +44,22 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
+  it('speichert die Bio getrimmt und zählt die Zeichen', async () => {
+    const { wrapper } = await openProfile()
+    const bio = wrapper.get('textarea')
+
+    expect((bio.element as HTMLTextAreaElement).value).toBe(
+      'Studio Ghibli, Popcorn und Sonntagskino.',
+    )
+    await bio.setValue('  Horror im Herbst.  ')
+    expect(wrapper.text()).toContain(de.profile.bioHint(17))
+    await wrapper.findAll('form')[0]?.trigger('submit')
+    await settle()
+
+    expect(db.accounts[0]?.user.bio).toBe('Horror im Herbst.')
+    wrapper.unmount()
+  })
+
   it('zeigt Regeln des Nutzernamens schon beim Tippen', async () => {
     const { wrapper } = await openProfile()
     const input = wrapper.get('input[autocomplete="username"]')
@@ -67,6 +83,7 @@ describe('ProfileView', () => {
         username: 'mika.k',
         country: 'DE',
         streamingServices: [],
+        bio: '',
         createdAt: '2026-10-05T18:00:00Z',
       },
       password: MOCK_PASSWORD,

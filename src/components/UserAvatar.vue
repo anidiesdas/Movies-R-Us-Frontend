@@ -10,7 +10,7 @@ import { initials } from '@/composables/useFormat'
 const props = withDefaults(
   defineProps<{
     name: string
-    size?: 'small' | 'medium' | 'large'
+    size?: 'small' | 'medium' | 'large' | 'xlarge'
     parts?: AvatarParts | null
     skinTone?: SkinTone | null
     hairColor?: HairColor | null
@@ -90,6 +90,22 @@ const variant = computed(() => {
   height: 5.5rem;
   font-size: 1.75rem;
   border-width: 4px;
+}
+
+/* Profilseite: groß wie das Profilbild bei Steam */
+.user-avatar--xlarge {
+  width: 6.5rem;
+  height: 6.5rem;
+  font-size: 2.25rem;
+  border-width: 4px;
+}
+
+@media (width >= 48rem) {
+  .user-avatar--xlarge {
+    width: 8rem;
+    height: 8rem;
+    font-size: 2.75rem;
+  }
 }
 
 .user-avatar--drawn {

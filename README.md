@@ -8,13 +8,14 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Wie bei Steam steht in der Kopfzeile immer ein Suchfeld für Filme, Personen und Nutzer (am Desktop rechts neben den Bereichen, am Handy in einer eigenen Zeile unter dem Logo); die Treffer zeigt die Startseite. Profil und Einstellungen öffnet ein Menü an Avatar und `@nutzername`, am Desktop ganz rechts, am Handy ganz rechts in der Tab-Leiste: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
+Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Wie bei Steam steht in der Kopfzeile immer ein Suchfeld für Filme, Personen und Nutzer (am Desktop rechts neben den Bereichen, am Handy in einer eigenen Zeile unter dem Logo); die Treffer zeigt die Startseite. Profil und Einstellungen öffnet ein Menü an Avatar und `@nutzername`, am Desktop ganz rechts, am Handy ganz rechts in der Tab-Leiste: Mein Profil ansehen, Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
 
 ### Start und eigene Filme
 
 - **Deutsch und Englisch:** die ganze Oberfläche in beiden Sprachen, Datum als `17.12.2026` bzw. `17/12/2026`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
-- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
+- **Registrierung und Login** (JWT), Profil mit Land, eigenen Streamingdiensten und Bio; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
+- **Profilseite wie bei Steam** (`/users/:username`): Profilbild, `@nutzername`, Bio und Level oben, darunter auf einen Blick Filme, Watchlist, Bewertungen, Abzeichen, Freunde und Kommentare; links letzte Aktivität, Watchlist, Geschmack (meistgesehene Genres) und Kommentare, rechts Statistiken, Abzeichen und Freunde. Freunde fragt man auf dem Profil an, Kommentare schreiben Freunde und die Person selbst
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
 - **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
 - **Duell-Bewertung:** Extra-Modus, zwei Filme vergleichen, daraus entsteht eine persönliche Rangliste
@@ -182,7 +183,8 @@ src/
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
 │   ├── RemoteView.vue          Handy als Fernbedienung
-│   ├── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden
+│   ├── ProfileView.vue         Profil bearbeiten: Nutzername, Bio, Land, Dienste, Passwort
+│   ├── UserProfileView.vue     Profilseite wie bei Steam mit Freunden und Kommentaren
 │   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
 │   ├── PrivacyView.vue         Daten, Sitzungen, Konto löschen
 │   ├── AdminLoginView.vue      Anmeldung der Verwaltung
@@ -232,7 +234,7 @@ e2e/                    Playwright
 docs/                   Designkonzept
 ```
 
-Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search` und `settings`.
+Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `UserProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search`, `settings` und `social`.
 
 ## Seitenplan
 

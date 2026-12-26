@@ -60,6 +60,8 @@ import {
   toSummary,
 } from './data'
 import { body, problem } from './http'
+import { ACCESS_PREFIX, authed, unauthorized } from './session'
+import { createSocialHandlers } from './socialHandlers'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -68,15 +70,14 @@ import { body, problem } from './http'
  * Tokens haben die Form `mock-access-<userId>` bzw. `mock-refresh-<userId>`.
  */
 
-const ACCESS_PREFIX = 'mock-access-'
 const REFRESH_PREFIX = 'mock-refresh-'
 const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
 const MAX_USER_RESULTS = 20
+const MAX_BIO_LENGTH = 300
 
 const notFound = () => problem(404, 'Nicht gefunden.')
-const unauthorized = () => problem(401, 'Bitte melde dich an.')
 
 function tokensFor(user: User): AuthTokens {
   const inOneHour = new Date(Date.now() + 3_600_000).toISOString()
@@ -86,22 +87,6 @@ function tokensFor(user: User): AuthTokens {
     refreshToken: `${REFRESH_PREFIX}${String(user.id)}`,
     refreshTokenExpiresAt: inOneHour,
     user,
-  }
-}
-
-function currentUser(request: Request): User | null {
-  const header = request.headers.get('Authorization') ?? ''
-  const id = Number(header.replace(`Bearer ${ACCESS_PREFIX}`, ''))
-  return db.accounts.find((account) => account.user.id === id)?.user ?? null
-}
-
-/** Antwort nur für Angemeldete; sonst 401 wie das Backend */
-function authed<P>(
-  resolver: (info: { request: Request; params: P; user: User }) => Response | Promise<Response>,
-) {
-  return ({ request, params }: { request: Request; params: P }) => {
-    const user = currentUser(request)
-    return user ? resolver({ request, params, user }) : unauthorized()
   }
 }
 
@@ -170,6 +155,7 @@ const authHandlers = [
       username,
       country: 'DE',
       streamingServices: [],
+      bio: '',
       createdAt: new Date().toISOString(),
     }
     db.accounts.push({ user, password: input.password ?? '' })
@@ -222,10 +208,17 @@ const userHandlers = [
       if (invalid) {
         return invalid
       }
+      if (typeof input.bio === 'string' && input.bio.trim().length > MAX_BIO_LENGTH) {
+        return problem(400, 'Bitte prüfe deine Eingaben.', [
+          { field: 'bio', message: 'Die Bio darf höchstens 300 Zeichen lang sein.' },
+        ])
+      }
       Object.assign(user, {
         username,
         country: input.country ?? user.country,
         streamingServices: input.streamingServices ?? user.streamingServices,
+        // Wie im Backend: ohne Bio bleibt sie, wie sie ist
+        bio: typeof input.bio === 'string' ? input.bio.trim() : user.bio,
       })
       return HttpResponse.json(user)
     }),
@@ -258,6 +251,13 @@ const userHandlers = [
       db.entries.delete(user.id)
       db.avatars.delete(user.id)
       db.bonusXp.delete(user.id)
+      // Wie `on delete cascade` im Backend
+      db.friendships = db.friendships.filter(
+        (friendship) => friendship.requesterId !== user.id && friendship.addresseeId !== user.id,
+      )
+      db.comments = db.comments.filter(
+        (comment) => comment.profileUserId !== user.id && comment.authorId !== user.id,
+      )
       db.groups = db.groups.map((group) => ({
         ...group,
         members: group.members.filter((member) => member.userId !== user.id),
@@ -882,7 +882,7 @@ function syncBadges(userId: number): Map<string, string> {
 }
 
 /** Antwort von `GET /api/me/badges`: eingeschaltete Abzeichen in der Reihenfolge der Verwaltung */
-function badgesOf(userId: number): Badge[] {
+export function badgesOf(userId: number): Badge[] {
   const earned = syncBadges(userId)
   const stats = statsOf(userId, progressOf(userId).level)
   return sortedMilestones()
@@ -1177,5 +1177,6 @@ export const handlers = [
   ...entryHandlers,
   ...groupHandlers,
   ...gamificationHandlers,
+  ...createSocialHandlers({ progressOf, badgesOf }),
   ...adminHandlers,
 ]

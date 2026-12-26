@@ -18,6 +18,8 @@ const props = withDefaults(
     prefix?: string
     /** Hinweis als Bestätigung hervorheben, z. B. „Nutzername ist frei“ */
     hintSuccess?: boolean
+    /** Mehrzeiliges Feld (`textarea`), z. B. für die Bio */
+    multiline?: boolean
   }>(),
   {
     type: 'text',
@@ -29,6 +31,7 @@ const props = withDefaults(
     maxlength: undefined,
     prefix: undefined,
     hintSuccess: false,
+    multiline: false,
   },
 )
 
@@ -49,7 +52,20 @@ const describedBy = computed(() =>
     <!-- Der Knopf liegt außerhalb des Labels, damit er nicht zum Namen des Feldes gehört -->
     <label class="form-field__wrap" :for="id">
       <span class="form-field__label">{{ props.label }}</span>
+      <textarea
+        v-if="props.multiline"
+        :id="id"
+        v-model="model"
+        class="form-field__input form-field__input--multiline"
+        rows="3"
+        :placeholder="props.placeholder"
+        :required="props.required"
+        :maxlength="props.maxlength"
+        :aria-invalid="props.error ? 'true' : undefined"
+        :aria-describedby="describedBy || undefined"
+      />
       <input
+        v-else
         :id="id"
         v-model="model"
         class="form-field__input"
@@ -124,6 +140,12 @@ const describedBy = computed(() =>
   border: 2px solid var(--color-border-field);
   border-radius: var(--radius-field);
   transition: border-color 150ms ease;
+}
+
+.form-field__input--multiline {
+  min-height: 6rem;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .form-field__input--prefixed {

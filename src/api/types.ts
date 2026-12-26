@@ -161,6 +161,51 @@ export type AvatarLookRequest = Omit<Schemas['AvatarLookRequest'], 'parts'> & {
   parts: AvatarParts
 }
 
+/** Beziehung aus Sicht der angemeldeten Person (`SELF`, `NONE`, `REQUEST_SENT` …) */
+export type FriendshipState = Schemas['FriendshipState']
+export type Friendship = Strict<Schemas['FriendshipResponse']>
+export type Friend = Omit<Strict<Schemas['FriendResponse']>, 'avatar'> & { avatar: Avatar | null }
+export interface Friends {
+  friends: Friend[]
+  incoming: Friend[]
+  outgoing: Friend[]
+}
+export type ProfileComment = Omit<Strict<Schemas['CommentResponse']>, 'authorAvatar'> & {
+  authorAvatar: Avatar | null
+}
+export type CommentPage = Omit<Strict<Schemas['PageResponseCommentResponse']>, 'items'> & {
+  items: ProfileComment[]
+}
+export type ProfileActivity = Nullable<
+  Omit<Strict<Schemas['ProfileActivity']>, 'movie'>,
+  'rating' | 'watchedOn'
+> & { movie: MovieSummary | null }
+export type ProfileGenre = Nullable<Strict<Schemas['ProfileGenre']>, 'averageRating'>
+export type ProfileBadge = Strict<Schemas['ProfileBadge']>
+export type ProfileStats = Nullable<Strict<Schemas['ProfileStats']>, 'averageRating'>
+export type ProfileCounts = Strict<Schemas['ProfileCounts']>
+/** Profilseite einer Person wie bei Steam (`GET /api/users/{username}/profile`) */
+export type UserProfile = Omit<
+  Strict<Schemas['ProfileResponse']>,
+  | 'avatar'
+  | 'progress'
+  | 'stats'
+  | 'topGenres'
+  | 'recentActivity'
+  | 'watchlist'
+  | 'badges'
+  | 'friends'
+> & {
+  avatar: Avatar | null
+  progress: Progress
+  stats: ProfileStats
+  topGenres: ProfileGenre[]
+  recentActivity: ProfileActivity[]
+  watchlist: MovieSummary[]
+  badges: ProfileBadge[]
+  friends: Friend[]
+}
+
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const
 export type MovieListType = (typeof MOVIE_LISTS)[number]

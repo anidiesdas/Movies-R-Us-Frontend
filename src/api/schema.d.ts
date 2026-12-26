@@ -2440,6 +2440,166 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/friends': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Eigene Freunde und offene Anfragen */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['FriendsResponse']
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Freundschaftsanfrage senden oder annehmen
+     * @description Hat die Person schon angefragt, nimmt das ihre Anfrage an.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['FriendRequest']
+        }
+      }
+      responses: {
+        /** @description Eigene Person */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Unbekannter Nutzername */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Schon befreundet oder Anfrage schon offen */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/friends/{userId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Freundschaft beenden, Anfrage ablehnen oder zurückziehen */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          userId: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Entfernt */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Weder Freundschaft noch Anfrage */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/password': {
     parameters: {
       query?: never
@@ -3004,6 +3164,231 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/users/{username}/comments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Kommentare auf einem Profil
+     * @description Neueste zuerst, 20 je Seite.
+     */
+    get: {
+      parameters: {
+        query?: {
+          page?: number
+        }
+        header?: never
+        path: {
+          username: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['PageResponseCommentResponse']
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Kommentar schreiben
+     * @description Nur Freunde und die Person selbst.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          username: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CommentRequest']
+        }
+      }
+      responses: {
+        /** @description Kommentar gespeichert */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['CommentResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Nicht befreundet */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/comments/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Kommentar löschen
+     * @description Eigene Kommentare und alle Kommentare auf dem eigenen Profil.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+          username: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Weder eigener Kommentar noch eigenes Profil */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein Kommentar auf diesem Profil */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{username}/profile': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Profil einer Person
+     * @description Avatar, Nutzername, Bio, Level, Zahlen, Statistiken, Geschmack, letzte Aktivität, Watchlist, Abzeichen und Freunde; dazu die Beziehung der angemeldeten Person. Ohne E-Mail.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /**
+           * @description Nutzername, mit oder ohne @
+           * @example nora.films
+           */
+          username: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Unbekannter Nutzername */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -3094,7 +3479,6 @@ export interface components {
      *       "name": "Kinoabend",
      *       "parts": {
      *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
      *         "OUTFIT": "outfit_dress_red",
      *         "SHOES": "shoes_high_top_red"
      *       },
@@ -3115,7 +3499,6 @@ export interface components {
      *       "name": "Kinoabend",
      *       "parts": {
      *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
      *         "OUTFIT": "outfit_dress_red",
      *         "SHOES": "shoes_high_top_red"
      *       },
@@ -3139,22 +3522,21 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_wide",
-     *         "MOUTH": "mouth_smile",
-     *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
-     *         "FRAME": "frame_simple"
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
      *       },
-     *       "skinTone": "SKIN_3",
-     *       "hairColor": "CHESTNUT",
-     *       "eyeColor": "LIGHT_BLUE",
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
      *       "face": {
-     *         "eyeHeight": 2,
-     *         "eyeSpacing": 3,
-     *         "eyeSize": 2,
-     *         "mouthHeight": 1,
-     *         "mouthSize": 2
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       }
      *     }
      */
@@ -3173,22 +3555,21 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_wide",
-     *         "MOUTH": "mouth_smile",
-     *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
-     *         "FRAME": "frame_simple"
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
      *       },
-     *       "skinTone": "SKIN_3",
-     *       "hairColor": "CHESTNUT",
-     *       "eyeColor": "LIGHT_BLUE",
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
      *       "face": {
-     *         "eyeHeight": 2,
-     *         "eyeSpacing": 3,
-     *         "eyeSize": 2,
-     *         "mouthHeight": 1,
-     *         "mouthSize": 2
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       },
      *       "updatedAt": "2026-12-19T15:00:00Z",
      *       "xpAwarded": 25
@@ -3257,6 +3638,38 @@ export interface components {
       posterUrl?: string
       backdropUrl?: string
       parts?: components['schemas']['MovieSummaryResponse'][]
+    }
+    /**
+     * @description Kommentar schreiben
+     * @example {
+     *       "body": "Wir müssen unbedingt zusammen Dune schauen!"
+     *     }
+     */
+    CommentRequest: {
+      body: string
+    }
+    /**
+     * @description Kommentar auf einem Profil
+     * @example {
+     *       "id": 3,
+     *       "authorId": 7,
+     *       "authorUsername": "nora.films",
+     *       "authorAvatar": null,
+     *       "body": "Wir müssen unbedingt zusammen Dune schauen!",
+     *       "createdAt": "2026-12-24T20:15:00Z",
+     *       "deletable": true
+     *     }
+     */
+    CommentResponse: {
+      /** Format: int64 */
+      id?: number
+      /** Format: int64 */
+      authorId?: number
+      authorUsername?: string
+      authorAvatar?: components['schemas']['AvatarResponse']
+      body?: string
+      createdAt?: components['schemas']['Instant']
+      deletable?: boolean
     }
     /**
      * @description Cosmetic in der Verwaltung
@@ -3544,6 +3957,65 @@ export interface components {
       | 'LIGHT_BROWN'
       | 'DARK_BROWN'
       | 'RED'
+    /**
+     * @description Freundschaftsanfrage
+     * @example {
+     *       "username": "nora.films"
+     *     }
+     */
+    FriendRequest: {
+      username: string
+    }
+    /**
+     * @description Person in der Freundesliste
+     * @example {
+     *       "id": 7,
+     *       "username": "nora.films",
+     *       "avatar": null,
+     *       "since": "2026-12-20T18:00:00Z"
+     *     }
+     */
+    FriendResponse: {
+      /** Format: int64 */
+      id?: number
+      username?: string
+      avatar?: components['schemas']['AvatarResponse']
+      since?: components['schemas']['Instant']
+    }
+    /**
+     * @description Freunde und offene Anfragen
+     * @example {
+     *       "friends": [
+     *         {
+     *           "id": 7,
+     *           "username": "nora.films",
+     *           "avatar": null,
+     *           "since": "2026-12-20T18:00:00Z"
+     *         }
+     *       ],
+     *       "incoming": [],
+     *       "outgoing": []
+     *     }
+     */
+    FriendsResponse: {
+      friends?: components['schemas']['FriendResponse'][]
+      incoming?: components['schemas']['FriendResponse'][]
+      outgoing?: components['schemas']['FriendResponse'][]
+    }
+    /**
+     * @description Beziehung zu einer Person
+     * @example {
+     *       "userId": 7,
+     *       "state": "REQUEST_SENT"
+     *     }
+     */
+    FriendshipResponse: {
+      /** Format: int64 */
+      userId?: number
+      state?: components['schemas']['FriendshipState']
+    }
+    /** @enum {string} */
+    FriendshipState: 'SELF' | 'NONE' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'FRIENDS'
     GenreRef: {
       /** Format: int32 */
       id?: number
@@ -3812,6 +4284,15 @@ export interface components {
       /** Format: double */
       voteAverage?: number
     }
+    PageResponseCommentResponse: {
+      items?: components['schemas']['CommentResponse'][]
+      /** Format: int32 */
+      page?: number
+      /** Format: int32 */
+      size?: number
+      /** Format: int64 */
+      total?: number
+    }
     PageResponseEntryResponse: {
       items?: components['schemas']['EntryResponse'][]
       /** Format: int32 */
@@ -3868,6 +4349,134 @@ export interface components {
       department?: string
       profileUrl?: string
       knownFor?: components['schemas']['KnownFor'][]
+    }
+    ProfileActivity: {
+      movie?: components['schemas']['MovieSummaryResponse']
+      /** Format: int64 */
+      tmdbId?: number
+      rating?: number
+      watchedOn?: components['schemas']['LocalDate']
+      /** Format: int32 */
+      rewatchCount?: number
+    }
+    ProfileBadge: {
+      key?: string
+      category?: components['schemas']['BadgeCategory']
+      nameDe?: string
+      nameEn?: string
+      earnedAt?: components['schemas']['Instant']
+    }
+    ProfileCounts: {
+      /** Format: int64 */
+      watched?: number
+      /** Format: int64 */
+      watchlist?: number
+      /** Format: int64 */
+      rated?: number
+      /** Format: int64 */
+      badges?: number
+      /** Format: int64 */
+      friends?: number
+      /** Format: int64 */
+      comments?: number
+    }
+    ProfileGenre: {
+      /** Format: int32 */
+      tmdbId?: number
+      name?: string
+      /** Format: int64 */
+      count?: number
+      averageRating?: number
+    }
+    /**
+     * @description Profil einer Person
+     * @example {
+     *       "id": 7,
+     *       "username": "nora.films",
+     *       "bio": "Ghibli, Nolan und zu viel Popcorn.",
+     *       "createdAt": "2026-11-02T09:00:00Z",
+     *       "avatar": null,
+     *       "progress": {
+     *         "xp": 1240,
+     *         "level": 5,
+     *         "maxLevel": 100,
+     *         "levelXp": 1000,
+     *         "nextLevelXp": 1500,
+     *         "world": "CINEMA_HALL",
+     *         "worldName": "Kinosaal",
+     *         "worldNumber": 1,
+     *         "fieldInWorld": 5
+     *       },
+     *       "friendship": "FRIENDS",
+     *       "counts": {
+     *         "watched": 42,
+     *         "watchlist": 12,
+     *         "rated": 30,
+     *         "badges": 4,
+     *         "friends": 3,
+     *         "comments": 2
+     *       },
+     *       "stats": {
+     *         "watchedThisYear": 18,
+     *         "averageRating": 3.85,
+     *         "minutesWatched": 5160,
+     *         "rewatches": 2
+     *       },
+     *       "topGenres": [
+     *         {
+     *           "tmdbId": 18,
+     *           "name": "Drama",
+     *           "count": 20,
+     *           "averageRating": 4.1
+     *         }
+     *       ],
+     *       "recentActivity": [
+     *         {
+     *           "movie": null,
+     *           "tmdbId": 157336,
+     *           "rating": 4.5,
+     *           "watchedOn": "2026-12-24",
+     *           "rewatchCount": 0
+     *         }
+     *       ],
+     *       "watchlist": [],
+     *       "badges": [
+     *         {
+     *           "key": "FIRST_MOVIE",
+     *           "category": "MOVIES",
+     *           "nameDe": "Erster Film",
+     *           "nameEn": "First movie",
+     *           "earnedAt": "2026-11-02T10:00:00Z"
+     *         }
+     *       ],
+     *       "friends": []
+     *     }
+     */
+    ProfileResponse: {
+      /** Format: int64 */
+      id?: number
+      username?: string
+      bio?: string
+      createdAt?: components['schemas']['Instant']
+      avatar?: components['schemas']['AvatarResponse']
+      progress?: components['schemas']['ProgressResponse']
+      friendship?: components['schemas']['FriendshipState']
+      counts?: components['schemas']['ProfileCounts']
+      stats?: components['schemas']['ProfileStats']
+      topGenres?: components['schemas']['ProfileGenre'][]
+      recentActivity?: components['schemas']['ProfileActivity'][]
+      watchlist?: components['schemas']['MovieSummaryResponse'][]
+      badges?: components['schemas']['ProfileBadge'][]
+      friends?: components['schemas']['FriendResponse'][]
+    }
+    ProfileStats: {
+      /** Format: int64 */
+      watchedThisYear?: number
+      averageRating?: number
+      /** Format: int64 */
+      minutesWatched?: number
+      /** Format: int64 */
+      rewatches?: number
     }
     /**
      * @description Erfahrungspunkte, Level und Spielfeld
@@ -3949,6 +4558,7 @@ export interface components {
      *         8,
      *         337
      *       ],
+     *       "bio": "Ghibli, Nolan und zu viel Popcorn.",
      *       "createdAt": "2026-12-17T10:00:00Z"
      *     }
      */
@@ -3959,6 +4569,7 @@ export interface components {
       username?: string
       country?: string
       streamingServices?: number[]
+      bio?: string
       createdAt?: components['schemas']['Instant']
     }
     /**
@@ -3977,6 +4588,7 @@ export interface components {
       username: string
       country: string
       streamingServices: number[]
+      bio?: string
     }
     /**
      * @description Ob ein Nutzername frei ist

@@ -46,6 +46,11 @@ const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 const panel = useTemplateRef<HTMLElement>('panel')
 
 const LINKS = computed<{ to: string; label: string; icon: IconName }[]>(() => [
+  {
+    to: `/users/${encodeURIComponent(props.userName)}`,
+    label: t.menu.viewProfile,
+    icon: 'groups',
+  },
   { to: '/profile', label: t.menu.editProfile, icon: 'edit' },
   { to: '/avatar', label: t.menu.avatar, icon: 'user' },
   { to: '/progress', label: t.menu.progress, icon: 'trophy' },

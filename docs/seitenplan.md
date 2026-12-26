@@ -7,7 +7,8 @@ Noch nicht gebaute Seiten zeigen einen Platzhalter (`PagePlaceholder`) mit Titel
 ## Überall erreichbar
 
 - **Kopfzeile** (Desktop, Symbol und Text) bzw. schwebende **Tab-Leiste** unten (Handy, nur Symbole): Entdecken (`/`), Meine Filme (`/list`), Gruppen (`/groups`). Ein Klick aufs Logo führt immer zur Startseite, auch auf der Anmeldeseite.
-- **Profilmenü** am Avatar (Desktop oben rechts, Handy ganz rechts in der Tab-Leiste): Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design, Abmelden.
+- **Suchfeld** in der Kopfzeile wie bei Steam (Desktop rechts neben den Bereichen, Handy unter dem Logo); die Treffer zeigt die Startseite.
+- **Profilmenü** an Avatar und `@nutzername` (Desktop ganz rechts, Handy ganz rechts in der Tab-Leiste): Mein Profil ansehen, Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design, Abmelden.
 
 ## Übersicht
 
@@ -50,6 +51,10 @@ flowchart LR
   end
 
   subgraph menu [Profilmenü]
+    userProfile[/users/:username/] -->|Profil bearbeiten| profile
+    userProfile -->|Freunde, Kommentare| userProfile
+    userProfile --> movie
+    home -->|Nutzersuche| userProfile
     profile[/profile/] --> avatar
     privacy[/settings/privacy/]
     settings[/settings/]
@@ -78,6 +83,7 @@ flowchart LR
 | Gruppen                   | `/groups`, `/groups/:id`        | Tab „Gruppen“                                              | Filmdetails, Großbild-Raum                                                 | fertig, Karte „Bald in eurer Gruppe“ als Gerüst |
 | Großbild-Raum             | `/screen/:code`                 | Gruppe                                                     | Fernbedienung (QR-Code), Gruppen                                           | Platzhalter (M7, M8)                            |
 | Fernbedienung             | `/join/:code`                   | QR-Code, Link mit Code (auch Gäste)                        | Startseite                                                                 | Platzhalter (M7, M8)                            |
-| Profil                    | `/profile`                      | Profilmenü                                                 | Avatar (Stift)                                                             | fertig                                          |
+| Profilseite               | `/users/:username`              | Profilmenü („Mein Profil ansehen“), Nutzersuche, Freunde   | Filmdetails, andere Profile, Profil bearbeiten, Fortschritt                | fertig                                          |
+| Profil bearbeiten         | `/profile`                      | Profilmenü, Profilseite                                    | Avatar (Stift)                                                             | fertig                                          |
 | App-Einstellungen         | `/settings`                     | Profilmenü                                                 | –                                                                          | fertig                                          |
 | Privatsphäre              | `/settings/privacy`             | Profilmenü                                                 | –                                                                          | fertig                                          |

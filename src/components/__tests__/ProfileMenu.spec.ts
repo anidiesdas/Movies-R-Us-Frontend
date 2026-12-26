@@ -43,8 +43,14 @@ describe('ProfileMenu', () => {
     await settle()
 
     expect(trigger.attributes('aria-expanded')).toBe('true')
-    expect(document.activeElement?.textContent).toContain(de.menu.editProfile)
-    for (const label of [de.menu.editProfile, de.menu.share, de.menu.privacy, de.menu.settings]) {
+    expect(document.activeElement?.textContent).toContain(de.menu.viewProfile)
+    for (const label of [
+      de.menu.viewProfile,
+      de.menu.editProfile,
+      de.menu.share,
+      de.menu.privacy,
+      de.menu.settings,
+    ]) {
       expect(wrapper.get('[role="menu"]').text()).toContain(label)
     }
     wrapper.unmount()
@@ -59,12 +65,23 @@ describe('ProfileMenu', () => {
     await wrapper.get('[role="menu"]').trigger('keydown', { key: 'End' })
     expect(document.activeElement?.textContent).toContain(de.menu.logout)
     await wrapper.get('[role="menu"]').trigger('keydown', { key: 'ArrowDown' })
-    expect(document.activeElement?.textContent).toContain(de.menu.editProfile)
+    expect(document.activeElement?.textContent).toContain(de.menu.viewProfile)
     await wrapper.get('[role="menu"]').trigger('keydown', { key: 'Escape' })
     await settle()
 
     expect(trigger.attributes('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(trigger.element)
+    wrapper.unmount()
+  })
+
+  it('führt mit „Mein Profil ansehen“ zur eigenen Profilseite', async () => {
+    const { harness, wrapper } = await openApp()
+
+    await wrapper.get(`[aria-label="${de.menu.open}"]`).trigger('click')
+    await menuItem(wrapper, de.menu.viewProfile).trigger('click')
+    await until(() => harness.router.currentRoute.value.name === 'user-profile')
+
+    expect(harness.router.currentRoute.value.params.username).toBe('ani')
     wrapper.unmount()
   })
 

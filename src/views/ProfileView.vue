@@ -33,7 +33,10 @@ const profile = reactive({
   username: auth.user?.username ?? '',
   country: auth.user?.country ?? 'DE',
   streamingServices: [...(auth.user?.streamingServices ?? [])],
+  bio: auth.user?.bio ?? '',
 })
+/** Wie im Backend: höchstens 300 Zeichen, gezählt ohne Leerzeichen am Rand */
+const MAX_BIO_LENGTH = 300
 const profileErrors = useFormErrors()
 const profileSaved = ref(false)
 const profileBusy = ref(false)
@@ -144,6 +147,14 @@ async function savePassword(): Promise<void> {
         v-model="profile.username"
         :own="auth.user.username"
         :error="profileErrors.field('username')"
+      />
+      <FormField
+        v-model="profile.bio"
+        :label="t.profile.bio"
+        multiline
+        :maxlength="MAX_BIO_LENGTH"
+        :hint="t.profile.bioHint(profile.bio.trim().length)"
+        :error="profileErrors.field('bio')"
       />
       <div class="profile-view__field">
         <label class="profile-view__field" for="profile-country">

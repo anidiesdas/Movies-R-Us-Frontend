@@ -473,11 +473,33 @@ export interface MockDb {
   milestones: MockMilestone[]
   /** Cosmetics; hochgeladene Bilder stehen als `data:`-Adresse in `imageUrl` */
   cosmetics: MockCosmetic[]
+  /** Freundschaften wie im Backend: eine Zeile je Paar, erst Anfrage, dann für beide */
+  friendships: MockFriendship[]
+  /** Kommentare auf Profilen */
+  comments: MockComment[]
   nextId: number
+}
+
+export interface MockFriendship {
+  requesterId: number
+  addresseeId: number
+  state: 'PENDING' | 'ACCEPTED'
+  acceptedAt: string | null
+  createdAt: string
+}
+
+export interface MockComment {
+  id: number
+  profileUserId: number
+  authorId: number
+  body: string
+  createdAt: string
 }
 
 /** Weitere Konten, damit die Nutzersuche etwas findet (z. B. „ani“ findet zwei Namen) */
 const OTHER_USERNAMES = ['anime.ani', 'nora.films', 'kino_fan.berlin']
+/** ID von @nora.films (Konten der Liste oben beginnen bei 4) */
+const NORA_ID = 5
 
 function initialDb(): MockDb {
   const ani: User = {
@@ -486,6 +508,7 @@ function initialDb(): MockDb {
     username: 'ani',
     country: 'DE',
     streamingServices: [8],
+    bio: 'Studio Ghibli, Popcorn und Sonntagskino.',
     createdAt: '2026-10-01T10:00:00Z',
   }
   const group: Group = {
@@ -537,6 +560,21 @@ function initialDb(): MockDb {
       movie: toSummary(MOCK_MOVIES[3] as MovieDetail),
     },
   ]
+  const noraEntries: Entry[] = [
+    {
+      id: 21,
+      tmdbId: 157336,
+      status: 'WATCHED',
+      rating: 5,
+      watchedOn: '2026-12-20',
+      rewatchCount: 1,
+      tags: [],
+      version: 0,
+      createdAt: '2026-12-20T23:10:00Z',
+      updatedAt: '2026-12-20T23:10:00Z',
+      movie: toSummary(MOCK_MOVIES[0] as MovieDetail),
+    },
+  ]
   return {
     accounts: [
       { user: ani, password: MOCK_PASSWORD },
@@ -547,6 +585,7 @@ function initialDb(): MockDb {
           username,
           country: 'DE',
           streamingServices: [],
+          bio: '',
           createdAt: '2026-11-01T12:00:00Z',
         },
         password: MOCK_PASSWORD,
@@ -554,13 +593,42 @@ function initialDb(): MockDb {
     ],
     groups: [group],
     groupMovies: new Map([[group.id, shelf]]),
-    entries: new Map([[ani.id, entries]]),
+    entries: new Map([
+      [ani.id, entries],
+      [NORA_ID, noraEntries],
+    ]),
     bonusXp: new Map(),
     avatars: new Map(),
     looks: new Map(),
     badges: new Map(),
     milestones: initialMilestones(),
     cosmetics: initialCosmetics(),
+    // @nora.films ist mit ani befreundet, @kino_fan.berlin hat ani eine Anfrage geschickt
+    friendships: [
+      {
+        requesterId: NORA_ID,
+        addresseeId: ani.id,
+        state: 'ACCEPTED',
+        acceptedAt: '2026-12-20T18:00:00Z',
+        createdAt: '2026-12-19T18:00:00Z',
+      },
+      {
+        requesterId: NORA_ID + 1,
+        addresseeId: ani.id,
+        state: 'PENDING',
+        acceptedAt: null,
+        createdAt: '2026-12-22T09:30:00Z',
+      },
+    ],
+    comments: [
+      {
+        id: 1,
+        profileUserId: ani.id,
+        authorId: NORA_ID,
+        body: 'Wir müssen unbedingt zusammen Dune schauen!',
+        createdAt: '2026-12-24T20:15:00Z',
+      },
+    ],
     nextId: 100,
   }
 }

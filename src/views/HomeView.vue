@@ -233,23 +233,27 @@ onMounted(() => {
           :text="t.search.usersEmpty"
         />
         <ul v-if="people.users.length > 0" class="home-view__users">
-          <li v-for="user in people.users" :key="user.id" class="home-view__user">
-            <UserAvatar
-              :name="user.username"
-              :parts="user.id === auth.user?.id ? avatar.parts : null"
-              :skin-tone="avatar.skinTone"
-              :hair-color="avatar.hairColor"
-              :eye-color="avatar.eyeColor"
-              :face="avatar.face"
-            />
-            <span class="home-view__username">{{ atName(user.username) }}</span>
-            <span v-if="user.id === auth.user?.id" class="home-view__you">{{ t.search.you }}</span>
+          <li v-for="user in people.users" :key="user.id">
+            <RouterLink
+              :to="{ name: 'user-profile', params: { username: user.username } }"
+              class="home-view__user"
+            >
+              <UserAvatar
+                :name="user.username"
+                :parts="user.id === auth.user?.id ? avatar.parts : null"
+                :skin-tone="avatar.skinTone"
+                :hair-color="avatar.hairColor"
+                :eye-color="avatar.eyeColor"
+                :face="avatar.face"
+              />
+              <span class="home-view__username">{{ atName(user.username) }}</span>
+              <span v-if="user.id === auth.user?.id" class="home-view__you">{{
+                t.search.you
+              }}</span>
+            </RouterLink>
           </li>
         </ul>
         <p v-if="people.usersLoading" class="home-view__loading">{{ t.common.loading }}</p>
-        <p v-else-if="people.users.length > 0" class="home-view__hint">
-          {{ t.search.profilesLater }}
-        </p>
       </div>
     </section>
 
@@ -396,9 +400,11 @@ onMounted(() => {
   align-items: center;
   min-height: 3.5rem;
   padding: 0.625rem 1rem;
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-.home-view__user + .home-view__user {
+li + li > .home-view__user {
   border-top: 1px solid var(--color-border);
 }
 
@@ -406,6 +412,10 @@ onMounted(() => {
   min-width: 0;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.home-view__user:hover .home-view__username {
+  text-decoration: underline;
 }
 
 .home-view__you {
