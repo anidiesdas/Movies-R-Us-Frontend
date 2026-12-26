@@ -131,6 +131,7 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await expect(figure.locator('feFlood').first()).toHaveAttribute('style', /--color-avatar-skin-5/)
   // Farbvarianten der Kleidung wählt man über die Farbkreise über der Kachel „Pulli & Jeans“
   await page.locator('label[for="avatar-category-OUTFIT"]').click()
+  await page.locator('label[for="avatar-part-outfit_sweater_blue_jeans"]').click()
   await page.locator('label[for="avatar-color-outfit_sweater_black_jeans"]').click()
   await expect(page.locator('#avatar-part-outfit_sweater_black_jeans')).toBeChecked()
 
@@ -139,15 +140,20 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await page.locator('label[for="avatar-hair-color-GINGER"]').click()
   await page.locator('label[for="avatar-part-hair_quiff"]').click()
   await expect(page.locator('#avatar-part-hair_quiff')).toBeChecked()
-  await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
   // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Meilenstein
-  const lock = page.getByRole('button', { name: 'Schalte „Level 5 erreicht“ frei' })
+  await page.locator('label[for="avatar-category-HEADWEAR"]').click()
+  await expect(page.getByRole('radio', { name: 'Basecap' })).toBeDisabled()
+  const lock = page.getByRole('button', { name: 'Schalte „Level 35 erreicht“ frei' })
   await lock.click()
-  await expect(page.getByRole('tooltip', { name: 'Schalte „Level 5 erreicht“ frei' })).toBeVisible()
+  await expect(
+    page.getByRole('tooltip', { name: 'Schalte „Level 35 erreicht“ frei' }),
+  ).toBeVisible()
 
-  // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur
+  // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur; die Augenbrauen haben
+  // im selben Reiter eigene Regler
   await page.locator('label[for="avatar-category-FACE"]').click()
-  const eyeHeight = page.getByRole('slider', { name: 'Höhe' })
+  await expect(page.getByRole('slider', { name: 'Höhe' })).toHaveCount(2)
+  const eyeHeight = page.getByRole('slider', { name: 'Höhe' }).first()
   await eyeHeight.focus()
   await page.keyboard.press('ArrowRight')
   await expect(eyeHeight).toHaveValue('3')

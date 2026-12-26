@@ -561,8 +561,6 @@ export const de = {
     intro: 'Stell dir deine Figur zusammen. Mit jedem Level schaltest du weitere Teile frei.',
     figureLabel: (name: string) => `Avatar von ${name}`,
     previewLabel: 'Vorschau deines Avatars',
-    suggestion: 'Noch kein Avatar? Hier ist ein Vorschlag, den du ändern kannst.',
-    firstXpHint: (xp: number) => `Dein erster Avatar bringt dir ${String(xp)} XP.`,
     categoriesLabel: 'Kategorie',
     categories: {
       BODY: 'Körper',
@@ -629,8 +627,6 @@ export const de = {
     } as Record<EyeColor, string>,
     skinTone: 'Hautfarbe',
     skinTones: (step: number) => `Hautfarbe ${String(step)} von 6`,
-    hairBackBlocked:
-      'Zu deiner Frisur passen keine Haare hinten. Wähle unter „Frisur“ einen Schnitt mit langen Haaren, z. B. „Mittelscheitel“.',
     families: {
       outfit_tshirt_jeans: 'T-Shirt & Jeans-Shorts',
       outfit_dress: 'Kleid',
@@ -641,7 +637,6 @@ export const de = {
       shoes_boot: 'Boots',
       shoes_slip_on: 'Slip-ons',
     } as Record<string, string>,
-    artworkLater: 'Grafik folgt',
     none: 'Ohne',
     locked: 'Gesperrt',
     unlockChallenge: '1 Challenge geschafft',

@@ -989,7 +989,8 @@ function cosmeticsFor(userId: number): Cosmetic[] {
     }))
 }
 
-const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'OUTFIT', 'HAIR_FRONT'] as const
+/** Pflicht wie im Backend; die Frisur ist freiwillig (Glatze) */
+const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'OUTFIT'] as const
 
 /** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
 function avatarProblem(userId: number, parts: AvatarParts): string | null {
@@ -1120,8 +1121,8 @@ const gamificationHandlers = [
       if (categories.some((category) => !WEARABLE_CATEGORIES.includes(category))) {
         return problem(400, 'Zu einem Outfit gehören nur Haare, Kleidung, Schuhe und Zubehör.')
       }
-      if (!parts.HAIR_FRONT || !parts.OUTFIT) {
-        return problem(400, 'Ein Outfit braucht eine Frisur und Kleidung.')
+      if (!parts.OUTFIT) {
+        return problem(400, 'Ein Outfit braucht Kleidung.')
       }
       if (!sent.hairColor || !HAIR_COLORS.includes(sent.hairColor)) {
         return problem(400, 'Bitte wähle eine Haarfarbe.')

@@ -12,6 +12,7 @@ import {
   DEFAULT_HAIR_COLOR,
   DEFAULT_PARTS,
   DEFAULT_SKIN_TONE,
+  SUGGESTED_FACE,
   draftOf,
   eyeColorVar,
   hairColorVar,
@@ -94,8 +95,10 @@ describe('useAvatar', () => {
       skinTone: DEFAULT_SKIN_TONE,
       hairColor: DEFAULT_HAIR_COLOR,
       eyeColor: DEFAULT_EYE_COLOR,
-      face: DEFAULT_FACE,
+      face: SUGGESTED_FACE,
     })
+    // Der Vorschlag hat große Augen und große, etwas höhere Brauen
+    expect(SUGGESTED_FACE).toMatchObject({ eyeSize: 3, browSize: 3, browHeight: 3, noseSize: 2 })
     const avatar: Avatar = {
       parts: { BODY: 'body_base' },
       skinTone: 'SKIN_5',
@@ -125,8 +128,8 @@ describe('useAvatar', () => {
     const current = { ...draftOf(null), parts: { ...DEFAULT_PARTS, PET: 'pet_cat' } }
 
     const high = randomDraft(cosmetics, current, () => 0.99)
-    expect(high.parts.HAIR_FRONT).toBe('hair_quiff')
-    // Die letzte Wahl einer freiwilligen Ebene ist „Ohne“
+    // Die letzte Wahl einer freiwilligen Ebene ist „Ohne“, bei der Frisur eine Glatze
+    expect(high.parts.HAIR_FRONT).toBeUndefined()
     expect(high.parts.HEADWEAR).toBeUndefined()
     // Ebenen ohne bekannte Teile bleiben
     expect(high.parts.PET).toBe('pet_cat')
@@ -137,6 +140,8 @@ describe('useAvatar', () => {
 
     const low = randomDraft(cosmetics, current, () => 0)
     expect(low.parts.HEADWEAR).toBe('headwear_cap')
+    // Gesperrte Teile würfelt „Zufällig“ nie
+    expect(low.parts.HAIR_FRONT).toBe('hair_quiff')
     expect(Object.values(low.face).every((level) => level === 1)).toBe(true)
   })
 
@@ -151,7 +156,7 @@ describe('useAvatar', () => {
     expect(withoutBlockedHairBack(cosmetics, short).HAIR_BACK).toBeUndefined()
     expect(withoutBlockedHairBack(cosmetics, long)).toBe(long)
     // Würfelt „Zufällig“ eine kurze Frisur, fallen die Haare hinten weg
-    const random = randomDraft(cosmetics.slice(0, 1), { ...draftOf(null), parts: long })
+    const random = randomDraft(cosmetics.slice(0, 1), { ...draftOf(null), parts: long }, () => 0)
     expect(random.parts.HAIR_BACK).toBeUndefined()
   })
 
@@ -171,7 +176,9 @@ describe('useAvatar', () => {
       'dress-pink',
     ])
     expect(colors('outfit_suit_white')).toEqual(['suit-navy', 'suit-white', 'suit-black'])
-    expect(variantFamily('outfit_bee')).toBeNull()
+    // Kleidung und Schuhe in nur einer Farbe zeigen ihren einen Farbkreis trotzdem
+    expect(colors('outfit_bee')).toEqual(['bee'])
+    expect(colors('shoes_fluffy')).toEqual(['fluffy'])
     for (const family of VARIANT_FAMILIES.filter((item) => item.family.startsWith('outfit_'))) {
       expect(family.variants.every((variant) => imageOf(variant.key) !== null)).toBe(true)
     }

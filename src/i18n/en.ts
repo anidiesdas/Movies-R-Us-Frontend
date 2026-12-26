@@ -559,8 +559,6 @@ export const en: Messages = {
     intro: 'Put together your character. Every level unlocks more parts.',
     figureLabel: (name: string) => `Avatar of ${name}`,
     previewLabel: 'Preview of your avatar',
-    suggestion: 'No avatar yet? Here is a suggestion you can change.',
-    firstXpHint: (xp: number) => `Your first avatar earns you ${String(xp)} XP.`,
     categoriesLabel: 'Category',
     categories: {
       BODY: 'Body',
@@ -627,8 +625,6 @@ export const en: Messages = {
     },
     skinTone: 'Skin tone',
     skinTones: (step: number) => `Skin tone ${String(step)} of 6`,
-    hairBackBlocked:
-      'Your hairstyle has no hair at the back. Choose a long cut under “Hairstyle”, e.g. “Centre part”.',
     families: {
       outfit_tshirt_jeans: 'T-shirt & denim shorts',
       outfit_dress: 'Dress',
@@ -639,7 +635,6 @@ export const en: Messages = {
       shoes_boot: 'Boots',
       shoes_slip_on: 'Slip-ons',
     },
-    artworkLater: 'Artwork coming soon',
     none: 'None',
     locked: 'Locked',
     unlockChallenge: '1 challenge completed',

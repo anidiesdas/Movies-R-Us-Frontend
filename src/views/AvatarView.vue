@@ -27,7 +27,6 @@ import {
   EYE_COLORS,
   eyeColorVar,
   HAIR_COLORS,
-  hairBackBlocked,
   hairColorVar,
   type FaceSetting,
   MOUTH_SETTINGS,
@@ -45,9 +44,6 @@ import {
 } from '@/composables/useAvatar'
 import { localName, t } from '@/i18n'
 import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores/avatar'
-
-/** XP für den ersten Avatar (Backend: `moviesrus.xp.avatar-created`) */
-const FIRST_AVATAR_XP = 25
 
 const store = useAvatarStore()
 const route = useRoute()
@@ -102,19 +98,34 @@ const fromOnboarding = computed(() => route.query.from === 'onboarding')
 const isNew = computed(() => store.avatar === null)
 const changed = computed(() => isNew.value || !sameDraft(draft.value, store.draft))
 
-/** Kategorien mit mindestens einem Teil; leere Ebenen erscheinen erst, wenn es Teile gibt */
+/** Ebenen, die unter einer anderen mit ausgewählt werden und kein eigenes Symbol haben */
+const NESTED_LAYERS: Partial<Record<CosmeticCategory, CosmeticCategory[]>> = { FACE: ['EYEBROWS'] }
+const NESTED = Object.values(NESTED_LAYERS).flat()
+
+/** Teile einer Ebene, die man sehen kann; Teile ohne Grafik erscheinen erst mit ihrem Bild */
+function optionsOf(layer: CosmeticCategory): Cosmetic[] {
+  return (store.byCategory.get(layer) ?? []).filter((cosmetic) => hasArtwork(layer, cosmetic.key))
+}
+
+/** Symbole der Leiste: Ebenen mit mindestens einem Teil, ohne die eingebetteten */
 const categories = computed(() =>
-  AVATAR_CATEGORIES.filter((candidate) => (store.byCategory.get(candidate) ?? []).length > 0),
+  AVATAR_CATEGORIES.filter(
+    (candidate) => !NESTED.includes(candidate) && optionsOf(candidate).length > 0,
+  ),
 )
-const options = computed(() => store.byCategory.get(category.value) ?? [])
-const optional = computed(() => OPTIONAL_CATEGORIES.includes(category.value))
+/** Abschnitte der gewählten Ebene, z. B. unter „Augen“ auch die Augenbrauen */
+const sections = computed(() =>
+  [category.value, ...(NESTED_LAYERS[category.value] ?? [])].filter(
+    (layer) => layer === category.value || optionsOf(layer).length > 0,
+  ),
+)
 
 /**
  * Teile als Kacheln: Farbvarianten derselben Kleidung erscheinen als eine Kachel, und zwar in der gewählten
  * Farbe oder, solange keine gewählt ist, in der ersten Variante der Liste
  */
-function tilesOf(list: Cosmetic[]): Cosmetic[] {
-  const current = draft.value.parts[category.value]
+function tilesOf(layer: CosmeticCategory, list: Cosmetic[]): Cosmetic[] {
+  const current = draft.value.parts[layer]
   return list.filter((cosmetic) => {
     const family = variantFamily(cosmetic.key)
     if (!family) {
@@ -133,23 +144,52 @@ function owned(list: Cosmetic[], filter: Ownership): Cosmetic[] {
     : list.filter((cosmetic) => cosmetic.unlocked === (filter === 'unlocked'))
 }
 
-const tiles = computed(() => tilesOf(owned(options.value, ownership.value)))
-/** Anzahl der Kacheln je Filter, z. B. „Gesperrt (3)“ */
+/** Den Filter gibt es nur, wenn in der Ebene etwas gesperrt ist; sonst zeigt sie alle Teile */
+const filterable = computed(() =>
+  sections.value.some((layer) => optionsOf(layer).some((cosmetic) => !cosmetic.unlocked)),
+)
+const activeOwnership = computed<Ownership>(() => (filterable.value ? ownership.value : 'all'))
+
+function tilesFor(layer: CosmeticCategory): Cosmetic[] {
+  return tilesOf(layer, owned(optionsOf(layer), activeOwnership.value))
+}
+/** Anzahl der Kacheln je Filter über alle Abschnitte, z. B. „Gesperrt (3)“ */
 const ownershipCounts = computed(
   () =>
     Object.fromEntries(
-      OWNERSHIPS.map((filter) => [filter, tilesOf(owned(options.value, filter)).length]),
+      OWNERSHIPS.map((filter) => [
+        filter,
+        sections.value.reduce(
+          (sum, layer) => sum + tilesOf(layer, owned(optionsOf(layer), filter)).length,
+          0,
+        ),
+      ]),
     ) as Record<Ownership, number>,
 )
-/** „Ohne“ ist immer frei, deshalb nicht unter „Gesperrt“ */
-const showsNone = computed(() => optional.value && ownership.value !== 'locked')
+/** Freiwillige Ebenen haben „Ohne“ (bei der Frisur eine Glatze); „Ohne“ ist immer frei, also nicht unter „Gesperrt“ */
+function showsNone(layer: CosmeticCategory): boolean {
+  return OPTIONAL_CATEGORIES.includes(layer) && activeOwnership.value !== 'locked'
+}
+/** Ob ein Abschnitt etwas zum Wählen hat */
+function hasChoices(layer: CosmeticCategory): boolean {
+  return tilesFor(layer).length > 0 || showsNone(layer)
+}
+const empty = computed(() => sections.value.every((layer) => tilesFor(layer).length === 0))
 
-/** Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“, „Haare hinten“ und „Augenbrauen“, Augenfarbe unter „Augen“ */
+/**
+ * Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“, Augenfarbe unter „Augen“. Die Augenbrauen
+ * haben immer die Haarfarbe und deshalb keine eigene Auswahl.
+ */
 const SKIN_CATEGORIES: CosmeticCategory[] = ['BODY', 'NOSE']
-const HAIR_CATEGORIES: CosmeticCategory[] = ['HAIR_FRONT', 'HAIR_BACK', 'EYEBROWS']
-const showsSkin = computed(() => SKIN_CATEGORIES.includes(category.value))
-const showsHair = computed(() => HAIR_CATEGORIES.includes(category.value))
-const showsEyes = computed(() => category.value === 'FACE')
+function showsSkin(layer: CosmeticCategory): boolean {
+  return SKIN_CATEGORIES.includes(layer)
+}
+function showsHair(layer: CosmeticCategory): boolean {
+  return layer === 'HAIR_FRONT'
+}
+function showsEyes(layer: CosmeticCategory): boolean {
+  return layer === 'FACE'
+}
 
 function chooseSkin(tone: SkinTone): void {
   draft.value = { ...draft.value, skinTone: tone }
@@ -166,28 +206,26 @@ function chooseEyes(color: EyeColor): void {
   status.value = null
 }
 
-/** Kurze Frisuren haben keine Haare hinten: Unter „Haare hinten“ ist dann alles außer „Ohne“ gesperrt */
-const backBlocked = computed(
-  () => category.value === 'HAIR_BACK' && hairBackBlocked(store.cosmetics, draft.value.parts),
-)
-
 /** Name der Kachel: bei Farbvarianten der gemeinsame Name, z. B. „Pulli & Jeans“ */
 function tileName(key: string): string {
   const family = variantFamily(key)
   return family ? (t.avatar.families[family.family] ?? store.nameOf(key)) : store.nameOf(key)
 }
 
-/** Farbkreise über den Kacheln, wenn das gewählte Teil Farbvarianten hat */
-const colorChoice = computed(() => {
-  const family = variantFamily(draft.value.parts[category.value])
+/**
+ * Farbkreise über den Kacheln, wenn das gewählte Teil Farbvarianten hat; Kleidung in nur einer Farbe zeigt
+ * ihren einen Kreis trotzdem
+ */
+function colorChoice(layer: CosmeticCategory) {
+  const family = variantFamily(draft.value.parts[layer])
   if (!family) {
     return null
   }
   return family.variants.flatMap((variant) => {
-    const cosmetic = options.value.find((candidate) => candidate.key === variant.key)
+    const cosmetic = optionsOf(layer).find((candidate) => candidate.key === variant.key)
     return cosmetic ? [{ ...variant, unlocked: cosmetic.unlocked }] : []
   })
-})
+}
 
 async function load(): Promise<void> {
   loading.value = true
@@ -204,13 +242,13 @@ async function load(): Promise<void> {
 
 onMounted(load)
 
-function choose(key: string | null): void {
+function choose(layer: CosmeticCategory, key: string | null): void {
   const rest = Object.fromEntries(
-    Object.entries(draft.value.parts).filter(([candidate]) => candidate !== category.value),
+    Object.entries(draft.value.parts).filter(([candidate]) => candidate !== layer),
   ) as AvatarParts
   const parts = withoutBlockedHairBack(
     store.cosmetics,
-    key === null ? rest : { ...rest, [category.value]: key },
+    key === null ? rest : { ...rest, [layer]: key },
   )
   draft.value = { ...draft.value, parts }
   status.value = null
@@ -271,22 +309,22 @@ function levelText(setting: FaceSetting): string {
   return level > DEFAULT_FACE[setting] ? texts.more : t.avatar.face.default
 }
 
-/** Einstellungen über den Teilen: unter „Augen“, „Augenbrauen“ und „Nase“ (nicht bei „Ohne“) und „Mund“ */
-const faceControls = computed(() => {
-  if (category.value === 'FACE') {
+/** Einstellungen über den Teilen: bei Augen, Augenbrauen und Nase (nicht bei „Ohne“) und Mund */
+function faceControls(layer: CosmeticCategory) {
+  if (layer === 'FACE') {
     return { title: t.avatar.face.eyesTitle, settings: EYE_SETTINGS }
   }
-  if (category.value === 'EYEBROWS' && draft.value.parts.EYEBROWS !== undefined) {
+  if (layer === 'EYEBROWS' && draft.value.parts.EYEBROWS !== undefined) {
     return { title: t.avatar.face.browsTitle, settings: BROW_SETTINGS }
   }
-  if (category.value === 'NOSE' && draft.value.parts.NOSE !== undefined) {
+  if (layer === 'NOSE' && draft.value.parts.NOSE !== undefined) {
     return { title: t.avatar.face.noseTitle, settings: NOSE_SETTINGS }
   }
-  if (category.value === 'MOUTH') {
+  if (layer === 'MOUTH') {
     return { title: t.avatar.face.mouthTitle, settings: MOUTH_SETTINGS }
   }
   return null
-})
+}
 
 function toggleLock(key: string): void {
   openLock.value = openLock.value === key ? null : key
@@ -372,10 +410,7 @@ const statusText = computed(() => {
   if (status.value) {
     return status.value
   }
-  if (isNew.value) {
-    return t.avatar.suggestion
-  }
-  return changed.value ? t.avatar.unsaved : null
+  return changed.value && !isNew.value ? t.avatar.unsaved : null
 })
 </script>
 
@@ -408,10 +443,6 @@ const statusText = computed(() => {
           />
         </div>
         <p class="avatar-view__status" role="status">{{ statusText }}</p>
-        <p v-if="isNew" class="chip chip--accent avatar-view__xp">
-          <AppIcon name="sparkle" :size="16" />
-          {{ t.avatar.firstXpHint(FIRST_AVATAR_XP) }}
-        </p>
         <p v-if="saveError" class="notice notice--error" role="alert">{{ saveError }}</p>
         <div class="avatar-view__actions">
           <button
@@ -590,7 +621,7 @@ const statusText = computed(() => {
         </div>
 
         <template v-else>
-          <fieldset class="avatar-view__filter">
+          <fieldset v-if="filterable" class="avatar-view__filter">
             <legend class="visually-hidden">{{ t.avatar.filter.label }}</legend>
             <label
               v-for="filter in OWNERSHIPS"
@@ -612,269 +643,270 @@ const statusText = computed(() => {
             </label>
           </fieldset>
 
-          <fieldset v-if="faceControls" class="avatar-view__face">
-            <legend class="avatar-view__subtitle">{{ faceControls.title }}</legend>
-            <label
-              v-for="setting in faceControls.settings"
-              :key="setting"
-              class="avatar-view__slider"
-              :for="`avatar-slider-${setting}`"
-            >
-              <span class="avatar-view__slider-label">
-                {{ t.avatar.face.settings[setting].label }}
-              </span>
-              <span
-                class="avatar-view__track"
-                :style="{
-                  '--value':
-                    (draft.face[setting] - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
-                }"
-              >
-                <span class="avatar-view__line" aria-hidden="true"></span>
-                <span
-                  v-for="level in FACE_LEVELS"
-                  :key="level"
-                  class="avatar-view__stop"
-                  :class="{ 'avatar-view__stop--reached': level <= draft.face[setting] }"
-                  :style="{ '--stop': (level - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN) }"
-                  aria-hidden="true"
-                ></span>
-                <input
-                  :id="`avatar-slider-${setting}`"
-                  type="range"
-                  class="avatar-view__range"
-                  :min="FACE_STEP_MIN"
-                  :max="FACE_STEP_MAX"
-                  step="1"
-                  :value="draft.face[setting]"
-                  :aria-label="t.avatar.face.settings[setting].label"
-                  :aria-valuetext="levelText(setting)"
-                  @input="setLevel(setting, $event)"
-                />
-                <span class="avatar-view__thumb-knob" aria-hidden="true"></span>
-              </span>
-            </label>
-          </fieldset>
-
-          <fieldset v-if="showsSkin" class="avatar-view__colors">
-            <legend class="avatar-view__colors-title">{{ t.avatar.skinTone }}</legend>
-            <label
-              v-for="(tone, index) in SKIN_TONES"
-              :key="tone"
-              class="avatar-view__color"
-              :class="{ 'avatar-view__color--active': draft.skinTone === tone }"
-              :for="`avatar-skin-${tone}`"
-              :title="t.avatar.skinTones(index + 1)"
-            >
-              <input
-                :id="`avatar-skin-${tone}`"
-                type="radio"
-                class="visually-hidden"
-                name="avatar-skin-tone"
-                :checked="draft.skinTone === tone"
-                :aria-label="t.avatar.skinTones(index + 1)"
-                @change="chooseSkin(tone)"
-              />
-              <span
-                class="avatar-view__swatch"
-                :style="{ backgroundColor: skinColorVar(tone) }"
-                aria-hidden="true"
-              ></span>
-            </label>
-          </fieldset>
-
-          <fieldset v-if="showsHair" class="avatar-view__colors">
-            <legend class="avatar-view__colors-title">{{ t.avatar.hairColor }}</legend>
-            <label
-              v-for="color in HAIR_COLORS"
-              :key="color"
-              class="avatar-view__color"
-              :class="{ 'avatar-view__color--active': draft.hairColor === color }"
-              :for="`avatar-hair-color-${color}`"
-              :title="t.avatar.hairColors[color]"
-            >
-              <input
-                :id="`avatar-hair-color-${color}`"
-                type="radio"
-                class="visually-hidden"
-                name="avatar-hair-color"
-                :checked="draft.hairColor === color"
-                :aria-label="t.avatar.hairColors[color]"
-                @change="chooseHair(color)"
-              />
-              <span
-                class="avatar-view__swatch"
-                :style="{ backgroundColor: hairColorVar(color) }"
-                aria-hidden="true"
-              ></span>
-            </label>
-          </fieldset>
-
-          <fieldset v-if="showsEyes" class="avatar-view__colors">
-            <legend class="avatar-view__colors-title">{{ t.avatar.eyeColor }}</legend>
-            <label
-              v-for="color in EYE_COLORS"
-              :key="color"
-              class="avatar-view__color"
-              :class="{ 'avatar-view__color--active': draft.eyeColor === color }"
-              :for="`avatar-eye-color-${color}`"
-              :title="t.avatar.eyeColors[color]"
-            >
-              <input
-                :id="`avatar-eye-color-${color}`"
-                type="radio"
-                class="visually-hidden"
-                name="avatar-eye-color"
-                :checked="draft.eyeColor === color"
-                :aria-label="t.avatar.eyeColors[color]"
-                @change="chooseEyes(color)"
-              />
-              <span
-                class="avatar-view__swatch"
-                :style="{ backgroundColor: eyeColorVar(color) }"
-                aria-hidden="true"
-              ></span>
-            </label>
-          </fieldset>
-
-          <fieldset v-if="colorChoice" class="avatar-view__colors">
-            <legend class="avatar-view__colors-title">{{ t.avatar.color }}</legend>
-            <label
-              v-for="variant in colorChoice"
-              :key="variant.key"
-              class="avatar-view__color"
-              :class="{
-                'avatar-view__color--active': draft.parts[category] === variant.key,
-                'avatar-view__color--locked': !variant.unlocked,
-              }"
-              :for="`avatar-color-${variant.key}`"
-              :title="store.nameOf(variant.key)"
-            >
-              <input
-                :id="`avatar-color-${variant.key}`"
-                type="radio"
-                class="visually-hidden"
-                :name="`avatar-color-${category}`"
-                :checked="draft.parts[category] === variant.key"
-                :disabled="!variant.unlocked"
-                :aria-label="store.nameOf(variant.key)"
-                @change="choose(variant.key)"
-              />
-              <span
-                class="avatar-view__swatch"
-                :class="`avatar-view__swatch--${variant.color}`"
-                aria-hidden="true"
-              ></span>
-            </label>
-          </fieldset>
-
-          <p v-if="backBlocked" class="notice avatar-view__blocked">
-            {{ t.avatar.hairBackBlocked }}
-          </p>
-
-          <div
-            v-if="tiles.length > 0 || showsNone"
-            class="avatar-view__options"
-            role="radiogroup"
-            :aria-label="t.avatar.categories[category]"
+          <section
+            v-for="layer in sections"
+            :key="layer"
+            class="avatar-view__section"
+            :aria-label="sections.length > 1 ? t.avatar.categories[layer] : undefined"
           >
-            <label
-              v-if="showsNone"
-              class="avatar-view__option"
-              :class="{ 'avatar-view__option--active': draft.parts[category] === undefined }"
-              :for="`avatar-part-none-${category}`"
-            >
-              <input
-                :id="`avatar-part-none-${category}`"
-                type="radio"
-                class="visually-hidden"
-                :name="`avatar-part-${category}`"
-                :checked="draft.parts[category] === undefined"
-                @change="choose(null)"
-              />
-              <span class="avatar-view__thumb avatar-view__none" aria-hidden="true">
-                <AppIcon name="close" :size="28" />
-              </span>
-              <span class="visually-hidden">{{ t.avatar.none }}</span>
-            </label>
-            <div
-              v-for="cosmetic in tiles"
-              :key="cosmetic.key"
-              class="avatar-view__slot"
-              :class="{ 'avatar-view__slot--open': openLock === cosmetic.key }"
-            >
+            <!-- Nur eingebettete Ebenen bekommen eine Überschrift; die erste heißt wie die Ebene oben -->
+            <h3 v-if="layer !== category" class="avatar-view__section-title">
+              {{ t.avatar.categories[layer] }}
+            </h3>
+            <fieldset v-if="faceControls(layer)" class="avatar-view__face">
+              <legend class="visually-hidden">{{ faceControls(layer)?.title }}</legend>
               <label
-                class="avatar-view__option"
-                :class="{
-                  'avatar-view__option--active': draft.parts[category] === cosmetic.key,
-                  'avatar-view__option--locked': !cosmetic.unlocked,
-                  'avatar-view__option--blocked': backBlocked,
-                }"
-                :for="`avatar-part-${cosmetic.key}`"
+                v-for="setting in faceControls(layer)?.settings"
+                :key="setting"
+                class="avatar-view__slider"
+                :for="`avatar-slider-${setting}`"
               >
-                <input
-                  :id="`avatar-part-${cosmetic.key}`"
-                  type="radio"
-                  class="visually-hidden"
-                  :name="`avatar-part-${category}`"
-                  :value="cosmetic.key"
-                  :checked="draft.parts[category] === cosmetic.key"
-                  :disabled="!cosmetic.unlocked || backBlocked"
-                  :aria-describedby="cosmetic.unlocked ? undefined : `avatar-lock-${cosmetic.key}`"
-                  @change="choose(cosmetic.key)"
-                />
-                <span class="avatar-view__thumb">
-                  <AvatarPart
-                    :category="category"
-                    :cosmetic-key="cosmetic.key"
-                    :skin-tone="draft.skinTone"
-                    :hair-color="draft.hairColor"
-                    :eye-color="draft.eyeColor"
+                <span class="avatar-view__slider-label">
+                  {{ t.avatar.face.settings[setting].label }}
+                </span>
+                <span
+                  class="avatar-view__track"
+                  :style="{
+                    '--value':
+                      (draft.face[setting] - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
+                  }"
+                >
+                  <span class="avatar-view__line" aria-hidden="true"></span>
+                  <span
+                    v-for="level in FACE_LEVELS"
+                    :key="level"
+                    class="avatar-view__stop"
+                    :class="{ 'avatar-view__stop--reached': level <= draft.face[setting] }"
+                    :style="{ '--stop': (level - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN) }"
+                    aria-hidden="true"
+                  ></span>
+                  <input
+                    :id="`avatar-slider-${setting}`"
+                    type="range"
+                    class="avatar-view__range"
+                    :min="FACE_STEP_MIN"
+                    :max="FACE_STEP_MAX"
+                    step="1"
+                    :value="draft.face[setting]"
+                    :aria-label="t.avatar.face.settings[setting].label"
+                    :aria-valuetext="levelText(setting)"
+                    @input="setLevel(setting, $event)"
                   />
-                </span>
-                <span
-                  :class="
-                    hasArtwork(category, cosmetic.key) ? 'visually-hidden' : 'avatar-view__name'
-                  "
-                >
-                  {{ tileName(cosmetic.key) }}
-                </span>
-                <span v-if="!hasArtwork(category, cosmetic.key)" class="avatar-view__note">
-                  {{ t.avatar.artworkLater }}
-                </span>
-                <span
-                  v-if="cosmetic.unlocked && cosmetic.rarity !== 'COMMON'"
-                  class="avatar-view__rarity"
-                  :class="`avatar-view__rarity--${cosmetic.rarity.toLowerCase()}`"
-                >
-                  {{ t.avatar.rarity[cosmetic.rarity] }}
+                  <span class="avatar-view__thumb-knob" aria-hidden="true"></span>
                 </span>
               </label>
-              <template v-if="!cosmetic.unlocked">
-                <button
-                  type="button"
-                  class="avatar-view__lock"
-                  :aria-label="unlockHint(cosmetic)"
-                  :aria-expanded="openLock === cosmetic.key"
-                  :aria-controls="`avatar-lock-${cosmetic.key}`"
-                  @click="toggleLock(cosmetic.key)"
-                  @keydown.escape="openLock = null"
-                >
-                  <AppIcon name="lock" :size="14" />
-                </button>
+            </fieldset>
+
+            <fieldset v-if="showsSkin(layer)" class="avatar-view__colors">
+              <legend class="avatar-view__colors-title">{{ t.avatar.skinTone }}</legend>
+              <label
+                v-for="(tone, index) in SKIN_TONES"
+                :key="tone"
+                class="avatar-view__color"
+                :class="{ 'avatar-view__color--active': draft.skinTone === tone }"
+                :for="`avatar-skin-${tone}`"
+                :title="t.avatar.skinTones(index + 1)"
+              >
+                <input
+                  :id="`avatar-skin-${tone}`"
+                  type="radio"
+                  class="visually-hidden"
+                  name="avatar-skin-tone"
+                  :checked="draft.skinTone === tone"
+                  :aria-label="t.avatar.skinTones(index + 1)"
+                  @change="chooseSkin(tone)"
+                />
                 <span
-                  :id="`avatar-lock-${cosmetic.key}`"
-                  class="avatar-view__tooltip"
-                  role="tooltip"
-                >
-                  {{ unlockHint(cosmetic) }}
+                  class="avatar-view__swatch"
+                  :style="{ backgroundColor: skinColorVar(tone) }"
+                  aria-hidden="true"
+                ></span>
+              </label>
+            </fieldset>
+
+            <fieldset v-if="showsHair(layer)" class="avatar-view__colors">
+              <legend class="avatar-view__colors-title">{{ t.avatar.hairColor }}</legend>
+              <label
+                v-for="color in HAIR_COLORS"
+                :key="color"
+                class="avatar-view__color"
+                :class="{ 'avatar-view__color--active': draft.hairColor === color }"
+                :for="`avatar-hair-color-${color}`"
+                :title="t.avatar.hairColors[color]"
+              >
+                <input
+                  :id="`avatar-hair-color-${color}`"
+                  type="radio"
+                  class="visually-hidden"
+                  name="avatar-hair-color"
+                  :checked="draft.hairColor === color"
+                  :aria-label="t.avatar.hairColors[color]"
+                  @change="chooseHair(color)"
+                />
+                <span
+                  class="avatar-view__swatch"
+                  :style="{ backgroundColor: hairColorVar(color) }"
+                  aria-hidden="true"
+                ></span>
+              </label>
+            </fieldset>
+
+            <fieldset v-if="showsEyes(layer)" class="avatar-view__colors">
+              <legend class="avatar-view__colors-title">{{ t.avatar.eyeColor }}</legend>
+              <label
+                v-for="color in EYE_COLORS"
+                :key="color"
+                class="avatar-view__color"
+                :class="{ 'avatar-view__color--active': draft.eyeColor === color }"
+                :for="`avatar-eye-color-${color}`"
+                :title="t.avatar.eyeColors[color]"
+              >
+                <input
+                  :id="`avatar-eye-color-${color}`"
+                  type="radio"
+                  class="visually-hidden"
+                  name="avatar-eye-color"
+                  :checked="draft.eyeColor === color"
+                  :aria-label="t.avatar.eyeColors[color]"
+                  @change="chooseEyes(color)"
+                />
+                <span
+                  class="avatar-view__swatch"
+                  :style="{ backgroundColor: eyeColorVar(color) }"
+                  aria-hidden="true"
+                ></span>
+              </label>
+            </fieldset>
+
+            <fieldset v-if="colorChoice(layer)" class="avatar-view__colors">
+              <legend class="avatar-view__colors-title">{{ t.avatar.color }}</legend>
+              <label
+                v-for="variant in colorChoice(layer)"
+                :key="variant.key"
+                class="avatar-view__color"
+                :class="{
+                  'avatar-view__color--active': draft.parts[layer] === variant.key,
+                  'avatar-view__color--locked': !variant.unlocked,
+                }"
+                :for="`avatar-color-${variant.key}`"
+                :title="store.nameOf(variant.key)"
+              >
+                <input
+                  :id="`avatar-color-${variant.key}`"
+                  type="radio"
+                  class="visually-hidden"
+                  :name="`avatar-color-${layer}`"
+                  :checked="draft.parts[layer] === variant.key"
+                  :disabled="!variant.unlocked"
+                  :aria-label="store.nameOf(variant.key)"
+                  @change="choose(layer, variant.key)"
+                />
+                <span
+                  class="avatar-view__swatch"
+                  :class="`avatar-view__swatch--${variant.color}`"
+                  aria-hidden="true"
+                ></span>
+              </label>
+            </fieldset>
+
+            <div
+              v-if="hasChoices(layer)"
+              class="avatar-view__options"
+              role="radiogroup"
+              :aria-label="t.avatar.categories[layer]"
+            >
+              <label
+                v-if="showsNone(layer)"
+                class="avatar-view__option"
+                :class="{ 'avatar-view__option--active': draft.parts[layer] === undefined }"
+                :for="`avatar-part-none-${layer}`"
+              >
+                <input
+                  :id="`avatar-part-none-${layer}`"
+                  type="radio"
+                  class="visually-hidden"
+                  :name="`avatar-part-${layer}`"
+                  :checked="draft.parts[layer] === undefined"
+                  @change="choose(layer, null)"
+                />
+                <span class="avatar-view__thumb avatar-view__none" aria-hidden="true">
+                  <AppIcon name="close" :size="28" />
                 </span>
-              </template>
+                <span class="visually-hidden">{{ t.avatar.none }}</span>
+              </label>
+              <div
+                v-for="cosmetic in tilesFor(layer)"
+                :key="cosmetic.key"
+                class="avatar-view__slot"
+                :class="{ 'avatar-view__slot--open': openLock === cosmetic.key }"
+              >
+                <label
+                  class="avatar-view__option"
+                  :class="{
+                    'avatar-view__option--active': draft.parts[layer] === cosmetic.key,
+                    'avatar-view__option--locked': !cosmetic.unlocked,
+                  }"
+                  :for="`avatar-part-${cosmetic.key}`"
+                >
+                  <input
+                    :id="`avatar-part-${cosmetic.key}`"
+                    type="radio"
+                    class="visually-hidden"
+                    :name="`avatar-part-${layer}`"
+                    :value="cosmetic.key"
+                    :checked="draft.parts[layer] === cosmetic.key"
+                    :disabled="!cosmetic.unlocked"
+                    :aria-describedby="
+                      cosmetic.unlocked ? undefined : `avatar-lock-${cosmetic.key}`
+                    "
+                    @change="choose(layer, cosmetic.key)"
+                  />
+                  <span class="avatar-view__thumb">
+                    <AvatarPart
+                      :category="layer"
+                      :cosmetic-key="cosmetic.key"
+                      :skin-tone="draft.skinTone"
+                      :hair-color="draft.hairColor"
+                      :eye-color="draft.eyeColor"
+                    />
+                  </span>
+                  <span class="visually-hidden">{{ tileName(cosmetic.key) }}</span>
+                  <span
+                    v-if="cosmetic.unlocked && cosmetic.rarity !== 'COMMON'"
+                    class="avatar-view__rarity"
+                    :class="`avatar-view__rarity--${cosmetic.rarity.toLowerCase()}`"
+                  >
+                    {{ t.avatar.rarity[cosmetic.rarity] }}
+                  </span>
+                </label>
+                <template v-if="!cosmetic.unlocked">
+                  <button
+                    type="button"
+                    class="avatar-view__lock"
+                    :aria-label="unlockHint(cosmetic)"
+                    :aria-expanded="openLock === cosmetic.key"
+                    :aria-controls="`avatar-lock-${cosmetic.key}`"
+                    @click="toggleLock(cosmetic.key)"
+                    @keydown.escape="openLock = null"
+                  >
+                    <AppIcon name="lock" :size="14" />
+                  </button>
+                  <span
+                    :id="`avatar-lock-${cosmetic.key}`"
+                    class="avatar-view__tooltip"
+                    role="tooltip"
+                  >
+                    {{ unlockHint(cosmetic) }}
+                  </span>
+                </template>
+              </div>
             </div>
-          </div>
-          <p v-if="tiles.length === 0" class="avatar-view__empty">
+          </section>
+          <p v-if="empty" class="avatar-view__empty">
             {{
-              ownership === 'locked' ? t.avatar.filter.emptyLocked : t.avatar.filter.emptyUnlocked
+              activeOwnership === 'locked'
+                ? t.avatar.filter.emptyLocked
+                : t.avatar.filter.emptyUnlocked
             }}
           </p>
         </template>
@@ -1273,20 +1305,34 @@ const statusText = computed(() => {
     50% / 50% 50%;
 }
 
+.avatar-view__swatch--bee {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-avatar-bee-yellow) 0 25%,
+    var(--color-avatar-bee-black) 25% 50%
+  );
+}
+
+.avatar-view__swatch--fluffy {
+  background: var(--color-avatar-fluffy-black);
+}
+
 .avatar-view__options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
   gap: 0.75rem;
 }
 
-.avatar-view__subtitle {
-  margin-block: 1.25rem 0.75rem;
-  font-family: var(--font-sans);
-  font-size: 1rem;
+.avatar-view__section + .avatar-view__section {
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
 }
 
-.avatar-view__blocked {
-  margin: 0 0 1rem;
+.avatar-view__section-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
 }
 
 .avatar-view__face {
@@ -1427,11 +1473,6 @@ const statusText = computed(() => {
 }
 
 .avatar-view__option--locked,
-.avatar-view__option--blocked {
-  cursor: not-allowed;
-  background-color: var(--color-surface-muted);
-}
-
 .avatar-view__thumb {
   position: relative;
   width: 100%;
@@ -1440,11 +1481,6 @@ const statusText = computed(() => {
 
 /* Gesperrte Teile ausgegraut; Name und Hinweis bleiben lesbar */
 .avatar-view__option--locked .avatar-view__thumb,
-.avatar-view__option--blocked .avatar-view__thumb {
-  opacity: 50%;
-  filter: grayscale(100%);
-}
-
 .avatar-view__slot {
   position: relative;
   display: grid;
@@ -1500,15 +1536,6 @@ const statusText = computed(() => {
 .avatar-view__lock:focus-visible + .avatar-view__tooltip {
   visibility: visible;
   opacity: 100%;
-}
-
-.avatar-view__name {
-  font-weight: 600;
-  hyphens: auto;
-}
-
-.avatar-view__note {
-  color: var(--color-text-muted);
 }
 
 .avatar-view__rarity {

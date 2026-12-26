@@ -73,7 +73,12 @@ const props = withDefaults(
 
 const id = useId()
 const clipId = `avatar-clip-${id}`
-const tintIds = { skin: `avatar-skin-${id}`, hair: `avatar-hair-${id}`, eye: `avatar-eye-${id}` }
+const tintIds = {
+  skin: `avatar-skin-${id}`,
+  hair: `avatar-hair-${id}`,
+  eye: `avatar-eye-${id}`,
+  shine: `avatar-shine-${id}`,
+}
 const eyeClipIds = { left: `avatar-eye-left-${id}`, right: `avatar-eye-right-${id}` }
 function shows(layer: CosmeticCategory): boolean {
   return props.only === null || props.only === layer
@@ -91,6 +96,11 @@ const tints = computed(() => ({
   skin: skinColorVar(props.skinTone ?? DEFAULT_SKIN_TONE),
   hair: hairColorVar(props.hairColor ?? DEFAULT_HAIR_COLOR),
   eye: eyeColorVar(props.eyeColor ?? DEFAULT_EYE_COLOR),
+  /*
+   * Glanzlichter in einem helleren Ton der Haarfarbe statt in Weiß, sonst wirken sie auf dunklen Haaren
+   * grau; Silber-Weiß sieht damit fast aus wie gezeichnet
+   */
+  shine: `color-mix(in srgb, ${hairColorVar(props.hairColor ?? DEFAULT_HAIR_COLOR)} 55%, var(--color-avatar-hair-shine))`,
 }))
 function filterOf(layer: CosmeticCategory): string | undefined {
   const tint = TINTED_LAYERS[layer]
@@ -162,7 +172,7 @@ const BASELINE = 202
  * Teil fest (`placementOf`), die Stufen 1 und 3 wandern mit.
  */
 const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
-const BROW = { y: 142, offset: 38, spacingStep: 5, heightStep: 5, sizes: [0.85, 1, 1.15] }
+const BROW = { y: 142, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
 const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.8, 1, 1.25] }
 const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
 
@@ -211,9 +221,9 @@ const eyeHalves = computed(() => {
   )
 })
 /**
- * Augenbrauen in zwei Hälften wie die Augen, mit eigenen Reglern. Zusätzlich folgen sie den Reglern für
- * Höhe und Abstand der Augen, damit sie nicht in die Augen rutschen; Größe und Feinjustierung der Augen
- * ändern sie nicht.
+ * Augenbrauen in zwei Hälften wie die Augen, ganz unabhängig von ihnen: Nur die eigenen Regler und die
+ * Feinjustierung der Brauen verschieben und vergrößern sie. Die Schritte sind so groß wie bei den Augen,
+ * damit man Brauen und Augen gleich weit verschieben kann.
  */
 const browHalves = computed(() => {
   const face = steps.value
@@ -221,12 +231,8 @@ const browHalves = computed(() => {
   return halves(
     BROW,
     (place.size / 100) * (BROW.sizes[face.browSize - 1] ?? 1),
-    place.spacing +
-      offset(face.browSpacing, BROW.spacingStep) +
-      offset(face.eyeSpacing, EYE.spacingStep),
-    place.height +
-      offset(face.browHeight, BROW.heightStep) +
-      offset(face.eyeHeight, EYE.heightStep),
+    place.spacing + offset(face.browSpacing, BROW.spacingStep),
+    place.height + offset(face.browHeight, BROW.heightStep),
   )
 })
 /**
@@ -502,6 +508,7 @@ const POPCORN = [
             v-if="highlights[layer]"
             :href="highlights[layer]"
             :transform="featureTransforms[layer]"
+            :filter="`url(#${tintIds.shine})`"
             data-highlight
             v-bind="FULL"
           />
@@ -551,6 +558,7 @@ const POPCORN = [
             v-if="highlights[layer]"
             :href="highlights[layer]"
             :transform="featureTransforms[layer]"
+            :filter="`url(#${tintIds.shine})`"
             data-highlight
             v-bind="FULL"
           />

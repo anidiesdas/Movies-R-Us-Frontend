@@ -179,7 +179,7 @@ describe('Verwaltung', () => {
     await size?.trigger('change')
     // Stufe 1 liegt einen Schritt unter, enger und kleiner als die neue Standardstufe; über 200 % wird begrenzt
     expect(placement.findAll('[data-layer="EYEBROWS"] > g')[0]?.attributes('transform')).toContain(
-      'translate(5 17) translate(178 142) scale(1.7)',
+      'translate(7 20) translate(178 142) scale(1.7)',
     )
     await row('brows_soft').get('form').trigger('submit')
     await until(() => !wrapper.find('.admin-placement').exists())

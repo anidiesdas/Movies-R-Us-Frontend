@@ -86,7 +86,7 @@ describe('AvatarFigure', () => {
     expect(wrapper.get('[data-layer="MOUTH"]').attributes('filter')).toBeUndefined()
   })
 
-  it('färbt die Augenbrauen mit der Haarfarbe, mit eigenen Reglern und denen der Augen', () => {
+  it('färbt die Augenbrauen mit der Haarfarbe und verschiebt sie nur mit ihren eigenen Reglern', () => {
     const brows = (settings: Partial<FaceSettings>) => {
       const wrapper = mount(AvatarFigure, {
         props: { parts: PARTS, hairColor: 'LIGHT_BROWN', face: faceOf(settings) },
@@ -103,12 +103,12 @@ describe('AvatarFigure', () => {
     expect(brows({}).transforms[0]).toContain('translate(0 0)')
     expect(brows({}).href).toContain('brows-soft')
     expect(brows({}).flood).toContain('var(--color-avatar-hair-light-brown)')
-    expect(brows({ browHeight: 3 }).transforms[0]).toContain('translate(0 -5)')
-    expect(brows({ browSpacing: 1 }).transforms[1]).toContain('translate(-5 0)')
+    expect(brows({ browHeight: 3 }).transforms[0]).toContain('translate(0 -8)')
+    expect(brows({ browSpacing: 1 }).transforms[1]).toContain('translate(-7 0)')
     expect(brows({ browSize: 3 }).transforms[0]).toContain('scale(1.15)')
-    // Höhe und Abstand der Augen nehmen die Brauen mit, die Größe der Augen nicht
-    expect(brows({ eyeHeight: 3 }).transforms[0]).toContain('translate(0 -8)')
-    expect(brows({ eyeSpacing: 3 }).transforms[1]).toContain('translate(7 0)')
+    // Die Regler der Augen ändern die Brauen nicht
+    expect(brows({ eyeHeight: 3 }).transforms[0]).toContain('translate(0 0)')
+    expect(brows({ eyeSpacing: 3 }).transforms[1]).toContain('translate(0 0)')
     expect(brows({ eyeSize: 3 }).transforms[0]).toContain('scale(1)')
   })
 
@@ -136,7 +136,7 @@ describe('AvatarFigure', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
     const styles = wrapper.findAll('feFlood').map((flood) => flood.attributes('style'))
 
-    expect(styles.join()).toContain('var(--color-avatar-skin-3)')
+    expect(styles.join()).toContain('var(--color-avatar-skin-2)')
     expect(styles.join()).toContain('var(--color-avatar-hair-dark-brown)')
     expect(styles.join()).toContain('var(--color-avatar-eye-dark-brown)')
   })
@@ -281,7 +281,7 @@ describe('AvatarFigure', () => {
     expect(layers(wrapper).indexOf('HAIR_FRONT')).toBeLessThan(layers(wrapper).indexOf('HEADWEAR'))
   })
 
-  it('zeichnet die Glanzlichter der Frisur ungefärbt über den gefärbten Haaren', () => {
+  it('zeichnet die Glanzlichter der Frisur in einem helleren Ton der Haarfarbe über den Haaren', () => {
     const placements = { HAIR_FRONT: { height: 12, size: 110, spacing: 0 } }
     const wrapper = mount(AvatarFigure, {
       props: { parts: { ...PARTS, HAIR_FRONT: 'hair_bob' }, placements },
@@ -292,7 +292,10 @@ describe('AvatarFigure', () => {
     expect(hair.attributes('href')).toContain('hair-bob')
     expect(hair.attributes('filter')).toBeDefined()
     expect(highlight.attributes('href')).toContain('hair-bob-highlight')
-    expect(highlight.attributes('filter')).toBeUndefined()
+    const id = /url\(#(.+)\)/.exec(highlight.attributes('filter') ?? '')?.[1]
+    expect(wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style')).toContain(
+      'color-mix(in srgb, var(--color-avatar-hair-dark-brown) 55%, var(--color-avatar-hair-shine))',
+    )
     expect(highlight.attributes('transform')).toBe(hair.attributes('transform'))
     expect(hair.element.nextElementSibling).toBe(highlight.element)
   })

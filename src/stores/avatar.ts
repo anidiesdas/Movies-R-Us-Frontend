@@ -38,7 +38,6 @@ export const AVATAR_CATEGORIES: CosmeticCategory[] = [
   'NOSE',
   'MOUTH',
   'HAIR_FRONT',
-  'HAIR_BACK',
   'OUTFIT',
   'SHOES',
   'HAND_ITEM',

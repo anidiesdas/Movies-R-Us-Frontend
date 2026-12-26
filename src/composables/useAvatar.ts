@@ -32,14 +32,16 @@ export const LAYERS: CosmeticCategory[] = [
   'STATUS',
 ]
 
-/** Kategorien, die jeder Avatar braucht; alle anderen sind freiwillig und haben „Ohne“ */
+/**
+ * Kategorien, die jeder Avatar braucht; alle anderen sind freiwillig und haben „Ohne“. Die Frisur ist
+ * freiwillig, „Ohne“ ist eine Glatze.
+ */
 export const REQUIRED_CATEGORIES: CosmeticCategory[] = [
   'BACKGROUND',
   'BODY',
   'FACE',
   'MOUTH',
   'OUTFIT',
-  'HAIR_FRONT',
 ]
 
 /**
@@ -111,7 +113,7 @@ export const TINTED_LAYERS: Partial<Record<CosmeticCategory, 'skin' | 'hair'>> =
 }
 
 /** Farben eines neuen Avatars */
-export const DEFAULT_SKIN_TONE: SkinTone = 'SKIN_3'
+export const DEFAULT_SKIN_TONE: SkinTone = 'SKIN_2'
 export const DEFAULT_HAIR_COLOR: HairColor = 'DARK_BROWN'
 export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_BROWN'
 
@@ -166,6 +168,17 @@ export const DEFAULT_FACE: FaceSettings = {
   noseSize: 2,
   mouthHeight: 2,
   mouthSize: 2,
+}
+
+/**
+ * Stufen des Vorschlags für neue Avatare, nach der Vorlage des Teams: große Augen, große und etwas höhere
+ * Augenbrauen. `DEFAULT_FACE` bleibt die Mitte jedes Reglers.
+ */
+export const SUGGESTED_FACE: FaceSettings = {
+  ...DEFAULT_FACE,
+  eyeSize: 3,
+  browSize: 3,
+  browHeight: 3,
 }
 
 /** Vollständige Einstellungen; fehlende Angaben bekommen die Standardstufe */
@@ -256,6 +269,9 @@ export const VARIANT_FAMILIES: VariantFamily[] = [
       color: `${model}-${color}`.replaceAll('_', '-'),
     })),
   })),
+  // Kleidung und Schuhe in nur einer Farbe: Der Farbkreis zeigt sie trotzdem, wählen lässt sich nichts anderes
+  { family: 'outfit_bee', variants: [{ key: 'outfit_bee', color: 'bee' }] },
+  { family: 'shoes_fluffy', variants: [{ key: 'shoes_fluffy', color: 'fluffy' }] },
 ]
 
 /** Familie eines Teils, oder `null` für Teile ohne Farbvarianten */
@@ -266,18 +282,17 @@ export function variantFamily(key: string | undefined): VariantFamily | null {
   )
 }
 
-/** Vorschlag für den ersten Avatar, nur aus dem Starter-Set */
+/** Vorschlag für den ersten Avatar nach der Vorlage des Teams, nur aus dem Starter-Set */
 export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
   BODY: 'body_base',
-  FACE: 'eyes_wide',
+  FACE: 'eyes_annoyed',
   EYEBROWS: 'brows_soft',
-  NOSE: 'nose_dot',
-  MOUTH: 'mouth_smile',
-  SHOES: 'shoes_runner_blue',
-  OUTFIT: 'outfit_sweater_blue_jeans',
+  NOSE: 'nose_arch',
+  MOUTH: 'mouth_wavy',
+  SHOES: 'shoes_slip_on_checker_black',
+  OUTFIT: 'outfit_tshirt_blue_jeans',
   HAIR_FRONT: 'hair_shaggy',
-  FRAME: 'frame_simple',
 } as const satisfies AvatarParts
 
 /** Alles, was gespeichert wird: Teile, Haut-, Haar- und Augenfarbe und die Stufen des Gesichts */
@@ -296,7 +311,7 @@ export function draftOf(avatar: Avatar | null): AvatarDraft {
     skinTone: avatar?.skinTone ?? DEFAULT_SKIN_TONE,
     hairColor: avatar?.hairColor ?? DEFAULT_HAIR_COLOR,
     eyeColor: avatar?.eyeColor ?? DEFAULT_EYE_COLOR,
-    face: faceOf(avatar?.face),
+    face: avatar ? faceOf(avatar.face) : { ...SUGGESTED_FACE },
   }
 }
 
@@ -382,8 +397,8 @@ export function wearsLook(draft: AvatarDraft, look: AvatarLook): boolean {
 
 /**
  * „Zufällig“ würfelt alles neu: jede Ebene aus den freigeschalteten Teilen (freiwillige Ebenen auch „Ohne“),
- * Haut-, Haar- und Augenfarbe und jede Stufe von Augen, Brauen, Nase und Mund. Teile mit Grafik gehen vor,
- * damit nichts Unsichtbares gewählt wird. Ebenen ohne bekannte Teile bleiben, wie sie sind.
+ * Haut-, Haar- und Augenfarbe und jede Stufe von Augen, Brauen, Nase und Mund. Nur Teile mit Grafik, damit
+ * nichts Unsichtbares gewählt wird; Ebenen ohne solche Teile bleiben, wie sie sind.
  */
 export function randomDraft(
   cosmetics: Cosmetic[],
@@ -396,8 +411,11 @@ export function randomDraft(
     if (unlocked.length === 0) {
       return [[category, current.parts[category]]]
     }
-    const drawn = unlocked.filter((item) => hasArtwork(category, item.key))
-    const pool = (drawn.length > 0 ? drawn : unlocked).map((item) => item.key)
+    // Teile ohne Grafik zeigt der Editor nicht, also würfelt sie auch „Zufällig“ nicht
+    const pool = unlocked.filter((item) => hasArtwork(category, item.key)).map((item) => item.key)
+    if (pool.length === 0) {
+      return [[category, current.parts[category]]]
+    }
     return [
       [category, REQUIRED_CATEGORIES.includes(category) ? pick(pool) : pick([...pool, undefined])],
     ]

@@ -22,7 +22,8 @@
   --color-accent-300: color-mix(in sRGB, var(--color-accent) 60%, rgb(255 255 255));
   --color-accent-700: color-mix(in sRGB, var(--color-accent) 70%, rgb(120 80 0));
 
-  /* Flächen und Text */
+  /* Flächen und Text: Die Seite ist ein kühles Off-White, Karten und Bereiche darauf echtes Weiß */
+  --color-page: rgb(241 242 244);
   --color-surface: rgb(255 255 255);
   --color-surface-muted: var(--color-primary-50);
   --color-surface-raised: rgb(255 255 255);
@@ -90,6 +91,9 @@
   --color-avatar-slip-on-white: rgb(250 250 250);
   --color-avatar-slip-on-checker-dark: rgb(34 34 36);
   --color-avatar-slip-on-checker-pink: rgb(246 187 210);
+  --color-avatar-bee-yellow: rgb(250 210 44);
+  --color-avatar-bee-black: rgb(56 50 50);
+  --color-avatar-fluffy-black: rgb(36 36 38);
   --color-avatar-popcorn: rgb(255 248 226);
   --color-avatar-usher: rgb(168 30 46);
   --color-avatar-gold: rgb(234 184 62);
@@ -131,7 +135,7 @@
  * @theme entfernt. Im dunklen Design bleiben sie gleich, weil sie zur Zeichnung gehören.
  */
 :root {
-  --color-avatar-skin-1: rgb(252 232 213);
+  --color-avatar-skin-1: rgb(250 222 196);
   --color-avatar-skin-2: rgb(245 204 169);
   --color-avatar-skin-3: rgb(217 160 115);
   --color-avatar-skin-4: rgb(181 127 83);
@@ -146,6 +150,9 @@
   --color-avatar-hair-pink: rgb(232 158 184);
   --color-avatar-hair-teal: rgb(91 168 176);
   --color-avatar-hair-silver: rgb(213 220 223);
+
+  /* Glanzlichter der Haare: die Haarfarbe zu diesem Anteil mit Weiß gemischt (siehe AvatarFigure) */
+  --color-avatar-hair-shine: rgb(255 255 255);
   --color-avatar-eye-black: rgb(42 42 44);
   --color-avatar-eye-grey: rgb(140 148 158);
   --color-avatar-eye-light-blue: rgb(120 180 230);
@@ -158,22 +165,24 @@
 }
 
 /*
- * Dunkles Design: `data-theme` an <html> setzt der Einstellungs-Store (Hell, Dunkel oder wie das
- * System); ein kleines Skript in index.html setzt es schon vor dem ersten Zeichnen.
+ * Dunkles Design, der Standard der App: `data-theme` an <html> setzt der Einstellungs-Store (Dunkel, Hell
+ * oder wie das System); ein kleines Skript in index.html setzt es schon vor dem ersten Zeichnen. Neutrales
+ * Grau nach der Vorlage des Teams, Karten etwas heller als die Seite.
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-surface: rgb(11 15 26);
-  --color-surface-muted: rgb(20 26 42);
-  --color-surface-raised: rgb(24 31 50);
-  --color-border: rgb(48 57 80);
+  --color-page: rgb(31 31 31);
+  --color-surface: rgb(31 31 31);
+  --color-surface-muted: rgb(46 46 48);
+  --color-surface-raised: rgb(40 40 42);
+  --color-border: rgb(62 62 66);
   --color-text: rgb(236 239 244);
   --color-text-muted: var(--color-neutral);
   --color-link: rgb(132 172 245);
   --color-focus: rgb(132 172 245);
   --color-focus-ring: rgb(132 172 245 / 30%);
-  --color-border-field: rgb(118 128 150);
+  --color-border-field: rgb(124 124 130);
   --color-brand-ink: rgb(132 172 245);
   --color-glow: rgb(0 0 0 / 45%);
   --color-success: rgb(88 200 130);
