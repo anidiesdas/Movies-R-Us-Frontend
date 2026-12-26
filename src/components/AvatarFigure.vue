@@ -29,6 +29,7 @@ import {
   highlightImageOf,
   irisImageOf,
   PART_VIEWBOX,
+  PART_VIEWBOX_BY_KEY,
   placementOf,
   skinImageOf,
 } from '@/composables/useAvatarImages'
@@ -86,7 +87,11 @@ function shows(layer: CosmeticCategory): boolean {
 const head = computed(() => props.crop === 'head')
 const viewBox = computed(() => {
   if (props.only !== null) {
-    return PART_VIEWBOX[props.only] ?? `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
+    return (
+      PART_VIEWBOX_BY_KEY[props.parts[props.only] ?? ''] ??
+      PART_VIEWBOX[props.only] ??
+      `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
+    )
   }
   return head.value ? HEAD_VIEWBOX : `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
 })
@@ -125,6 +130,13 @@ const images = computed(() => {
 /** Hautfarbene Teile der Augen, z. B. Lider; unter den Linien der Augen gezeichnet */
 const eyeSkin = computed(() =>
   props.uploads?.[props.parts.FACE ?? ''] ? null : skinImageOf(props.parts.FACE),
+)
+/**
+ * Hautfarbene Hände der Gegenstände in der Hand, unter deren Linien mit der Hautfarbe gefärbt, damit sie zur
+ * Figur passen
+ */
+const handSkin = computed(() =>
+  props.uploads?.[props.parts.HAND_ITEM ?? ''] ? null : skinImageOf(props.parts.HAND_ITEM),
 )
 /** Iris der Augen, über den Linien mit der Augenfarbe gefärbt */
 const eyeIris = computed(() =>
@@ -175,6 +187,8 @@ const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.
 const BROW = { y: 142, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
 const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.8, 1, 1.25] }
 const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
+/** Brillen wachsen um die Mitte der Gläser, damit sie bei jeder Größe vor den Augen bleiben */
+const GLASSES = { y: 178, heightStep: 6, sizes: [0.88, 1, 1.12] }
 
 function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
   const [cx, cy] = [String(x), String(y)]
@@ -248,6 +262,7 @@ const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(()
   const face = steps.value
   const nose = placed('NOSE')
   const mouth = placed('MOUTH')
+  const glasses = placed('FACE_ACCESSORY')
   return {
     HAIR_BACK: hairTransform('HAIR_BACK'),
     HAIR_FRONT: hairTransform('HAIR_FRONT'),
@@ -265,6 +280,13 @@ const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(()
       (mouth.size / 100) * (MOUTH.sizes[face.mouthSize - 1] ?? 1),
       0,
       -(mouth.height + offset(face.mouthHeight, MOUTH.heightStep)),
+    ),
+    FACE_ACCESSORY: scaled(
+      FACE_CENTER_X,
+      GLASSES.y,
+      (glasses.size / 100) * (GLASSES.sizes[face.glassesSize - 1] ?? 1),
+      0,
+      -(glasses.height + offset(face.glassesHeight, GLASSES.heightStep)),
     ),
   }
 })
@@ -547,6 +569,13 @@ const POPCORN = [
       </g>
       <template v-for="layer in FRONT" :key="layer">
         <template v-if="shows(layer) && images[layer]">
+          <image
+            v-if="layer === 'HAND_ITEM' && handSkin"
+            :href="handSkin"
+            :filter="`url(#${tintIds.skin})`"
+            data-skin
+            v-bind="FULL"
+          />
           <image
             :data-layer="layer"
             :href="images[layer]"

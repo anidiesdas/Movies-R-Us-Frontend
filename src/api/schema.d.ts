@@ -3437,7 +3437,7 @@ export interface components {
       user?: components['schemas']['UserResponse']
     }
     /**
-     * @description Augen, Augenbrauen, Nase und Mund einstellen, je Stufe 1 bis 3
+     * @description Augen, Augenbrauen, Nase, Mund und Brille einstellen, je Stufe 1 bis 3
      * @example {
      *       "eyeHeight": 2,
      *       "eyeSpacing": 3,
@@ -3448,7 +3448,9 @@ export interface components {
      *       "noseHeight": 2,
      *       "noseSize": 1,
      *       "mouthHeight": 1,
-     *       "mouthSize": 2
+     *       "mouthSize": 2,
+     *       "glassesHeight": 2,
+     *       "glassesSize": 3
      *     }
      */
     AvatarFace: {
@@ -3472,6 +3474,10 @@ export interface components {
       mouthHeight?: number
       /** Format: int32 */
       mouthSize?: number
+      /** Format: int32 */
+      glassesHeight?: number
+      /** Format: int32 */
+      glassesSize?: number
     }
     /**
      * @description Outfit speichern
@@ -3705,6 +3711,7 @@ export interface components {
       sortOrder?: number
       imageUrl?: string
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
       placement?: components['schemas']['CosmeticPlacement']
     }
     /** @enum {string} */
@@ -3751,6 +3758,7 @@ export interface components {
       nameEn: string
       enabled?: boolean
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
       placement?: components['schemas']['CosmeticPlacement']
     }
     /**
@@ -3821,6 +3829,7 @@ export interface components {
       imageUrl?: string
       unlocked?: boolean
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
       placement?: components['schemas']['CosmeticPlacement']
     }
     /**
@@ -3844,6 +3853,7 @@ export interface components {
       nameEn: string
       enabled?: boolean
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
       placement?: components['schemas']['CosmeticPlacement']
     }
     /**
@@ -4085,6 +4095,25 @@ export interface components {
       | 'PINK'
       | 'TEAL'
       | 'SILVER'
+    /** @enum {string} */
+    HairLength: 'SHORT' | 'MEDIUM' | 'LONG'
+    /** @enum {string} */
+    HairShape: 'OPEN' | 'UPDO'
+    /** @enum {string} */
+    HairTexture: 'STRAIGHT' | 'WAVY' | 'CURLY'
+    /**
+     * @description Merkmale einer Frisur zum Filtern
+     * @example {
+     *       "length": "SHORT",
+     *       "texture": "CURLY",
+     *       "shape": "OPEN"
+     *     }
+     */
+    HairTraits: {
+      length: components['schemas']['HairLength']
+      texture?: components['schemas']['HairTexture']
+      shape: components['schemas']['HairShape']
+    }
     /**
      * Format: date-time
      * @example 2022-03-10T16:15:50Z

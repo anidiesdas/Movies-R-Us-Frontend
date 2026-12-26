@@ -69,7 +69,10 @@ describe('AvatarView', () => {
     await pick(wrapper, 'avatar-category-HEADWEAR')
     expect(wrapper.get<HTMLInputElement>('#avatar-part-none-HEADWEAR').element.checked).toBe(true)
     // Teile ohne Grafik erscheinen nicht; Ebenen nur mit solchen Teilen und Haare hinten haben kein Symbol
-    expect(wrapper.find('#avatar-category-HAND_ITEM').exists()).toBe(false)
+    await pick(wrapper, 'avatar-category-HAND_ITEM')
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-none-HAND_ITEM').element.checked).toBe(true)
+    expect(wrapper.find('#avatar-part-hand_phone').exists()).toBe(true)
+    expect(wrapper.find('#avatar-part-hand_ticket_stub').exists()).toBe(false)
     expect(wrapper.find('#avatar-category-HAIR_BACK').exists()).toBe(false)
     expect(wrapper.find('#avatar-category-EYEBROWS').exists()).toBe(false)
     wrapper.unmount()
@@ -238,6 +241,8 @@ describe('AvatarView', () => {
         noseSize: 1,
         mouthHeight: 2,
         mouthSize: 3,
+        glassesHeight: 2,
+        glassesSize: 2,
       },
     })
     wrapper.unmount()
@@ -254,6 +259,75 @@ describe('AvatarView', () => {
     await settle()
 
     expect(db.avatars.get(1)?.parts.NOSE).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('sortiert Frisuren nach Länge und filtert nach Länge, Struktur und Form', async () => {
+    const { wrapper } = await open()
+    await pick(wrapper, 'avatar-category-HAIR_FRONT')
+    const hairstyles = () =>
+      wrapper
+        .findAll('.avatar-view__options input[type="radio"]')
+        .map((input) => input.attributes('id')?.replace('avatar-part-', ''))
+    const toggle = async (id: string) => {
+      await wrapper.get(`#avatar-hair-${id}`).setValue(true)
+      await settle()
+    }
+
+    // Kurze zuerst, dann mittellange, dann lange; „Ohne“ (Glatze) vorne
+    const all = hairstyles()
+    expect(all).toHaveLength(21)
+    expect(all.slice(0, 3)).toEqual(['none-HAIR_FRONT', 'hair_crew_cut', 'hair_curls_tight'])
+    expect(all.at(-1)).toBe('hair_wavy')
+
+    await toggle('length-LONG')
+    expect(hairstyles()).toEqual(['hair_curls_long', 'hair_pigtails', 'hair_straight', 'hair_wavy'])
+    // Innerhalb einer Gruppe reicht ein Treffer, zwischen den Gruppen müssen alle passen
+    await toggle('length-MEDIUM')
+    await toggle('texture-CURLY')
+    expect(hairstyles()).toEqual([
+      'hair_curls_short',
+      'hair_afro',
+      'hair_curls_medium',
+      'hair_curls_long',
+    ])
+    await toggle('shape-UPDO')
+    expect(hairstyles()).toEqual([])
+    expect(wrapper.text()).toContain(de.avatar.hairFilter.empty)
+
+    const reset = wrapper.findAll('button').find((b) => b.text() === de.avatar.hairFilter.reset)
+    await reset?.trigger('click')
+    await settle()
+    expect(hairstyles()).toEqual(all)
+    expect(wrapper.find('.avatar-view__hair-reset').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('stellt Größe und Höhe der Brille ein, nur wenn eine gewählt ist', async () => {
+    const { wrapper } = await open()
+    const settings = de.avatar.face.settings
+
+    await pick(wrapper, 'avatar-category-FACE_ACCESSORY')
+    await pick(wrapper, 'avatar-part-none-FACE_ACCESSORY')
+    expect(wrapper.find('#avatar-slider-glassesSize').exists()).toBe(false)
+    await pick(wrapper, 'avatar-part-glasses_aviator')
+    expect(wrapper.text()).toContain(de.avatar.face.glassesTitle)
+    expect(wrapper.findAll('.avatar-view__slider-label').map((label) => label.text())).toEqual([
+      settings.glassesSize.label,
+      settings.glassesHeight.label,
+    ])
+    await wrapper.get('#avatar-slider-glassesSize').setValue('3')
+    await wrapper.get('#avatar-slider-glassesHeight').setValue('1')
+    expect(wrapper.get('#avatar-slider-glassesHeight').attributes('aria-valuetext')).toBe(
+      settings.glassesHeight.less,
+    )
+    await saveButton(wrapper).trigger('click')
+    await settle()
+
+    expect(db.avatars.get(1)).toMatchObject({
+      parts: { FACE_ACCESSORY: 'glasses_aviator' },
+      face: { glassesSize: 3, glassesHeight: 1, noseSize: 2 },
+    })
     wrapper.unmount()
   })
 
@@ -364,12 +438,13 @@ describe('AvatarView', () => {
     expect(wrapper.find('#avatar-part-outfit_sweater_blue_jeans').exists()).toBe(false)
 
     await pick(wrapper, 'avatar-category-SHOES')
-    // Slip-ons in vier Farben, Laufschuhe in drei, Plüschschuhe in einer
+    // Slip-ons in vier Farben, Lederschuhe in zwei, Plüschschuhe in einer
     expect(wrapper.findAll('.avatar-view__color')).toHaveLength(4)
     expect(wrapper.find('#avatar-part-shoes_fluffy').exists()).toBe(true)
     expect(wrapper.find('#avatar-part-shoes_slip_on_white').exists()).toBe(false)
-    await pick(wrapper, 'avatar-part-shoes_runner_blue')
-    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(3)
+    await pick(wrapper, 'avatar-part-shoes_loafer_brown')
+    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(2)
+    expect(wrapper.find('#avatar-part-shoes_runner_blue').exists()).toBe(false)
     await pick(wrapper, 'avatar-part-shoes_slip_on_checker_black')
     await pick(wrapper, 'avatar-color-shoes_slip_on_white')
     // Ohne andere Farben steht trotzdem der eine Farbkreis da
@@ -411,6 +486,8 @@ describe('AvatarView', () => {
         noseSize: 2,
         mouthHeight: 2,
         mouthSize: 2,
+        glassesHeight: 2,
+        glassesSize: 2,
       },
       updatedAt: '2026-12-19T15:00:00Z',
       xpAwarded: 0,
@@ -526,6 +603,8 @@ describe('AvatarView', () => {
         noseSize: 2,
         mouthHeight: 2,
         mouthSize: 2,
+        glassesHeight: 2,
+        glassesSize: 2,
       },
       updatedAt: '2026-12-19T15:00:00Z',
       xpAwarded: 0,

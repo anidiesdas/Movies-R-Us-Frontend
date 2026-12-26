@@ -11,6 +11,10 @@ import type {
   Entry,
   Group,
   GroupMovie,
+  HairLength,
+  HairShape,
+  HairTexture,
+  HairTraits,
   MovieDetail,
   MovieSummary,
   MilestoneType,
@@ -277,34 +281,48 @@ const DISABLED_HAIR_BACK = ['hair_back_long', 'hair_back_ponytail', 'hair_back_b
 /** Outfits wie in V15: Jeans in vier Farben, Platzhalter ohne Bild ausgeschaltet */
 const JEANS = ['blue', 'light_blue', 'grey', 'black']
 const DISABLED_OUTFITS = ['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher']
-/** Schuhe wie in V15: die Platzhalter ohne Bild sind ausgeschaltet */
+/** Schuhe wie in V15 und V20: Platzhalter ohne Bild und die Laufschuhe sind ausgeschaltet */
 const DISABLED_SHOES = [
   'shoes_sneaker_black',
   'shoes_sneaker_green',
   'shoes_red_sneaker',
-  'shoes_loafer_black',
-  'shoes_loafer_brown',
+  ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
 ]
-/** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V15) */
-const SHORT_HAIR = /^hair_(shaggy|quiff|bun|curls_short)$/
-/** Fünfzehn Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
-const HAIR_STYLES = [
-  'shaggy',
-  'bob',
-  'afro',
-  'medium',
-  'locs',
-  'pigtails',
-  'wavy',
-  'quiff',
-  'bun',
-  'layered',
-  'shoulder',
-  'straight',
-  'curls_short',
-  'curls_medium',
-  'curls_long',
+/** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V15, V20) */
+const SHORT_HAIR =
+  /^hair_(crew_cut|curls_tight|swept_up|pompadour|quiff|messy|shaggy|curls_short|bun)$/
+/**
+ * Zwanzig Frisuren nach Haarlänge, kurze zuerst, mit den Merkmalen zum Filtern wie `sort_order` und
+ * `hair_*` in V20: Länge, Struktur (Dreadlocks ohne) und offen oder hochgesteckt
+ */
+const HAIR_STYLES: [string, HairLength, HairTexture | null, HairShape][] = [
+  ['crew_cut', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['curls_tight', 'SHORT', 'CURLY', 'OPEN'],
+  ['swept_up', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['pompadour', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['quiff', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['messy', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['shaggy', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['curls_short', 'MEDIUM', 'CURLY', 'OPEN'],
+  ['bun', 'MEDIUM', 'STRAIGHT', 'UPDO'],
+  ['afro', 'MEDIUM', 'CURLY', 'OPEN'],
+  ['bob', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['shoulder', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['curls_medium', 'MEDIUM', 'CURLY', 'OPEN'],
+  ['medium', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['layered', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['locs', 'MEDIUM', null, 'OPEN'],
+  ['curls_long', 'LONG', 'CURLY', 'OPEN'],
+  ['pigtails', 'LONG', 'STRAIGHT', 'UPDO'],
+  ['straight', 'LONG', 'STRAIGHT', 'OPEN'],
+  ['wavy', 'LONG', 'WAVY', 'OPEN'],
 ]
+const HAIR_TRAITS = new Map<string, HairTraits>(
+  HAIR_STYLES.map(([style, length, texture, shape]) => [
+    `hair_${style}`,
+    { length, texture, shape },
+  ]),
+)
 
 /** Zehn Augenpaare in der Reihenfolge des Design-Bogens */
 const EYE_SHAPES = [
@@ -356,6 +374,14 @@ type CosmeticSeed = [key: string, category: CosmeticCategory, rarity?: Rarity, m
 const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['background_cinema', 'BACKGROUND'],
   ['background_night_sky', 'BACKGROUND'],
+  ...[
+    'grid_studio',
+    'pastel_stage',
+    'graffiti',
+    'desert_suns',
+    'server_room',
+    'town_square_storm',
+  ].map((name): CosmeticSeed => [`background_${name}`, 'BACKGROUND']),
   ['hair_back_long', 'HAIR_BACK'],
   ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
   ['body_base', 'BODY'],
@@ -372,16 +398,32 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     ...DISABLED_OUTFITS,
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...[
-    ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
+    'shoes_trainer_white',
     ...['red', 'navy', 'green'].map((color) => `shoes_high_top_${color}`),
+    'shoes_canvas_black',
     ...['wheat', 'black'].map((color) => `shoes_boot_${color}`),
+    ...['brown', 'black'].map((color) => `shoes_loafer_${color}`),
     ...['checker_black', 'checker_pink', 'black', 'white'].map((color) => `shoes_slip_on_${color}`),
     'shoes_fluffy',
     ...DISABLED_SHOES,
   ].map((key): CosmeticSeed => [key, 'SHOES']),
-  ...HAIR_STYLES.map((style): CosmeticSeed => [`hair_${style}`, 'HAIR_FRONT']),
+  ...HAIR_STYLES.map(([style]): CosmeticSeed => [`hair_${style}`, 'HAIR_FRONT']),
   ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
   ['glasses_round', 'FACE_ACCESSORY'],
+  ...[
+    'wayfarer',
+    'clear_square',
+    'octagon',
+    'half_rim',
+    'round_shades',
+    'aviator',
+    'cat_eye',
+    'visor',
+  ].map((name): CosmeticSeed => [`glasses_${name}`, 'FACE_ACCESSORY']),
+  ...['phone', 'boombox', 'bubble_tea', 'skateboard', 'spray_can'].map((name): CosmeticSeed => [
+    `hand_${name}`,
+    'HAND_ITEM',
+  ]),
   ['frame_simple', 'FRAME'],
   ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'LEVEL_5'],
   ['frame_gold_reel', 'FRAME', 'RARE', 'LEVEL_10'],
@@ -444,6 +486,7 @@ function initialCosmetics(): MockCosmetic[] {
       sortOrder: position * 10,
       imageUrl: null,
       blocksHairBack: SHORT_HAIR.test(key),
+      hair: HAIR_TRAITS.get(key) ?? null,
       placement: initialPlacement(key, category),
     }
   })

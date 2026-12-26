@@ -47,6 +47,7 @@ export const PLACEABLE: CosmeticCategory[] = [
   'EYEBROWS',
   'NOSE',
   'MOUTH',
+  'FACE_ACCESSORY',
   'HAIR_FRONT',
   'HAIR_BACK',
   'HEADWEAR',
@@ -77,8 +78,9 @@ export function imageOf(key: string | undefined): string | null {
 }
 
 /**
- * Ebene eines Teils, die die App mit der Hautfarbe färbt, z. B. die Lider von „Verschlafen“: ein Bild
- * `<schlüssel>-skin.webp` neben dem Teil, grau statt weiß, damit der Ton etwas dunkler als die Haut wird.
+ * Ebene eines Teils, die die App mit der Hautfarbe färbt, z. B. die Lider von „Verschlafen“ oder die Hand, die
+ * einen Gegenstand hält: ein Bild `<schlüssel>-skin.webp` neben dem Teil, weiß (Hände) oder grau (Lider, damit
+ * der Ton etwas dunkler als die Haut wird).
  * Ersetzt die Verwaltung das Teil durch ein eigenes Bild, entfällt sie.
  */
 export function skinImageOf(key: string | undefined): string | null {
@@ -130,4 +132,15 @@ export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
   HAIR_FRONT: '16 0 400 400',
   FACE_ACCESSORY: '116 90 200 200',
   HEADWEAR: '76 -10 280 280',
+}
+/**
+ * Ausschnitte einzelner Teile, deren Ebene keinen gemeinsamen hat: Gegenstände in der Hand liegen je nach Hand
+ * links oder rechts und sind verschieden groß
+ */
+export const PART_VIEWBOX_BY_KEY: Record<string, string> = {
+  hand_phone: '234 289 161 161',
+  hand_boombox: '61 297 165 165',
+  hand_bubble_tea: '236 288 118 118',
+  hand_skateboard: '38 289 251 251',
+  hand_spray_can: '244 293 137 137',
 }

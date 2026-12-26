@@ -345,4 +345,47 @@ describe('AvatarFigure', () => {
     expect(wrapper.find('[data-layer="PET"]').exists()).toBe(false)
     expect(wrapper.find('[data-layer="BODY"]').exists()).toBe(true)
   })
+
+  it('färbt die Hände der Gegenstände mit der Hautfarbe und zeichnet sie über der Kleidung', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: { parts: { ...PARTS, HAND_ITEM: 'hand_phone' }, skinTone: 'SKIN_6' },
+    })
+    const order = layers(wrapper)
+    const hand = wrapper.get('[data-skin]')
+    const skinFilter = wrapper.get('[data-layer="BODY"]').attributes('filter')
+
+    expect(order.indexOf('HAND_ITEM')).toBeGreaterThan(order.indexOf('OUTFIT'))
+    expect(hand.attributes('href')).toContain('hand-phone-skin')
+    expect(hand.attributes('filter')).toBe(skinFilter)
+    expect(wrapper.get('[data-layer="HAND_ITEM"]').attributes('href')).toContain('hand-phone')
+    expect(wrapper.get('[data-layer="HAND_ITEM"]').attributes('filter')).toBeUndefined()
+  })
+
+  it('zeichnet hochgeladene Gegenstände ohne eigene Hautebene', () => {
+    setUploadedImages({ ...UPLOADS, hand_phone: 'https://example.org/hand_phone.webp' })
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: { ...PARTS, HAND_ITEM: 'hand_phone' },
+        uploads: { hand_phone: 'https://example.org/hand_phone.webp' },
+      },
+    })
+
+    expect(wrapper.find('[data-skin]').exists()).toBe(false)
+  })
+
+  it('verschiebt und vergrößert die Brille mit ihren Reglern', () => {
+    const glasses = (settings: Partial<FaceSettings>) =>
+      mount(AvatarFigure, {
+        props: {
+          parts: { ...PARTS, FACE_ACCESSORY: 'glasses_aviator' },
+          face: { ...faceOf(null), ...settings },
+        },
+      })
+        .get('[data-layer="FACE_ACCESSORY"]')
+        .attributes('transform')
+
+    expect(glasses({})).not.toBe(glasses({ glassesSize: 3 }))
+    expect(glasses({})).not.toBe(glasses({ glassesHeight: 1 }))
+    expect(glasses({ glassesSize: 3 })).not.toBe(glasses({ glassesHeight: 3 }))
+  })
 })
