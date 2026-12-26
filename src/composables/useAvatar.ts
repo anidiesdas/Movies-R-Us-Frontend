@@ -188,16 +188,40 @@ export interface VariantFamily {
   variants: { key: string; color: string }[]
 }
 
+/** Farben der Jeans bei T-Shirt und Pulli, in der Reihenfolge des Teams */
+const JEANS_COLORS = ['blue', 'light_blue', 'grey', 'black']
+
 /**
  * Kleidung und Schuhe in Farbvarianten; jede Variante bleibt ein eigenes Teil mit eigenem Bild, `color`
  * wählt das Token `--color-avatar-<color>`. Haut und Haare färbt die App selbst.
  */
 export const VARIANT_FAMILIES: VariantFamily[] = [
   {
+    family: 'outfit_tshirt_jeans',
+    variants: JEANS_COLORS.map((color) => ({
+      key: `outfit_tshirt_${color}_jeans`,
+      color: `jeans-${color.replace('_', '-')}`,
+    })),
+  },
+  {
+    family: 'outfit_dress',
+    variants: ['red', 'black', 'blue', 'pink'].map((color) => ({
+      key: `outfit_dress_${color}`,
+      color: `dress-${color}`,
+    })),
+  },
+  {
     family: 'outfit_sweater_jeans',
-    variants: ['blue', 'light_blue', 'black', 'grey'].map((color) => ({
+    variants: JEANS_COLORS.map((color) => ({
       key: `outfit_sweater_${color}_jeans`,
       color: `jeans-${color.replace('_', '-')}`,
+    })),
+  },
+  {
+    family: 'outfit_suit',
+    variants: ['navy', 'white', 'black'].map((color) => ({
+      key: `outfit_suit_${color}`,
+      color: `suit-${color}`,
     })),
   },
   {

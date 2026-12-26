@@ -21,6 +21,8 @@ import {
   sameDraft,
   sameParts,
   skinColorVar,
+  VARIANT_FAMILIES,
+  variantFamily,
   withoutBlockedHairBack,
 } from '../useAvatar'
 
@@ -145,6 +147,28 @@ describe('useAvatar', () => {
     // Würfelt „Zufällig“ eine kurze Frisur, fallen die Haare hinten weg
     const random = randomDraft(cosmetics.slice(0, 1), { ...draftOf(null), parts: long })
     expect(random.parts.HAIR_BACK).toBeUndefined()
+  })
+
+  it('fasst die Farben jedes Outfits zu einer Kachel zusammen, jede Farbe mit eigenem Bild', () => {
+    const colors = (key: string) => variantFamily(key)?.variants.map((variant) => variant.color)
+
+    expect(colors('outfit_tshirt_grey_jeans')).toEqual([
+      'jeans-blue',
+      'jeans-light-blue',
+      'jeans-grey',
+      'jeans-black',
+    ])
+    expect(colors('outfit_dress_pink')).toEqual([
+      'dress-red',
+      'dress-black',
+      'dress-blue',
+      'dress-pink',
+    ])
+    expect(colors('outfit_suit_white')).toEqual(['suit-navy', 'suit-white', 'suit-black'])
+    expect(variantFamily('outfit_bee')).toBeNull()
+    for (const family of VARIANT_FAMILIES.filter((item) => item.family.startsWith('outfit_'))) {
+      expect(family.variants.every((variant) => imageOf(variant.key) !== null)).toBe(true)
+    }
   })
 
   it('vergleicht Auswahlen unabhängig von der Reihenfolge', () => {

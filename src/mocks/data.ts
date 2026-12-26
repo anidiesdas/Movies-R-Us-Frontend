@@ -272,6 +272,9 @@ function initialMilestones(): MockMilestone[] {
 /** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
 const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
+/** Outfits wie in V15: Jeans in vier Farben, Platzhalter ohne Bild ausgeschaltet */
+const JEANS = ['blue', 'light_blue', 'grey', 'black']
+const DISABLED_OUTFITS = ['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher']
 /** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V15) */
 const SHORT_HAIR = /^hair_(shaggy|quiff|bun|curls_short)$/
 /** Fünfzehn Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
@@ -351,14 +354,12 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ...['hook', 'dot', 'arch', 'u', 'curve'].map((shape): CosmeticSeed => [`nose_${shape}`, 'NOSE']),
   ...BROW_SHAPES.map((shape): CosmeticSeed => [`brows_${shape}`, 'EYEBROWS']),
   ...[
-    'outfit_sweater_blue_jeans',
-    'outfit_sweater_light_blue_jeans',
-    'outfit_sweater_black_jeans',
-    'outfit_sweater_grey_jeans',
-    'outfit_hoodie',
-    'outfit_tshirt',
-    'outfit_cardigan',
-    'outfit_usher',
+    ...JEANS.map((color) => `outfit_tshirt_${color}_jeans`),
+    ...['red', 'black', 'blue', 'pink'].map((color) => `outfit_dress_${color}`),
+    ...JEANS.map((color) => `outfit_sweater_${color}_jeans`),
+    ...['navy', 'white', 'black'].map((color) => `outfit_suit_${color}`),
+    'outfit_bee',
+    ...DISABLED_OUTFITS,
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...[
     'shoes_sneaker_black',
@@ -423,7 +424,7 @@ function initialCosmetics(): MockCosmetic[] {
       milestoneKey: milestone ?? null,
       nameDe: de.avatar.parts[key] ?? key,
       nameEn: en.avatar.parts[key] ?? key,
-      enabled: !DISABLED_HAIR.includes(key) && !DISABLED_HAIR_BACK.includes(key),
+      enabled: ![...DISABLED_HAIR, ...DISABLED_HAIR_BACK, ...DISABLED_OUTFITS].includes(key),
       sortOrder: position * 10,
       imageUrl: null,
       blocksHairBack: SHORT_HAIR.test(key),

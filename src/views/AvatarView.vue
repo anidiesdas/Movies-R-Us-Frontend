@@ -762,12 +762,40 @@ const statusText = computed(() => {
   background: var(--color-avatar-jeans-light-blue);
 }
 
+.avatar-view__swatch--jeans-grey {
+  background: var(--color-avatar-jeans-grey);
+}
+
 .avatar-view__swatch--jeans-black {
   background: var(--color-avatar-jeans-black);
 }
 
-.avatar-view__swatch--jeans-grey {
-  background: var(--color-avatar-jeans-grey);
+.avatar-view__swatch--dress-red {
+  background: var(--color-avatar-dress-red);
+}
+
+.avatar-view__swatch--dress-black {
+  background: var(--color-avatar-dress-black);
+}
+
+.avatar-view__swatch--dress-blue {
+  background: var(--color-avatar-dress-blue);
+}
+
+.avatar-view__swatch--dress-pink {
+  background: var(--color-avatar-dress-pink);
+}
+
+.avatar-view__swatch--suit-navy {
+  background: var(--color-avatar-suit-navy);
+}
+
+.avatar-view__swatch--suit-white {
+  background: var(--color-avatar-suit-white);
+}
+
+.avatar-view__swatch--suit-black {
+  background: var(--color-avatar-suit-black);
 }
 
 .avatar-view__swatch--sneaker-black {
