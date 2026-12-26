@@ -51,6 +51,8 @@ export const useEntriesStore = defineStore('entries', () => {
   const watched = computed(() => sorted.value.filter((entry) => entry.status === 'WATCHED'))
   const watchlist = computed(() => sorted.value.filter((entry) => entry.status === 'WATCHLIST'))
   const dropped = computed(() => sorted.value.filter((entry) => entry.status === 'DROPPED'))
+  /** Gesehen, aber noch ohne Sterne: der Reiter „Unbewertet“ in „Meine Filme“ */
+  const unrated = computed(() => watched.value.filter((entry) => entry.rating === null))
 
   const stats = computed<EntryStats>(() => {
     const year = new Date().getFullYear()
@@ -182,6 +184,7 @@ export const useEntriesStore = defineStore('entries', () => {
     watched,
     watchlist,
     dropped,
+    unrated,
     stats,
     byMovie,
     loadAll,
