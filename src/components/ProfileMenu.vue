@@ -54,6 +54,7 @@ const LINKS = computed<{ to: string; label: string; icon: IconName }[]>(() => [
   { to: '/profile', label: t.menu.editProfile, icon: 'edit' },
   { to: '/avatar', label: t.menu.avatar, icon: 'user' },
   { to: '/progress', label: t.menu.progress, icon: 'trophy' },
+  { to: '/taste', label: t.menu.taste, icon: 'heart' },
   { to: '/settings/privacy', label: t.menu.privacy, icon: 'shield' },
   { to: '/settings', label: t.menu.settings, icon: 'settings' },
 ])

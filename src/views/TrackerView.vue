@@ -25,6 +25,7 @@ const progress = useProgressStore()
 const TOOLS: PageTarget[] = [
   { name: 'stats', icon: 'chart' },
   { name: 'progress', icon: 'trophy' },
+  { name: 'taste', icon: 'heart' },
   { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
   { name: 'import', icon: 'upload' },
   { name: 'duel', icon: 'star' },

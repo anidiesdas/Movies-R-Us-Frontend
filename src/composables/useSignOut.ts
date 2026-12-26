@@ -7,6 +7,7 @@ import { useGroupsStore } from '@/stores/groups'
 import { useProgressStore } from '@/stores/progress'
 import { useSearchStore } from '@/stores/search'
 import { useSocialStore } from '@/stores/social'
+import { useTasteStore } from '@/stores/taste'
 
 /** Abmelden an einer Stelle: Sitzung beenden, eigene Daten vergessen, zur Anmeldung */
 export function useSignOut() {
@@ -17,6 +18,7 @@ export function useSignOut() {
   const avatar = useAvatarStore()
   const search = useSearchStore()
   const social = useSocialStore()
+  const taste = useTasteStore()
   const router = useRouter()
 
   /** Vergisst eigene Daten im Speicher, z. B. auch nach dem Löschen des Kontos */
@@ -27,6 +29,7 @@ export function useSignOut() {
     avatar.reset()
     search.reset()
     social.reset()
+    taste.reset()
   }
 
   async function signOut(allDevices = false): Promise<void> {

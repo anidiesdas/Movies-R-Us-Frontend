@@ -209,3 +209,10 @@ export type UserProfile = Omit<
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const
 export type MovieListType = (typeof MOVIE_LISTS)[number]
+
+/** Merkmal des Geschmacksprofils: Genre, Jahrzehnt, Stichwort oder Person mit Gewicht und Anteil */
+export type TasteItem = Strict<Schemas['TasteItem']>
+/** Wie viele Einträge welcher Art in das Geschmacksprofil eingeflossen sind */
+export type TasteBasis = Strict<Schemas['Basis']>
+/** Eigenes Geschmacksprofil (`GET /api/me/taste-profile`), nur für die Person selbst */
+export type TasteProfile = Strict<Schemas['TasteProfileResponse']>

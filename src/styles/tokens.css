@@ -134,6 +134,7 @@
  * Laufzeit zusammensetzt (`skinColorVar()`, `hairColorVar()`, `eyeColorVar()`) und Tailwind unbenutzte Variablen aus
  * @theme entfernt. Im dunklen Design bleiben sie gleich, weil sie zur Zeichnung gehören.
  */
+
 :root {
   --color-avatar-skin-1: rgb(250 222 196);
   --color-avatar-skin-2: rgb(245 204 169);
@@ -162,6 +163,16 @@
   --color-avatar-eye-light-brown: rgb(184 128 72);
   --color-avatar-eye-dark-brown: rgb(98 60 34);
   --color-avatar-eye-red: rgb(211 45 45);
+
+  /*
+   * Bewegung: kurze Rückmeldungen, normale Übergänge, große Auftritte; dazu eine Kurve, die schnell
+   * startet und weich ausläuft. Bei `prefers-reduced-motion` kürzt main.css alle Übergänge. Sie
+   * stehen hier statt in @theme, weil Tailwind nur Variablen behält, die es selbst verwendet sieht.
+   */
+  --duration-fast: 150ms;
+  --duration-base: 280ms;
+  --duration-slow: 700ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /*

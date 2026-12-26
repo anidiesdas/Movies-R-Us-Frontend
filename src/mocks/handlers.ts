@@ -62,6 +62,7 @@ import {
 import { body, problem } from './http'
 import { ACCESS_PREFIX, authed, unauthorized } from './session'
 import { createSocialHandlers } from './socialHandlers'
+import { tasteHandlers } from './tasteHandlers'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -1178,5 +1179,6 @@ export const handlers = [
   ...groupHandlers,
   ...gamificationHandlers,
   ...createSocialHandlers({ progressOf, badgesOf }),
+  ...tasteHandlers,
   ...adminHandlers,
 ]

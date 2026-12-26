@@ -384,6 +384,14 @@ async function deleteComment(): Promise<void> {
                 </li>
               </ul>
             </template>
+            <RouterLink
+              v-if="isSelf"
+              :to="{ name: 'taste' }"
+              class="button user-profile__taste-link"
+            >
+              <AppIcon name="heart" :size="16" />
+              {{ t.taste.profileLink }}
+            </RouterLink>
           </section>
 
           <section class="card user-profile__section" aria-labelledby="user-profile-comments">
@@ -551,6 +559,10 @@ async function deleteComment(): Promise<void> {
 }
 
 .user-profile__loading,
+.user-profile__taste-link {
+  align-self: flex-start;
+}
+
 .user-profile__muted {
   color: var(--color-text-muted);
 }
