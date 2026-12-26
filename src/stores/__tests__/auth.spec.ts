@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/api/errors'
 import { MOCK_PASSWORD } from '@/mocks/data'
-import { createHarness, db, MOCK_EMAIL, useMockServer } from '@/__tests__/harness'
+import { server } from '@/mocks/node'
+import { isActiveRefreshToken, REUSE_GRACE_MS } from '@/mocks/sessions'
+import { BASE, createHarness, db, MOCK_EMAIL, useMockServer } from '@/__tests__/harness'
 
-import { REFRESH_TOKEN_KEY, useAuthStore } from '../auth'
+import { REFRESH_LOCK, REFRESH_TOKEN_KEY, useAuthStore } from '../auth'
 
 useMockServer()
 
@@ -105,5 +108,169 @@ describe('Auth-Store', () => {
 
     expect(auth.isAuthenticated).toBe(false)
     expect(auth.refreshToken).toBeNull()
+  })
+
+  it('widerruft beim Abmelden das Token, das ein anderer Tab zuletzt gespeichert hat', async () => {
+    const tabA = createHarness()
+    await tabA.signIn()
+    const authA = useAuthStore(tabA.pinia)
+    await useAuthStore(createHarness().pinia).restore()
+    const current = localStorage.getItem(REFRESH_TOKEN_KEY) ?? ''
+
+    await authA.logout()
+
+    expect(isActiveRefreshToken(current)).toBe(false)
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull()
+  })
+})
+
+describe('Auth-Store mit mehreren Tabs', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  /** Erfasst, mit welchem Refresh-Token erneuert wurde */
+  function recordRefreshTokens(): string[] {
+    const sent: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      if (request.url.endsWith('/auth/refresh')) {
+        void request
+          .clone()
+          .json()
+          .then((input: { refreshToken: string }) => sent.push(input.refreshToken))
+      }
+    })
+    return sent
+  }
+
+  it('refresh nutzt das Token eines anderen Tabs', async () => {
+    const tabA = createHarness()
+    await tabA.signIn()
+    const authA = useAuthStore(tabA.pinia)
+    const own = authA.refreshToken
+    // Tab B öffnet sich und ersetzt das Token
+    const authB = useAuthStore(createHarness().pinia)
+    await authB.restore()
+    const rotated = localStorage.getItem(REFRESH_TOKEN_KEY)
+    const sent = recordRefreshTokens()
+
+    expect(await authA.refresh()).toBe(true)
+
+    expect(rotated).not.toBe(own)
+    expect(sent).toEqual([rotated])
+    expect(authA.isAuthenticated).toBe(true)
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(authA.refreshToken)
+    server.events.removeAllListeners()
+  })
+
+  it('beendet auch nach 30 Sekunden keine Sitzungen, wenn ein anderer Tab erneuert hat', async () => {
+    const tabA = createHarness()
+    await tabA.signIn()
+    const authA = useAuthStore(tabA.pinia)
+    await useAuthStore(createHarness().pinia).restore()
+    const now = Date.now()
+    vi.spyOn(Date, 'now').mockReturnValue(now + REUSE_GRACE_MS + 60_000)
+
+    expect(await authA.refresh()).toBe(true)
+    expect(isActiveRefreshToken(localStorage.getItem(REFRESH_TOKEN_KEY) ?? '')).toBe(true)
+  })
+
+  it('401 löscht ein neueres Token nicht', async () => {
+    const { pinia, signIn } = createHarness()
+    await signIn()
+    const auth = useAuthStore(pinia)
+    let calls = 0
+    server.use(
+      http.post(`${BASE}/auth/refresh`, () => {
+        // Während die Anfrage läuft, speichert ein anderer Tab ein neueres Token
+        calls += 1
+        localStorage.setItem(REFRESH_TOKEN_KEY, `anderer-tab-${String(calls)}`)
+        return HttpResponse.json(
+          { status: 401, error: '401', message: 'Bitte melde dich an.', path: '' },
+          { status: 401 },
+        )
+      }),
+    )
+
+    expect(await auth.refresh()).toBe(false)
+    auth.clear()
+
+    expect(calls).toBe(3)
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('anderer-tab-3')
+  })
+
+  it('übernimmt nach einem 401 das Token, das ein anderer Tab gerade gespeichert hat', async () => {
+    const tabA = createHarness()
+    await tabA.signIn()
+    const authA = useAuthStore(tabA.pinia)
+    const authB = useAuthStore(createHarness().pinia)
+    // Beide Tabs lesen dasselbe Token; B ist schneller und ersetzt es, A bekommt 401
+    let first = true
+    server.use(
+      http.post(`${BASE}/auth/refresh`, async () => {
+        if (first) {
+          first = false
+          await authB.refresh()
+          return HttpResponse.json(
+            { status: 401, error: '401', message: 'Bitte melde dich an.', path: '' },
+            { status: 401 },
+          )
+        }
+        return undefined
+      }),
+    )
+
+    expect(await authA.refresh()).toBe(true)
+    expect(authA.isAuthenticated).toBe(true)
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(authA.refreshToken)
+  })
+
+  it('erneuert unter einer Web Lock, damit Tabs nacheinander erneuern', async () => {
+    const request = vi.fn<(name: string, task: () => Promise<unknown>) => Promise<unknown>>(
+      (_name, task) => task(),
+    )
+    Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true })
+    const { pinia, signIn } = createHarness()
+    await signIn()
+
+    expect(await useAuthStore(pinia).refresh()).toBe(true)
+    expect(request).toHaveBeenCalledWith(REFRESH_LOCK, expect.any(Function))
+    Reflect.deleteProperty(navigator, 'locks')
+  })
+})
+
+describe('Mock-Backend wie TokenService', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('lehnt ein ersetztes Token 30 Sekunden lang still ab', async () => {
+    const { pinia, signIn } = createHarness()
+    await signIn()
+    const auth = useAuthStore(pinia)
+    const old = auth.refreshToken ?? ''
+    await auth.refresh()
+    const current = auth.refreshToken ?? ''
+
+    localStorage.setItem(REFRESH_TOKEN_KEY, old)
+    expect(await useAuthStore(createHarness().pinia).restore()).toBe(false)
+
+    expect(isActiveRefreshToken(current)).toBe(true)
+  })
+
+  it('beendet nach 30 Sekunden alle Sitzungen, wenn ein ersetztes Token wiederkommt', async () => {
+    const { pinia, signIn } = createHarness()
+    await signIn()
+    const auth = useAuthStore(pinia)
+    const old = auth.refreshToken ?? ''
+    await auth.refresh()
+    const current = auth.refreshToken ?? ''
+    const now = Date.now()
+    vi.spyOn(Date, 'now').mockReturnValue(now + REUSE_GRACE_MS + 1000)
+
+    localStorage.setItem(REFRESH_TOKEN_KEY, old)
+    expect(await useAuthStore(createHarness().pinia).restore()).toBe(false)
+
+    expect(isActiveRefreshToken(current)).toBe(false)
   })
 })

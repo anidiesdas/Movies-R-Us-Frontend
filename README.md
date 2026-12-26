@@ -125,7 +125,7 @@ Die App läuft danach unter `http://localhost:5173`. Anfragen an `/api` leitet d
 VITE_USE_MOCKS=true npm run dev
 ```
 
-Alle Endpunkte antworten dann aus Mock Service Worker (`src/mocks/`) mit Beispieldaten. Anmelden mit `ani@example.org` und `geheim-genug-123` oder ein neues Konto registrieren; die Daten liegen nur im Speicher des Browsers und sind nach dem Neuladen zurückgesetzt.
+Alle Endpunkte antworten dann aus Mock Service Worker (`src/mocks/`) mit Beispieldaten. Anmelden mit `ani@example.org` und `geheim-genug-123` oder ein neues Konto registrieren; die Daten liegen nur im Speicher des Browsers und sind nach dem Neuladen zurückgesetzt. Nur die Refresh-Tokens der Mocks liegen im `localStorage` (`moviesrus.mock.refreshTokens`), damit zwei Tabs dieselben Sitzungen sehen; sie werden wie im Backend bei jeder Erneuerung ersetzt, und Zugriffstokens laufen nach 60 Minuten ab.
 
 Für den Großbild-Modus im lokalen Netz (Handy und Laptop im selben WLAN) den Server mit `npm run dev -- --host` starten und `VITE_PUBLIC_APP_URL` auf die IP-Adresse des Laptops setzen, damit der QR-Code auf dem Handy funktioniert. Kamera (Scan) und PWA brauchen auf dem Handy HTTPS; dafür eignet sich z. B. `@vitejs/plugin-basic-ssl`.
 
@@ -348,7 +348,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - API-Module wie `src/api/status.ts` bekommen den Client als Parameter, z. B. `fetchStatus(client)`. So lassen sie sich ohne Backend testen.
 - Wie die Anfrage beim Backend ankommt: im Dev-Server über den Vite-Proxy (`VITE_API_PROXY_TARGET`), im Container über nginx (`BACKEND_URL`). Beide leiten `/api` weiter, deshalb braucht es im Normalfall kein CORS.
 - Ob die Verbindung steht, zeigt die Fußzeile der App (`BackendStatus`, ruft `GET /api/status`).
-- Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an. Das Zugriffstoken liegt nur im Speicher, das Refresh-Token in `localStorage`; beim Start stellt der Router-Guard die Sitzung damit wieder her.
+- Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an. Das Zugriffstoken liegt nur im Speicher, das Refresh-Token in `localStorage`; beim Start stellt der Router-Guard die Sitzung damit wieder her. Alle Tabs teilen sich dieses eine Refresh-Token, das das Backend bei jeder Erneuerung ersetzt: Der Auth-Store liest es erst direkt vor dem Senden, Tabs erneuern über eine Web Lock (`moviesrus.refresh`) nacheinander, und ein `401` löscht nie ein Token, das ein anderer Tab inzwischen gespeichert hat. So hält das Backend einen zweiten Tab nie für einen Dieb und beendet keine Sitzungen.
 - Ein **Response-Interceptor** behandelt Fehler zentral: Bei `401` erneuert er die Sitzung **einmal** für alle gleichzeitigen Anfragen und wiederholt sie. Klappt das nicht, geht es zum Login mit dem Hinweis „Sitzung abgelaufen“. Alle Fehler kommen als `ApiError` mit deutscher Meldung und Feldfehlern an; `useFormErrors` zeigt sie am Formular.
 - **Typen:** `src/api/schema.d.ts` ist aus der OpenAPI-Spezifikation erzeugt. `src/api/types.ts` leitet daraus wenige, lesbare Typen ab (`User`, `MovieSummary`, `MovieDetail`, `Group` …), passend zu den wiederverwendbaren DTOs des Backends.
 - **Live-Updates** (Gruppen-Match, Quiz, Großbild-Modus, optional Benachrichtigungen) kommen über Server-Sent Events. `useEventSource` baut die Verbindung auf und verbindet sich nach Abbrüchen neu.
@@ -377,7 +377,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - **Unit- und Komponententests:** Vitest und Vue Test Utils prüfen Komponenten, Stores und Composables. `src/__tests__/harness.ts` baut den App-Kontext wie `main.ts` auf: echter HTTP-Client, Pinia und Router, die Antworten kommen aus den Mock-Handlern. So testen die Ansichten den ganzen Weg von der Oberfläche bis zur Anfrage.
 - **Mock Service Worker:** simuliert die REST-API und die SSE-Streams, sodass Tests und Entwicklung ohne laufendes Backend möglich sind.
-- **End-to-End:** Playwright testet komplette Abläufe am Desktop und auf dem Pixel 7, bisher Stöbern ohne Konto, Anmeldung, Suche, Filmdetails und Gruppe gründen. Die App läuft dafür im Modus `e2e` (`.env.e2e`) mit Mocks, die CI braucht also kein Backend. Später kommen Onboarding-Swipe, Film eintragen, CSV-Import und Filmabend dazu; den Großbild-Modus testen zwei Browser-Kontexte (Bildschirm und Handy).
+- **End-to-End:** Playwright testet komplette Abläufe am Desktop und auf dem Pixel 7, bisher Stöbern ohne Konto, Anmeldung, Suche, Filmdetails, Gruppe gründen und zwei Tabs mit einer Sitzung (`e2e/session.spec.ts`, mit vorgestellter Uhr in einem Tab). Die App läuft dafür im Modus `e2e` (`.env.e2e`) mit Mocks, die CI braucht also kein Backend. Später kommen Onboarding-Swipe, Film eintragen, CSV-Import und Filmabend dazu; den Großbild-Modus testen zwei Browser-Kontexte (Bildschirm und Handy).
 
 ## Code-Qualität
 

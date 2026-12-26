@@ -25,9 +25,14 @@ const busy = ref(false)
 const isRegister = computed(() => props.mode === 'register')
 const expired = computed(() => route.query.expired === '1')
 
+/** Nur Pfade innerhalb der App; `//host` und `/\host` würden Browser als fremde Adresse lesen */
+function isInternalPath(path: string): boolean {
+  return path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/\\')
+}
+
 function redirectTarget(): string {
   const redirect = route.query.redirect
-  if (typeof redirect === 'string' && redirect.startsWith('/')) {
+  if (typeof redirect === 'string' && isInternalPath(redirect)) {
     return redirect
   }
   // Nach der ersten Registrierung kommt die Checkliste, sonst die Startseite
