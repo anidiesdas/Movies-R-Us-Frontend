@@ -6,6 +6,7 @@ import type { Entry, EntryStatus } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import StarRating from '@/components/StarRating.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useAvatarStore } from '@/stores/avatar'
 import { useBrokenImages } from '@/composables/useBrokenImages'
@@ -33,20 +34,26 @@ const route = useRoute()
 const router = useRouter()
 const images = useBrokenImages()
 
-const TABS: EntryStatus[] = ['WATCHED', 'WATCHLIST', 'DROPPED']
+/** Reiter der Liste: die Status des Backends und „Unbewertet“ (gesehen, aber ohne Sterne) */
+type TrackerTab = EntryStatus | 'UNRATED'
+const TABS: TrackerTab[] = ['WATCHED', 'UNRATED', 'WATCHLIST', 'DROPPED']
+/** Diese Reiter erscheinen erst, wenn es dort etwas gibt (oder man gerade dort ist) */
+const ON_DEMAND: TrackerTab[] = ['UNRATED', 'DROPPED']
 const year = new Date().getFullYear()
 
 /** Der Reiter steht in der Adresse (`?tab=WATCHLIST`), damit Zurück und Teilen funktionieren */
-const active = computed<EntryStatus>(() => {
+const active = computed<TrackerTab>(() => {
   const tab = route.query.tab
-  return TABS.includes(tab as EntryStatus) ? (tab as EntryStatus) : 'WATCHED'
+  return TABS.includes(tab as TrackerTab) ? (tab as TrackerTab) : 'WATCHED'
 })
-/** „Abgebrochen“ erscheint erst, wenn es dort etwas gibt */
 const visibleTabs = computed(() =>
-  TABS.filter((tab) => tab !== 'DROPPED' || entries.dropped.length > 0 || active.value === tab),
+  TABS.filter(
+    (tab) => !ON_DEMAND.includes(tab) || listOf[tab]().length > 0 || active.value === tab,
+  ),
 )
-const listOf: Record<EntryStatus, () => Entry[]> = {
+const listOf: Record<TrackerTab, () => Entry[]> = {
   WATCHED: () => entries.watched,
+  UNRATED: () => entries.unrated,
   WATCHLIST: () => entries.watchlist,
   DROPPED: () => entries.dropped,
 }
@@ -61,7 +68,7 @@ onMounted(() => {
   }
 })
 
-function select(tab: EntryStatus): void {
+function select(tab: TrackerTab): void {
   void router.replace({ query: { ...route.query, tab } })
 }
 
@@ -101,6 +108,16 @@ async function run(entry: Entry, action: () => Promise<unknown>): Promise<void> 
 
 function markWatched(entry: Entry): void {
   void run(entry, () => entries.update(entry, { status: 'WATCHED', watchedOn: toDay(new Date()) }))
+}
+
+/** Zuletzt vergebene Bewertung, für Screenreader angesagt, weil der Film danach aus der Liste geht */
+const ratedMessage = ref('')
+
+function rate(entry: Entry, rating: number): void {
+  void run(entry, async () => {
+    await entries.update(entry, { status: 'WATCHED', rating })
+    ratedMessage.value = t.tracker.rated(titleOf(entry), t.tracker.stars(rating))
+  })
 }
 
 function rewatch(entry: Entry): void {
@@ -233,6 +250,10 @@ function formatRating(value: number): string {
         </button>
       </p>
       <p v-if="actionError" class="notice notice--error" role="alert">{{ actionError }}</p>
+      <p class="visually-hidden" role="status">{{ ratedMessage }}</p>
+      <p v-if="active === 'UNRATED' && shown.length > 0" class="tracker-view__hint">
+        {{ t.tracker.unratedIntro }}
+      </p>
 
       <ul v-if="entries.loading && !entries.loaded" class="tracker-view__list" aria-busy="true">
         <li v-for="index in 3" :key="index" class="tracker-view__item skeleton">
@@ -247,7 +268,7 @@ function formatRating(value: number): string {
         </RouterLink>
       </EmptyState>
 
-      <ul v-else class="tracker-view__list">
+      <TransitionGroup v-else tag="ul" name="tracker-view-item" class="tracker-view__list">
         <li v-for="entry in shown" :key="entry.id" class="card tracker-view__item">
           <RouterLink
             :to="{ name: 'movie', params: { tmdbId: entry.tmdbId } }"
@@ -297,6 +318,13 @@ function formatRating(value: number): string {
             <ul v-if="entry.tags.length > 0" class="tracker-view__tags">
               <li v-for="tag in entry.tags" :key="tag" class="chip">{{ tag }}</li>
             </ul>
+            <StarRating
+              v-if="active === 'UNRATED'"
+              class="tracker-view__stars"
+              :label="t.tracker.rate(titleOf(entry))"
+              :disabled="busyId !== null"
+              @rate="rate(entry, $event)"
+            />
           </div>
 
           <div class="tracker-view__actions">
@@ -332,7 +360,7 @@ function formatRating(value: number): string {
             </button>
           </div>
         </li>
-      </ul>
+      </TransitionGroup>
     </section>
 
     <ConfirmDialog
@@ -414,6 +442,31 @@ function formatRating(value: number): string {
 
 .tracker-view__page-title {
   font-size: 2rem;
+}
+
+.tracker-view__hint {
+  margin-block-end: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.tracker-view__stars {
+  margin-block-start: 0.25rem;
+}
+
+/* Bewertete Filme verlassen „Unbewertet“ mit einem kurzen Schwung nach rechts */
+.tracker-view-item-leave-active {
+  transition:
+    opacity 280ms ease,
+    transform 280ms ease;
+}
+
+.tracker-view-item-leave-to {
+  opacity: 0%;
+  transform: translateX(2rem);
+}
+
+.tracker-view-item-move {
+  transition: transform 280ms ease;
 }
 
 .tracker-view__intro {

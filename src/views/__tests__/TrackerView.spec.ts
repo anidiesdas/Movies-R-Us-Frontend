@@ -15,6 +15,15 @@ async function openList(path = '/list') {
   return { harness, wrapper }
 }
 
+/** Macht Chihiro (Eintrag 11) zu einem gesehenen Film ohne Bewertung */
+function unrateChihiro(): void {
+  const own = db.entries.get(1) ?? []
+  db.entries.set(
+    1,
+    own.map((entry) => (entry.id === 11 ? { ...entry, rating: null } : entry)),
+  )
+}
+
 describe('TrackerView', () => {
   it('zeigt gesehene Filme mit Datum, Bewertung und Zahlen', async () => {
     const { wrapper } = await openList()
@@ -95,6 +104,42 @@ describe('TrackerView', () => {
     expect(wrapper.text()).toContain(de.entry.rewatchCount(1))
     expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(2))
     expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 42))
+    wrapper.unmount()
+  })
+
+  it('zeigt „Unbewertet“ nur, solange es gesehene Filme ohne Sterne gibt', async () => {
+    const { wrapper } = await openList()
+    const tabs = () => wrapper.findAll('[role="tab"]').map((tab) => tab.text())
+
+    expect(tabs().some((tab) => tab.startsWith(de.tracker.tabs.UNRATED))).toBe(false)
+    wrapper.unmount()
+
+    unrateChihiro()
+    const second = await openList()
+    const labels = second.wrapper.findAll('[role="tab"]').map((tab) => tab.text())
+    expect(labels[1]).toBe(`${de.tracker.tabs.UNRATED} 1`)
+    second.wrapper.unmount()
+  })
+
+  it('bewertet einen Film direkt in „Unbewertet“, danach ist alles bewertet', async () => {
+    unrateChihiro()
+    const { wrapper } = await openList('/list?tab=UNRATED')
+
+    expect(wrapper.text()).toContain(de.tracker.unratedIntro)
+    const item = wrapper.get('.tracker-view__item')
+    expect(item.text()).toContain('Chihiros Reise ins Zauberland')
+    expect(item.get('[role="group"]').attributes('aria-label')).toBe(
+      de.tracker.rate('Chihiros Reise ins Zauberland'),
+    )
+
+    await item.get('[data-value="4.5"]').trigger('click')
+    await settle()
+
+    expect(db.entries.get(1)?.find((entry) => entry.id === 11)?.rating).toBe(4.5)
+    expect(wrapper.text()).toContain(de.tracker.empty.UNRATED)
+    expect(wrapper.get('.tracker-view__panel [role="status"]').text()).toContain(
+      de.tracker.rated('Chihiros Reise ins Zauberland', de.tracker.stars(4.5)),
+    )
     wrapper.unmount()
   })
 })

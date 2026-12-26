@@ -130,4 +130,25 @@ describe('UserProfileView', () => {
     expect(wrapper.text()).toContain(de.userProfile.notFound)
     wrapper.unmount()
   })
+
+  it('weist auf dem eigenen Profil auf unbewertete Filme hin und führt zum Bewerten', async () => {
+    const own = db.entries.get(1) ?? []
+    db.entries.set(
+      1,
+      own.map((entry) => (entry.id === 11 ? { ...entry, rating: null } : entry)),
+    )
+    const { wrapper } = await openProfile('ani')
+
+    const hint = wrapper.get('.user-profile__unrated')
+    expect(hint.text()).toContain(de.userProfile.unrated(1))
+    expect(hint.attributes('href')).toBe('/list?tab=UNRATED')
+    wrapper.unmount()
+  })
+
+  it('zeigt den Hinweis auf unbewertete Filme nicht auf fremden Profilen', async () => {
+    const { wrapper } = await openProfile('nora.films')
+
+    expect(wrapper.find('.user-profile__unrated').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })

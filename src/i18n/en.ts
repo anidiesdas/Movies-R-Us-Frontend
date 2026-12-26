@@ -228,7 +228,7 @@ export const en: Messages = {
     title: 'My movies',
     intro: 'Everything you’ve watched and still want to watch.',
     tabsLabel: 'Movie list',
-    tabs: { WATCHED: 'Watched', WATCHLIST: 'Watchlist', DROPPED: 'Dropped' },
+    tabs: { WATCHED: 'Watched', UNRATED: 'Unrated', WATCHLIST: 'Watchlist', DROPPED: 'Dropped' },
     stats: {
       label: 'Your numbers',
       watched: 'Watched',
@@ -241,7 +241,12 @@ export const en: Messages = {
       WATCHED: 'Nothing watched yet? Find a movie and log it.',
       WATCHLIST: 'Your watchlist is empty. Save movies from their detail page.',
       DROPPED: 'No dropped movies. Well persevered!',
+      UNRATED: 'All rated! Every watched movie has its stars.',
     },
+    unratedIntro:
+      'You’ve watched these movies but haven’t rated them yet. One tap on the stars is enough; every rating earns 5 XP and sharpens your taste.',
+    rate: (title: string) => `Rate ${title}`,
+    rated: (title: string, stars: string) => `${title}: ${stars}`,
     discover: 'Discover movies',
     editAvatar: 'Edit avatar',
     level: 'See level and badges',
@@ -865,6 +870,11 @@ export const en: Messages = {
         `You will no longer be friends and ${name} can no longer comment on your profile.`,
     },
     countsLabel: 'At a glance',
+    unrated: (count: number) =>
+      count === 1
+        ? '1 watched movie is waiting for your rating.'
+        : `${String(count)} watched movies are waiting for your rating.`,
+    unratedAction: 'Rate now',
     counts: {
       watched: 'Movies',
       watchlist: 'Watchlist',

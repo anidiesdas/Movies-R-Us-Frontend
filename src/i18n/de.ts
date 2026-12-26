@@ -226,7 +226,12 @@ export const de = {
     title: 'Meine Filme',
     intro: 'Alles, was du gesehen hast und noch sehen willst.',
     tabsLabel: 'Filmliste',
-    tabs: { WATCHED: 'Gesehen', WATCHLIST: 'Watchlist', DROPPED: 'Abgebrochen' },
+    tabs: {
+      WATCHED: 'Gesehen',
+      UNRATED: 'Unbewertet',
+      WATCHLIST: 'Watchlist',
+      DROPPED: 'Abgebrochen',
+    },
     stats: {
       label: 'Deine Zahlen',
       watched: 'Gesehen',
@@ -239,7 +244,12 @@ export const de = {
       WATCHED: 'Noch nichts gesehen? Such dir einen Film und trag ihn ein.',
       WATCHLIST: 'Deine Watchlist ist leer. Merk dir Filme in den Filmdetails.',
       DROPPED: 'Keine abgebrochenen Filme. Gut durchgehalten!',
+      UNRATED: 'Alles bewertet! Jeder gesehene Film hat seine Sterne.',
     },
+    unratedIntro:
+      'Diese Filme hast du gesehen, aber noch nicht bewertet. Ein Tipp auf die Sterne genügt; jede Bewertung bringt 5 XP und schärft deinen Geschmack.',
+    rate: (title: string) => `${title} bewerten`,
+    rated: (title: string, stars: string) => `${title}: ${stars}`,
     discover: 'Filme entdecken',
     editAvatar: 'Avatar bearbeiten',
     level: 'Level und Abzeichen ansehen',
@@ -870,6 +880,11 @@ export const de = {
         `Ihr seid dann keine Freunde mehr und ${name} kann nicht mehr auf deinem Profil kommentieren.`,
     },
     countsLabel: 'Auf einen Blick',
+    unrated: (count: number) =>
+      count === 1
+        ? '1 gesehener Film wartet auf deine Bewertung.'
+        : `${String(count)} gesehene Filme warten auf deine Bewertung.`,
+    unratedAction: 'Jetzt bewerten',
     counts: {
       watched: 'Filme',
       watchlist: 'Watchlist',

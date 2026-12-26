@@ -33,6 +33,11 @@ watch(
 const profile = computed(() => social.profile)
 const name = computed(() => atName(profile.value?.username ?? props.username))
 const isSelf = computed(() => profile.value?.friendship === 'SELF')
+/** Gesehen, aber noch ohne Sterne; nur auf dem eigenen Profil ein Hinweis mit Link zum Bewerten */
+const unratedCount = computed(() => {
+  const value = profile.value?.counts
+  return isSelf.value && value ? Math.max(0, value.watched - value.rated) : 0
+})
 const canComment = computed(
   () => profile.value?.friendship === 'SELF' || profile.value?.friendship === 'FRIENDS',
 )
@@ -287,6 +292,16 @@ async function deleteComment(): Promise<void> {
           <dd class="user-profile__count-value">{{ item.value }}</dd>
         </div>
       </dl>
+
+      <RouterLink
+        v-if="unratedCount > 0"
+        :to="{ name: 'list', query: { tab: 'UNRATED' } }"
+        class="user-profile__unrated"
+      >
+        <AppIcon name="star" :size="20" />
+        <span class="user-profile__unrated-text">{{ t.userProfile.unrated(unratedCount) }}</span>
+        <span class="user-profile__unrated-action">{{ t.userProfile.unratedAction }}</span>
+      </RouterLink>
 
       <div class="user-profile__layout">
         <div class="user-profile__main">
@@ -682,6 +697,39 @@ async function deleteComment(): Promise<void> {
   gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
+}
+
+/* Hinweis auf unbewertete Filme: eine Zeile in Gelb wie XP und Abzeichen */
+.user-profile__unrated {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  color: var(--color-on-accent);
+  text-decoration: none;
+  background-color: var(--color-accent);
+  border-radius: var(--radius-card);
+  transition: transform 150ms ease;
+}
+
+.user-profile__unrated:hover {
+  transform: translateY(-1px);
+}
+
+.user-profile__unrated:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.user-profile__unrated-text {
+  flex: 1;
+  font-weight: 600;
+}
+
+.user-profile__unrated-action {
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 /* Zahlen auf einen Blick als Leiste unter dem Kopf */
