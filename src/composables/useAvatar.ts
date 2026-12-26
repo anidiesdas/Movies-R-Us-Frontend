@@ -98,13 +98,16 @@ export const DEFAULT_HAIR_COLOR: HairColor = 'DARK_BROWN'
 export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_BROWN'
 
 /**
- * Augen, Nase und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
+ * Augen, Augenbrauen, Nase und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
  * tiefer oder enger, 2 wie gezeichnet, 3 größer, höher oder weiter (Backend: `AvatarFace`)
  */
 export interface FaceSettings {
   eyeHeight: number
   eyeSpacing: number
   eyeSize: number
+  browHeight: number
+  browSpacing: number
+  browSize: number
   noseHeight: number
   noseSize: number
   mouthHeight: number
@@ -113,11 +116,21 @@ export interface FaceSettings {
 
 export type FaceSetting = keyof FaceSettings
 
-/** Einstellungen von Augen, Nase und Mund in der Reihenfolge des Editors: immer Größe, Höhe, Abstand */
+/** Einstellungen von Augen, Augenbrauen, Nase und Mund in der Reihenfolge des Editors: immer Größe, Höhe, Abstand */
 export const EYE_SETTINGS = ['eyeSize', 'eyeHeight', 'eyeSpacing'] as const satisfies FaceSetting[]
+export const BROW_SETTINGS = [
+  'browSize',
+  'browHeight',
+  'browSpacing',
+] as const satisfies FaceSetting[]
 export const NOSE_SETTINGS = ['noseSize', 'noseHeight'] as const satisfies FaceSetting[]
 export const MOUTH_SETTINGS = ['mouthSize', 'mouthHeight'] as const satisfies FaceSetting[]
-export const FACE_SETTINGS: FaceSetting[] = [...EYE_SETTINGS, ...NOSE_SETTINGS, ...MOUTH_SETTINGS]
+export const FACE_SETTINGS: FaceSetting[] = [
+  ...EYE_SETTINGS,
+  ...BROW_SETTINGS,
+  ...NOSE_SETTINGS,
+  ...MOUTH_SETTINGS,
+]
 
 /** Niedrigste und höchste Stufe jeder Einstellung */
 export const FACE_STEP_MIN = 1
@@ -128,6 +141,9 @@ export const DEFAULT_FACE: FaceSettings = {
   eyeHeight: 2,
   eyeSpacing: 2,
   eyeSize: 2,
+  browHeight: 2,
+  browSpacing: 2,
+  browSize: 2,
   noseHeight: 2,
   noseSize: 2,
   mouthHeight: 2,

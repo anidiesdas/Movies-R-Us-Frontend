@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import { type FaceSettings, faceOf, LAYERS } from '@/composables/useAvatar'
-import { setUploadedImages } from '@/composables/useAvatarImages'
+import { setPlacements, setUploadedImages } from '@/composables/useAvatarImages'
 
 import AvatarFigure from '../AvatarFigure.vue'
 
@@ -86,7 +86,7 @@ describe('AvatarFigure', () => {
     expect(wrapper.get('[data-layer="MOUTH"]').attributes('filter')).toBeUndefined()
   })
 
-  it('färbt die Augenbrauen mit der Haarfarbe und verschiebt sie mit den Augen', () => {
+  it('färbt die Augenbrauen mit der Haarfarbe, mit eigenen Reglern und denen der Augen', () => {
     const brows = (settings: Partial<FaceSettings>) => {
       const wrapper = mount(AvatarFigure, {
         props: { parts: PARTS, hairColor: 'LIGHT_BROWN', face: faceOf(settings) },
@@ -94,19 +94,22 @@ describe('AvatarFigure', () => {
       const halves = wrapper.findAll('[data-layer="EYEBROWS"] > g')
       const id = /url\(#(.+)\)/.exec(halves[0]?.get('image').attributes('filter') ?? '')?.[1]
       return {
-        transforms: halves.map((half) => half.attributes('transform')),
+        transforms: halves.map((half) => half.attributes('transform') ?? ''),
         href: halves[0]?.get('image').attributes('href'),
         flood: wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style'),
       }
     }
 
-    expect(brows({}).transforms).toEqual(['translate(0 0)', 'translate(0 0)'])
+    expect(brows({}).transforms[0]).toContain('translate(0 0)')
     expect(brows({}).href).toContain('brows-soft')
     expect(brows({}).flood).toContain('var(--color-avatar-hair-light-brown)')
-    expect(brows({ eyeHeight: 3 }).transforms[0]).toBe('translate(0 -8)')
-    expect(brows({ eyeSpacing: 3 }).transforms).toEqual(['translate(-7 0)', 'translate(7 0)'])
-    // Größe der Augen ändert die Brauen nicht
-    expect(brows({ eyeSize: 3 }).transforms[0]).toBe('translate(0 0)')
+    expect(brows({ browHeight: 3 }).transforms[0]).toContain('translate(0 -5)')
+    expect(brows({ browSpacing: 1 }).transforms[1]).toContain('translate(-5 0)')
+    expect(brows({ browSize: 3 }).transforms[0]).toContain('scale(1.15)')
+    // Höhe und Abstand der Augen nehmen die Brauen mit, die Größe der Augen nicht
+    expect(brows({ eyeHeight: 3 }).transforms[0]).toContain('translate(0 -8)')
+    expect(brows({ eyeSpacing: 3 }).transforms[1]).toContain('translate(7 0)')
+    expect(brows({ eyeSize: 3 }).transforms[0]).toContain('scale(1)')
   })
 
   it('färbt die Iris der Augen mit der Augenfarbe, die Linien nicht', () => {
@@ -203,17 +206,48 @@ describe('AvatarFigure', () => {
     expect(eyes({ eyeSize: 3 })[0]).toContain('scale(1.15)')
   })
 
-  it('setzt fröhliche Augen standardmäßig eine Stufe höher', () => {
-    const lift = (settings: Partial<FaceSettings>) =>
+  it('legt Stufe 2 der Regler nach der Feinjustierung aus der Verwaltung, die Stufen wandern mit', () => {
+    setPlacements({
+      eyes_happy: { height: 8, size: 100, spacing: 0 },
+      nose_dot: { height: 0, size: 80, spacing: 0 },
+    })
+    const eyes = (settings: Partial<FaceSettings>) =>
       mount(AvatarFigure, {
         props: { parts: { ...PARTS, FACE: 'eyes_happy' }, face: faceOf(settings) },
       })
         .findAll('[data-layer="FACE"] > g')[0]
         ?.attributes('transform')
+    const nose = (settings: Partial<FaceSettings>) =>
+      mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
+        .get('[data-layer="NOSE"]')
+        .attributes('transform')
 
-    expect(lift({})).toContain('translate(0 -8)')
-    expect(lift({ eyeHeight: 3 })).toContain('translate(0 -16)')
-    expect(lift({ eyeHeight: 1 })).toContain('translate(0 0)')
+    expect(eyes({})).toContain('translate(0 -8)')
+    expect(eyes({ eyeHeight: 3 })).toContain('translate(0 -16)')
+    expect(eyes({ eyeHeight: 1 })).toContain('translate(0 0)')
+    expect(nose({})).toContain('scale(0.8)')
+    expect(nose({ noseSize: 1 })).toContain('scale(0.64)')
+    expect(nose({ noseSize: 3 })).toContain('scale(1)')
+    setPlacements({})
+  })
+
+  it('zeigt eine Feinjustierung aus der Verwaltung, bevor sie gespeichert ist', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: PARTS,
+        face: faceOf({ mouthHeight: 3 }),
+        placements: {
+          MOUTH: { height: -10, size: 120, spacing: 0 },
+          FACE: { height: 0, size: 100, spacing: 4 },
+        },
+      },
+    })
+
+    expect(wrapper.get('[data-layer="MOUTH"]').attributes('transform')).toContain('translate(0 4)')
+    expect(wrapper.get('[data-layer="MOUTH"]').attributes('transform')).toContain('scale(1.2)')
+    expect(wrapper.findAll('[data-layer="FACE"] > g')[1]?.attributes('transform')).toContain(
+      'translate(4 0)',
+    )
   })
 
   it('verschiebt und vergrößert Nase und Mund je Stufe', () => {
@@ -226,9 +260,7 @@ describe('AvatarFigure', () => {
     expect(transform('MOUTH', { mouthHeight: 3 })).toContain('translate(0 -6)')
     expect(transform('MOUTH', { mouthSize: 1 })).toContain('scale(0.8)')
     expect(transform('NOSE', { noseHeight: 1 })).toContain('translate(0 4)')
-    expect(transform('NOSE', {})).toContain('scale(0.8)')
-    expect(transform('NOSE', { noseSize: 1 })).toContain('scale(0.64)')
-    expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1)')
+    expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1.25)')
   })
 
   it('zeichnet die Schuhe unter der Kleidung und die Frisur darüber', () => {

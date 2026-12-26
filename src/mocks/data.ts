@@ -6,6 +6,7 @@ import type {
   BadgeCategory,
   Collection,
   CosmeticCategory,
+  CosmeticPlacement,
   Entry,
   Group,
   GroupMovie,
@@ -522,6 +523,16 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
+/** Feinjustierung wie in V15: fröhliche Augen eine Stufe höher, Nasen auf 80 % */
+function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
+  if (key === 'eyes_happy') {
+    return { height: 8, size: 100, spacing: 0 }
+  }
+  return category === 'NOSE'
+    ? { height: 0, size: 80, spacing: 0 }
+    : { height: 0, size: 100, spacing: 0 }
+}
+
 /** Alle Cosmetics mit Namen aus den Texten der App und der Reihenfolge je Ebene in Zehnerschritten */
 function initialCosmetics(): MockCosmetic[] {
   const perCategory = new Map<CosmeticCategory, number>()
@@ -541,6 +552,7 @@ function initialCosmetics(): MockCosmetic[] {
       sortOrder: position * 10,
       imageUrl: null,
       blocksHairBack: SHORT_HAIR.test(key),
+      placement: initialPlacement(key, category),
     }
   })
 }
