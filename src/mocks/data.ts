@@ -521,7 +521,11 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_gold_reel', 'FRAME', 'RARE', 'MILESTONE'],
   ['background_drive_in', 'BACKGROUND', 'RARE', 'MILESTONE'],
   ['aura_sparkle', 'AURA', 'COMMON', 'MILESTONE'],
+  ['headwear_cap', 'HEADWEAR', 'COMMON', 'MILESTONE'],
   ['headwear_beanie', 'HEADWEAR', 'RARE', 'MILESTONE'],
+  ['headwear_bucket_hat', 'HEADWEAR', 'COMMON', 'MILESTONE'],
+  ['headwear_headphones', 'HEADWEAR', 'RARE', 'MILESTONE'],
+  ['headwear_crown', 'HEADWEAR', 'LEGENDARY', 'MILESTONE'],
   ['pet_cat', 'PET', 'COMMON', 'MILESTONE'],
   ['status_popcorn', 'STATUS', 'RARE', 'MILESTONE'],
   ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
@@ -538,10 +542,13 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
-/** Feinjustierung wie in V15: fröhliche Augen eine Stufe höher, Nasen auf 80 % */
+/** Feinjustierung wie in V15: fröhliche Augen eine Stufe höher, Nasen auf 80 %, Basecap höher */
 function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
   if (key === 'eyes_happy') {
     return { height: 8, size: 100, spacing: 0 }
+  }
+  if (key === 'headwear_cap') {
+    return { height: 25, size: 100, spacing: 0 }
   }
   return category === 'NOSE'
     ? { height: 0, size: 80, spacing: 0 }
