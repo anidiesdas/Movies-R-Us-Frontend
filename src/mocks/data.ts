@@ -274,7 +274,7 @@ const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz
 const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
 /** Kurze Frisuren und der Dutt sperren die Haare hinten (V15) */
 const SHORT_HAIR = /^hair_(shaggy|quiff|bun)$/
-/** Zehn Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
+/** Zwölf Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
 const HAIR_STYLES = [
   'shaggy',
   'bob',
@@ -286,6 +286,8 @@ const HAIR_STYLES = [
   'quiff',
   'bun',
   'layered',
+  'shoulder',
+  'straight',
 ]
 
 /** Zehn Augenpaare in der Reihenfolge des Design-Bogens */

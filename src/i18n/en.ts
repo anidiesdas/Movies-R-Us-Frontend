@@ -706,6 +706,8 @@ export const en: Messages = {
       hair_quiff: 'Quiff',
       hair_bun: 'Bun',
       hair_layered: 'Layered',
+      hair_shoulder: 'Shoulder length',
+      hair_straight: 'Long and straight',
       hair_popcorn_bun: 'Popcorn bun',
       hair_back_long: 'Long',
       hair_back_ponytail: 'Ponytail',

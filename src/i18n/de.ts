@@ -709,6 +709,8 @@ export const de = {
       hair_quiff: 'Tolle',
       hair_bun: 'Dutt',
       hair_layered: 'Stufenschnitt',
+      hair_shoulder: 'Schulterlang',
+      hair_straight: 'Lang und glatt',
       hair_popcorn_bun: 'Popcorn-Dutt',
       hair_back_long: 'Lang',
       hair_back_ponytail: 'Pferdeschwanz',
