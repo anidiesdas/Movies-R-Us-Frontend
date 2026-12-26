@@ -98,6 +98,18 @@ export function irisImageOf(key: string | undefined): string | null {
   return APP_IMAGES[`${key}_iris`] ?? null
 }
 
+/**
+ * Glanzlichter einer Frisur im Urban-Stil: ein Bild `<schlüssel>-highlight.webp` neben dem Teil, weiß mit
+ * Deckkraft. Die App zeichnet es ungefärbt über die gefärbten Haare, denn Multiplizieren kann nichts heller
+ * machen als die Haarfarbe. Wie bei `skinImageOf` entfällt es bei hochgeladenen Bildern.
+ */
+export function highlightImageOf(key: string | undefined): string | null {
+  if (key === undefined || uploadedImages.value[key]) {
+    return null
+  }
+  return APP_IMAGES[`${key}_highlight`] ?? null
+}
+
 /** Ausschnitt rund um den Kopf, auch für den kleinen Avatar in Menü und Tab-Leiste */
 export const HEAD_VIEWBOX = '96 40 240 240'
 

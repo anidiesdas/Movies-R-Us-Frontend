@@ -26,6 +26,7 @@ import {
   CANVAS,
   HEAD_VIEWBOX,
   imageOf,
+  highlightImageOf,
   irisImageOf,
   PART_VIEWBOX,
   placementOf,
@@ -119,6 +120,18 @@ const eyeSkin = computed(() =>
 const eyeIris = computed(() =>
   props.uploads?.[props.parts.FACE ?? ''] ? null : irisImageOf(props.parts.FACE),
 )
+/** Glanzlichter der Haare, ungefärbt über Frisur und Haaren hinten */
+const highlights = computed(() => {
+  const result: Partial<Record<CosmeticCategory, string>> = {}
+  for (const layer of ['HAIR_BACK', 'HAIR_FRONT'] as const) {
+    const key = props.parts[layer]
+    const href = key && !props.uploads?.[key] ? highlightImageOf(key) : null
+    if (href) {
+      result[layer] = href
+    }
+  }
+  return result
+})
 /** Bildebenen zwischen Körper und Rahmen in Zeichenreihenfolge; Augen zeichnet die Vorlage eigens */
 const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
 const FRONT: CosmeticCategory[] = [
@@ -473,14 +486,22 @@ const POPCORN = [
 
       <!-- Ebenen 3–14: Bilder auf der Leinwand, Haut und Haare gefärbt -->
       <template v-for="layer in BEHIND" :key="layer">
-        <image
-          v-if="shows(layer) && images[layer]"
-          :data-layer="layer"
-          :href="images[layer]"
-          :filter="filterOf(layer)"
-          :transform="featureTransforms[layer]"
-          v-bind="FULL"
-        />
+        <template v-if="shows(layer) && images[layer]">
+          <image
+            :data-layer="layer"
+            :href="images[layer]"
+            :filter="filterOf(layer)"
+            :transform="featureTransforms[layer]"
+            v-bind="FULL"
+          />
+          <image
+            v-if="highlights[layer]"
+            :href="highlights[layer]"
+            :transform="featureTransforms[layer]"
+            data-highlight
+            v-bind="FULL"
+          />
+        </template>
       </template>
       <g v-if="shows('FACE') && images.FACE" data-layer="FACE">
         <g v-for="half in eyeHalves" :key="half.side" :transform="half.transform">
@@ -514,14 +535,22 @@ const POPCORN = [
         </g>
       </g>
       <template v-for="layer in FRONT" :key="layer">
-        <image
-          v-if="shows(layer) && images[layer]"
-          :data-layer="layer"
-          :href="images[layer]"
-          :filter="filterOf(layer)"
-          :transform="featureTransforms[layer]"
-          v-bind="FULL"
-        />
+        <template v-if="shows(layer) && images[layer]">
+          <image
+            :data-layer="layer"
+            :href="images[layer]"
+            :filter="filterOf(layer)"
+            :transform="featureTransforms[layer]"
+            v-bind="FULL"
+          />
+          <image
+            v-if="highlights[layer]"
+            :href="highlights[layer]"
+            :transform="featureTransforms[layer]"
+            data-highlight
+            v-bind="FULL"
+          />
+        </template>
       </template>
     </g>
 
