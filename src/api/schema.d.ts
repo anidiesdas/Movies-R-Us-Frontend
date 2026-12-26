@@ -2715,6 +2715,59 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/taste-profile': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Eigenes Geschmacksprofil
+     * @description Aus Bewertungen, gesehenen Filmen, Watchlist und abgebrochenen Filmen; nur für die Person selbst. Ältere Einträge zählen weniger (Halbwertszeit 180 Tage).
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['TasteProfileResponse']
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/movies/lists/{list}': {
     parameters: {
       query?: never
@@ -3623,6 +3676,16 @@ export interface components {
       detail?: string
       available?: boolean
       rewards?: string[]
+    }
+    Basis: {
+      /** Format: int32 */
+      rated?: number
+      /** Format: int32 */
+      unrated?: number
+      /** Format: int32 */
+      watchlist?: number
+      /** Format: int32 */
+      dropped?: number
     }
     CollectionRef: {
       /** Format: int64 */
@@ -4537,6 +4600,90 @@ export interface components {
       name?: string
       version?: string
       time?: components['schemas']['Instant']
+    }
+    /**
+     * @description Merkmal des Geschmacksprofils
+     * @example {
+     *       "key": "878",
+     *       "name": "Science Fiction",
+     *       "weight": 2.4,
+     *       "affinity": 1
+     *     }
+     */
+    TasteItem: {
+      key?: string
+      name?: string
+      /** Format: double */
+      weight?: number
+      /** Format: double */
+      affinity?: number
+    }
+    /**
+     * @description Eigenes Geschmacksprofil, nur für die Person selbst
+     * @example {
+     *       "updatedAt": "2026-12-26T18:00:00Z",
+     *       "basedOn": {
+     *         "rated": 12,
+     *         "unrated": 3,
+     *         "watchlist": 5,
+     *         "dropped": 1
+     *       },
+     *       "genres": [
+     *         {
+     *           "key": "878",
+     *           "name": "Science Fiction",
+     *           "weight": 2.4,
+     *           "affinity": 1
+     *         },
+     *         {
+     *           "key": "27",
+     *           "name": "Horror",
+     *           "weight": -0.8,
+     *           "affinity": -0.33
+     *         }
+     *       ],
+     *       "decades": [
+     *         {
+     *           "key": "2010",
+     *           "name": "2010",
+     *           "weight": 3.1,
+     *           "affinity": 1
+     *         }
+     *       ],
+     *       "keywords": [
+     *         {
+     *           "key": "9882",
+     *           "name": "space",
+     *           "weight": 1.2,
+     *           "affinity": 1
+     *         }
+     *       ],
+     *       "directors": [
+     *         {
+     *           "key": "525",
+     *           "name": "Christopher Nolan",
+     *           "weight": 1.8,
+     *           "affinity": 1
+     *         }
+     *       ],
+     *       "actors": [
+     *         {
+     *           "key": "10297",
+     *           "name": "Matthew McConaughey",
+     *           "weight": 1.1,
+     *           "affinity": 1
+     *         }
+     *       ]
+     *     }
+     */
+    TasteProfileResponse: {
+      updatedAt?: components['schemas']['Instant']
+      basedOn?: components['schemas']['Basis']
+      genres?: components['schemas']['TasteItem'][]
+      decades?: components['schemas']['TasteItem'][]
+      keywords?: components['schemas']['TasteItem'][]
+      directors?: components['schemas']['TasteItem'][]
+      actors?: components['schemas']['TasteItem'][]
     }
     /** @enum {string} */
     UnlockType: 'STARTER' | 'MILESTONE' | 'CHALLENGE'
