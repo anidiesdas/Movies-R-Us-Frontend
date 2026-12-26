@@ -8,5 +8,6 @@ public/mockServiceWorker.js
 README.md
 CLAUDE.md
 
-# Impeccable-Skill (Fremdcode, unverändert übernommen)
-.claude/
+# Impeccable-Skill und seine Hilfsagenten (Fremdcode, unverändert übernommen)
+.claude/skills/
+.claude/agents/impeccable-*.md
