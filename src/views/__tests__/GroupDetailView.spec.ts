@@ -81,7 +81,8 @@ describe('GroupDetailView', () => {
     const { wrapper } = await openGroup()
 
     await buttonByText(wrapper, de.group.addMovie).trigger('click')
-    await wrapper.get('input[type="search"]').setValue('inter')
+    // Nicht das Suchfeld der Kopfzeile, sondern das im Bereich „Film hinzufügen“
+    await wrapper.get(`input[placeholder="${de.group.addMovieSearch}"]`).setValue('inter')
     vi.advanceTimersByTime(400)
     await settle()
     const add = wrapper

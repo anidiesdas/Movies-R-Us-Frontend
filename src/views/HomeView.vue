@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { RouterLink } from 'vue-router'
 
 import type { MovieListType } from '@/api/types'
@@ -10,7 +11,6 @@ import MovieCard from '@/components/MovieCard.vue'
 import MovieRow from '@/components/MovieRow.vue'
 import PersonCard from '@/components/PersonCard.vue'
 import SearchScopeTabs from '@/components/SearchScopeTabs.vue'
-import SearchField from '@/components/SearchField.vue'
 import SpotlightBanner from '@/components/SpotlightBanner.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
@@ -39,7 +39,8 @@ const catalog = useCatalogStore()
 /** Reihen der Startseite; „trending“ liefert zusätzlich den Film im Rampenlicht */
 const ROWS: MovieListType[] = ['trending', 'now-playing', 'upcoming', 'top-rated']
 
-const input = ref(catalog.searchQuery)
+/** Gesucht wird im Feld der Kopfzeile (`AppHeader`); die Startseite zeigt die Treffer */
+const { input } = storeToRefs(people)
 const debounced = useDebouncedRef(catalog.searchQuery)
 
 watch(input, (value) => {
@@ -101,7 +102,13 @@ function loadRows(): void {
   ROWS.forEach((type) => void catalog.loadList(type))
 }
 
-onMounted(loadRows)
+onMounted(() => {
+  loadRows()
+  // Wer auf einer anderen Seite in der Kopfzeile sucht, landet hier; dann gleich suchen
+  if (input.value.trim() !== catalog.searchQuery) {
+    debounced.value = input.value
+  }
+})
 </script>
 
 <template>
@@ -122,12 +129,6 @@ onMounted(loadRows)
           {{ t.home.guestCta }}
         </RouterLink>
       </p>
-      <SearchField
-        v-model="input"
-        class="home-view__search"
-        :label="auth.user ? t.home.searchLabel : t.home.guestSearchLabel"
-        :placeholder="auth.user ? t.home.searchPlaceholder : t.home.guestSearchPlaceholder"
-      />
     </section>
 
     <nav
@@ -350,11 +351,6 @@ onMounted(loadRows)
 
 .home-view__guest-link {
   font-weight: 700;
-}
-
-.home-view__search {
-  position: relative;
-  max-width: 38rem;
 }
 
 .home-view__grid {

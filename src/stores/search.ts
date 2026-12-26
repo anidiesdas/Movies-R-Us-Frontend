@@ -18,8 +18,9 @@ function messageOf(error: unknown): string {
 }
 
 /**
- * Personen- und Nutzersuche der Startseite. Die Filmsuche bleibt im Katalog-Store; hier liegt
- * auch der gewählte Bereich, damit er beim Zurückkehren auf die Startseite erhalten bleibt.
+ * Personen- und Nutzersuche der Startseite. Die Filmsuche bleibt im Katalog-Store; hier liegen
+ * der Text des Suchfelds in der Kopfzeile und der gewählte Bereich, damit beides beim Zurückkehren
+ * auf die Startseite erhalten bleibt.
  */
 export const useSearchStore = defineStore('search', () => {
   const client = useApiClient()
@@ -27,6 +28,8 @@ export const useSearchStore = defineStore('search', () => {
 
   const scope = ref<SearchScope>('movies')
   const query = ref('')
+  /** Text im Suchfeld der Kopfzeile; die Startseite sucht damit und zeigt die Treffer */
+  const input = ref('')
 
   const people = ref<PersonSummary[]>([])
   const peopleTotal = ref(0)
@@ -129,6 +132,7 @@ export const useSearchStore = defineStore('search', () => {
     run++
     scope.value = 'movies'
     query.value = ''
+    input.value = ''
     people.value = []
     peopleTotal.value = 0
     peoplePage.value = 0
@@ -142,6 +146,7 @@ export const useSearchStore = defineStore('search', () => {
   return {
     scope,
     query,
+    input,
     people,
     peopleTotal,
     peopleLoading,

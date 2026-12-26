@@ -4,7 +4,15 @@ import { useId } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { t } from '@/i18n'
 
-const props = defineProps<{ label: string; placeholder: string }>()
+const props = withDefaults(
+  defineProps<{
+    label: string
+    placeholder: string
+    /** `compact` für die Kopfzeile: niedriger, mit Rand statt Schatten */
+    size?: 'large' | 'compact'
+  }>(),
+  { size: 'large' },
+)
 
 const model = defineModel<string>({ required: true })
 
@@ -12,8 +20,8 @@ const id = useId()
 </script>
 
 <template>
-  <div class="search-field" role="search">
-    <AppIcon class="search-field__icon" name="search" />
+  <div class="search-field" :class="`search-field--${props.size}`" role="search">
+    <AppIcon class="search-field__icon" name="search" :size="props.size === 'compact' ? 18 : 22" />
     <label class="search-field__label" :for="id">
       <span class="visually-hidden">{{ props.label }}</span>
       <input
@@ -95,5 +103,21 @@ const id = useId()
   background: none;
   border: 0;
   border-radius: 50%;
+}
+
+.search-field--compact .search-field__icon {
+  left: 0.875rem;
+}
+
+.search-field--compact .search-field__input {
+  min-height: 2.75rem;
+  padding: 0.5rem 2.75rem;
+  font-size: 1rem;
+  border-color: var(--color-border-field);
+  box-shadow: none;
+}
+
+.search-field--compact .search-field__clear {
+  right: 0.125rem;
 }
 </style>

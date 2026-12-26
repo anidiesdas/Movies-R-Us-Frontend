@@ -1,11 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { de } from '@/i18n/de'
-import { createHarness, settle, useMockServer } from '@/__tests__/harness'
+import { createHarness, type Harness, settle, useMockServer } from '@/__tests__/harness'
+import { useSearchStore } from '@/stores/search'
 
 import HomeView from '../HomeView.vue'
 
 useMockServer()
+
+/** Tippt wie im Suchfeld der Kopfzeile (`AppHeader`), das den Text in den Store schreibt */
+async function type(harness: Harness, value: string): Promise<void> {
+  useSearchStore(harness.pinia).input = value
+  await settle()
+}
 
 describe('HomeView', () => {
   it('begrüßt mit Namen und zeigt Spotlight und Filmreihen', async () => {
@@ -39,17 +46,31 @@ describe('HomeView', () => {
     const wrapper = harness.mount(HomeView)
     await settle()
 
-    await wrapper.get('input[type="search"]').setValue('parasite')
+    await type(harness, 'parasite')
     vi.advanceTimersByTime(400)
     await settle()
 
     expect(wrapper.text()).toContain(de.home.searchResults('parasite'))
     expect(wrapper.text()).toContain(de.movie.noPoster)
 
-    await wrapper.get('input[type="search"]').setValue('xyzxyz')
+    await type(harness, 'xyzxyz')
     vi.advanceTimersByTime(400)
     await settle()
     expect(wrapper.text()).toContain(de.home.searchEmpty)
+    vi.useRealTimers()
+    wrapper.unmount()
+  })
+
+  it('sucht sofort, wenn die Suche der Kopfzeile auf einer anderen Seite begonnen hat', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
+    const harness = createHarness()
+    await harness.signIn()
+    useSearchStore(harness.pinia).input = 'parasite'
+    const wrapper = harness.mount(HomeView)
+    vi.advanceTimersByTime(400)
+    await settle()
+
+    expect(wrapper.text()).toContain(de.home.searchResults('parasite'))
     vi.useRealTimers()
     wrapper.unmount()
   })
@@ -61,7 +82,7 @@ describe('HomeView', () => {
     const wrapper = harness.mount(HomeView)
     await settle()
 
-    await wrapper.get('input[type="search"]').setValue('ani')
+    await type(harness, 'ani')
     vi.advanceTimersByTime(400)
     await settle()
 
@@ -105,7 +126,7 @@ describe('HomeView', () => {
     const wrapper = harness.mount(HomeView)
     await settle()
 
-    await wrapper.get('input[type="search"]').setValue('nolan')
+    await type(harness, 'nolan')
     vi.advanceTimersByTime(400)
     await settle()
     await wrapper.findAll('[role="tab"]')[1]?.trigger('click')
@@ -124,7 +145,7 @@ describe('HomeView', () => {
     const guest = createHarness()
     const guestView = guest.mount(HomeView)
     await settle()
-    await guestView.get('input[type="search"]').setValue('@ani')
+    await type(guest, '@ani')
     vi.advanceTimersByTime(400)
     await settle()
     expect(guestView.findAll('[role="tab"]')).toHaveLength(2)
@@ -135,7 +156,7 @@ describe('HomeView', () => {
     await harness.signIn()
     const wrapper = harness.mount(HomeView)
     await settle()
-    await wrapper.get('input[type="search"]').setValue('nora')
+    await type(harness, 'nora')
     vi.advanceTimersByTime(400)
     await settle()
     expect(wrapper.findAll('[role="tab"]')[2]?.attributes('aria-selected')).toBe('true')

@@ -200,6 +200,9 @@ async function logout(): Promise<void> {
         :face="avatar.face"
         size="small"
       />
+      <span v-if="props.placement === 'down'" class="profile-menu__trigger-name">
+        {{ atName(props.userName) }}
+      </span>
       <AppIcon
         v-if="props.placement === 'down'"
         name="chevron-down"
@@ -341,6 +344,16 @@ async function logout(): Promise<void> {
 .profile-menu__trigger:hover,
 .profile-menu__trigger[aria-expanded='true'] {
   background-color: var(--color-surface-muted);
+}
+
+.profile-menu__trigger-name {
+  max-width: 12rem;
+  padding-left: 0.375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
 }
 
 .profile-menu__chevron {
