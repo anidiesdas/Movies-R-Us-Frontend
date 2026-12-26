@@ -272,9 +272,9 @@ function initialMilestones(): MockMilestone[] {
 /** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
 const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
-/** Kurze Frisuren und der Dutt sperren die Haare hinten (V15) */
-const SHORT_HAIR = /^hair_(shaggy|quiff|bun)$/
-/** Zwölf Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
+/** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V15) */
+const SHORT_HAIR = /^hair_(shaggy|quiff|bun|curls_short)$/
+/** Fünfzehn Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
 const HAIR_STYLES = [
   'shaggy',
   'bob',
@@ -288,6 +288,9 @@ const HAIR_STYLES = [
   'layered',
   'shoulder',
   'straight',
+  'curls_short',
+  'curls_medium',
+  'curls_long',
 ]
 
 /** Zehn Augenpaare in der Reihenfolge des Design-Bogens */
