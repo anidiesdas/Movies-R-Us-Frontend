@@ -6,6 +6,7 @@ import { useApiClient, useAppConfig } from '@/api/injection'
 import { backendUrl } from '@/api/urls'
 import type {
   Avatar,
+  AvatarLook,
   AvatarParts,
   Cosmetic,
   CosmeticCategory,
@@ -23,6 +24,7 @@ import {
   type FaceSettings,
   faceOf,
   REQUIRED_CATEGORIES,
+  WEARABLE_CATEGORIES,
 } from '@/composables/useAvatar'
 import { setPlacements, setUploadedImages } from '@/composables/useAvatarImages'
 import { localName } from '@/i18n'
@@ -62,6 +64,8 @@ export const useAvatarStore = defineStore('avatar', () => {
   /** `true`, sobald feststeht, ob es einen Avatar gibt (auch wenn keiner existiert) */
   const loaded = ref(false)
   const cosmetics = ref<Cosmetic[]>([])
+  /** Gespeicherte Outfits, neueste zuerst */
+  const looks = ref<AvatarLook[]>([])
 
   const parts = computed<AvatarParts | null>(() => avatar.value?.parts ?? null)
   const face = computed<FaceSettings>(() => faceOf(avatar.value?.face))
@@ -137,8 +141,36 @@ export const useAvatarStore = defineStore('avatar', () => {
     return avatar.value.xpAwarded
   }
 
+  async function loadLooks(): Promise<AvatarLook[]> {
+    looks.value = await gamificationApi.fetchLooks(client)
+    return looks.value
+  }
+
+  /** Speichert Haare, Kleidung, Schuhe und Zubehör des Entwurfs mit seiner Haarfarbe als Outfit */
+  async function saveLook(name: string, from: AvatarDraft): Promise<AvatarLook> {
+    const parts = Object.fromEntries(
+      WEARABLE_CATEGORIES.flatMap((category) => {
+        const key = from.parts[category]
+        return key ? [[category, key]] : []
+      }),
+    ) as AvatarParts
+    const look = await gamificationApi.createLook(client, {
+      name: name.trim(),
+      parts,
+      hairColor: from.hairColor,
+    })
+    looks.value = [look, ...looks.value]
+    return look
+  }
+
+  async function removeLook(id: number): Promise<void> {
+    await gamificationApi.deleteLook(client, id)
+    looks.value = looks.value.filter((look) => look.id !== id)
+  }
+
   function reset(): void {
     avatar.value = null
+    looks.value = []
     loaded.value = false
     cosmetics.value = []
     setUploadedImages({})
@@ -149,6 +181,7 @@ export const useAvatarStore = defineStore('avatar', () => {
     avatar,
     loaded,
     cosmetics,
+    looks,
     parts,
     face,
     skinTone,
@@ -161,6 +194,9 @@ export const useAvatarStore = defineStore('avatar', () => {
     load,
     ensureLoaded,
     loadCosmetics,
+    loadLooks,
+    saveLook,
+    removeLook,
     save,
     reset,
   }
