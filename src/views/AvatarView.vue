@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import type {
@@ -9,6 +9,9 @@ import type {
   CosmeticCategory,
   EyeColor,
   HairColor,
+  HairLength,
+  HairShape,
+  HairTexture,
   SkinTone,
 } from '@/api/types'
 import AppIcon, { type IconName } from '@/components/AppIcon.vue'
@@ -30,6 +33,7 @@ import {
   hairColorVar,
   type FaceSetting,
   MOUTH_SETTINGS,
+  GLASSES_SETTINGS,
   NOSE_SETTINGS,
   hasArtwork,
   MAX_LOOKS,
@@ -107,6 +111,91 @@ function optionsOf(layer: CosmeticCategory): Cosmetic[] {
   return (store.byCategory.get(layer) ?? []).filter((cosmetic) => hasArtwork(layer, cosmetic.key))
 }
 
+/**
+ * Filter für Frisuren nach Länge, Struktur und Form. Innerhalb einer Gruppe genügt eins der gewählten
+ * Merkmale, über die Gruppen hinweg müssen alle passen; eine leere Gruppe filtert nicht.
+ */
+const HAIR_LENGTHS: HairLength[] = ['SHORT', 'MEDIUM', 'LONG']
+const HAIR_TEXTURES: HairTexture[] = ['STRAIGHT', 'WAVY', 'CURLY']
+const HAIR_SHAPES: HairShape[] = ['OPEN', 'UPDO']
+const hairFilter = reactive({
+  length: [] as HairLength[],
+  texture: [] as HairTexture[],
+  shape: [] as HairShape[],
+})
+const hairFiltering = computed(
+  () => hairFilter.length.length + hairFilter.texture.length + hairFilter.shape.length > 0,
+)
+/** Die Filter gibt es, sobald eine Frisur Merkmale vom Backend hat */
+const hairFilterable = computed(() =>
+  optionsOf('HAIR_FRONT').some((cosmetic) => cosmetic.hair !== null),
+)
+
+function matchesHair(cosmetic: Cosmetic): boolean {
+  const traits = cosmetic.hair
+  if (!hairFiltering.value) {
+    return true
+  }
+  if (traits === null) {
+    return false
+  }
+  return (
+    (hairFilter.length.length === 0 || hairFilter.length.includes(traits.length)) &&
+    (hairFilter.texture.length === 0 ||
+      (traits.texture !== null && hairFilter.texture.includes(traits.texture))) &&
+    (hairFilter.shape.length === 0 || hairFilter.shape.includes(traits.shape))
+  )
+}
+
+/** Teile zur Auswahl, Frisuren nach den gewählten Merkmalen gefiltert */
+function choicesOf(layer: CosmeticCategory): Cosmetic[] {
+  const list = optionsOf(layer)
+  return layer === 'HAIR_FRONT' ? list.filter(matchesHair) : list
+}
+
+/** Eine Gruppe je Merkmal, jede Option schaltet ihr Merkmal an oder aus */
+function toggled<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
+}
+const hairFilterGroups = computed(() => [
+  {
+    name: 'length',
+    title: t.avatar.hairFilter.length,
+    options: HAIR_LENGTHS.map((value) => ({
+      value,
+      label: t.avatar.hairFilter.lengths[value],
+      checked: hairFilter.length.includes(value),
+      toggle: () => (hairFilter.length = toggled(hairFilter.length, value)),
+    })),
+  },
+  {
+    name: 'texture',
+    title: t.avatar.hairFilter.texture,
+    options: HAIR_TEXTURES.map((value) => ({
+      value,
+      label: t.avatar.hairFilter.textures[value],
+      checked: hairFilter.texture.includes(value),
+      toggle: () => (hairFilter.texture = toggled(hairFilter.texture, value)),
+    })),
+  },
+  {
+    name: 'shape',
+    title: t.avatar.hairFilter.shape,
+    options: HAIR_SHAPES.map((value) => ({
+      value,
+      label: t.avatar.hairFilter.shapes[value],
+      checked: hairFilter.shape.includes(value),
+      toggle: () => (hairFilter.shape = toggled(hairFilter.shape, value)),
+    })),
+  },
+])
+
+function resetHairFilter(): void {
+  hairFilter.length = []
+  hairFilter.texture = []
+  hairFilter.shape = []
+}
+
 /** Symbole der Leiste: Ebenen mit mindestens einem Teil, ohne die eingebetteten */
 const categories = computed(() =>
   AVATAR_CATEGORIES.filter(
@@ -151,7 +240,7 @@ const filterable = computed(() =>
 const activeOwnership = computed<Ownership>(() => (filterable.value ? ownership.value : 'all'))
 
 function tilesFor(layer: CosmeticCategory): Cosmetic[] {
-  return tilesOf(layer, owned(optionsOf(layer), activeOwnership.value))
+  return tilesOf(layer, owned(choicesOf(layer), activeOwnership.value))
 }
 /** Anzahl der Kacheln je Filter über alle Abschnitte, z. B. „Gesperrt (3)“ */
 const ownershipCounts = computed(
@@ -160,7 +249,7 @@ const ownershipCounts = computed(
       OWNERSHIPS.map((filter) => [
         filter,
         sections.value.reduce(
-          (sum, layer) => sum + tilesOf(layer, owned(optionsOf(layer), filter)).length,
+          (sum, layer) => sum + tilesOf(layer, owned(choicesOf(layer), filter)).length,
           0,
         ),
       ]),
@@ -168,13 +257,22 @@ const ownershipCounts = computed(
 )
 /** Freiwillige Ebenen haben „Ohne“ (bei der Frisur eine Glatze); „Ohne“ ist immer frei, also nicht unter „Gesperrt“ */
 function showsNone(layer: CosmeticCategory): boolean {
-  return OPTIONAL_CATEGORIES.includes(layer) && activeOwnership.value !== 'locked'
+  return (
+    OPTIONAL_CATEGORIES.includes(layer) &&
+    activeOwnership.value !== 'locked' &&
+    !(layer === 'HAIR_FRONT' && hairFiltering.value)
+  )
 }
 /** Ob ein Abschnitt etwas zum Wählen hat */
 function hasChoices(layer: CosmeticCategory): boolean {
   return tilesFor(layer).length > 0 || showsNone(layer)
 }
-const empty = computed(() => sections.value.every((layer) => tilesFor(layer).length === 0))
+/** Leer durch die Frisur-Filter meldet der Filter selbst */
+const empty = computed(
+  () =>
+    !(category.value === 'HAIR_FRONT' && hairFiltering.value) &&
+    sections.value.every((layer) => tilesFor(layer).length === 0),
+)
 
 /**
  * Hautfarbe unter „Körper“ und „Nase“, Haarfarbe unter „Frisur“, Augenfarbe unter „Augen“. Die Augenbrauen
@@ -306,7 +404,7 @@ function levelText(setting: FaceSetting): string {
   return level > DEFAULT_FACE[setting] ? texts.more : t.avatar.face.default
 }
 
-/** Einstellungen über den Teilen: bei Augen, Augenbrauen und Nase (nicht bei „Ohne“) und Mund */
+/** Einstellungen über den Teilen: bei Augen, Mund, Augenbrauen, Nase und Brille (nicht bei „Ohne“) */
 function faceControls(layer: CosmeticCategory) {
   if (layer === 'FACE') {
     return { title: t.avatar.face.eyesTitle, settings: EYE_SETTINGS }
@@ -319,6 +417,9 @@ function faceControls(layer: CosmeticCategory) {
   }
   if (layer === 'MOUTH') {
     return { title: t.avatar.face.mouthTitle, settings: MOUTH_SETTINGS }
+  }
+  if (layer === 'FACE_ACCESSORY' && draft.value.parts.FACE_ACCESSORY !== undefined) {
+    return { title: t.avatar.face.glassesTitle, settings: GLASSES_SETTINGS }
   }
   return null
 }
@@ -748,6 +849,52 @@ const statusText = computed(() => {
               </label>
             </fieldset>
 
+            <div
+              v-if="showsHair(layer) && hairFilterable"
+              class="avatar-view__hair-filter"
+              role="group"
+              :aria-label="t.avatar.hairFilter.label"
+            >
+              <fieldset
+                v-for="group in hairFilterGroups"
+                :key="group.name"
+                class="avatar-view__filter avatar-view__hair-group"
+              >
+                <legend class="avatar-view__colors-title">{{ group.title }}</legend>
+                <label
+                  v-for="option in group.options"
+                  :key="option.value"
+                  class="avatar-view__filter-option"
+                  :class="{ 'avatar-view__filter-option--active': option.checked }"
+                  :for="`avatar-hair-${group.name}-${option.value}`"
+                >
+                  <input
+                    :id="`avatar-hair-${group.name}-${option.value}`"
+                    type="checkbox"
+                    class="visually-hidden"
+                    :checked="option.checked"
+                    @change="option.toggle()"
+                  />
+                  {{ option.label }}
+                </label>
+              </fieldset>
+              <button
+                v-if="hairFiltering"
+                type="button"
+                class="button button--ghost avatar-view__hair-reset"
+                @click="resetHairFilter"
+              >
+                {{ t.avatar.hairFilter.reset }}
+              </button>
+              <p
+                v-if="hairFiltering && tilesFor(layer).length === 0"
+                class="avatar-view__empty"
+                role="status"
+              >
+                {{ t.avatar.hairFilter.empty }}
+              </p>
+            </div>
+
             <fieldset v-if="showsEyes(layer)" class="avatar-view__colors">
               <legend class="avatar-view__colors-title">{{ t.avatar.eyeColor }}</legend>
               <label
@@ -1046,6 +1193,20 @@ const statusText = computed(() => {
   opacity: 80%;
 }
 
+.avatar-view__hair-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.avatar-view__hair-group {
+  align-items: center;
+}
+
+.avatar-view__hair-reset {
+  align-self: flex-start;
+}
+
 .avatar-view__empty {
   margin: 0;
   color: var(--color-text-muted);
@@ -1246,18 +1407,6 @@ const statusText = computed(() => {
   background: var(--color-avatar-suit-black);
 }
 
-.avatar-view__swatch--runner-blue {
-  background: var(--color-avatar-runner-blue);
-}
-
-.avatar-view__swatch--runner-green {
-  background: var(--color-avatar-runner-green);
-}
-
-.avatar-view__swatch--runner-black {
-  background: var(--color-avatar-runner-black);
-}
-
 .avatar-view__swatch--high-top-red {
   background: var(--color-avatar-high-top-red);
 }
@@ -1276,6 +1425,22 @@ const statusText = computed(() => {
 
 .avatar-view__swatch--boot-black {
   background: var(--color-avatar-boot-black);
+}
+
+.avatar-view__swatch--loafer-brown {
+  background: var(--color-avatar-loafer-brown);
+}
+
+.avatar-view__swatch--loafer-black {
+  background: var(--color-avatar-loafer-black);
+}
+
+.avatar-view__swatch--trainer-white {
+  background: var(--color-avatar-trainer-white);
+}
+
+.avatar-view__swatch--canvas-black {
+  background: var(--color-avatar-canvas-black);
 }
 
 .avatar-view__swatch--slip-on-black {

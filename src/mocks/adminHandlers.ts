@@ -150,6 +150,11 @@ function applyCosmetic(cosmetic: MockCosmetic, sent: Partial<CosmeticUpdateReque
     nameEn: sent.nameEn?.trim() ?? cosmetic.nameEn,
     enabled: sent.enabled ?? false,
     blocksHairBack: cosmetic.category === 'HAIR_FRONT' && (sent.blocksHairBack ?? false),
+    // Wie im Backend: Merkmale nur bei Frisuren, ohne Angabe entfernt
+    hair:
+      cosmetic.category === 'HAIR_FRONT' && sent.hair
+        ? { length: sent.hair.length, texture: sent.hair.texture ?? null, shape: sent.hair.shape }
+        : null,
   })
   // Wie im Backend: nur Ebenen mit Reglern, Abstand nur bei zwei Hälften, ohne Angabe bleibt alles
   if (sent.placement && PLACEABLE.includes(cosmetic.category)) {
@@ -409,6 +414,7 @@ export const adminHandlers = [
         sortOrder: Math.max(0, ...siblings.map((item) => item.sortOrder)) + STEP,
         imageUrl: null,
         blocksHairBack: false,
+        hair: null,
         placement: { ...AS_DRAWN },
       }
       applyCosmetic(cosmetic, sent)

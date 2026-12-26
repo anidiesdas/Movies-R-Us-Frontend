@@ -2,7 +2,15 @@
 import { computed, reactive, ref, useId } from 'vue'
 
 import { useAppConfig } from '@/api/injection'
-import type { AdminCosmetic, CosmeticCategory, Rarity, UnlockType } from '@/api/types'
+import type {
+  AdminCosmetic,
+  CosmeticCategory,
+  HairLength,
+  HairShape,
+  HairTexture,
+  Rarity,
+  UnlockType,
+} from '@/api/types'
 import { backendUrl } from '@/api/urls'
 import AdminCosmeticPlacement from '@/components/AdminCosmeticPlacement.vue'
 import { LAYERS } from '@/composables/useAvatar'
@@ -23,11 +31,19 @@ const emit = defineEmits<{ saved: [cosmetic: AdminCosmetic]; cancel: [] }>()
 
 const RARITIES: Rarity[] = ['COMMON', 'RARE', 'EPIC', 'LEGENDARY']
 const UNLOCK_TYPES: UnlockType[] = ['STARTER', 'MILESTONE', 'CHALLENGE']
+const HAIR_LENGTHS: HairLength[] = ['SHORT', 'MEDIUM', 'LONG']
+const HAIR_TEXTURES: HairTexture[] = ['STRAIGHT', 'WAVY', 'CURLY']
+const HAIR_SHAPES: HairShape[] = ['OPEN', 'UPDO']
 
 const admin = useAdminStore()
 const errors = useFormErrors()
 const id = useId()
 const busy = ref(false)
+
+const DEFAULT_HAIR_LENGTH: HairLength = 'SHORT'
+const DEFAULT_TEXTURE: HairTexture | '' = 'STRAIGHT'
+const NO_TEXTURE: HairTexture | '' = ''
+const DEFAULT_HAIR_SHAPE: HairShape = 'OPEN'
 
 const form = reactive({
   key: props.cosmetic?.key ?? '',
@@ -40,6 +56,10 @@ const form = reactive({
   // Neue Teile sind aus, bis ihr Bild hochgeladen ist
   enabled: props.cosmetic?.enabled ?? false,
   blocksHairBack: props.cosmetic?.blocksHairBack ?? false,
+  // Merkmale zum Filtern im Editor; neue Frisuren starten kurz, glatt und offen
+  hairLength: props.cosmetic?.hair?.length ?? DEFAULT_HAIR_LENGTH,
+  hairTexture: props.cosmetic?.hair ? (props.cosmetic.hair.texture ?? NO_TEXTURE) : DEFAULT_TEXTURE,
+  hairShape: props.cosmetic?.hair?.shape ?? DEFAULT_HAIR_SHAPE,
   placement: { ...(props.cosmetic?.placement ?? AS_DRAWN) },
 })
 
@@ -72,6 +92,14 @@ async function submit(): Promise<void> {
     nameEn: form.nameEn.trim(),
     enabled: form.enabled,
     blocksHairBack: form.category === 'HAIR_FRONT' && form.blocksHairBack,
+    hair:
+      form.category === 'HAIR_FRONT'
+        ? {
+            length: form.hairLength,
+            texture: form.hairTexture === '' ? undefined : form.hairTexture,
+            shape: form.hairShape,
+          }
+        : undefined,
     placement: PLACEABLE.includes(form.category) ? form.placement : undefined,
   }
   try {
@@ -174,6 +202,34 @@ async function submit(): Promise<void> {
           <option value="">{{ t.admin.cosmetics.notLinked }}</option>
           <option v-for="option in milestoneOptions" :key="option.key" :value="option.key">
             {{ option.label }}
+          </option>
+        </select>
+      </label>
+    </div>
+
+    <div v-if="form.category === 'HAIR_FRONT'" class="admin-form__grid">
+      <label class="admin-form__field" :for="`${id}-hair-length`">
+        <span class="admin-form__label">{{ t.admin.cosmetics.hairLength }}</span>
+        <select :id="`${id}-hair-length`" v-model="form.hairLength" class="admin-form__input">
+          <option v-for="length in HAIR_LENGTHS" :key="length" :value="length">
+            {{ t.avatar.hairFilter.lengths[length] }}
+          </option>
+        </select>
+      </label>
+      <label class="admin-form__field" :for="`${id}-hair-texture`">
+        <span class="admin-form__label">{{ t.admin.cosmetics.hairTexture }}</span>
+        <select :id="`${id}-hair-texture`" v-model="form.hairTexture" class="admin-form__input">
+          <option v-for="texture in HAIR_TEXTURES" :key="texture" :value="texture">
+            {{ t.avatar.hairFilter.textures[texture] }}
+          </option>
+          <option value="">{{ t.admin.cosmetics.noTexture }}</option>
+        </select>
+      </label>
+      <label class="admin-form__field" :for="`${id}-hair-shape`">
+        <span class="admin-form__label">{{ t.admin.cosmetics.hairShape }}</span>
+        <select :id="`${id}-hair-shape`" v-model="form.hairShape" class="admin-form__input">
+          <option v-for="shape in HAIR_SHAPES" :key="shape" :value="shape">
+            {{ t.avatar.hairFilter.shapes[shape] }}
           </option>
         </select>
       </label>

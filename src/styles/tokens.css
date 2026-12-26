@@ -79,14 +79,15 @@
   --color-avatar-suit-navy: rgb(46 62 86);
   --color-avatar-suit-white: rgb(246 246 244);
   --color-avatar-suit-black: rgb(43 43 46);
-  --color-avatar-runner-blue: rgb(106 126 158);
-  --color-avatar-runner-green: rgb(91 158 106);
-  --color-avatar-runner-black: rgb(64 65 70);
+  --color-avatar-trainer-white: rgb(236 238 242);
+  --color-avatar-canvas-black: rgb(40 40 44);
   --color-avatar-high-top-red: rgb(210 50 50);
   --color-avatar-high-top-navy: rgb(38 58 102);
   --color-avatar-high-top-green: rgb(31 102 68);
   --color-avatar-boot-wheat: rgb(226 162 62);
   --color-avatar-boot-black: rgb(58 58 62);
+  --color-avatar-loafer-brown: rgb(90 46 14);
+  --color-avatar-loafer-black: rgb(46 44 44);
   --color-avatar-slip-on-black: rgb(46 47 51);
   --color-avatar-slip-on-white: rgb(250 250 250);
   --color-avatar-slip-on-checker-dark: rgb(34 34 36);

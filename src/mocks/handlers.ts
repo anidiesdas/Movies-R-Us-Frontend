@@ -1006,6 +1006,7 @@ function cosmeticsFor(userId: number): Cosmetic[] {
       imageUrl: cosmetic.imageUrl,
       unlocked: isUnlocked(cosmetic, level, earned),
       blocksHairBack: cosmetic.blocksHairBack,
+      hair: cosmetic.hair,
       placement: cosmetic.placement,
     }))
 }

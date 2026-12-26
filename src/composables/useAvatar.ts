@@ -118,7 +118,7 @@ export const DEFAULT_HAIR_COLOR: HairColor = 'DARK_BROWN'
 export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_BROWN'
 
 /**
- * Augen, Augenbrauen, Nase und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
+ * Augen, Augenbrauen, Nase, Mund und Brille wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
  * tiefer oder enger, 2 wie gezeichnet, 3 größer, höher oder weiter (Backend: `AvatarFace`)
  */
 export interface FaceSettings {
@@ -132,6 +132,8 @@ export interface FaceSettings {
   noseSize: number
   mouthHeight: number
   mouthSize: number
+  glassesHeight: number
+  glassesSize: number
 }
 
 export type FaceSetting = keyof FaceSettings
@@ -145,11 +147,13 @@ export const BROW_SETTINGS = [
 ] as const satisfies FaceSetting[]
 export const NOSE_SETTINGS = ['noseSize', 'noseHeight'] as const satisfies FaceSetting[]
 export const MOUTH_SETTINGS = ['mouthSize', 'mouthHeight'] as const satisfies FaceSetting[]
+export const GLASSES_SETTINGS = ['glassesSize', 'glassesHeight'] as const satisfies FaceSetting[]
 export const FACE_SETTINGS: FaceSetting[] = [
   ...EYE_SETTINGS,
   ...BROW_SETTINGS,
   ...NOSE_SETTINGS,
   ...MOUTH_SETTINGS,
+  ...GLASSES_SETTINGS,
 ]
 
 /** Niedrigste und höchste Stufe jeder Einstellung */
@@ -168,6 +172,8 @@ export const DEFAULT_FACE: FaceSettings = {
   noseSize: 2,
   mouthHeight: 2,
   mouthSize: 2,
+  glassesHeight: 2,
+  glassesSize: 2,
 }
 
 /**
@@ -257,9 +263,9 @@ export const VARIANT_FAMILIES: VariantFamily[] = [
   },
   ...(
     [
-      ['runner', ['blue', 'green', 'black']],
       ['high_top', ['red', 'navy', 'green']],
       ['boot', ['wheat', 'black']],
+      ['loafer', ['brown', 'black']],
       ['slip_on', ['checker_black', 'checker_pink', 'black', 'white']],
     ] as const
   ).map(([model, colors]) => ({
@@ -272,6 +278,8 @@ export const VARIANT_FAMILIES: VariantFamily[] = [
   // Kleidung und Schuhe in nur einer Farbe: Der Farbkreis zeigt sie trotzdem, wählen lässt sich nichts anderes
   { family: 'outfit_bee', variants: [{ key: 'outfit_bee', color: 'bee' }] },
   { family: 'shoes_fluffy', variants: [{ key: 'shoes_fluffy', color: 'fluffy' }] },
+  { family: 'shoes_trainer', variants: [{ key: 'shoes_trainer_white', color: 'trainer-white' }] },
+  { family: 'shoes_canvas', variants: [{ key: 'shoes_canvas_black', color: 'canvas-black' }] },
 ]
 
 /** Familie eines Teils, oder `null` für Teile ohne Farbvarianten */

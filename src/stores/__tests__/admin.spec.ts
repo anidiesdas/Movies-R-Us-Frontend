@@ -52,7 +52,7 @@ describe('Verwaltungs-Store', () => {
     expect(sessionStorage.getItem(ADMIN_STORAGE_KEY)).toContain('mock-admin')
     expect(admin.milestones.map((milestone) => milestone.key)).toContain('FIRST_MOVIE')
     expect(admin.cosmeticsByCategory.get('SHOES')?.map((cosmetic) => cosmetic.key)[0]).toBe(
-      'shoes_runner_blue',
+      'shoes_trainer_white',
     )
 
     admin.logout()
@@ -139,11 +139,11 @@ describe('Verwaltungs-Store', () => {
   it('verschiebt Teile innerhalb ihrer Ebene und Meilensteine in der Liste', async () => {
     const { admin } = await signedInAdmin()
 
-    await admin.moveCosmetic('shoes_runner_green', -1)
+    await admin.moveCosmetic('shoes_high_top_red', -1)
     await admin.moveMilestone('ONBOARDING_DONE', -1)
 
     expect(admin.cosmeticsByCategory.get('SHOES')?.map((cosmetic) => cosmetic.key)[0]).toBe(
-      'shoes_runner_green',
+      'shoes_high_top_red',
     )
     expect(admin.milestones[0]?.key).toBe('ONBOARDING_DONE')
   })
@@ -156,7 +156,12 @@ describe('Verwaltungs-Store', () => {
       return
     }
 
-    await admin.updateCosmetic(shoe.key, { ...shoe, milestoneKey: undefined, enabled: false })
+    await admin.updateCosmetic(shoe.key, {
+      ...shoe,
+      milestoneKey: undefined,
+      hair: undefined,
+      enabled: false,
+    })
 
     await harness.signIn()
     const cosmetics = await gamificationApi.fetchCosmetics(harness.client)
