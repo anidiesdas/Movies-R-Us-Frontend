@@ -8,13 +8,10 @@ import { backendUrl } from '@/api/urls'
 import AdminCosmeticForm from '@/components/AdminCosmeticForm.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AvatarPart from '@/components/AvatarPart.vue'
+import { IMAGE_ACCEPT, pickImage } from '@/composables/useImageFile'
 import { localName, requirementText, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 import { AVATAR_CATEGORIES } from '@/stores/avatar'
-
-/** Wie im Backend: WebP oder PNG, höchstens 2 MB */
-const IMAGE_TYPES = ['image/webp', 'image/png']
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
 /**
  * Cosmetics je Ebene in der Reihenfolge des Avatar-Editors: anlegen, ändern, mit einem Meilenstein
@@ -81,21 +78,14 @@ function move(cosmetic: AdminCosmetic, direction: -1 | 1): Promise<void> {
 }
 
 async function upload(cosmetic: AdminCosmetic, event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) {
-    return
+  const picked = pickImage(event)
+  if (picked.error) {
+    error.value = picked.error
   }
-  if (!IMAGE_TYPES.includes(file.type)) {
-    error.value = t.admin.cosmetics.wrongType
-    return
+  const { file } = picked
+  if (file) {
+    await run(cosmetic.key, () => admin.uploadImage(cosmetic.key, file))
   }
-  if (file.size > MAX_IMAGE_BYTES) {
-    error.value = t.admin.cosmetics.tooLarge
-    return
-  }
-  await run(cosmetic.key, () => admin.uploadImage(cosmetic.key, file))
 }
 
 function removeImage(cosmetic: AdminCosmetic): Promise<void> {
@@ -234,7 +224,7 @@ function saved(cosmetic: AdminCosmetic): void {
                 :id="`cosmetic-image-${cosmetic.key}`"
                 class="admin-list__file-input"
                 type="file"
-                accept="image/webp,image/png"
+                :accept="IMAGE_ACCEPT"
                 :aria-label="t.admin.cosmetics.upload(localName(cosmetic))"
                 :disabled="busyKey !== null"
                 @change="upload(cosmetic, $event)"

@@ -223,6 +223,7 @@ const badge = (
   hidden,
   enabled: true,
   sortOrder: 0,
+  imageUrl: null,
 })
 
 /**
@@ -385,6 +386,7 @@ function initialMilestones(): MockMilestone[] {
     hidden: false,
     enabled: true,
     sortOrder: 1000 + level,
+    imageUrl: null,
   }))
   return [...badges, ...levels]
 }

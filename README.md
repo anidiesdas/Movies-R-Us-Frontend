@@ -32,7 +32,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Was schauen wir als Nächstes?** Swipe allein, Gruppen-Match live, Glücksrad, Stimmungs-Picker
 - **Trailer-Feed:** neue Filme in einem senkrechten Trailer-Feed entdecken
 - **Rückblicke:** Monats- und Jahresrückblick als teilbare Karten
-- **Abzeichen** für Meilensteine, z. B. Filme aus sechs Jahrzehnten
+- **Abzeichen** für Meilensteine, z. B. Filme aus sechs Jahrzehnten, mit eigenem Icon; nicht erreichte sind ausgegraut
 - **Level, Avatar und Spielfeld:** eigener Avatar im 2D-Stil aus Figur, Augen, Nase, Mund, Haaren, Schuhen und Kleidung, Haut und Haare in frei wählbaren Farben, Augen, Nase und Mund wie bei Spielfiguren verschiebbar; gesperrte Teile nennen Titel und Voraussetzung ihres Meilensteins („Schalte „Erster Film – 1 Film gesehen“ frei“); Erfahrungspunkte und Level schalten Cosmetics frei; der Fortschritt ist ein Spielfeld mit den Highlights der eigenen Film-Timeline
 
 ### Gruppen

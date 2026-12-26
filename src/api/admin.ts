@@ -19,6 +19,12 @@ function auth(token: string) {
   return { headers: { Authorization: `Bearer ${token}` } }
 }
 
+function imageUpload(token: string, file: Blob) {
+  return {
+    headers: { ...auth(token).headers, 'Content-Type': file.type || 'application/octet-stream' },
+  }
+}
+
 /** Anmelden mit `ADMIN_EMAIL` und dem Passwort zu `ADMIN_PASSWORD_HASH` aus dem Backend */
 export async function login(client: ApiClient, request: LoginRequest): Promise<AdminToken> {
   const response = await client.post<AdminToken>('/admin/auth/login', request)
@@ -76,6 +82,30 @@ export async function reorderMilestones(
   return response.data
 }
 
+/** Lädt ein Icon roh hoch und ersetzt das bisherige (WebP oder PNG, höchstens 2 MB) */
+export async function uploadMilestoneImage(
+  client: ApiClient,
+  token: string,
+  key: string,
+  file: Blob,
+): Promise<AdminMilestone> {
+  const response = await client.put<AdminMilestone>(
+    `/admin/milestones/${encodeURIComponent(key)}/image`,
+    file,
+    imageUpload(token, file),
+  )
+  return response.data
+}
+
+/** Entfernt das hochgeladene Icon; danach gilt wieder das der App */
+export async function deleteMilestoneImage(
+  client: ApiClient,
+  token: string,
+  key: string,
+): Promise<void> {
+  await client.delete(`/admin/milestones/${encodeURIComponent(key)}/image`, auth(token))
+}
+
 export async function fetchCosmetics(client: ApiClient, token: string): Promise<AdminCosmetic[]> {
   const response = await client.get<AdminCosmetic[]>('/admin/cosmetics', auth(token))
   return response.data
@@ -129,9 +159,7 @@ export async function uploadCosmeticImage(
   const response = await client.put<AdminCosmetic>(
     `/admin/cosmetics/${encodeURIComponent(key)}/image`,
     file,
-    {
-      headers: { ...auth(token).headers, 'Content-Type': file.type || 'application/octet-stream' },
-    },
+    imageUpload(token, file),
   )
   return response.data
 }

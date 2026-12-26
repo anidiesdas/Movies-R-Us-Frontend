@@ -70,6 +70,38 @@ describe('Verwaltung', () => {
     wrapper.unmount()
   })
 
+  it('tauscht das Icon eines Meilensteins aus und holt das der App zurück', async () => {
+    const { wrapper } = await openAdmin()
+    const row = () => wrapper.get('[data-key="FIRST_MOVIE"]')
+    const icon = () => row().get('.badge-icon img').attributes('src')
+    const pick = async (file: File) => {
+      const input = row().get('input[type="file"]')
+      Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+      await input.trigger('change')
+    }
+    expect(icon()).toContain('first-movie')
+    expect(row().text()).toContain(de.admin.cosmetics.appImage)
+    expect(wrapper.get('[data-key="LEVEL_5"]').text()).toContain(de.admin.milestones.noIcon)
+
+    await pick(new File(['x'], 'icon.jpg', { type: 'image/jpeg' }))
+    expect(wrapper.get('[role="alert"]').text()).toBe(de.admin.cosmetics.wrongType)
+    expect(icon()).toContain('first-movie')
+
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    await pick(new File([png], 'icon.png', { type: 'image/png' }))
+    await until(() => icon()?.startsWith('data:image/png') ?? false)
+    expect(row().text()).toContain(de.admin.cosmetics.uploaded)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+
+    const remove = row()
+      .findAll('button')
+      .find((button) => button.text() === de.admin.milestones.removeIconShort)
+    await remove?.trigger('click')
+    await until(() => icon()?.includes('first-movie') ?? false)
+    expect(db.milestones.find((item) => item.key === 'FIRST_MOVIE')?.imageUrl).toBeNull()
+    wrapper.unmount()
+  })
+
   it('zeigt Meilensteine und Cosmetics, solange das Team sie nicht verbunden hat', async () => {
     const { harness, wrapper } = await openAdmin()
 

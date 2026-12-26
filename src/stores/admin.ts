@@ -174,6 +174,18 @@ export const useAdminStore = defineStore('admin', () => {
     }
   }
 
+  async function uploadMilestoneIcon(key: string, file: Blob): Promise<void> {
+    replaceMilestone(await call((auth) => adminApi.uploadMilestoneImage(client, auth, key, file)))
+  }
+
+  async function removeMilestoneIcon(key: string): Promise<void> {
+    await call((auth) => adminApi.deleteMilestoneImage(client, auth, key))
+    const milestone = milestones.value.find((candidate) => candidate.key === key)
+    if (milestone) {
+      replaceMilestone({ ...milestone, imageUrl: null })
+    }
+  }
+
   async function createCosmetic(request: CosmeticCreateRequest): Promise<AdminCosmetic> {
     const created = await call((auth) => adminApi.createCosmetic(client, auth, request))
     // Neue Teile stehen am Ende ihrer Ebene; die Liste vom Backend hat die richtige Reihenfolge
@@ -241,6 +253,8 @@ export const useAdminStore = defineStore('admin', () => {
     updateMilestone,
     deleteMilestone,
     moveMilestone,
+    uploadMilestoneIcon,
+    removeMilestoneIcon,
     createCosmetic,
     updateCosmetic,
     moveCosmetic,

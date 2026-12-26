@@ -669,6 +669,116 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/admin/milestones/{key}/image': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Icon hochladen
+     * @description WebP oder PNG, höchstens 2 MB; das Format wird an den ersten Bytes erkannt.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'image/webp': string
+          'image/png': string
+          'application/octet-stream': string
+        }
+      }
+      responses: {
+        /** @description Zu groß oder kein WebP oder PNG */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Meilenstein unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Icon entfernen
+     * @description Danach zeigt das Frontend wieder sein eigenes Icon.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Entfernt */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Meilenstein oder Icon unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/auth/login': {
     parameters: {
       query?: never
@@ -2390,6 +2500,55 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/milestones/{key}/image': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Icon eines Meilensteins
+     * @description WebP oder PNG aus der Verwaltung.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Icon */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'image/webp': unknown
+            'image/png': unknown
+          }
+        }
+        /** @description Meilenstein oder Icon unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/movies/lists/{list}': {
     parameters: {
       query?: never
@@ -2929,6 +3088,7 @@ export interface components {
      *       },
      *       "skinTone": "SKIN_3",
      *       "hairColor": "CHESTNUT",
+     *       "eyeColor": "LIGHT_BLUE",
      *       "face": {
      *         "eyeHeight": 2,
      *         "eyeSpacing": 3,
@@ -2962,6 +3122,7 @@ export interface components {
      *       },
      *       "skinTone": "SKIN_3",
      *       "hairColor": "CHESTNUT",
+     *       "eyeColor": "LIGHT_BLUE",
      *       "face": {
      *         "eyeHeight": 2,
      *         "eyeSpacing": 3,
@@ -3006,7 +3167,8 @@ export interface components {
      *       ],
      *       "hidden": false,
      *       "descriptionDe": "10 Filme gesehen",
-     *       "descriptionEn": "10 movies watched"
+     *       "descriptionEn": "10 movies watched",
+     *       "imageUrl": null
      *     }
      */
     BadgeResponse: {
@@ -3027,6 +3189,7 @@ export interface components {
       hidden?: boolean
       descriptionDe?: string
       descriptionEn?: string
+      imageUrl?: string
     }
     CollectionRef: {
       /** Format: int64 */
@@ -3285,6 +3448,17 @@ export interface components {
       /** Format: int64 */
       version: number
     }
+    /** @enum {string} */
+    EyeColor:
+      | 'BLACK'
+      | 'GREY'
+      | 'LIGHT_BLUE'
+      | 'DARK_BLUE'
+      | 'LIGHT_GREEN'
+      | 'DARK_GREEN'
+      | 'LIGHT_BROWN'
+      | 'DARK_BROWN'
+      | 'RED'
     GenreRef: {
       /** Format: int32 */
       id?: number
@@ -3339,17 +3513,6 @@ export interface components {
       createdAt?: components['schemas']['Instant']
     }
     /** @enum {string} */
-    EyeColor:
-      | 'BLACK'
-      | 'GREY'
-      | 'LIGHT_BLUE'
-      | 'DARK_BLUE'
-      | 'LIGHT_GREEN'
-      | 'DARK_GREEN'
-      | 'LIGHT_BROWN'
-      | 'DARK_BROWN'
-      | 'RED'
-    /** @enum {string} */
     GroupRole: 'ADMIN' | 'MEMBER'
     GroupSettingsRequest: {
       scoringMode: components['schemas']['ScoringMode']
@@ -3396,7 +3559,8 @@ export interface components {
      *       ],
      *       "hidden": false,
      *       "descriptionDe": "10 Filme gesehen",
-     *       "descriptionEn": "10 movies watched"
+     *       "descriptionEn": "10 movies watched",
+     *       "imageUrl": null
      *     }
      */
     MilestoneAdminResponse: {
@@ -3417,6 +3581,7 @@ export interface components {
       hidden?: boolean
       descriptionDe?: string
       descriptionEn?: string
+      imageUrl?: string
     }
     /**
      * @description Neuer Meilenstein

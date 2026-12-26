@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import type { Badge } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import BadgeIcon from '@/components/BadgeIcon.vue'
 import { formatDate } from '@/composables/useFormat'
 import { localName, requirementText, t } from '@/i18n'
 import { useAvatarStore } from '@/stores/avatar'
@@ -32,8 +33,8 @@ const state = computed(() =>
 
 <template>
   <article class="badge-card" :class="`badge-card--${state}`">
-    <span class="badge-card__medal" aria-hidden="true">
-      <AppIcon :name="state === 'soon' ? 'lock' : 'trophy'" :size="26" />
+    <span class="badge-card__medal">
+      <BadgeIcon :milestone-key="badge.key" :image-url="badge.imageUrl" :state="state" />
     </span>
     <div class="badge-card__body">
       <h3 class="badge-card__name">
@@ -82,24 +83,13 @@ const state = computed(() =>
 }
 
 .badge-card__medal {
-  display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  color: var(--color-text-muted);
-  background-color: var(--color-surface-muted);
-  border-radius: 50%;
+  inline-size: 4rem;
+  block-size: 4rem;
 }
 
 .badge-card--earned {
   border-color: var(--color-accent-700);
-}
-
-.badge-card--earned .badge-card__medal {
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
 }
 
 .badge-card__body {

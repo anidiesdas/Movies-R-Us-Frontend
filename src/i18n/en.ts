@@ -882,6 +882,14 @@ export const en: Messages = {
       rewards: (names: string) => `Unlocks: ${names}`,
       noRewards: 'Unlocks no item yet',
       delete: 'Delete',
+      icon: 'Icon',
+      noIcon: 'none yet',
+      iconHint:
+        'Every milestone can have an icon: square, ideally with a transparent background and at least 192 × 192 pixels, WebP or PNG, 2 MB at most. “Remove icon” brings back the icon of the app.',
+      uploadIcon: (name: string) => `Replace icon for ${name}`,
+      uploadIconShort: 'Replace icon',
+      removeIcon: (name: string) => `Remove icon of ${name}`,
+      removeIconShort: 'Remove icon',
       deleteTitle: (key: string) => `Delete milestone ${key}?`,
       deleteText:
         'Only possible while nobody has reached it and no item is linked. Otherwise switch it off.',

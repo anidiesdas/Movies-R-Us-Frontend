@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { mount } from '@vue/test-utils'
-
 import XpToast from '@/components/XpToast.vue'
 import { de } from '@/i18n/de'
 import { createHarness, db, useMockServer } from '@/__tests__/harness'
@@ -26,7 +24,7 @@ describe('Fortschritts-Store', () => {
     expect(progress.newBadges.map((badge) => badge.key)).toEqual(['FIRST_MOVIE'])
     // 10 gesehen + 5 bewertet + 25 für das Abzeichen
     expect(progress.lastGain).toBe(40)
-    const toast = mount(XpToast, { global: { plugins: [harness.pinia, harness.router] } })
+    const toast = harness.mount(XpToast)
     expect(toast.text()).toContain(de.badges.earnedToast('Klappe, die Erste!'))
     expect(toast.get('a').attributes('href')).toBe('/progress#badges')
     toast.unmount()

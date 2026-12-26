@@ -180,6 +180,24 @@ function dataUrl(type: string, bytes: Uint8Array): string {
   return `data:${type};base64,${btoa(binary)}`
 }
 
+/** Prüft ein hochgeladenes Bild wie `ImageFiles` im Backend und merkt es sich */
+async function storeImage(
+  item: { imageUrl: string | null },
+  request: Request,
+  response: () => AdminCosmetic | AdminMilestone,
+): Promise<Response> {
+  const bytes = new Uint8Array(await request.arrayBuffer())
+  if (bytes.length > MAX_IMAGE_BYTES) {
+    return problem(400, 'Das Bild darf höchstens 2 MB groß sein.')
+  }
+  const type = imageType(bytes)
+  if (!type) {
+    return problem(400, 'Bitte ein Bild als WebP oder PNG hochladen.')
+  }
+  item.imageUrl = dataUrl(type, bytes)
+  return HttpResponse.json(response())
+}
+
 export const adminHandlers = [
   http.post('*/api/admin/auth/login', async ({ request }): Promise<Response> => {
     const sent = await body<LoginRequest>(request)
@@ -228,6 +246,7 @@ export const adminHandlers = [
         nameEn: null,
         descriptionDe: null,
         descriptionEn: null,
+        imageUrl: null,
         hidden: false,
         enabled: false,
         sortOrder: Math.max(0, ...db.milestones.map((item) => item.sortOrder)) + STEP,
@@ -247,6 +266,26 @@ export const adminHandlers = [
       return reorder(db.milestones, sent.keys ?? [])
         ? HttpResponse.json(milestoneList())
         : problem(400, 'Bitte jeden Meilenstein genau einmal angeben.')
+    }),
+  ),
+  http.put<{ key: string }>(
+    '*/api/admin/milestones/:key/image',
+    admin<{ key: string }>(({ request, params }) => {
+      const milestone = db.milestones.find((candidate) => candidate.key === params.key)
+      return milestone
+        ? storeImage(milestone, request, () => milestoneResponse(milestone))
+        : problem(404, 'Diesen Meilenstein gibt es nicht.')
+    }),
+  ),
+  http.delete<{ key: string }>(
+    '*/api/admin/milestones/:key/image',
+    admin<{ key: string }>(({ params }) => {
+      const milestone = db.milestones.find((candidate) => candidate.key === params.key)
+      if (!milestone?.imageUrl) {
+        return problem(404, 'Für diesen Meilenstein wurde kein Icon hochgeladen.')
+      }
+      milestone.imageUrl = null
+      return new HttpResponse(null, { status: 204 })
     }),
   ),
   http.put<{ key: string }>(
@@ -355,16 +394,7 @@ export const adminHandlers = [
       if (!cosmetic) {
         return problem(404, 'Dieses Teil gibt es nicht.')
       }
-      const bytes = new Uint8Array(await request.arrayBuffer())
-      if (bytes.length > MAX_IMAGE_BYTES) {
-        return problem(400, 'Das Bild darf höchstens 2 MB groß sein.')
-      }
-      const type = imageType(bytes)
-      if (!type) {
-        return problem(400, 'Bitte ein Bild als WebP oder PNG hochladen.')
-      }
-      cosmetic.imageUrl = dataUrl(type, bytes)
-      return HttpResponse.json(cosmeticResponse(cosmetic))
+      return storeImage(cosmetic, request, () => cosmeticResponse(cosmetic))
     }),
   ),
   http.delete<{ key: string }>(

@@ -912,6 +912,7 @@ function badgesOf(userId: number): Badge[] {
         hidden: milestone.hidden,
         descriptionDe: milestone.descriptionDe,
         descriptionEn: milestone.descriptionEn,
+        imageUrl: milestone.imageUrl,
       }
     })
 }

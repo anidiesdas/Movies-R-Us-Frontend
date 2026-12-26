@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import BadgeIcon from '@/components/BadgeIcon.vue'
 import { localName, t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -25,7 +26,9 @@ const progress = useProgressStore()
         :to="{ name: 'progress', hash: '#badges' }"
         class="xp-toast__badge"
       >
-        <AppIcon name="trophy" :size="16" />
+        <span class="xp-toast__icon">
+          <BadgeIcon :milestone-key="badge.key" :image-url="badge.imageUrl" />
+        </span>
         {{ t.badges.earnedToast(localName(badge)) }}
       </RouterLink>
       <button
@@ -79,6 +82,12 @@ const progress = useProgressStore()
   align-items: center;
   font-weight: 600;
   color: inherit;
+}
+
+.xp-toast__icon {
+  flex-shrink: 0;
+  inline-size: 2rem;
+  block-size: 2rem;
 }
 
 .xp-toast__badge:focus-visible {

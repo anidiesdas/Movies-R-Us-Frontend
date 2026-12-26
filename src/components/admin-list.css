@@ -66,6 +66,12 @@
   border-radius: var(--radius-field);
 }
 
+/* Runde Icons der Meilensteine bringen ihre Form selbst mit */
+.admin-list__preview--icon {
+  background-color: transparent;
+  border-radius: 0;
+}
+
 .admin-list__image {
   display: block;
   inline-size: 100%;

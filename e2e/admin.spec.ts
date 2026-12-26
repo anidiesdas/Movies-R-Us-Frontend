@@ -12,7 +12,7 @@ const PNG = Buffer.from(
   'base64',
 )
 
-test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Editor', async ({
+test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Editor', async ({
   page,
 }) => {
   await page.goto('/admin')
@@ -29,6 +29,16 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
   await expect(page.locator('[data-key="FIRST_MOVIE"]')).toContainText(
     'Den ersten Film als gesehen eintragen',
   )
+
+  // Das Icon eines Meilensteins austauschen; die Abzeichen-Seite zeigt es danach
+  const popcorn = page.locator('[data-key="MOVIES_10"]')
+  await expect(popcorn.locator('img')).toHaveAttribute('src', /movies-10/)
+  await popcorn.getByLabel('Icon für Kleine Tüte Popcorn austauschen').setInputFiles({
+    name: 'popcorn.png',
+    mimeType: 'image/png',
+    buffer: PNG,
+  })
+  await expect(popcorn.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
 
   await page.getByRole('tab', { name: 'Cosmetics' }).click()
   await page.getByLabel('Ebene').selectOption('HAIR_FRONT')
@@ -50,6 +60,11 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
   await expect(page.getByText('Hallo, @ani!')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitem', { name: 'Fortschritt und Abzeichen' }).click()
+  const card = page.locator('.badge-card', { hasText: 'Kleine Tüte Popcorn' })
+  await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()

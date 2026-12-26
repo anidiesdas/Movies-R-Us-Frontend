@@ -5,13 +5,16 @@ import { ApiError } from '@/api/errors'
 import type { AdminMilestone } from '@/api/types'
 import AdminMilestoneForm from '@/components/AdminMilestoneForm.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BadgeIcon from '@/components/BadgeIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { appIconOf } from '@/composables/useBadgeIcons'
+import { IMAGE_ACCEPT, pickImage } from '@/composables/useImageFile'
 import { localName, requirementText, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 
 /**
  * Meilensteine in der Reihenfolge der Abzeichen-Seite: anlegen, ändern, an- und ausschalten,
- * verschieben und löschen, solange ihn niemand erreicht hat und kein Teil an ihm hängt
+ * verschieben, das Icon austauschen und löschen, solange ihn niemand erreicht hat und kein Teil an ihm hängt
  */
 const admin = useAdminStore()
 
@@ -71,6 +74,30 @@ function move(milestone: AdminMilestone, direction: -1 | 1): Promise<void> {
   return run(milestone.key, () => admin.moveMilestone(milestone.key, direction))
 }
 
+/** Woher das Icon kommt: hochgeladen, aus der App oder noch keins */
+function iconSource(milestone: AdminMilestone): string {
+  if (milestone.imageUrl) {
+    return t.admin.cosmetics.uploaded
+  }
+  return appIconOf(milestone.key) ? t.admin.cosmetics.appImage : t.admin.milestones.noIcon
+}
+
+async function upload(milestone: AdminMilestone, event: Event): Promise<void> {
+  const picked = pickImage(event)
+  if (picked.error) {
+    status.value = null
+    error.value = picked.error
+  }
+  const { file } = picked
+  if (file) {
+    await run(milestone.key, () => admin.uploadMilestoneIcon(milestone.key, file))
+  }
+}
+
+function removeIcon(milestone: AdminMilestone): Promise<void> {
+  return run(milestone.key, () => admin.removeMilestoneIcon(milestone.key))
+}
+
 function saved(): void {
   editing.value = null
   status.value = t.admin.saved
@@ -99,6 +126,7 @@ async function confirmDelete(): Promise<void> {
 <template>
   <section class="admin-list" :aria-label="t.admin.tabs.milestones">
     <p class="admin-list__intro">{{ t.admin.milestones.intro }}</p>
+    <p class="admin-list__intro">{{ t.admin.milestones.iconHint }}</p>
     <p class="admin-list__status" role="status">{{ status }}</p>
     <p v-if="error" class="notice notice--error" role="alert">{{ error }}</p>
 
@@ -128,6 +156,9 @@ async function confirmDelete(): Promise<void> {
           @cancel="editing = null"
         />
         <template v-else>
+          <span class="admin-list__preview admin-list__preview--icon">
+            <BadgeIcon :milestone-key="milestone.key" :image-url="milestone.imageUrl" />
+          </span>
           <div class="admin-list__main">
             <p class="admin-list__name">
               <AppIcon v-if="milestone.badgeCategory" name="trophy" :size="18" />
@@ -145,6 +176,7 @@ async function confirmDelete(): Promise<void> {
                 {{ t.admin.milestones.notAvailable }}
               </span>
               <span>{{ t.admin.milestones.reachedBy(milestone.reachedBy) }}</span>
+              <span>{{ t.admin.milestones.icon }}: {{ iconSource(milestone) }}</span>
             </p>
             <p class="admin-list__meta">
               <AppIcon name="sparkle" :size="14" />
@@ -195,6 +227,33 @@ async function confirmDelete(): Promise<void> {
             >
               <AppIcon name="edit" :size="16" />
               {{ t.admin.edit }}
+            </button>
+            <label
+              class="button button--ghost button--small admin-list__file"
+              :for="`milestone-icon-${milestone.key}`"
+            >
+              <input
+                :id="`milestone-icon-${milestone.key}`"
+                class="admin-list__file-input"
+                type="file"
+                :accept="IMAGE_ACCEPT"
+                :aria-label="t.admin.milestones.uploadIcon(title(milestone))"
+                :disabled="busyKey !== null"
+                @change="upload(milestone, $event)"
+              />
+              <AppIcon name="upload" :size="16" />
+              <span aria-hidden="true">{{ t.admin.milestones.uploadIconShort }}</span>
+            </label>
+            <button
+              v-if="milestone.imageUrl"
+              type="button"
+              class="button button--ghost button--small"
+              :aria-label="t.admin.milestones.removeIcon(title(milestone))"
+              :disabled="busyKey !== null"
+              @click="removeIcon(milestone)"
+            >
+              <AppIcon name="trash" :size="16" />
+              <span aria-hidden="true">{{ t.admin.milestones.removeIconShort }}</span>
             </button>
             <button
               v-if="milestone.reachedBy === 0 && milestone.rewards.length === 0"

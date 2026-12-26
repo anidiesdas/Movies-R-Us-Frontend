@@ -76,6 +76,35 @@ describe('ProgressView', () => {
     wrapper.unmount()
   })
 
+  it('zeigt Icons der App, ein hochgeladenes geht vor, ohne Icon ein Pokal', async () => {
+    const ten = db.milestones.find((milestone) => milestone.key === 'MOVIES_10')
+    if (ten) {
+      ten.imageUrl = 'data:image/png;base64,AAAA'
+    }
+    const marathon = db.milestones.find((milestone) => milestone.key === 'MARATHON')
+    if (marathon) {
+      marathon.key = 'OHNE_ICON'
+    }
+    const wrapper = await open()
+    const cards = wrapper.findAll('.badge-card')
+
+    expect(cards[0]?.get('.badge-icon img').attributes('src')).toContain('first-movie')
+    expect(cards[0]?.find('.badge-icon--earned').exists()).toBe(true)
+    // Noch nicht erreicht: dasselbe Icon, aber ausgegraut
+    expect(cards[1]?.find('.badge-icon--soon img').exists()).toBe(true)
+    const uploaded = cards[3]
+    expect(uploaded?.get('.badge-icon--open img').attributes('src')).toBe(
+      'data:image/png;base64,AAAA',
+    )
+    // Lädt das hochgeladene nicht, springt das Icon der App ein
+    await uploaded?.get('.badge-icon img').trigger('error')
+    expect(uploaded?.get('.badge-icon img').attributes('src')).toContain('movies-10')
+    const plain = cards.find((card) => card.text().includes('Marathon'))
+    expect(plain?.find('.badge-icon img').exists()).toBe(false)
+    expect(plain?.find('.badge-icon__medal').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('verrät versteckte Abzeichen erst, wenn man sie erreicht hat', async () => {
     const before = await open()
     expect(before.text()).not.toContain('Reine Zeitverschwendung')

@@ -892,6 +892,14 @@ export const de = {
       rewards: (names: string) => `Schaltet frei: ${names}`,
       noRewards: 'Schaltet noch kein Teil frei',
       delete: 'Löschen',
+      icon: 'Icon',
+      noIcon: 'noch keins',
+      iconHint:
+        'Jeder Meilenstein kann ein Icon haben: quadratisch, am besten mit durchsichtigem Hintergrund und mindestens 192 × 192 Pixeln, WebP oder PNG, höchstens 2 MB. „Icon entfernen“ holt das Icon der App zurück.',
+      uploadIcon: (name: string) => `Icon für ${name} austauschen`,
+      uploadIconShort: 'Icon austauschen',
+      removeIcon: (name: string) => `Icon von ${name} entfernen`,
+      removeIconShort: 'Icon entfernen',
       deleteTitle: (key: string) => `Meilenstein ${key} löschen?`,
       deleteText:
         'Das geht nur, solange ihn niemand erreicht hat und kein Teil an ihm hängt. Sonst schalte ihn aus.',
