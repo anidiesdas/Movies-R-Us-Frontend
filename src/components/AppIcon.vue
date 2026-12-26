@@ -234,6 +234,7 @@ const PATHS: Record<IconName, string[]> = {
     class="app-icon"
     :width="props.size"
     :height="props.size"
+    :style="{ '--app-icon-size': props.size }"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -248,7 +249,10 @@ const PATHS: Record<IconName, string[]> = {
 </template>
 
 <style scoped>
+/* Die Größe steht in Bildpunkten bei 16 px Grundgröße und wächst mit der fluiden Grundgröße (siehe main.css) */
 .app-icon {
   flex-shrink: 0;
+  inline-size: calc(var(--app-icon-size) * 0.0625rem);
+  block-size: calc(var(--app-icon-size) * 0.0625rem);
 }
 </style>

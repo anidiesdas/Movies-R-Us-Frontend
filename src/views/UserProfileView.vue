@@ -747,7 +747,7 @@ async function deleteComment(): Promise<void> {
 /* Zahlen auf einen Blick als Leiste unter dem Kopf */
 .user-profile__counts {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -1051,6 +1051,12 @@ async function deleteComment(): Promise<void> {
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
+}
+
+@media (width >= 22rem) {
+  .user-profile__counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (width >= 48rem) {

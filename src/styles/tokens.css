@@ -124,8 +124,8 @@
   --radius-field: 0.875rem;
   --radius-button: 999px;
 
-  /* Layout */
-  --layout-max-width: 72rem;
+  /* Layout: auf breiten Bildschirmen (Ultrawide, Fernseher) wächst die Spalte mit, bis 100rem */
+  --layout-max-width: clamp(72rem, 62vw, 100rem);
   --layout-tab-bar-height: 4.25rem;
 }
 

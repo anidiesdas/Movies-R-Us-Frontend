@@ -366,6 +366,13 @@ async function logout(): Promise<void> {
   transition: transform 150ms ease;
 }
 
+/* Bis 64rem fehlt in der Kopfzeile der Platz; der Knopf hat seinen Namen weiter per aria-label */
+@media (width < 64rem) {
+  .profile-menu__trigger-name {
+    display: none;
+  }
+}
+
 .profile-menu__trigger[aria-expanded='true'] .profile-menu__chevron {
   transform: rotate(180deg);
 }
@@ -378,7 +385,11 @@ async function logout(): Promise<void> {
   display: flex;
   flex-direction: column;
   width: min(18rem, calc(100vw - 2rem));
+
+  /* Handy quer und andere flache Fenster: das Menü scrollt, statt unten aus dem Bild zu laufen */
+  max-height: calc(100dvh - 6rem);
   padding: 0.5rem;
+  overflow-y: auto;
   background-color: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);

@@ -13,8 +13,16 @@
   font-display: swap;
 }
 
+/*
+ * Fluide Grundgröße für jedes Format: Bis 1600 × 900 Bildpunkte bleibt sie bei der Schriftgröße des Browsers
+ * (meist 16 px). Darüber wächst sie mit der knapperen Seite des Fensters bis zum Doppelten (4K-Fernseher,
+ * Smartboard), damit die App auf großen Flächen wie eine größere Version derselben Seite wirkt statt wie ein
+ * kleiner Streifen in der Mitte. Weil fast alle Maße in rem stehen, wachsen Abstände, Karten und Poster mit.
+ * Media Queries rechnen weiter mit der Schriftgröße des Browsers, die Umbrüche bleiben also, wo sie sind.
+ */
 html {
   font-family: var(--font-sans);
+  font-size: clamp(100%, min(0.2857rem + 0.7143vw, 0.2857rem + 1.2698vh), 200%);
   color: var(--color-text);
   color-scheme: light;
   background-color: var(--color-page);

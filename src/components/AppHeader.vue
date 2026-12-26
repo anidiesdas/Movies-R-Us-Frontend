@@ -45,9 +45,10 @@ const query = computed({
           class="app-header__link"
           :active-class="area.exact ? '' : 'app-header__link--active'"
           :exact-active-class="area.exact ? 'app-header__link--active' : ''"
+          :title="t.nav[area.label]"
         >
           <AppIcon :name="area.icon" :size="18" />
-          {{ t.nav[area.label] }}
+          <span class="app-header__label">{{ t.nav[area.label] }}</span>
         </RouterLink>
       </nav>
       <SearchField
@@ -123,6 +124,7 @@ const query = computed({
   padding: 0.5rem 1rem;
   font-weight: 600;
   color: var(--color-text);
+  white-space: nowrap;
   text-decoration: none;
   border-radius: var(--radius-button);
 }
@@ -170,6 +172,24 @@ const query = computed({
 
   .app-header__logo {
     height: 2.625rem;
+  }
+}
+
+/*
+ * Tablet hochkant und Handy quer: Logo, drei Bereiche, Suche und Profil passen nicht mit Text in eine Zeile.
+ * Die Bereiche zeigen dann nur ihr Symbol; der Name bleibt für Screenreader im Link und als Tooltip.
+ */
+@media (48rem <= width < 64rem) {
+  .app-header__link {
+    padding-inline: 0.75rem;
+  }
+
+  .app-header__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 </style>

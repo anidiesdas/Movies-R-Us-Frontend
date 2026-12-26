@@ -161,7 +161,7 @@ async function join(): Promise<void> {
 
 .groups-view__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
   gap: 1.25rem;
   list-style: none;
 }
