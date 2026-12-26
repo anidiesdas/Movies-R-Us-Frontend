@@ -275,6 +275,14 @@ const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
 /** Outfits wie in V15: Jeans in vier Farben, Platzhalter ohne Bild ausgeschaltet */
 const JEANS = ['blue', 'light_blue', 'grey', 'black']
 const DISABLED_OUTFITS = ['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher']
+/** Schuhe wie in V15: die Platzhalter ohne Bild sind ausgeschaltet */
+const DISABLED_SHOES = [
+  'shoes_sneaker_black',
+  'shoes_sneaker_green',
+  'shoes_red_sneaker',
+  'shoes_loafer_black',
+  'shoes_loafer_brown',
+]
 /** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V15) */
 const SHORT_HAIR = /^hair_(shaggy|quiff|bun|curls_short)$/
 /** Fünfzehn Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
@@ -362,11 +370,12 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     ...DISABLED_OUTFITS,
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...[
-    'shoes_sneaker_black',
-    'shoes_sneaker_green',
-    'shoes_red_sneaker',
-    'shoes_loafer_black',
-    'shoes_loafer_brown',
+    ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
+    ...['red', 'navy', 'green'].map((color) => `shoes_high_top_${color}`),
+    ...['wheat', 'black'].map((color) => `shoes_boot_${color}`),
+    ...['checker_black', 'checker_pink', 'black', 'white'].map((color) => `shoes_slip_on_${color}`),
+    'shoes_fluffy',
+    ...DISABLED_SHOES,
   ].map((key): CosmeticSeed => [key, 'SHOES']),
   ...HAIR_STYLES.map((style): CosmeticSeed => [`hair_${style}`, 'HAIR_FRONT']),
   ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
@@ -424,7 +433,12 @@ function initialCosmetics(): MockCosmetic[] {
       milestoneKey: milestone ?? null,
       nameDe: de.avatar.parts[key] ?? key,
       nameEn: en.avatar.parts[key] ?? key,
-      enabled: ![...DISABLED_HAIR, ...DISABLED_HAIR_BACK, ...DISABLED_OUTFITS].includes(key),
+      enabled: ![
+        ...DISABLED_HAIR,
+        ...DISABLED_HAIR_BACK,
+        ...DISABLED_OUTFITS,
+        ...DISABLED_SHOES,
+      ].includes(key),
       sortOrder: position * 10,
       imageUrl: null,
       blocksHairBack: SHORT_HAIR.test(key),

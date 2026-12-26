@@ -798,20 +798,60 @@ const statusText = computed(() => {
   background: var(--color-avatar-suit-black);
 }
 
-.avatar-view__swatch--sneaker-black {
-  background: var(--color-avatar-sneaker-black);
+.avatar-view__swatch--runner-blue {
+  background: var(--color-avatar-runner-blue);
 }
 
-.avatar-view__swatch--sneaker-green {
-  background: var(--color-avatar-sneaker-green);
+.avatar-view__swatch--runner-green {
+  background: var(--color-avatar-runner-green);
 }
 
-.avatar-view__swatch--loafer-black {
-  background: var(--color-avatar-loafer-black);
+.avatar-view__swatch--runner-black {
+  background: var(--color-avatar-runner-black);
 }
 
-.avatar-view__swatch--loafer-brown {
-  background: var(--color-avatar-loafer-brown);
+.avatar-view__swatch--high-top-red {
+  background: var(--color-avatar-high-top-red);
+}
+
+.avatar-view__swatch--high-top-navy {
+  background: var(--color-avatar-high-top-navy);
+}
+
+.avatar-view__swatch--high-top-green {
+  background: var(--color-avatar-high-top-green);
+}
+
+.avatar-view__swatch--boot-wheat {
+  background: var(--color-avatar-boot-wheat);
+}
+
+.avatar-view__swatch--boot-black {
+  background: var(--color-avatar-boot-black);
+}
+
+.avatar-view__swatch--slip-on-black {
+  background: var(--color-avatar-slip-on-black);
+}
+
+.avatar-view__swatch--slip-on-white {
+  background: var(--color-avatar-slip-on-white);
+}
+
+.avatar-view__swatch--slip-on-checker-black {
+  background: repeating-conic-gradient(
+      var(--color-avatar-slip-on-checker-dark) 0 25%,
+      var(--color-avatar-slip-on-white) 0 50%
+    )
+    50% / 50% 50%;
+}
+
+.avatar-view__swatch--slip-on-checker-pink {
+  background: repeating-conic-gradient(
+      var(--color-avatar-slip-on-checker-pink) 0 25%,
+      var(--color-avatar-slip-on-white) 0 50%
+    )
+    50% / 50% 50%;
 }
 
 .avatar-view__options {

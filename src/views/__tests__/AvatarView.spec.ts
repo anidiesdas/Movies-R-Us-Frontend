@@ -267,22 +267,23 @@ describe('AvatarView', () => {
     expect(wrapper.find('#avatar-part-outfit_sweater_blue_jeans').exists()).toBe(false)
 
     await pick(wrapper, 'avatar-category-SHOES')
-    // Sneaker in zwei Farben, rote Sneaker als eigenes Modell, Lederschuhe in zwei Farben
-    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(2)
-    expect(wrapper.find('#avatar-part-shoes_red_sneaker').exists()).toBe(true)
-    expect(wrapper.find('#avatar-part-shoes_loafer_black').exists()).toBe(true)
-    expect(wrapper.find('#avatar-part-shoes_loafer_brown').exists()).toBe(false)
-    await pick(wrapper, 'avatar-part-shoes_loafer_black')
-    await pick(wrapper, 'avatar-color-shoes_loafer_brown')
-    await pick(wrapper, 'avatar-part-shoes_red_sneaker')
+    // Laufschuhe in drei Farben, Slip-ons in vier, Plüschschuhe ohne Farben
+    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(3)
+    expect(wrapper.find('#avatar-part-shoes_fluffy').exists()).toBe(true)
+    expect(wrapper.find('#avatar-part-shoes_slip_on_checker_black').exists()).toBe(true)
+    expect(wrapper.find('#avatar-part-shoes_slip_on_white').exists()).toBe(false)
+    await pick(wrapper, 'avatar-part-shoes_slip_on_checker_black')
+    expect(wrapper.findAll('.avatar-view__color')).toHaveLength(4)
+    await pick(wrapper, 'avatar-color-shoes_slip_on_white')
+    await pick(wrapper, 'avatar-part-shoes_fluffy')
     expect(wrapper.findAll('.avatar-view__color')).toHaveLength(0)
-    await pick(wrapper, 'avatar-part-shoes_loafer_black')
+    await pick(wrapper, 'avatar-part-shoes_slip_on_checker_black')
     await saveButton(wrapper).trigger('click')
     await settle()
 
     expect(db.avatars.get(1)?.parts).toMatchObject({
       OUTFIT: 'outfit_sweater_black_jeans',
-      SHOES: 'shoes_loafer_black',
+      SHOES: 'shoes_slip_on_checker_black',
     })
     wrapper.unmount()
   })

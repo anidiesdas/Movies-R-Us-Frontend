@@ -137,9 +137,9 @@ const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
 const FRONT: CosmeticCategory[] = [
   'NOSE',
   'MOUTH',
-  'SHOES',
   'HAIR_FRONT',
   'OUTFIT',
+  'SHOES',
   'HAND_ITEM',
   'FACE_ACCESSORY',
   'HEADWEAR',

@@ -20,9 +20,9 @@ export const LAYERS: CosmeticCategory[] = [
   'EYEBROWS',
   'NOSE',
   'MOUTH',
-  'SHOES',
   'HAIR_FRONT',
   'OUTFIT',
+  'SHOES',
   'HAND_ITEM',
   'FACE_ACCESSORY',
   'HEADWEAR',
@@ -224,20 +224,20 @@ export const VARIANT_FAMILIES: VariantFamily[] = [
       color: `suit-${color}`,
     })),
   },
-  {
-    family: 'shoes_sneaker',
-    variants: ['black', 'green'].map((color) => ({
-      key: `shoes_sneaker_${color}`,
-      color: `sneaker-${color}`,
+  ...(
+    [
+      ['runner', ['blue', 'green', 'black']],
+      ['high_top', ['red', 'navy', 'green']],
+      ['boot', ['wheat', 'black']],
+      ['slip_on', ['checker_black', 'checker_pink', 'black', 'white']],
+    ] as const
+  ).map(([model, colors]) => ({
+    family: `shoes_${model}`,
+    variants: colors.map((color) => ({
+      key: `shoes_${model}_${color}`,
+      color: `${model}-${color}`.replaceAll('_', '-'),
     })),
-  },
-  {
-    family: 'shoes_loafer',
-    variants: ['black', 'brown'].map((color) => ({
-      key: `shoes_loafer_${color}`,
-      color: `loafer-${color}`,
-    })),
-  },
+  })),
 ]
 
 /** Familie eines Teils, oder `null` für Teile ohne Farbvarianten */
@@ -256,7 +256,7 @@ export const DEFAULT_PARTS = {
   EYEBROWS: 'brows_soft',
   NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
-  SHOES: 'shoes_sneaker_black',
+  SHOES: 'shoes_runner_blue',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_shaggy',
   FRAME: 'frame_simple',

@@ -52,7 +52,7 @@ describe('Verwaltungs-Store', () => {
     expect(sessionStorage.getItem(ADMIN_STORAGE_KEY)).toContain('mock-admin')
     expect(admin.milestones.map((milestone) => milestone.key)).toContain('FIRST_MOVIE')
     expect(admin.cosmeticsByCategory.get('SHOES')?.map((cosmetic) => cosmetic.key)[0]).toBe(
-      'shoes_sneaker_black',
+      'shoes_runner_blue',
     )
 
     admin.logout()
@@ -128,18 +128,18 @@ describe('Verwaltungs-Store', () => {
   it('verschiebt Teile innerhalb ihrer Ebene und Meilensteine in der Liste', async () => {
     const { admin } = await signedInAdmin()
 
-    await admin.moveCosmetic('shoes_sneaker_green', -1)
+    await admin.moveCosmetic('shoes_runner_green', -1)
     await admin.moveMilestone('MOVIES_10', -1)
 
     expect(admin.cosmeticsByCategory.get('SHOES')?.map((cosmetic) => cosmetic.key)[0]).toBe(
-      'shoes_sneaker_green',
+      'shoes_runner_green',
     )
     expect(admin.milestones[0]?.key).toBe('MOVIES_10')
   })
 
   it('blendet ausgeschaltete Teile in der App aus', async () => {
     const { harness, admin } = await signedInAdmin()
-    const shoe = admin.cosmetics.find((cosmetic) => cosmetic.key === 'shoes_red_sneaker')
+    const shoe = admin.cosmetics.find((cosmetic) => cosmetic.key === 'shoes_high_top_red')
     expect(shoe).toBeDefined()
     if (!shoe) {
       return
@@ -149,7 +149,7 @@ describe('Verwaltungs-Store', () => {
 
     await harness.signIn()
     const cosmetics = await gamificationApi.fetchCosmetics(harness.client)
-    expect(cosmetics.some((cosmetic) => cosmetic.key === 'shoes_red_sneaker')).toBe(false)
+    expect(cosmetics.some((cosmetic) => cosmetic.key === 'shoes_high_top_red')).toBe(false)
   })
 
   it('lädt ein PNG hoch, das die App dann statt ihres Bildes zeigt, und entfernt es wieder', async () => {
