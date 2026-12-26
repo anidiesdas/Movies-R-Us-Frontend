@@ -1,6 +1,8 @@
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { de } from '@/i18n/de'
+import { server } from '@/mocks/node'
 import { createHarness, db, settle, useMockServer, visit } from '@/__tests__/harness'
 
 import App from '../../App.vue'
@@ -140,6 +142,28 @@ describe('TrackerView', () => {
     expect(wrapper.get('.tracker-view__panel [role="status"]').text()).toContain(
       de.tracker.rated('Chihiros Reise ins Zauberland', de.tracker.stars(4.5)),
     )
+    wrapper.unmount()
+  })
+
+  it('bietet bei einem Serverfehler „Nochmal versuchen“ an und lädt dann die Liste', async () => {
+    let fail = true
+    server.use(
+      http.get('*/api/me/entries', () =>
+        fail
+          ? HttpResponse.json({ status: 503, message: 'Kurz weg.' }, { status: 503 })
+          : undefined,
+      ),
+    )
+    const { wrapper } = await openList()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Kurz weg.')
+    fail = false
+    const retry = wrapper.findAll('button').find((button) => button.text() === de.common.retry)
+    await retry?.trigger('click')
+    await settle()
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Chihiros Reise ins Zauberland')
     wrapper.unmount()
   })
 })

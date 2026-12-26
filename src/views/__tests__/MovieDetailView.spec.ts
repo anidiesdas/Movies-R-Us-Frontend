@@ -314,6 +314,65 @@ describe('MovieDetailView', () => {
     expect(wrapper.get('.entry-panel').text()).toContain(de.entry.addWatchlist)
     wrapper.unmount()
   })
+
+  it('schickt bei einem Doppelklick auf „Auf die Watchlist“ nur eine Anfrage', async () => {
+    const wrapper = await open(157336)
+    let posts = 0
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'POST' && request.url.endsWith('/api/me/entries')) {
+        posts++
+      }
+    })
+
+    const button = buttonWith(wrapper, de.entry.addWatchlist)
+    await button.trigger('click')
+    await button.trigger('click')
+    await settle()
+
+    expect(posts).toBe(1)
+    expect(db.entries.get(1)?.filter((entry) => entry.tmdbId === 157336)).toHaveLength(1)
+    expect(wrapper.text()).not.toContain(de.entry.duplicate)
+    server.events.removeAllListeners()
+    wrapper.unmount()
+  })
+
+  it('zählt „Nochmal gesehen“ bei einem Doppelklick nur einmal', async () => {
+    const wrapper = await open(129)
+
+    const button = buttonWith(wrapper, de.entry.rewatch)
+    await button.trigger('click')
+    await button.trigger('click')
+    await settle()
+
+    expect(db.entries.get(1)?.find((entry) => entry.tmdbId === 129)?.rewatchCount).toBe(1)
+    wrapper.unmount()
+  })
+
+  // Fehler: Bei 500/503 oder Netzwerkfehler zeigen die Filmdetails nur die Meldung, aber keinen
+  // Knopf „Nochmal versuchen“; man muss die ganze Seite neu laden (gefunden von der QS).
+  // `it.fails` hält den Befund fest: Der Test wird rot, sobald der Fehler behoben ist; dann `.fails` entfernen.
+  it.fails(
+    'bietet bei einem Serverfehler „Nochmal versuchen“ an und lädt dann den Film',
+    async () => {
+      let fail = true
+      server.use(
+        http.get('*/api/movies/:tmdbId', () =>
+          fail
+            ? HttpResponse.json({ status: 503, message: 'TMDB weg.' }, { status: 503 })
+            : undefined,
+        ),
+      )
+      const wrapper = await open(157336)
+      expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+
+      fail = false
+      await buttonWith(wrapper, de.common.retry).trigger('click')
+      await settle()
+
+      expect(wrapper.get('h1').text()).toBe('Interstellar')
+      wrapper.unmount()
+    },
+  )
 })
 
 function buttonWith(wrapper: Awaited<ReturnType<typeof open>>, text: string) {

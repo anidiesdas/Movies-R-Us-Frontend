@@ -1,6 +1,8 @@
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { de } from '@/i18n/de'
+import { server } from '@/mocks/node'
 import { createHarness, db, settle, useMockServer, visit } from '@/__tests__/harness'
 
 import App from '../../App.vue'
@@ -149,6 +151,22 @@ describe('UserProfileView', () => {
     const { wrapper } = await openProfile('nora.films')
 
     expect(wrapper.find('.user-profile__unrated').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('bietet bei einem Netzwerkfehler „Nochmal versuchen“ an und lädt dann das Profil', async () => {
+    let fail = true
+    server.use(
+      http.get('*/api/users/nora.films/profile', () => (fail ? HttpResponse.error() : undefined)),
+    )
+    const { wrapper } = await openProfile('nora.films')
+
+    expect(wrapper.text()).toContain('Der Server ist gerade nicht erreichbar.')
+    fail = false
+    await buttonByText(wrapper, de.common.retry).trigger('click')
+    await settle()
+
+    expect(wrapper.get('main h1').text()).toBe('@nora.films')
     wrapper.unmount()
   })
 })

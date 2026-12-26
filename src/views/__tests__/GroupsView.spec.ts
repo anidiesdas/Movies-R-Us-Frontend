@@ -121,4 +121,26 @@ describe('GroupsView', () => {
     expect(wrapper.text()).toContain('Du bist schon Mitglied dieser Gruppe.')
     wrapper.unmount()
   })
+
+  // Fehler: Lädt die Liste der Gruppen nicht, zeigt „Meine Gruppen“ nur die Meldung, aber keinen
+  // Knopf „Nochmal versuchen“ (gefunden von der QS). `it.fails` hält
+  // den Befund fest: Der Test wird rot, sobald der Fehler behoben ist; dann `.fails` entfernen.
+  it.fails(
+    'bietet bei einem Ladefehler „Nochmal versuchen“ an und lädt dann die Gruppen',
+    async () => {
+      let fail = true
+      server.use(http.get('*/api/groups', () => (fail ? HttpResponse.error() : undefined)))
+      const { wrapper } = await openGroups()
+      expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+
+      fail = false
+      const retry = wrapper.findAll('button').find((button) => button.text() === de.common.retry)
+      expect(retry).toBeDefined()
+      await retry?.trigger('click')
+      await settle()
+
+      expect(wrapper.text()).toContain('Filmclub Lichtenberg')
+      wrapper.unmount()
+    },
+  )
 })

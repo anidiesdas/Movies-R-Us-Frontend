@@ -111,4 +111,68 @@ describe('Such-Store', () => {
     expect(search.users).toEqual([])
     expect(search.peopleError).toBeNull()
   })
+
+  it('lädt weitere Personen seitenweise nach und hört am Ende auf', async () => {
+    const { pinia } = createHarness()
+    const search = useSearchStore(pinia)
+    const pages: number[] = []
+    server.use(
+      http.get('*/api/people/search', ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'))
+        pages.push(page)
+        return HttpResponse.json({
+          items: [
+            {
+              tmdbId: 100 + page,
+              name: `Person ${String(page)}`,
+              department: null,
+              profileUrl: null,
+              knownFor: [],
+            },
+          ],
+          page,
+          size: 1,
+          total: 2,
+        })
+      }),
+    )
+
+    await search.search('person')
+    await search.loadMorePeople()
+    await search.loadMorePeople()
+
+    expect(pages).toEqual([0, 1])
+    expect(search.people.map((person) => person.name)).toEqual(['Person 0', 'Person 1'])
+    expect(search.peopleLoading).toBe(false)
+  })
+
+  it('zeigt Fehler beim Nachladen und der Nutzersuche, ohne die Treffer zu verlieren', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const search = useSearchStore(harness.pinia)
+    server.use(
+      http.get('*/api/users/search', () => HttpResponse.error()),
+      http.get('*/api/people/search', ({ request }) =>
+        new URL(request.url).searchParams.get('page') === '1'
+          ? HttpResponse.json({ status: 500, message: 'Kaputt.' }, { status: 500 })
+          : HttpResponse.json({
+              items: [
+                { tmdbId: 1, name: 'Eins', department: null, profileUrl: null, knownFor: [] },
+              ],
+              page: 0,
+              size: 1,
+              total: 5,
+            }),
+      ),
+    )
+
+    await search.search('eins')
+    expect(search.usersError).toBe('Der Server ist gerade nicht erreichbar.')
+    expect(search.users).toEqual([])
+
+    await search.loadMorePeople()
+    expect(search.peopleError).toBe('Kaputt.')
+    expect(search.people.map((person) => person.name)).toEqual(['Eins'])
+    expect(search.peopleLoading).toBe(false)
+  })
 })

@@ -1,6 +1,8 @@
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { de } from '@/i18n/de'
+import { server } from '@/mocks/node'
 import type { Entry } from '@/api/types'
 import { createHarness, db, settle, useMockServer } from '@/__tests__/harness'
 
@@ -96,4 +98,26 @@ describe('ProgressView', () => {
     expect(marathon?.classes()).toContain('badge-card--earned')
     wrapper.unmount()
   })
+
+  // Fehler: Lädt der Fortschritt nicht (500/503 oder Netzwerkfehler), zeigt die Seite nur die Meldung,
+  // aber keinen Knopf „Nochmal versuchen“ (gefunden von der QS). `it.fails` hält
+  // den Befund fest: Der Test wird rot, sobald der Fehler behoben ist; dann `.fails` entfernen.
+  it.fails(
+    'bietet bei einem Serverfehler „Nochmal versuchen“ an und lädt dann den Fortschritt',
+    async () => {
+      let fail = true
+      server.use(http.get('*/api/me/progress', () => (fail ? HttpResponse.error() : undefined)))
+      const wrapper = await open()
+      expect(wrapper.get('[role="alert"]').text()).toBe(de.progress.error)
+
+      fail = false
+      const retry = wrapper.findAll('button').find((button) => button.text() === de.common.retry)
+      expect(retry).toBeDefined()
+      await retry?.trigger('click')
+      await settle()
+
+      expect(wrapper.text()).toContain(de.progress.level(1))
+      wrapper.unmount()
+    },
+  )
 })
