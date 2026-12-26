@@ -33,12 +33,12 @@ Ist eine Rolle in der laufenden Sitzung noch nicht als Agent-Typ geladen (neu an
 
 Arbeiten zwei Rollen gleichzeitig im selben Repository, bekommt jede einen eigenen Git-Worktree (`git worktree add ../worktrees/<repo>-<branch> -b <branch> <basis>`), damit sie sich keine Dateien überschreiben. Räum Worktrees nach dem Push wieder auf.
 
-## Berichte alle 5 Minuten
+## Berichte alle 10 Minuten
 
-Läuft ein Build, eine Testreihe oder arbeitet eine Rolle im Hintergrund, meldest du dich alle 5 Minuten bei Ani, auch wenn es nichts Neues gibt:
+Läuft ein Build, eine Testreihe oder arbeitet eine Rolle im Hintergrund, meldest du dich alle 10 Minuten bei Ani mit dem, was geschehen ist und was gerade gemacht wird, auch wenn es nichts Neues gibt:
 
 1. Starte lange Arbeit im Hintergrund (Agent oder Bash mit `run_in_background`).
-2. Plane mit `send_later` (`delay_minutes: 5`) eine Erinnerung an dich selbst; in Umgebungen ohne `send_later` nutze `ScheduleWakeup` oder einen `Monitor` mit 300 Sekunden.
+2. Plane mit `send_later` (`delay_minutes: 10`) eine Erinnerung an dich selbst; in Umgebungen ohne `send_later` nutze `ScheduleWakeup` oder einen `Monitor` mit 600 Sekunden.
 3. Bei jeder Erinnerung: Stand prüfen (Logs, `git log` im Worktree, Testausgaben), dann ein Bericht in diesem Format, danach die nächste Erinnerung planen:
 
    ```text
