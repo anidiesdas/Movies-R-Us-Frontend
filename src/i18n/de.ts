@@ -486,8 +486,8 @@ export const de = {
     howTitle: 'So bekommst du XP',
     how: [
       { action: 'Film als gesehen eintragen', points: 10 },
-      { action: 'Film bewerten', points: 5 },
-      { action: 'Film nochmal gesehen', points: 2 },
+      { action: 'Film bewerten', points: 4 },
+      { action: 'Film nochmal gesehen', points: 3 },
       { action: 'Avatar erstellen (einmalig)', points: 25 },
       { action: 'Abzeichen erhalten (je Abzeichen)', points: 25 },
     ],

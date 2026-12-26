@@ -22,8 +22,8 @@ describe('Fortschritts-Store', () => {
     await progress.refresh()
 
     expect(progress.newBadges.map((badge) => badge.key)).toEqual(['FIRST_MOVIE'])
-    // 10 gesehen + 5 bewertet + 25 für das Abzeichen
-    expect(progress.lastGain).toBe(40)
+    // 10 gesehen + 4 bewertet + 25 für das Abzeichen
+    expect(progress.lastGain).toBe(39)
     const toast = harness.mount(XpToast)
     expect(toast.text()).toContain(de.badges.earnedToast('Klappe, die Erste!'))
     expect(toast.get('a').attributes('href')).toBe('/progress#badges')

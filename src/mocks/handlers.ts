@@ -738,7 +738,7 @@ const WORLDS: { world: World; name: string }[] = [
 ]
 const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
-const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25, badge: 25 }
+const XP = { watched: 10, rated: 4, rewatch: 3, avatar: 25, badge: 25 }
 
 /** Regeln, die sich schon verdienen lassen (`MilestoneType.available()` im Backend) */
 const UNAVAILABLE: MilestoneType[] = ['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON']

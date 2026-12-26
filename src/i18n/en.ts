@@ -484,8 +484,8 @@ export const en: Messages = {
     howTitle: 'How to earn XP',
     how: [
       { action: 'Log a movie as watched', points: 10 },
-      { action: 'Rate a movie', points: 5 },
-      { action: 'Watch a movie again', points: 2 },
+      { action: 'Rate a movie', points: 4 },
+      { action: 'Watch a movie again', points: 3 },
       { action: 'Create your avatar (once)', points: 25 },
       { action: 'Earn a badge (per badge)', points: 25 },
     ],
