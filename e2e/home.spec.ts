@@ -14,7 +14,7 @@ async function signIn(page: Page): Promise<void> {
 
 test('Anmelden, Film suchen und Details öffnen', async ({ page }) => {
   await signIn(page)
-  await expect(page.getByAltText('Movies "R" Us mit dem Wolf-Maskottchen')).toBeVisible()
+  await expect(page.getByAltText('Movies "R" Us mit dem Fledermaus-Maskottchen')).toBeVisible()
 
   await page.getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' }).fill('inter')
   await page

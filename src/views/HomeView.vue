@@ -3,8 +3,8 @@ import { computed, onMounted, ref, useId, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import type { MovieListType } from '@/api/types'
-import logoIcon from '@/assets/brand/logo-icon-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MovieCard from '@/components/MovieCard.vue'
 import MovieRow from '@/components/MovieRow.vue'
@@ -109,7 +109,7 @@ onMounted(loadRows)
     <section class="home-view__hero">
       <span class="home-view__sparkle home-view__sparkle--big" aria-hidden="true" />
       <span class="home-view__sparkle home-view__sparkle--small" aria-hidden="true" />
-      <img class="home-view__mascot" :src="logoIcon" alt="" />
+      <BrandMascot class="home-view__mascot" :pose="auth.user ? 'popcorn' : 'hello'" />
       <h1 class="home-view__title">
         <span class="home-view__greeting">{{
           auth.user ? t.home.greeting(atName(auth.user.username)) : t.home.guestGreeting
@@ -440,18 +440,18 @@ onMounted(loadRows)
   }
 }
 
-/* Am Desktop steht der Wolf rechts auf dem Seitenhintergrund, auf dem Handy nicht */
+/* Am Desktop sitzt die Fledermaus rechts auf dem Seitenhintergrund, auf dem Handy nicht */
 @media (width >= 64rem) {
   .home-view__hero {
-    padding-right: 16rem;
+    padding-right: 18rem;
   }
 
   .home-view__mascot {
     position: absolute;
-    right: 3rem;
+    right: 1rem;
     bottom: 0;
     display: block;
-    width: 12rem;
+    width: 15rem;
   }
 }
 
