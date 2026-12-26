@@ -256,7 +256,7 @@ function initialMilestones(): MockMilestone[] {
     ),
     badge('FIRST_QUIZ_WIN', 'QUIZZES_WON', 1, 'SOCIAL', 'Posterprofi', 'Poster pro'),
   ].map((milestone, index) => ({ ...milestone, sortOrder: (index + 1) * 10 }))
-  const levels = [5, 10, 11, 15, 20, 25, 30].map((level): MockMilestone => ({
+  const levels = [5, 10, 11, 15, 20, 25, 30, 35, 40, 45, 100].map((level): MockMilestone => ({
     key: `LEVEL_${String(level)}`,
     type: 'LEVEL_REACHED',
     target: level,
@@ -375,7 +375,11 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_gold_reel', 'FRAME', 'RARE', 'LEVEL_10'],
   ['background_drive_in', 'BACKGROUND', 'RARE', 'LEVEL_11'],
   ['aura_sparkle', 'AURA', 'COMMON', 'LEVEL_15'],
+  ['headwear_cap', 'HEADWEAR', 'COMMON', 'LEVEL_35'],
   ['headwear_beanie', 'HEADWEAR', 'RARE', 'LEVEL_20'],
+  ['headwear_bucket_hat', 'HEADWEAR', 'COMMON', 'LEVEL_45'],
+  ['headwear_headphones', 'HEADWEAR', 'RARE', 'LEVEL_40'],
+  ['headwear_crown', 'HEADWEAR', 'LEGENDARY', 'LEVEL_100'],
   ['pet_cat', 'PET', 'COMMON', 'LEVEL_25'],
   ['status_popcorn', 'STATUS', 'RARE', 'LEVEL_30'],
   ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'FIRST_MOVIE'],
@@ -392,10 +396,13 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_quiz_laurel', 'FRAME', 'EPIC', 'FIRST_QUIZ_WIN'],
 ]
 
-/** Feinjustierung wie in V15: fröhliche Augen eine Stufe höher, Nasen auf 80 % */
+/** Feinjustierung wie in V15: fröhliche Augen eine Stufe höher, Nasen auf 80 %, Basecap höher */
 function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
   if (key === 'eyes_happy') {
     return { height: 8, size: 100, spacing: 0 }
+  }
+  if (key === 'headwear_cap') {
+    return { height: 25, size: 100, spacing: 0 }
   }
   return category === 'NOSE'
     ? { height: 0, size: 80, spacing: 0 }

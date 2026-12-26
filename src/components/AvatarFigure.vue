@@ -229,7 +229,10 @@ const browHalves = computed(() => {
       offset(face.eyeHeight, EYE.heightStep),
   )
 })
-/** Frisuren haben keine Regler; die Verwaltung verschiebt und vergrößert sie um die Mitte des Kopfs */
+/**
+ * Frisuren und Kopfbedeckungen haben keine Regler; die Verwaltung verschiebt und vergrößert sie um die Mitte des
+ * Kopfs
+ */
 const HEAD_CENTER_Y = 160
 function hairTransform(layer: CosmeticCategory): string {
   const place = placed(layer)
@@ -242,6 +245,7 @@ const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(()
   return {
     HAIR_BACK: hairTransform('HAIR_BACK'),
     HAIR_FRONT: hairTransform('HAIR_FRONT'),
+    HEADWEAR: hairTransform('HEADWEAR'),
     NOSE: scaled(
       FACE_CENTER_X,
       NOSE.y,

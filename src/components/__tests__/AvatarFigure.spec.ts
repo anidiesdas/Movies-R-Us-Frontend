@@ -264,6 +264,23 @@ describe('AvatarFigure', () => {
     )
   })
 
+  it('setzt Kopfbedeckungen nach der Feinjustierung der Verwaltung, ungefärbt über der Frisur', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: { ...PARTS, HEADWEAR: 'headwear_cap' },
+        placements: { HEADWEAR: { height: 25, size: 100, spacing: 0 } },
+      },
+    })
+    const cap = wrapper.get('[data-layer="HEADWEAR"]')
+
+    expect(cap.attributes('href')).toContain('headwear-cap')
+    expect(cap.attributes('filter')).toBeUndefined()
+    expect(cap.attributes('transform')).toBe(
+      'translate(0 -25) translate(216 160) scale(1) translate(-216 -160)',
+    )
+    expect(layers(wrapper).indexOf('HAIR_FRONT')).toBeLessThan(layers(wrapper).indexOf('HEADWEAR'))
+  })
+
   it('zeichnet die Glanzlichter der Frisur ungefärbt über den gefärbten Haaren', () => {
     const placements = { HAIR_FRONT: { height: 12, size: 110, spacing: 0 } }
     const wrapper = mount(AvatarFigure, {

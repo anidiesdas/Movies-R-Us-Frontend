@@ -39,8 +39,8 @@ export function setUploadedImages(images: Record<string, string>): void {
 export const AS_DRAWN: CosmeticPlacement = { height: 0, size: 100, spacing: 0 }
 
 /**
- * Ebenen, die sich in der Verwaltung feinjustieren lassen: das Gesicht mit Reglern und die Haare ohne; der
- * Abstand zählt nur bei zwei Hälften
+ * Ebenen, die sich in der Verwaltung feinjustieren lassen: das Gesicht mit Reglern, Haare und Kopfbedeckungen
+ * ohne; der Abstand zählt nur bei zwei Hälften
  */
 export const PLACEABLE: CosmeticCategory[] = [
   'FACE',
@@ -49,6 +49,7 @@ export const PLACEABLE: CosmeticCategory[] = [
   'MOUTH',
   'HAIR_FRONT',
   'HAIR_BACK',
+  'HEADWEAR',
 ]
 export const WITH_SPACING: CosmeticCategory[] = ['FACE', 'EYEBROWS']
 
@@ -128,5 +129,5 @@ export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
   OUTFIT: '76 230 280 280',
   HAIR_FRONT: '16 0 400 400',
   FACE_ACCESSORY: '116 90 200 200',
-  HEADWEAR: HEAD_VIEWBOX,
+  HEADWEAR: '76 -10 280 280',
 }
