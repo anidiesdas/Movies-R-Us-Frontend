@@ -329,7 +329,6 @@ function selectGenre(key: string): void {
 }
 
 .taste-profile__intro {
-  max-inline-size: 40rem;
   color: var(--color-text-muted);
 }
 
@@ -479,11 +478,10 @@ function selectGenre(key: string): void {
 }
 
 .taste-profile__sentence {
-  max-inline-size: 38rem;
   font-family: var(--font-display);
   font-size: clamp(1.375rem, 4.5vw, 2rem);
   line-height: 1.3;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .taste-profile__sentence--blank {
