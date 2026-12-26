@@ -272,8 +272,21 @@ function initialMilestones(): MockMilestone[] {
 /** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
 const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
-/** Kurze Frisuren sperren die Haare hinten (V14, V15) */
-const SHORT_HAIR = /^hair_(shaggy|quiff|swept|wavy)$/
+/** Kurze Frisuren und der Dutt sperren die Haare hinten (V15) */
+const SHORT_HAIR = /^hair_(shaggy|quiff|bun)$/
+/** Zehn Frisuren in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
+const HAIR_STYLES = [
+  'shaggy',
+  'bob',
+  'afro',
+  'medium',
+  'locs',
+  'pigtails',
+  'wavy',
+  'quiff',
+  'bun',
+  'layered',
+]
 
 /** Zehn Augenpaare in der Reihenfolge des Design-Bogens */
 const EYE_SHAPES = [
@@ -349,10 +362,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'shoes_loafer_black',
     'shoes_loafer_brown',
   ].map((key): CosmeticSeed => [key, 'SHOES']),
-  ...['shaggy', 'quiff', 'swept', 'wavy', 'parted'].map((style): CosmeticSeed => [
-    `hair_${style}`,
-    'HAIR_FRONT',
-  ]),
+  ...HAIR_STYLES.map((style): CosmeticSeed => [`hair_${style}`, 'HAIR_FRONT']),
   ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
   ['glasses_round', 'FACE_ACCESSORY'],
   ['frame_simple', 'FRAME'],

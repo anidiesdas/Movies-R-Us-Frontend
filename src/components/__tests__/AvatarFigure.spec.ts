@@ -18,7 +18,7 @@ const PARTS = {
   MOUTH: 'mouth_smile',
   SHOES: 'shoes_sneaker_green',
   OUTFIT: 'outfit_sweater_blue_jeans',
-  HAIR_FRONT: 'hair_parted',
+  HAIR_FRONT: 'hair_medium',
   FRAME: 'frame_gold_reel',
   STATUS: 'status_popcorn',
 }
@@ -26,7 +26,7 @@ const PARTS = {
 /** Bilder der Teile, die das Team noch liefert, als hochgeladene Bilder */
 const UPLOADS = Object.fromEntries(
   ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_sneaker_green']
-    .concat('outfit_sweater_blue_jeans', 'hair_parted')
+    .concat('outfit_sweater_blue_jeans', 'hair_medium')
     .map((key) => [key, `https://example.org/${key}.webp`]),
 )
 
@@ -57,8 +57,8 @@ describe('AvatarFigure', () => {
       'NOSE',
       'MOUTH',
       'SHOES',
-      'OUTFIT',
       'HAIR_FRONT',
+      'OUTFIT',
       'FRAME',
       'STATUS',
     ])
@@ -250,6 +250,20 @@ describe('AvatarFigure', () => {
     )
   })
 
+  it('setzt Frisuren nach der Feinjustierung der Verwaltung, ohne Regler', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: PARTS,
+        face: faceOf({ eyeHeight: 3 }),
+        placements: { HAIR_FRONT: { height: 12, size: 110, spacing: 0 } },
+      },
+    })
+
+    expect(wrapper.get('[data-layer="HAIR_FRONT"]').attributes('transform')).toBe(
+      'translate(0 -12) translate(216 160) scale(1.1) translate(-216 -160)',
+    )
+  })
+
   it('verschiebt und vergrößert Nase und Mund je Stufe', () => {
     const transform = (layer: string, settings: Partial<FaceSettings>) =>
       mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
@@ -263,11 +277,11 @@ describe('AvatarFigure', () => {
     expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1.25)')
   })
 
-  it('zeichnet die Schuhe unter der Kleidung und die Frisur darüber', () => {
+  it('zeichnet die Schuhe und die Frisur unter der Kleidung', () => {
     const order = layers(mount(AvatarFigure, { props: { parts: PARTS } }))
 
     expect(order.indexOf('SHOES')).toBeLessThan(order.indexOf('OUTFIT'))
-    expect(order.indexOf('HAIR_FRONT')).toBeGreaterThan(order.indexOf('OUTFIT'))
+    expect(order.indexOf('HAIR_FRONT')).toBeLessThan(order.indexOf('OUTFIT'))
     expect(order.indexOf('HAIR_BACK')).toBeLessThan(order.indexOf('BODY'))
   })
 

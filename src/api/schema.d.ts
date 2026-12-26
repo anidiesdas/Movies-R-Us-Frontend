@@ -2929,7 +2929,7 @@ export interface components {
      *         "FACE": "eyes_wide",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_parted",
+     *         "HAIR_FRONT": "hair_medium",
      *         "FRAME": "frame_simple"
      *       },
      *       "face": {
@@ -2959,7 +2959,7 @@ export interface components {
      *         "FACE": "eyes_wide",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_parted",
+     *         "HAIR_FRONT": "hair_medium",
      *         "FRAME": "frame_simple"
      *       },
      *       "face": {

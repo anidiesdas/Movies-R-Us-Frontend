@@ -147,9 +147,9 @@ describe('AvatarView', () => {
     expect(wrapper.get('#avatar-part-hair_back_long').attributes('disabled')).toBeDefined()
     expect(wrapper.find('#avatar-part-hair_back_ponytail').exists()).toBe(false)
 
-    // Der Mittelscheitel lässt Haare hinten zu
+    // Mittellang lässt Haare hinten zu
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
-    await pick(wrapper, 'avatar-part-hair_parted')
+    await pick(wrapper, 'avatar-part-hair_medium')
     await pick(wrapper, 'avatar-category-HAIR_BACK')
     expect(wrapper.text()).not.toContain(de.avatar.hairBackBlocked)
     await pick(wrapper, 'avatar-part-hair_back_long')
@@ -157,7 +157,7 @@ describe('AvatarView', () => {
 
     // Zurück zu einer kurzen Frisur: Die Haare hinten fallen weg
     await pick(wrapper, 'avatar-category-HAIR_FRONT')
-    await pick(wrapper, 'avatar-part-hair_wavy')
+    await pick(wrapper, 'avatar-part-hair_quiff')
     await pick(wrapper, 'avatar-category-HAIR_BACK')
     expect(checked('avatar-part-none-HAIR_BACK')).toBe(true)
     wrapper.unmount()

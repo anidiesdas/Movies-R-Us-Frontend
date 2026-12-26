@@ -31,15 +31,15 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
   await page.getByRole('tab', { name: 'Cosmetics' }).click()
   await page.getByLabel('Ebene').selectOption('HAIR_FRONT')
   // Ein hochgeladenes Bild ersetzt das Bild der App
-  const quiff = page.locator('[data-key="hair_quiff"]')
-  await quiff.getByLabel('Bild für Tolle hochladen').setInputFiles({
-    name: 'tolle.png',
+  const bob = page.locator('[data-key="hair_bob"]')
+  await bob.getByLabel('Bild für Bob mit Pony hochladen').setInputFiles({
+    name: 'bob.png',
     mimeType: 'image/png',
     buffer: PNG,
   })
-  await expect(quiff.getByRole('img', { name: 'Vorschau: Tolle' })).toBeVisible()
-  await quiff.getByRole('button', { name: 'Tolle nach oben' }).click()
-  await expect(page.locator('.admin-list__item').first()).toHaveAttribute('data-key', 'hair_quiff')
+  await expect(bob.getByRole('img', { name: 'Vorschau: Bob mit Pony' })).toBeVisible()
+  await bob.getByRole('button', { name: 'Bob mit Pony nach oben' }).click()
+  await expect(page.locator('.admin-list__item').first()).toHaveAttribute('data-key', 'hair_bob')
 
   // Ohne Neuladen weiter, damit die Mocks den Stand behalten
   await page.getByRole('link', { name: 'Zur App' }).click()
@@ -52,7 +52,7 @@ test('Verwaltung: Bild hochladen, Teil verschieben, Bild erscheint im Avatar-Edi
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
-  await page.locator('label[for="avatar-part-hair_quiff"]').click()
+  await page.locator('label[for="avatar-part-hair_bob"]').click()
   const hair = page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')
   await expect(hair).toHaveAttribute('href', /^data:image\/png;base64,/)
   // Hochgeladene Frisuren färbt die App wie ihre eigenen

@@ -56,17 +56,18 @@ describe('useAvatar', () => {
     expect(optionalPart({ BODY: 'body_base' }, 'BODY')).toBe('body_base')
     expect(optionalPart({ PET: 'pet_cat' }, 'PET')).toBeNull()
     expect(optionalPart({}, 'FRAME')).toBeNull()
-    expect(hasArtwork('HAIR_FRONT', 'hair_shaggy')).toBe(false)
+    expect(hasArtwork('HAIR_FRONT', 'hair_shaggy')).toBe(true)
+    expect(hasArtwork('HAIR_FRONT', 'hair_popcorn_bun')).toBe(false)
     expect(imageOf('body_base')).toContain('body-base')
   })
 
   it('nimmt ein hochgeladenes Bild vor dem Bild der App', () => {
     setUploadedImages({
-      hair_shaggy: 'https://example.org/hair.webp',
+      hair_popcorn_bun: 'https://example.org/hair.webp',
       body_base: 'https://example.org/body.webp',
     })
-    expect(hasArtwork('HAIR_FRONT', 'hair_shaggy')).toBe(true)
-    expect(imageOf('hair_shaggy')).toBe('https://example.org/hair.webp')
+    expect(hasArtwork('HAIR_FRONT', 'hair_popcorn_bun')).toBe(true)
+    expect(imageOf('hair_popcorn_bun')).toBe('https://example.org/hair.webp')
     expect(imageOf('body_base')).toBe('https://example.org/body.webp')
   })
 
@@ -134,10 +135,10 @@ describe('useAvatar', () => {
   it('lässt Haare hinten nur zu Frisuren zu, die sie nicht sperren', () => {
     const cosmetics = [
       { ...cosmetic('hair_shaggy', 'HAIR_FRONT'), blocksHairBack: true },
-      cosmetic('hair_parted', 'HAIR_FRONT'),
+      cosmetic('hair_medium', 'HAIR_FRONT'),
     ]
     const short = { ...DEFAULT_PARTS, HAIR_BACK: 'hair_back_long' }
-    const long = { ...short, HAIR_FRONT: 'hair_parted' }
+    const long = { ...short, HAIR_FRONT: 'hair_medium' }
 
     expect(withoutBlockedHairBack(cosmetics, short).HAIR_BACK).toBeUndefined()
     expect(withoutBlockedHairBack(cosmetics, long)).toBe(long)
