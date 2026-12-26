@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import type { CosmeticCategory, CosmeticPlacement } from '@/api/types'
+import type { AvatarParts, CosmeticCategory, CosmeticPlacement } from '@/api/types'
 import AvatarFigure from '@/components/AvatarFigure.vue'
 import {
   BROW_SETTINGS,
@@ -16,8 +16,9 @@ import { WITH_SPACING } from '@/composables/useAvatarImages'
 import { t } from '@/i18n'
 
 /**
- * Feinjustierung eines Teils im Gesicht: wo Stufe 2 der Regler liegt. Die Vorschau zeigt alle drei Stufen;
- * die Stufen 1 und 3 liegen immer einen festen Schritt darunter und darüber und wandern deshalb mit.
+ * Feinjustierung eines Teils im Gesicht (wo Stufe 2 der Regler liegt) oder einer Frisur. Die Vorschau zeigt
+ * im Gesicht alle drei Stufen; die Stufen 1 und 3 liegen immer einen festen Schritt darunter und darüber und
+ * wandern deshalb mit. Frisuren haben keine Regler und zeigen eine Vorschau der ganzen Figur.
  */
 const props = withDefaults(
   defineProps<{ category: CosmeticCategory; cosmeticKey: string; image?: string | null }>(),
@@ -55,16 +56,31 @@ function reset(): void {
   placement.value = { height: 0, size: 100, spacing: 0 }
 }
 
+/** Frisuren ohne Regler zeigen nur die Standardstufe, dafür die ganze Figur */
+const withLevels = computed(() => SETTINGS[props.category] !== undefined)
+
 /** Avatar mit diesem Teil und allen Reglern seiner Ebene auf einer Stufe */
 const previews = computed(() =>
-  LEVELS.map((level) => ({
+  (withLevels.value ? LEVELS : ([2] as const)).map((level) => ({
     level,
     face: faceOf(
       Object.fromEntries((SETTINGS[props.category] ?? []).map((setting) => [setting, level])),
     ),
   })),
 )
-const parts = computed(() => ({ ...DEFAULT_PARTS, [props.category]: props.cosmeticKey }))
+const parts = computed(() => {
+  const next: AvatarParts = { ...DEFAULT_PARTS, [props.category]: props.cosmeticKey }
+  // Haare hinten zeigt die Vorschau mit einer Frisur, die sie nicht sperrt
+  if (props.category === 'HAIR_BACK') {
+    next.HAIR_FRONT = 'hair_medium'
+  }
+  return next
+})
+function caption(level: number): string {
+  return withLevels.value
+    ? t.admin.cosmetics.placement.level(level)
+    : t.admin.cosmetics.placement.preview
+}
 const uploads = computed(() => (props.image ? { [props.cosmeticKey]: props.image } : null))
 </script>
 
@@ -99,16 +115,15 @@ const uploads = computed(() => (props.image ? { [props.cosmeticKey]: props.image
       <li v-for="preview in previews" :key="preview.level" class="admin-placement__preview">
         <AvatarFigure
           class="admin-placement__figure"
-          crop="head"
+          :class="{ 'admin-placement__figure--full': !withLevels }"
+          :crop="withLevels ? 'head' : 'full'"
           :parts="parts"
           :face="preview.face"
           :placements="{ [category]: placement }"
           :uploads="uploads"
-          :label="t.admin.cosmetics.placement.level(preview.level)"
+          :label="caption(preview.level)"
         />
-        <span class="admin-placement__level">
-          {{ t.admin.cosmetics.placement.level(preview.level) }}
-        </span>
+        <span class="admin-placement__level">{{ caption(preview.level) }}</span>
       </li>
     </ul>
   </fieldset>
@@ -185,6 +200,11 @@ const uploads = computed(() => (props.image ? { [props.cosmeticKey]: props.image
 .admin-placement__figure {
   inline-size: 9rem;
   block-size: 9rem;
+}
+
+.admin-placement__figure--full {
+  inline-size: 15rem;
+  block-size: 20rem;
 }
 
 .admin-placement__level {

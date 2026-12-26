@@ -3152,7 +3152,7 @@ export interface components {
      *         "FACE": "eyes_wide",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_parted",
+     *         "HAIR_FRONT": "hair_medium",
      *         "HAIR_BACK": "hair_back_long",
      *         "FRAME": "frame_simple"
      *       },
@@ -3186,7 +3186,7 @@ export interface components {
      *         "FACE": "eyes_wide",
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_parted",
+     *         "HAIR_FRONT": "hair_medium",
      *         "HAIR_BACK": "hair_back_long",
      *         "FRAME": "frame_simple"
      *       },

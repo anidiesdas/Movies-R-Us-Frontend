@@ -125,9 +125,9 @@ const FRONT: CosmeticCategory[] = [
   'NOSE',
   'MOUTH',
   'SHOES',
+  'HAIR_FRONT',
   'OUTFIT',
   'HAND_ITEM',
-  'HAIR_FRONT',
   'FACE_ACCESSORY',
   'HEADWEAR',
   'PET',
@@ -216,11 +216,19 @@ const browHalves = computed(() => {
       offset(face.eyeHeight, EYE.heightStep),
   )
 })
+/** Frisuren haben keine Regler; die Verwaltung verschiebt und vergrößert sie um die Mitte des Kopfs */
+const HEAD_CENTER_Y = 160
+function hairTransform(layer: CosmeticCategory): string {
+  const place = placed(layer)
+  return scaled(FACE_CENTER_X, HEAD_CENTER_Y, place.size / 100, 0, -place.height)
+}
 const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(() => {
   const face = steps.value
   const nose = placed('NOSE')
   const mouth = placed('MOUTH')
   return {
+    HAIR_BACK: hairTransform('HAIR_BACK'),
+    HAIR_FRONT: hairTransform('HAIR_FRONT'),
     NOSE: scaled(
       FACE_CENTER_X,
       NOSE.y,
@@ -470,6 +478,7 @@ const POPCORN = [
           :data-layer="layer"
           :href="images[layer]"
           :filter="filterOf(layer)"
+          :transform="featureTransforms[layer]"
           v-bind="FULL"
         />
       </template>

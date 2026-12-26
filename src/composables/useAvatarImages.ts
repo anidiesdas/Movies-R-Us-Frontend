@@ -38,8 +38,18 @@ export function setUploadedImages(images: Record<string, string>): void {
 /** Wie gezeichnet: keine Verschiebung, volle Größe */
 export const AS_DRAWN: CosmeticPlacement = { height: 0, size: 100, spacing: 0 }
 
-/** Ebenen, die sich in der Verwaltung feinjustieren lassen; der Abstand zählt nur bei zwei Hälften */
-export const PLACEABLE: CosmeticCategory[] = ['FACE', 'EYEBROWS', 'NOSE', 'MOUTH']
+/**
+ * Ebenen, die sich in der Verwaltung feinjustieren lassen: das Gesicht mit Reglern und die Haare ohne; der
+ * Abstand zählt nur bei zwei Hälften
+ */
+export const PLACEABLE: CosmeticCategory[] = [
+  'FACE',
+  'EYEBROWS',
+  'NOSE',
+  'MOUTH',
+  'HAIR_FRONT',
+  'HAIR_BACK',
+]
 export const WITH_SPACING: CosmeticCategory[] = ['FACE', 'EYEBROWS']
 
 /**
@@ -96,7 +106,7 @@ export const HEAD_VIEWBOX = '96 40 240 240'
  * Eintrag zeigen die ganze Leinwand.
  */
 export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
-  HAIR_BACK: '46 30 340 340',
+  HAIR_BACK: '16 0 400 400',
   BODY: '-20 50 472 472',
   FACE: '131 102 170 170',
   EYEBROWS: '151 70 130 130',
@@ -104,7 +114,7 @@ export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
   MOUTH: '186 190 60 60',
   SHOES: '126 400 180 180',
   OUTFIT: '76 230 280 280',
-  HAIR_FRONT: HEAD_VIEWBOX,
+  HAIR_FRONT: '16 0 400 400',
   FACE_ACCESSORY: '116 90 200 200',
   HEADWEAR: HEAD_VIEWBOX,
 }
