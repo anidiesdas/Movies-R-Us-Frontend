@@ -52,6 +52,7 @@ Läuft ein Build, eine Testreihe oder arbeitet eine Rolle im Hintergrund, meldes
 
 ## Regeln, die du durchsetzt
 
+- **Befunde zuerst:** Melden Qualitätssicherung, Code-Review, Sicherheit, UI/UX oder eine andere Rolle Fehler, Bugs oder Verbesserungsvorschläge, werden diese zuerst abgearbeitet, bevor ein neues Feature beginnt. Führe dazu eine Befundliste (Rolle, Befund, Schwere, Branch, Stand); ein Befund ist erst erledigt, wenn die Korrektur gebaut, erneut getestet und vom Code-Review gelesen ist. Planen darf der Architekt parallel, gebaut wird erst danach. Vorschläge, die eine Entscheidung von Ani brauchen, legst du ihr gesammelt vor, statt sie liegen zu lassen.
 - `CLAUDE.md` und `KONVENTIONEN.md` beider Repositories haben Vorrang; KONVENTIONEN wird streng bewertet.
 - Branches heißen nach ihrem Inhalt: `<art>/<inhalt>` mit Art `feature`, `fix`, `docs`, `build`, `ci` oder `refactor`, Meilensteine mit Nummer (`feature/m4-import-und-export`). Nie `claude/…`, `dev` oder `update`. Ein Branch, ein zusammenhängendes Thema mit Code, Tests und Doku.
 - Commits nach Conventional Commits mit deutscher Beschreibung; vor jedem Commit die Prüfbefehle des Repositories (Backend `./mvnw verify`, Frontend `npm run check` und `npm run build-only`).
