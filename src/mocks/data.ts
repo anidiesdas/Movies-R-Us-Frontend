@@ -3,6 +3,7 @@ import type {
   AdminCosmetic,
   AdminMilestone,
   Avatar,
+  AvatarLook,
   BadgeCategory,
   Collection,
   CosmeticCategory,
@@ -463,6 +464,8 @@ export interface MockDb {
   bonusXp: Map<number, number>
   /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
   avatars: Map<number, Avatar>
+  /** Gespeicherte Outfits je Person, neueste zuerst */
+  looks: Map<number, AvatarLook[]>
   /** Erreichte Meilensteine je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
   badges: Map<number, Map<string, string>>
   /** Meilensteine und Cosmetics, die die Verwaltung ändert */
@@ -553,6 +556,7 @@ function initialDb(): MockDb {
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
     avatars: new Map(),
+    looks: new Map(),
     badges: new Map(),
     milestones: initialMilestones(),
     cosmetics: initialCosmetics(),

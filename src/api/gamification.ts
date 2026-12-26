@@ -1,6 +1,6 @@
 import type { ApiClient } from './client'
 import { ApiError } from './errors'
-import type { Avatar, Badge, Cosmetic, Progress } from './types'
+import type { Avatar, AvatarLook, AvatarLookRequest, Badge, Cosmetic, Progress } from './types'
 import type { AvatarDraft } from '@/composables/useAvatar'
 
 /** Eigene Erfahrungspunkte, Level und Platz auf dem Spielfeld */
@@ -32,6 +32,23 @@ export async function fetchAvatar(client: ApiClient): Promise<Avatar | null> {
 export async function saveAvatar(client: ApiClient, draft: AvatarDraft): Promise<Avatar> {
   const response = await client.put<Avatar>('/me/avatar', draft)
   return response.data
+}
+
+/** Gespeicherte Outfits, neueste zuerst */
+export async function fetchLooks(client: ApiClient): Promise<AvatarLook[]> {
+  const response = await client.get<AvatarLook[]>('/me/avatar/looks')
+  return response.data
+}
+
+/** Outfit speichern; höchstens 20 je Person (sonst `409`) */
+export async function createLook(client: ApiClient, look: AvatarLookRequest): Promise<AvatarLook> {
+  const response = await client.post<AvatarLook>('/me/avatar/looks', look)
+  return response.data
+}
+
+/** Eigenes Outfit löschen */
+export async function deleteLook(client: ApiClient, id: number): Promise<void> {
+  await client.delete(`/me/avatar/looks/${String(id)}`)
 }
 
 /** Alle Teile mit Freischaltstatus für die angemeldete Person */

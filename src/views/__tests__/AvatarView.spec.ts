@@ -253,6 +253,94 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
+  it('wählt Ebenen über Symbole und setzt auf den Standard zurück', async () => {
+    const { wrapper } = await open()
+    const button = (text: string) => wrapper.findAll('button').find((b) => b.text() === text)
+
+    // Jede Ebene mit Teilen ist ein Symbol in der Leiste, dazu „Meine Outfits“
+    const tabs = wrapper.findAll('.avatar-view__tab')
+    expect(tabs.length).toBeGreaterThan(10)
+    expect(wrapper.get('label[for="avatar-category-SHOES"]').attributes('title')).toBe(
+      de.avatar.categories.SHOES,
+    )
+    expect(wrapper.find('#avatar-category-LOOKS').exists()).toBe(true)
+
+    await pick(wrapper, 'avatar-category-SHOES')
+    expect(wrapper.get('#avatar-category-title').text()).toBe(de.avatar.categories.SHOES)
+    expect(button(de.avatar.reset)?.attributes('disabled')).toBeDefined()
+    await pick(wrapper, 'avatar-part-shoes_fluffy')
+    expect(button(de.avatar.reset)?.attributes('disabled')).toBeUndefined()
+
+    await button(de.avatar.reset)?.trigger('click')
+    await settle()
+    expect(wrapper.get<HTMLInputElement>('#avatar-part-shoes_runner_blue').element.checked).toBe(
+      true,
+    )
+    expect(button(de.avatar.reset)?.attributes('disabled')).toBeDefined()
+
+    await button(de.avatar.random)?.trigger('click')
+    await settle()
+    expect(wrapper.text()).toContain(de.avatar.suggestion)
+    wrapper.unmount()
+  })
+
+  it('filtert die Teile nach freigeschaltet und gesperrt', async () => {
+    const { wrapper } = await open()
+    await pick(wrapper, 'avatar-category-HEADWEAR')
+    const tiles = () => wrapper.findAll('.avatar-view__options .avatar-view__option')
+
+    const all = tiles().length
+    await pick(wrapper, 'avatar-filter-locked')
+    expect(tiles().length).toBeLessThan(all)
+    expect(wrapper.find('.avatar-view__option--locked').exists()).toBe(true)
+    // „Ohne“ ist immer frei und steht deshalb nicht unter „Gesperrt“
+    expect(wrapper.find('#avatar-part-none-HEADWEAR').exists()).toBe(false)
+
+    await pick(wrapper, 'avatar-filter-unlocked')
+    expect(wrapper.find('.avatar-view__option--locked').exists()).toBe(false)
+    expect(wrapper.text()).toContain(de.avatar.filter.emptyUnlocked)
+
+    // Der Filter gilt auch auf anderen Ebenen
+    await pick(wrapper, 'avatar-category-MOUTH')
+    expect(wrapper.find('.avatar-view__option--locked').exists()).toBe(false)
+    expect(tiles().length).toBeGreaterThan(0)
+    wrapper.unmount()
+  })
+
+  it('speichert ein Outfit, zieht es wieder an und löscht es', async () => {
+    const { wrapper } = await open()
+    await pick(wrapper, 'avatar-category-OUTFIT')
+    await pick(wrapper, 'avatar-part-outfit_bee')
+    await pick(wrapper, 'avatar-category-LOOKS')
+    expect(wrapper.text()).toContain(de.avatar.looks.empty)
+
+    await wrapper.get('.avatar-view__look-form input').setValue('  Biene  ')
+    await wrapper.get('.avatar-view__look-form').trigger('submit')
+    await settle()
+    expect(db.looks.get(1)?.[0]).toMatchObject({ name: 'Biene', parts: { OUTFIT: 'outfit_bee' } })
+    expect(db.looks.get(1)?.[0]?.parts.BODY).toBeUndefined()
+    expect(wrapper.get('.avatar-view__look-name').text()).toBe('Biene')
+
+    await pick(wrapper, 'avatar-category-OUTFIT')
+    await pick(wrapper, 'avatar-part-outfit_dress_red')
+    await pick(wrapper, 'avatar-category-LOOKS')
+    const wearButton = wrapper.get('.avatar-view__look-wear')
+    expect(wearButton.attributes('aria-pressed')).toBe('false')
+    await wearButton.trigger('click')
+    await settle()
+    expect(wrapper.get('.avatar-view__look-wear').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.text()).toContain(de.avatar.looks.worn('Biene'))
+
+    await wrapper.get('.avatar-view__look-delete').trigger('click')
+    await settle()
+    const confirm = document.body.querySelectorAll('dialog button')
+    const remove = [...confirm].find((b) => b.textContent.includes(de.avatar.looks.deleteTitle))
+    ;(remove as HTMLButtonElement | undefined)?.click()
+    await settle()
+    expect(db.looks.get(1)).toEqual([])
+    wrapper.unmount()
+  })
+
   it('zeigt Farbvarianten als ein Teil mit Farbkreisen', async () => {
     const { wrapper } = await open()
 

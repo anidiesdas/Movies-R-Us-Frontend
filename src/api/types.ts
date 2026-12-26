@@ -153,6 +153,13 @@ export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> &
   parts: AvatarParts
   face: Strict<Schemas['AvatarFace']>
 }
+/** Gespeichertes Outfit: Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe */
+export type AvatarLook = Omit<Strict<Schemas['AvatarLookResponse']>, 'parts'> & {
+  parts: AvatarParts
+}
+export type AvatarLookRequest = Omit<Schemas['AvatarLookRequest'], 'parts'> & {
+  parts: AvatarParts
+}
 
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const

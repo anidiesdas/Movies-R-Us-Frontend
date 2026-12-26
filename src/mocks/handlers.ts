@@ -4,6 +4,7 @@ import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
   Avatar,
+  AvatarLook,
   AvatarParts,
   EyeColor,
   HairColor,
@@ -39,7 +40,9 @@ import {
   EYE_COLORS,
   faceOf,
   HAIR_COLORS,
+  MAX_LOOKS,
   SKIN_TONES,
+  WEARABLE_CATEGORIES,
 } from '@/composables/useAvatar'
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
@@ -993,6 +996,11 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
   if (REQUIRED_CATEGORIES.some((category) => !parts[category])) {
     return 'Bitte wähle für jede Kategorie ein Teil.'
   }
+  return partsProblem(userId, parts)
+}
+
+/** Prüft Teile wie `AvatarService.checkedParts` im Backend */
+function partsProblem(userId: number, parts: AvatarParts): string | null {
   const available = cosmeticsFor(userId)
   const worn = db.avatars.get(userId)?.parts ?? {}
   for (const [category, key] of Object.entries(parts)) {
@@ -1088,6 +1096,68 @@ const gamificationHandlers = [
       }
       db.avatars.set(user.id, avatar)
       return HttpResponse.json(avatar)
+    }),
+  ),
+  http.get(
+    '*/api/me/avatar/looks',
+    authed(({ user }) => HttpResponse.json(db.looks.get(user.id) ?? [])),
+  ),
+  http.post(
+    '*/api/me/avatar/looks',
+    authed(async ({ request, user }) => {
+      const sent = await body<{ name?: string; parts?: AvatarParts; hairColor?: HairColor }>(
+        request,
+      )
+      const name = sent.name?.trim() ?? ''
+      if (name.length === 0) {
+        return problem(400, 'Bitte gib dem Outfit einen Namen.')
+      }
+      if (name.length > 30) {
+        return problem(400, 'Der Name darf höchstens 30 Zeichen lang sein.')
+      }
+      const parts = sent.parts ?? {}
+      const categories = Object.keys(parts) as CosmeticCategory[]
+      if (categories.some((category) => !WEARABLE_CATEGORIES.includes(category))) {
+        return problem(400, 'Zu einem Outfit gehören nur Haare, Kleidung, Schuhe und Zubehör.')
+      }
+      if (!parts.HAIR_FRONT || !parts.OUTFIT) {
+        return problem(400, 'Ein Outfit braucht eine Frisur und Kleidung.')
+      }
+      if (!sent.hairColor || !HAIR_COLORS.includes(sent.hairColor)) {
+        return problem(400, 'Bitte wähle eine Haarfarbe.')
+      }
+      const looks = db.looks.get(user.id) ?? []
+      if (looks.length >= MAX_LOOKS) {
+        return problem(409, `Du kannst höchstens ${String(MAX_LOOKS)} Outfits speichern.`)
+      }
+      const invalid = partsProblem(user.id, parts)
+      if (invalid) {
+        return problem(400, invalid)
+      }
+      const look: AvatarLook = {
+        id: db.nextId++,
+        name,
+        parts,
+        hairColor: sent.hairColor,
+        createdAt: new Date().toISOString(),
+      }
+      db.looks.set(user.id, [look, ...looks])
+      return HttpResponse.json(look, { status: 201 })
+    }),
+  ),
+  http.delete<IdParams>(
+    '*/api/me/avatar/looks/:id',
+    authed<IdParams>(({ params, user }) => {
+      const looks = db.looks.get(user.id) ?? []
+      const id = Number(params.id)
+      if (!looks.some((look) => look.id === id)) {
+        return problem(404, 'Dieses Outfit gibt es nicht.')
+      }
+      db.looks.set(
+        user.id,
+        looks.filter((look) => look.id !== id),
+      )
+      return new HttpResponse(null, { status: 204 })
     }),
   ),
 ]

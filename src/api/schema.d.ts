@@ -1874,6 +1874,171 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/avatar/looks': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Gespeicherte Outfits lesen
+     * @description Neueste zuerst.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarLookResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Outfit speichern
+     * @description Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe; Frisur und Kleidung sind Pflicht. Nur freigeschaltete Teile. Angezogen wird im Frontend und mit PUT /api/me/avatar gespeichert.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AvatarLookRequest']
+        }
+      }
+      responses: {
+        /** @description Gespeichert */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarLookResponse']
+          }
+        }
+        /** @description Fremde Kategorie, Frisur oder Kleidung fehlt, Teil gesperrt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Höchstzahl gespeicherter Outfits erreicht */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/avatar/looks/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Outfit löschen */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigenes Outfit mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/badges': {
     parameters: {
       query?: never
@@ -2887,11 +3052,14 @@ export interface components {
       user?: components['schemas']['UserResponse']
     }
     /**
-     * @description Augen, Nase und Mund einstellen, je Stufe 1 bis 3
+     * @description Augen, Augenbrauen, Nase und Mund einstellen, je Stufe 1 bis 3
      * @example {
      *       "eyeHeight": 2,
      *       "eyeSpacing": 3,
      *       "eyeSize": 2,
+     *       "browHeight": 2,
+     *       "browSpacing": 2,
+     *       "browSize": 2,
      *       "noseHeight": 2,
      *       "noseSize": 1,
      *       "mouthHeight": 1,
@@ -2921,6 +3089,51 @@ export interface components {
       mouthSize?: number
     }
     /**
+     * @description Outfit speichern
+     * @example {
+     *       "name": "Kinoabend",
+     *       "parts": {
+     *         "HAIR_FRONT": "hair_medium",
+     *         "HAIR_BACK": "hair_back_long",
+     *         "OUTFIT": "outfit_dress_red",
+     *         "SHOES": "shoes_high_top_red"
+     *       },
+     *       "hairColor": "CHESTNUT"
+     *     }
+     */
+    AvatarLookRequest: {
+      name: string
+      parts: {
+        [key: string]: string
+      }
+      hairColor: components['schemas']['HairColor']
+    }
+    /**
+     * @description Gespeichertes Outfit
+     * @example {
+     *       "id": 7,
+     *       "name": "Kinoabend",
+     *       "parts": {
+     *         "HAIR_FRONT": "hair_medium",
+     *         "HAIR_BACK": "hair_back_long",
+     *         "OUTFIT": "outfit_dress_red",
+     *         "SHOES": "shoes_high_top_red"
+     *       },
+     *       "hairColor": "CHESTNUT",
+     *       "createdAt": "2026-12-26T18:00:00Z"
+     *     }
+     */
+    AvatarLookResponse: {
+      /** Format: int64 */
+      id?: number
+      name?: string
+      parts?: {
+        [key: string]: string
+      }
+      hairColor?: components['schemas']['HairColor']
+      createdAt?: components['schemas']['Instant']
+    }
+    /**
      * @description Avatar zusammenstellen
      * @example {
      *       "parts": {
@@ -2930,8 +3143,12 @@ export interface components {
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_medium",
+     *         "HAIR_BACK": "hair_back_long",
      *         "FRAME": "frame_simple"
      *       },
+     *       "skinTone": "SKIN_3",
+     *       "hairColor": "CHESTNUT",
+     *       "eyeColor": "LIGHT_BLUE",
      *       "face": {
      *         "eyeHeight": 2,
      *         "eyeSpacing": 3,
@@ -2960,8 +3177,12 @@ export interface components {
      *         "MOUTH": "mouth_smile",
      *         "OUTFIT": "outfit_sweater_blue_jeans",
      *         "HAIR_FRONT": "hair_medium",
+     *         "HAIR_BACK": "hair_back_long",
      *         "FRAME": "frame_simple"
      *       },
+     *       "skinTone": "SKIN_3",
+     *       "hairColor": "CHESTNUT",
+     *       "eyeColor": "LIGHT_BLUE",
      *       "face": {
      *         "eyeHeight": 2,
      *         "eyeSpacing": 3,
@@ -3050,7 +3271,12 @@ export interface components {
      *       "enabled": true,
      *       "sortOrder": 50,
      *       "imageUrl": null,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "placement": {
+     *         "height": 0,
+     *         "size": 100,
+     *         "spacing": 0
+     *       }
      *     }
      */
     CosmeticAdminResponse: {
@@ -3078,10 +3304,10 @@ export interface components {
       | 'EYEBROWS'
       | 'NOSE'
       | 'MOUTH'
-      | 'SHOES'
-      | 'OUTFIT'
-      | 'HAND_ITEM'
       | 'HAIR_FRONT'
+      | 'OUTFIT'
+      | 'SHOES'
+      | 'HAND_ITEM'
       | 'FACE_ACCESSORY'
       | 'HEADWEAR'
       | 'PET'
@@ -3098,7 +3324,8 @@ export interface components {
      *       "nameDe": "Regie-Kappe",
      *       "nameEn": "Director's cap",
      *       "enabled": true,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "placement": null
      *     }
      */
     CosmeticCreateRequest: {
@@ -3118,9 +3345,9 @@ export interface components {
      * @example {
      *       "category": "SHOES",
      *       "keys": [
-     *         "shoes_loafer_black",
-     *         "shoes_sneaker_black",
-     *         "shoes_red_sneaker"
+     *         "shoes_boot_wheat",
+     *         "shoes_runner_blue",
+     *         "shoes_high_top_red"
      *       ]
      *     }
      */
@@ -3129,7 +3356,7 @@ export interface components {
       keys: string[]
     }
     /**
-     * @description Feinjustierung im Gesicht für die Standardstufe
+     * @description Feinjustierung im Gesicht für die Standardstufe, einer Frisur oder Kopfbedeckung
      * @example {
      *       "height": 4,
      *       "size": 90,
@@ -3162,7 +3389,12 @@ export interface components {
      *       "nameEn": "Popcorn bun",
      *       "imageUrl": null,
      *       "unlocked": false,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "placement": {
+     *         "height": 0,
+     *         "size": 100,
+     *         "spacing": 0
+     *       }
      *     }
      */
     CosmeticResponse: {
@@ -3187,7 +3419,8 @@ export interface components {
      *       "nameDe": "Popcorn-Dutt",
      *       "nameEn": "Popcorn bun",
      *       "enabled": false,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "placement": null
      *     }
      */
     CosmeticUpdateRequest: {
@@ -3300,6 +3533,17 @@ export interface components {
       /** Format: int64 */
       version: number
     }
+    /** @enum {string} */
+    EyeColor:
+      | 'BLACK'
+      | 'GREY'
+      | 'LIGHT_BLUE'
+      | 'DARK_BLUE'
+      | 'LIGHT_GREEN'
+      | 'DARK_GREEN'
+      | 'LIGHT_BROWN'
+      | 'DARK_BROWN'
+      | 'RED'
     GenreRef: {
       /** Format: int32 */
       id?: number
@@ -3353,17 +3597,6 @@ export interface components {
       members?: components['schemas']['MemberResponse'][]
       createdAt?: components['schemas']['Instant']
     }
-    /** @enum {string} */
-    EyeColor:
-      | 'BLACK'
-      | 'GREY'
-      | 'LIGHT_BLUE'
-      | 'DARK_BLUE'
-      | 'LIGHT_GREEN'
-      | 'DARK_GREEN'
-      | 'LIGHT_BROWN'
-      | 'DARK_BROWN'
-      | 'RED'
     /** @enum {string} */
     GroupRole: 'ADMIN' | 'MEMBER'
     GroupSettingsRequest: {

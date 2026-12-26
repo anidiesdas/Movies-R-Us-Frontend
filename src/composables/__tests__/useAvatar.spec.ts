@@ -115,23 +115,29 @@ describe('useAvatar', () => {
     expect(sameDraft(draft, { ...draft, face: { ...draft.face, mouthSize: 1 } })).toBe(false)
   })
 
-  it('würfelt freigeschaltete Pflicht-Teile und Farben und lässt freiwillige Ebenen stehen', () => {
+  it('würfelt alles: Teile, freiwillige Ebenen, Farben und Regler', () => {
     const cosmetics = [
       cosmetic('body_base', 'BODY'),
       cosmetic('hair_quiff', 'HAIR_FRONT'),
       cosmetic('hair_curly', 'HAIR_FRONT', false),
+      cosmetic('headwear_cap', 'HEADWEAR'),
     ]
-    const next = randomDraft(
-      cosmetics,
-      { ...draftOf(null), parts: { ...DEFAULT_PARTS, PET: 'pet_cat' } },
-      () => 0.99,
-    )
+    const current = { ...draftOf(null), parts: { ...DEFAULT_PARTS, PET: 'pet_cat' } }
 
-    expect(next.parts.HAIR_FRONT).toBe('hair_quiff')
-    expect(next.parts.PET).toBe('pet_cat')
-    expect(next.skinTone).toBe('SKIN_6')
-    expect(next.hairColor).toBe('SILVER')
-    expect(next.eyeColor).toBe('RED')
+    const high = randomDraft(cosmetics, current, () => 0.99)
+    expect(high.parts.HAIR_FRONT).toBe('hair_quiff')
+    // Die letzte Wahl einer freiwilligen Ebene ist „Ohne“
+    expect(high.parts.HEADWEAR).toBeUndefined()
+    // Ebenen ohne bekannte Teile bleiben
+    expect(high.parts.PET).toBe('pet_cat')
+    expect(high.skinTone).toBe('SKIN_6')
+    expect(high.hairColor).toBe('SILVER')
+    expect(high.eyeColor).toBe('RED')
+    expect(Object.values(high.face).every((level) => level === 3)).toBe(true)
+
+    const low = randomDraft(cosmetics, current, () => 0)
+    expect(low.parts.HEADWEAR).toBe('headwear_cap')
+    expect(Object.values(low.face).every((level) => level === 1)).toBe(true)
   })
 
   it('lässt Haare hinten nur zu Frisuren zu, die sie nicht sperren', () => {
