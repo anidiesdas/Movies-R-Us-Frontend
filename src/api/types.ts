@@ -119,6 +119,11 @@ export type Cosmetic = Omit<
 > & {
   milestone: MilestoneSummary | null
 }
+/**
+ * Feinjustierung eines Teils im Gesicht für Stufe 2 der Regler, in Bildpunkten der Zeichenfläche:
+ * Höhe (positiv höher), Größe in Prozent und Abstand der Hälften (nur Augen und Augenbrauen)
+ */
+export type CosmeticPlacement = Schemas['CosmeticPlacement']
 
 /** Zugang zur Verwaltung; ohne Refresh-Token */
 export type AdminToken = Strict<Schemas['AdminTokenResponse']>

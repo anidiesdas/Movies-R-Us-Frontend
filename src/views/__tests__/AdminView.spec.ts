@@ -155,6 +155,45 @@ describe('Verwaltung', () => {
     wrapper.unmount()
   })
 
+  it('justiert Teile im Gesicht für die Standardstufe fein, mit Vorschau aller drei Stufen', async () => {
+    const { harness, wrapper } = await openAdmin()
+    const row = (key: string) => wrapper.get(`[data-key="${key}"]`)
+    await visit(harness.router, '/admin?tab=cosmetics')
+    await until(() => wrapper.find('select[id$="-layer"]').exists())
+    await wrapper.get('select[id$="-layer"]').setValue('EYEBROWS')
+    await until(() => wrapper.find('[data-key="brows_soft"]').exists())
+    await row('brows_soft')
+      .findAll('button')
+      .find((candidate) => candidate.text() === de.admin.edit)
+      ?.trigger('click')
+    await settle()
+
+    const placement = row('brows_soft').get('.admin-placement')
+    expect(placement.text()).toContain(de.admin.cosmetics.placement.title)
+    expect(placement.findAll('.admin-placement__figure')).toHaveLength(3)
+    expect(placement.findAll('input[type="number"]')).toHaveLength(3)
+    const [height, size] = placement.findAll('input[type="number"]')
+    await height?.setValue('-12')
+    await height?.trigger('change')
+    await size?.setValue('500')
+    await size?.trigger('change')
+    // Stufe 1 liegt einen Schritt unter, enger und kleiner als die neue Standardstufe; über 200 % wird begrenzt
+    expect(placement.findAll('[data-layer="EYEBROWS"] > g')[0]?.attributes('transform')).toContain(
+      'translate(5 17) translate(178 142) scale(1.7)',
+    )
+    await row('brows_soft').get('form').trigger('submit')
+    await until(() => !wrapper.find('.admin-placement').exists())
+
+    expect(
+      useAdminStore().cosmetics.find((cosmetic) => cosmetic.key === 'brows_soft')?.placement,
+    ).toEqual({
+      height: -12,
+      size: 200,
+      spacing: 0,
+    })
+    wrapper.unmount()
+  })
+
   it('meldet ab und führt zurück zum Login der Verwaltung', async () => {
     const { harness, wrapper } = await openAdmin()
 

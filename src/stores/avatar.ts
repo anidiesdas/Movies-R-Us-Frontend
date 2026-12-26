@@ -24,7 +24,7 @@ import {
   faceOf,
   REQUIRED_CATEGORIES,
 } from '@/composables/useAvatar'
-import { setUploadedImages } from '@/composables/useAvatarImages'
+import { setPlacements, setUploadedImages } from '@/composables/useAvatarImages'
 import { localName } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -121,6 +121,9 @@ export const useAvatarStore = defineStore('avatar', () => {
   async function loadCosmetics(): Promise<Cosmetic[]> {
     cosmetics.value = await gamificationApi.fetchCosmetics(client)
     setUploadedImages(images.value)
+    setPlacements(
+      Object.fromEntries(cosmetics.value.map((cosmetic) => [cosmetic.key, cosmetic.placement])),
+    )
     return cosmetics.value
   }
 
@@ -139,6 +142,7 @@ export const useAvatarStore = defineStore('avatar', () => {
     loaded.value = false
     cosmetics.value = []
     setUploadedImages({})
+    setPlacements({})
   }
 
   return {

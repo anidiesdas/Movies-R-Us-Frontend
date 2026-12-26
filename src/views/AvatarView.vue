@@ -17,6 +17,7 @@ import {
   type AvatarDraft,
   DEFAULT_FACE,
   draftOf,
+  BROW_SETTINGS,
   EYE_SETTINGS,
   FACE_STEP_MAX,
   FACE_STEP_MIN,
@@ -202,10 +203,13 @@ function levelText(setting: FaceSetting): string {
   return level > DEFAULT_FACE[setting] ? texts.more : t.avatar.face.default
 }
 
-/** Einstellungen über den Teilen: Augen unter „Augen“, Nase unter „Nase“ (nicht bei „Ohne“), Mund unter „Mund“ */
+/** Einstellungen über den Teilen: unter „Augen“, „Augenbrauen“ und „Nase“ (nicht bei „Ohne“) und „Mund“ */
 const faceControls = computed(() => {
   if (category.value === 'FACE') {
     return { title: t.avatar.face.eyesTitle, settings: EYE_SETTINGS }
+  }
+  if (category.value === 'EYEBROWS' && draft.value.parts.EYEBROWS !== undefined) {
+    return { title: t.avatar.face.browsTitle, settings: BROW_SETTINGS }
   }
   if (category.value === 'NOSE' && draft.value.parts.NOSE !== undefined) {
     return { title: t.avatar.face.noseTitle, settings: NOSE_SETTINGS }

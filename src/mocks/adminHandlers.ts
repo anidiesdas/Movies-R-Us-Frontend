@@ -6,6 +6,7 @@ import type {
   AdminToken,
   CosmeticCategory,
   CosmeticCreateRequest,
+  CosmeticPlacement,
   CosmeticUpdateRequest,
   LoginRequest,
   MilestoneCreateRequest,
@@ -22,6 +23,8 @@ import {
   sortedCosmetics,
   sortedMilestones,
 } from './data'
+import { AS_DRAWN, PLACEABLE, WITH_SPACING } from '@/composables/useAvatarImages'
+
 import { body, problem } from './http'
 
 /** Token der Verwaltung in den Mocks; Nutzer-Tokens beginnen mit `mock-access-` */
@@ -32,6 +35,9 @@ const COSMETIC_KEY = /^(?=.{3,60}$)[a-z][a-z0-9]*_[a-z0-9_]+$/
 const TARGET_MIN = 1
 const TARGET_MAX = 100_000
 const NAME_MAX = 60
+const PLACEMENT_SHIFT_MAX = 60
+const PLACEMENT_SIZE_MIN = 40
+const PLACEMENT_SIZE_MAX = 200
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 const UNAVAILABLE = new Set(['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON'])
 const INVALID = 'Bitte prüfe deine Eingaben.'
@@ -116,6 +122,10 @@ function cosmeticProblem(sent: Partial<CosmeticUpdateRequest>) {
   if (fields.length > 0) {
     return problem(400, INVALID, fields)
   }
+  const placement = placementProblem(sent.placement)
+  if (placement) {
+    return placement
+  }
   if (sent.unlockType === 'MILESTONE') {
     if (!sent.milestoneKey) {
       return problem(400, 'Bitte einen Meilenstein wählen, der das Teil freischaltet.')
@@ -138,6 +148,37 @@ function applyCosmetic(cosmetic: MockCosmetic, sent: Partial<CosmeticUpdateReque
     enabled: sent.enabled ?? false,
     blocksHairBack: cosmetic.category === 'HAIR_FRONT' && (sent.blocksHairBack ?? false),
   })
+  // Wie im Backend: nur Ebenen mit Reglern, Abstand nur bei zwei Hälften, ohne Angabe bleibt alles
+  if (sent.placement && PLACEABLE.includes(cosmetic.category)) {
+    cosmetic.placement = {
+      ...sent.placement,
+      spacing: WITH_SPACING.includes(cosmetic.category) ? sent.placement.spacing : 0,
+    }
+  }
+}
+
+/** Prüft die Feinjustierung wie die Bean Validation im Backend */
+function placementProblem(placement: CosmeticPlacement | null | undefined) {
+  if (!placement) {
+    return null
+  }
+  const fields: { field: string; message: string }[] = []
+  if (Math.abs(placement.height) > PLACEMENT_SHIFT_MAX) {
+    fields.push({ field: 'placement.height', message: 'Die Höhe muss zwischen -60 und 60 liegen.' })
+  }
+  if (placement.size < PLACEMENT_SIZE_MIN || placement.size > PLACEMENT_SIZE_MAX) {
+    fields.push({
+      field: 'placement.size',
+      message: 'Die Größe muss zwischen 40 und 200 Prozent liegen.',
+    })
+  }
+  if (Math.abs(placement.spacing) > PLACEMENT_SHIFT_MAX) {
+    fields.push({
+      field: 'placement.spacing',
+      message: 'Der Abstand muss zwischen -60 und 60 liegen.',
+    })
+  }
+  return fields.length > 0 ? problem(400, INVALID, fields) : null
 }
 
 /** Setzt die Reihenfolge, wenn jeder Schlüssel genau einmal vorkommt; sonst `false` */
@@ -319,6 +360,7 @@ export const adminHandlers = [
         sortOrder: Math.max(0, ...siblings.map((item) => item.sortOrder)) + STEP,
         imageUrl: null,
         blocksHairBack: false,
+        placement: { ...AS_DRAWN },
       }
       applyCosmetic(cosmetic, sent)
       db.cosmetics.push(cosmetic)

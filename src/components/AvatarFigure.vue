@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import type { AvatarParts, CosmeticCategory, EyeColor, HairColor, SkinTone } from '@/api/types'
+import type {
+  AvatarParts,
+  CosmeticCategory,
+  CosmeticPlacement,
+  EyeColor,
+  HairColor,
+  SkinTone,
+} from '@/api/types'
 import {
   backgroundPart,
   DEFAULT_EYE_COLOR,
@@ -21,6 +28,7 @@ import {
   imageOf,
   irisImageOf,
   PART_VIEWBOX,
+  placementOf,
   skinImageOf,
 } from '@/composables/useAvatarImages'
 
@@ -44,6 +52,10 @@ const props = withDefaults(
     crop?: 'full' | 'head'
     /** Nur diese Ebene zeichnen, im Ausschnitt dieser Ebene, z. B. ein Teil allein für den Editor */
     only?: CosmeticCategory | null
+    /** Feinjustierung je Ebene statt der gespeicherten, z. B. für die Vorschau in der Verwaltung */
+    placements?: Partial<Record<CosmeticCategory, CosmeticPlacement>> | null
+    /** Bilder je Teil statt der bekannten, z. B. ein hochgeladenes Bild in der Verwaltung */
+    uploads?: Record<string, string> | null
   }>(),
   {
     skinTone: null,
@@ -53,6 +65,8 @@ const props = withDefaults(
     label: null,
     crop: 'full',
     only: null,
+    placements: null,
+    uploads: null,
   },
 )
 
@@ -90,7 +104,7 @@ const status = computed(() => optionalPart(props.parts, 'STATUS'))
 const images = computed(() => {
   const result: Partial<Record<CosmeticCategory, string>> = {}
   for (const [layer, key] of Object.entries(props.parts) as [CosmeticCategory, string][]) {
-    const href = imageOf(key)
+    const href = props.uploads?.[key] ?? imageOf(key)
     if (href) {
       result[layer] = href
     }
@@ -98,9 +112,13 @@ const images = computed(() => {
   return result
 })
 /** Hautfarbene Teile der Augen, z. B. Lider; unter den Linien der Augen gezeichnet */
-const eyeSkin = computed(() => skinImageOf(props.parts.FACE))
+const eyeSkin = computed(() =>
+  props.uploads?.[props.parts.FACE ?? ''] ? null : skinImageOf(props.parts.FACE),
+)
 /** Iris der Augen, über den Linien mit der Augenfarbe gefärbt */
-const eyeIris = computed(() => irisImageOf(props.parts.FACE))
+const eyeIris = computed(() =>
+  props.uploads?.[props.parts.FACE ?? ''] ? null : irisImageOf(props.parts.FACE),
+)
 /** Bildebenen zwischen Körper und Rahmen in Zeichenreihenfolge; Augen zeichnet die Vorlage eigens */
 const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
 const FRONT: CosmeticCategory[] = [
@@ -126,76 +144,96 @@ const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
  */
 const FACE_CENTER_X = CANVAS.width / 2
 const BASELINE = 202
-const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
-/** Nasen: Standard ist die frühere kleinste Stufe (80 %), von dort eine Stufe kleiner oder größer */
-const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.64, 0.8, 1] }
-const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
-
 /**
- * Augen, deren Standardhöhe eine Stufe höher liegt; von dort geht es wie bei allen eine Stufe höher
- * oder tiefer. Geschlossene Augen („Fröhlich“) sitzen sonst zu tief im Gesicht.
+ * Schritte der Regler je Stufe; Größen als Faktoren zu Stufe 2. Wo Stufe 2 liegt, legt die Verwaltung je
+ * Teil fest (`placementOf`), die Stufen 1 und 3 wandern mit.
  */
-const EYE_BASE_LIFT: Partial<Record<string, number>> = { eyes_happy: EYE.heightStep }
+const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
+const BROW = { y: 142, offset: 38, spacingStep: 5, heightStep: 5, sizes: [0.85, 1, 1.15] }
+const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.8, 1, 1.25] }
+const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
 
 function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
   const [cx, cy] = [String(x), String(y)]
+  // Gerundet, damit z. B. 0,8 × 0,8 als 0.64 statt 0.6400000000000001 im Attribut steht
+  size = Math.round(size * 1000) / 1000
   return `translate(${String(dx)} ${String(dy)}) translate(${cx} ${cy}) scale(${String(size)}) translate(-${cx} -${cy})`
 }
 const steps = computed(() => props.face ?? DEFAULT_FACE)
-const eyeHalves = computed(() => {
-  const face = steps.value
-  const size = EYE.sizes[face.eyeSize - 1] ?? 1
-  const spread = (face.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE.spacingStep
-  const baseLift = EYE_BASE_LIFT[props.parts.FACE ?? ''] ?? 0
-  const lift = baseLift + (face.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE.heightStep
+/** Feinjustierung des gewählten Teils einer Ebene */
+function placed(layer: CosmeticCategory): CosmeticPlacement {
+  return props.placements?.[layer] ?? placementOf(props.parts[layer])
+}
+/** Stufe 2 der Regler, auf der die Feinjustierung aus der Verwaltung liegt */
+const STANDARD_LEVEL = 2
+/** Verschiebung durch den Regler: Stufen über oder unter der Standardstufe mal Schritt */
+function offset(level: number, step: number): number {
+  return (level - STANDARD_LEVEL) * step
+}
+/** Zwei Hälften links und rechts der Mitte, jede um ihre eigene Mitte vergrößert */
+function halves(center: { y: number; offset: number }, size: number, spread: number, lift: number) {
   return (['left', 'right'] as const).map((side) => {
     const direction = side === 'left' ? -1 : 1
     return {
       side,
       clip: `url(#${eyeClipIds[side]})`,
       transform: scaled(
-        FACE_CENTER_X + direction * EYE.offset,
-        EYE.y,
+        FACE_CENTER_X + direction * center.offset,
+        center.y,
         size,
         direction * spread,
         -lift,
       ),
     }
   })
+}
+const eyeHalves = computed(() => {
+  const face = steps.value
+  const place = placed('FACE')
+  return halves(
+    EYE,
+    (place.size / 100) * (EYE.sizes[face.eyeSize - 1] ?? 1),
+    place.spacing + offset(face.eyeSpacing, EYE.spacingStep),
+    place.height + offset(face.eyeHeight, EYE.heightStep),
+  )
 })
 /**
- * Augenbrauen in zwei Hälften wie die Augen: Sie folgen Höhe und Abstand der Augen, aber nicht ihrer Größe
- * und nicht der eigenen Höhe einzelner Augen (`EYE_BASE_LIFT`)
+ * Augenbrauen in zwei Hälften wie die Augen, mit eigenen Reglern. Zusätzlich folgen sie den Reglern für
+ * Höhe und Abstand der Augen, damit sie nicht in die Augen rutschen; Größe und Feinjustierung der Augen
+ * ändern sie nicht.
  */
 const browHalves = computed(() => {
   const face = steps.value
-  const spread = (face.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE.spacingStep
-  const lift = (face.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE.heightStep
-  return (['left', 'right'] as const).map((side) => {
-    const direction = side === 'left' ? -1 : 1
-    return {
-      side,
-      clip: `url(#${eyeClipIds[side]})`,
-      transform: `translate(${String(direction * spread)} ${String(-lift)})`,
-    }
-  })
+  const place = placed('EYEBROWS')
+  return halves(
+    BROW,
+    (place.size / 100) * (BROW.sizes[face.browSize - 1] ?? 1),
+    place.spacing +
+      offset(face.browSpacing, BROW.spacingStep) +
+      offset(face.eyeSpacing, EYE.spacingStep),
+    place.height +
+      offset(face.browHeight, BROW.heightStep) +
+      offset(face.eyeHeight, EYE.heightStep),
+  )
 })
 const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(() => {
   const face = steps.value
+  const nose = placed('NOSE')
+  const mouth = placed('MOUTH')
   return {
     NOSE: scaled(
       FACE_CENTER_X,
       NOSE.y,
-      NOSE.sizes[face.noseSize - 1] ?? 1,
+      (nose.size / 100) * (NOSE.sizes[face.noseSize - 1] ?? 1),
       0,
-      -(face.noseHeight - DEFAULT_FACE.noseHeight) * NOSE.heightStep,
+      -(nose.height + offset(face.noseHeight, NOSE.heightStep)),
     ),
     MOUTH: scaled(
       FACE_CENTER_X,
       MOUTH.y,
-      MOUTH.sizes[face.mouthSize - 1] ?? 1,
+      (mouth.size / 100) * (MOUTH.sizes[face.mouthSize - 1] ?? 1),
       0,
-      -(face.mouthHeight - DEFAULT_FACE.mouthHeight) * MOUTH.heightStep,
+      -(mouth.height + offset(face.mouthHeight, MOUTH.heightStep)),
     ),
   }
 })

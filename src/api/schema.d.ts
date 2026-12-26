@@ -2906,6 +2906,12 @@ export interface components {
       /** Format: int32 */
       eyeSize?: number
       /** Format: int32 */
+      browHeight?: number
+      /** Format: int32 */
+      browSpacing?: number
+      /** Format: int32 */
+      browSize?: number
+      /** Format: int32 */
       noseHeight?: number
       /** Format: int32 */
       noseSize?: number
@@ -3060,6 +3066,7 @@ export interface components {
       sortOrder?: number
       imageUrl?: string
       blocksHairBack?: boolean
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /** @enum {string} */
     CosmeticCategory:
@@ -3104,6 +3111,7 @@ export interface components {
       nameEn: string
       enabled?: boolean
       blocksHairBack?: boolean
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /**
      * @description Neue Reihenfolge der Teile einer Ebene
@@ -3119,6 +3127,22 @@ export interface components {
     CosmeticOrderRequest: {
       category: components['schemas']['CosmeticCategory']
       keys: string[]
+    }
+    /**
+     * @description Feinjustierung im Gesicht für die Standardstufe
+     * @example {
+     *       "height": 4,
+     *       "size": 90,
+     *       "spacing": -2
+     *     }
+     */
+    CosmeticPlacement: {
+      /** Format: int32 */
+      height: number
+      /** Format: int32 */
+      size: number
+      /** Format: int32 */
+      spacing: number
     }
     /**
      * @description Cosmetic mit Freischaltstatus
@@ -3152,6 +3176,7 @@ export interface components {
       imageUrl?: string
       unlocked?: boolean
       blocksHairBack?: boolean
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /**
      * @description Geändertes Cosmetic
@@ -3173,6 +3198,7 @@ export interface components {
       nameEn: string
       enabled?: boolean
       blocksHairBack?: boolean
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /**
      * @description Film eintragen

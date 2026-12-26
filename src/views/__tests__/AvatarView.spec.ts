@@ -196,6 +196,15 @@ describe('AvatarView', () => {
       settings.eyeSpacing.less,
     )
     await pick(wrapper, 'avatar-part-eyes_sparkle')
+    // Augenbrauen mit denselben drei Reglern wie die Augen
+    await pick(wrapper, 'avatar-category-EYEBROWS')
+    expect(wrapper.text()).toContain(de.avatar.face.browsTitle)
+    expect(wrapper.findAll('.avatar-view__slider-label').map((label) => label.text())).toEqual([
+      settings.browSize.label,
+      settings.browHeight.label,
+      settings.browSpacing.label,
+    ])
+    await slide('browHeight', 1)
     await pick(wrapper, 'avatar-category-NOSE')
     expect(wrapper.text()).toContain(de.avatar.face.noseTitle)
     expect(wrapper.findAll('.avatar-view__slider-label').map((label) => label.text())).toEqual([
@@ -218,6 +227,9 @@ describe('AvatarView', () => {
         eyeHeight: 3,
         eyeSpacing: 1,
         eyeSize: 2,
+        browHeight: 1,
+        browSpacing: 2,
+        browSize: 2,
         noseHeight: 2,
         noseSize: 1,
         mouthHeight: 2,
@@ -292,6 +304,9 @@ describe('AvatarView', () => {
         eyeHeight: 2,
         eyeSpacing: 2,
         eyeSize: 2,
+        browHeight: 2,
+        browSpacing: 2,
+        browSize: 2,
         noseHeight: 2,
         noseSize: 2,
         mouthHeight: 2,
@@ -404,6 +419,9 @@ describe('AvatarView', () => {
         eyeHeight: 2,
         eyeSpacing: 2,
         eyeSize: 2,
+        browHeight: 2,
+        browSpacing: 2,
+        browSize: 2,
         noseHeight: 2,
         noseSize: 2,
         mouthHeight: 2,

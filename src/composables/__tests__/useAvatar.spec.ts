@@ -37,6 +37,7 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
   imageUrl: null,
   unlocked,
   blocksHairBack: false,
+  placement: { height: 0, size: 100, spacing: 0 },
 })
 
 afterEach(() => {

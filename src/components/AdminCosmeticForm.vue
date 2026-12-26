@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId } from 'vue'
 
+import { useAppConfig } from '@/api/injection'
 import type { AdminCosmetic, CosmeticCategory, Rarity, UnlockType } from '@/api/types'
+import { backendUrl } from '@/api/urls'
+import AdminCosmeticPlacement from '@/components/AdminCosmeticPlacement.vue'
 import { LAYERS } from '@/composables/useAvatar'
+import { AS_DRAWN, PLACEABLE } from '@/composables/useAvatarImages'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { localName, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
@@ -36,9 +40,16 @@ const form = reactive({
   // Neue Teile sind aus, bis ihr Bild hochgeladen ist
   enabled: props.cosmetic?.enabled ?? false,
   blocksHairBack: props.cosmetic?.blocksHairBack ?? false,
+  placement: { ...(props.cosmetic?.placement ?? AS_DRAWN) },
 })
 
 const editing = computed(() => props.cosmetic !== null)
+const config = useAppConfig()
+/** Augen, Augenbrauen, Nase und Mund lassen sich feinjustieren, sobald der Schlüssel feststeht */
+const placeable = computed(() => PLACEABLE.includes(form.category) && form.key.trim() !== '')
+const image = computed(() =>
+  props.cosmetic?.imageUrl ? backendUrl(props.cosmetic.imageUrl, config.apiBaseUrl) : null,
+)
 
 /** Meilensteine zur Auswahl, z. B. „Erster Film · 1 Film gesehen“ */
 const milestoneOptions = computed(() =>
@@ -61,6 +72,7 @@ async function submit(): Promise<void> {
     nameEn: form.nameEn.trim(),
     enabled: form.enabled,
     blocksHairBack: form.category === 'HAIR_FRONT' && form.blocksHairBack,
+    placement: PLACEABLE.includes(form.category) ? form.placement : undefined,
   }
   try {
     const saved = props.cosmetic
@@ -180,6 +192,14 @@ async function submit(): Promise<void> {
       />
       {{ t.admin.cosmetics.blocksHairBack }}
     </label>
+
+    <AdminCosmeticPlacement
+      v-if="placeable"
+      v-model="form.placement"
+      :category="form.category"
+      :cosmetic-key="form.key.trim()"
+      :image="image"
+    />
 
     <label class="admin-form__check" :for="`${id}-enabled`">
       <input :id="`${id}-enabled`" v-model="form.enabled" type="checkbox" class="admin-form__box" />

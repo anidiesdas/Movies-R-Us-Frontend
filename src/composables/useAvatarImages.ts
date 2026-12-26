@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue'
 
-import type { CosmeticCategory } from '@/api/types'
+import type { CosmeticCategory, CosmeticPlacement } from '@/api/types'
 
 /** Bilder nach Dateiname mit `_` statt `-`, z. B. `body_base` für `body/body-base.webp` */
 function byName(files: Record<string, string>): Record<string, string> {
@@ -33,6 +33,28 @@ export const uploadedImages = shallowRef<Record<string, string>>({})
 
 export function setUploadedImages(images: Record<string, string>): void {
   uploadedImages.value = images
+}
+
+/** Wie gezeichnet: keine Verschiebung, volle Größe */
+export const AS_DRAWN: CosmeticPlacement = { height: 0, size: 100, spacing: 0 }
+
+/** Ebenen, die sich in der Verwaltung feinjustieren lassen; der Abstand zählt nur bei zwei Hälften */
+export const PLACEABLE: CosmeticCategory[] = ['FACE', 'EYEBROWS', 'NOSE', 'MOUTH']
+export const WITH_SPACING: CosmeticCategory[] = ['FACE', 'EYEBROWS']
+
+/**
+ * Feinjustierung je Teil aus der Verwaltung, z. B. `{ eyes_happy: { height: 8, size: 100, spacing: 0 } }`.
+ * Sie legt fest, wo Stufe 2 der Regler liegt; die anderen Stufen wandern mit. Der Avatar-Store setzt sie
+ * zusammen mit den hochgeladenen Bildern.
+ */
+export const placements = shallowRef<Record<string, CosmeticPlacement>>({})
+
+export function setPlacements(next: Record<string, CosmeticPlacement>): void {
+  placements.value = next
+}
+
+export function placementOf(key: string | undefined): CosmeticPlacement {
+  return (key === undefined ? undefined : placements.value[key]) ?? AS_DRAWN
 }
 
 /** Bild eines Teils: hochgeladen oder aus der App, sonst `null` */
