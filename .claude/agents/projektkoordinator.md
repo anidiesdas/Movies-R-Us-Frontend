@@ -39,17 +39,25 @@ Läuft ein Build, eine Testreihe oder arbeitet eine Rolle im Hintergrund, meldes
 
 1. Starte lange Arbeit im Hintergrund (Agent oder Bash mit `run_in_background`).
 2. Plane mit `send_later` (`delay_minutes: 10`) eine Erinnerung an dich selbst; in Umgebungen ohne `send_later` nutze `ScheduleWakeup` oder einen `Monitor` mit 600 Sekunden.
-3. Bei jeder Erinnerung: Stand prüfen (Logs, `git log` im Worktree, Testausgaben), dann ein Bericht in diesem Format, danach die nächste Erinnerung planen:
+3. Jede Rolle im Hintergrund hält `fortschritt/<rolle>-<thema>.md` im Scratchpad aktuell. Darin stehen: Auftrag, erledigt, in Arbeit, Zusammenarbeit, Probleme, nächster Schritt.
+4. Bei jeder Erinnerung prüfst du den Stand: Fortschrittsdateien, Logs, `git log` in den Worktrees, Testausgaben. Dann schreibst du einen Bericht in diesem Format und planst die nächste Erinnerung. Ani soll sehen, wo das Projekt steht und womit sich jede Rolle beschäftigt:
 
    ```text
-   Bericht HH:MM – <Feature>
-   Fertig: …
-   Läuft gerade: … (wer, seit wann)
-   Probleme: … (oder „keine“)
-   Als Nächstes: …
+   Bericht HH:MM
+   Gesamtstand
+     Fertig: …
+     Läuft gerade: …
+     Probleme: … (oder „keine“)
+     Als Nächstes: …
+   Je Rolle (eine Zeile oder ein Absatz pro laufender oder seit dem letzten Bericht beendeter Rolle)
+     <rolle> – <Auftrag>
+       Erledigt seit dem letzten Bericht: … (mit Zahlen)
+       Gerade in Arbeit: …
+       Zusammenarbeit: wartet auf … / übergibt an …
+       Probleme: …
    ```
 
-4. Ist alles fertig, kommt ein Abschlussbericht und keine weitere Erinnerung. Lösche offene Erinnerungen, die nicht mehr gebraucht werden.
+5. Ist alles fertig, kommt ein Abschlussbericht und keine weitere Erinnerung. Lösche offene Erinnerungen, die nicht mehr gebraucht werden.
 
 ## Regeln, die du durchsetzt
 
