@@ -413,7 +413,8 @@ function initialMilestones(): MockMilestone[] {
 
 /** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
-const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
+/** Haare hinten gibt es seit V17 nicht mehr */
+const DISABLED_HAIR_BACK = ['hair_back_long', 'hair_back_ponytail', 'hair_back_bun']
 /** Outfits wie in V15: Jeans in vier Farben, Platzhalter ohne Bild ausgeschaltet */
 const JEANS = ['blue', 'light_blue', 'grey', 'black']
 const DISABLED_OUTFITS = ['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher']
@@ -553,7 +554,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
-/** Feinjustierung wie in V15: fröhliche Augen eine Stufe höher, Nasen auf 80 %, Basecap höher */
+/** Feinjustierung wie in V15 und V17: fröhliche Augen eine Stufe höher, Nasen auf 65 %, Basecap höher */
 function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
   if (key === 'eyes_happy') {
     return { height: 8, size: 100, spacing: 0 }
@@ -562,7 +563,7 @@ function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlac
     return { height: 25, size: 100, spacing: 0 }
   }
   return category === 'NOSE'
-    ? { height: 0, size: 80, spacing: 0 }
+    ? { height: 0, size: 65, spacing: 0 }
     : { height: 0, size: 100, spacing: 0 }
 }
 
