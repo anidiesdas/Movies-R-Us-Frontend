@@ -10,22 +10,31 @@ describe('Einstellungs-Store', () => {
     setActivePinia(createPinia())
   })
 
-  it('folgt ohne gespeicherte Wahl dem System', () => {
+  it('ist ohne gespeicherte Wahl dunkel', () => {
     const settings = useSettingsStore()
 
     settings.init()
 
-    expect(settings.theme).toBe('system')
-    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(settings.theme).toBe('dark')
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
-  it('setzt das dunkle Design und merkt es sich', () => {
+  it('setzt das helle Design und merkt es sich', () => {
     const settings = useSettingsStore()
 
-    settings.setTheme('dark')
+    settings.setTheme('light')
 
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light')
+  })
+
+  it('folgt bei „Wie das System“ dem Betriebssystem', () => {
+    const settings = useSettingsStore()
+
+    settings.setTheme('system')
+
+    // In der Testumgebung meldet das System kein dunkles Design
+    expect(document.documentElement.dataset.theme).toBe('light')
   })
 
   it('übernimmt die gespeicherte Wahl beim Start', () => {
@@ -41,6 +50,6 @@ describe('Einstellungs-Store', () => {
   it('ignoriert unbekannte Werte', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'neon')
 
-    expect(useSettingsStore().theme).toBe('system')
+    expect(useSettingsStore().theme).toBe('dark')
   })
 })

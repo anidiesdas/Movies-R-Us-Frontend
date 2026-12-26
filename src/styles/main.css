@@ -17,7 +17,7 @@ html {
   font-family: var(--font-sans);
   color: var(--color-text);
   color-scheme: light;
-  background-color: var(--color-surface);
+  background-color: var(--color-page);
   -webkit-tap-highlight-color: transparent;
 }
 

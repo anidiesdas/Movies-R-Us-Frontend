@@ -15,12 +15,15 @@ function isPreference(value: string | null): value is ThemePreference {
   return value !== null && (THEME_PREFERENCES as readonly string[]).includes(value)
 }
 
+/** Ohne gespeicherte Wahl ist die App dunkel */
+export const DEFAULT_THEME: ThemePreference = 'dark'
+
 function readPreference(): ThemePreference {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY)
-    return isPreference(saved) ? saved : 'system'
+    return isPreference(saved) ? saved : DEFAULT_THEME
   } catch {
-    return 'system'
+    return DEFAULT_THEME
   }
 }
 

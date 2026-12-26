@@ -51,7 +51,7 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
   position: sticky;
   top: 0;
   z-index: 20;
-  background-color: color-mix(in sRGB, var(--color-surface) 88%, transparent);
+  background-color: color-mix(in sRGB, var(--color-page) 88%, transparent);
   border-bottom: 1px solid var(--color-border);
   backdrop-filter: blur(12px);
 }

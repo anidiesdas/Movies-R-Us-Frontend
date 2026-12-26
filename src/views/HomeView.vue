@@ -481,7 +481,7 @@ onMounted(loadRows)
   font-weight: 700;
   color: var(--color-text);
   text-decoration: none;
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-surface-raised);
   border: 2px solid var(--color-border);
   border-radius: var(--radius-card);
 }
