@@ -518,6 +518,8 @@ export interface MockDb {
   avatars: Map<number, Avatar>
   /** Erreichte Meilensteine je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
   badges: Map<number, Map<string, string>>
+  /** Im Profil angepinnte Abzeichen je Person in der Reihenfolge ihrer Plätze */
+  pins: Map<number, string[]>
   /** Meilensteine und Cosmetics, die die Verwaltung ändert */
   milestones: MockMilestone[]
   /** Cosmetics; hochgeladene Bilder stehen als `data:`-Adresse in `imageUrl` */
@@ -607,6 +609,7 @@ function initialDb(): MockDb {
     bonusXp: new Map(),
     avatars: new Map(),
     badges: new Map(),
+    pins: new Map(),
     milestones: initialMilestones(),
     cosmetics: initialCosmetics(),
     nextId: 100,

@@ -230,3 +230,19 @@ test('Einladungslink führt über die Anmeldung zur Gruppe', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1, name: 'Filmclub Lichtenberg' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Einladung teilen' })).toBeVisible()
 })
+
+test('Profil: Abzeichen anpinnen und wieder lösen', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/profile')
+  const badges = page.getByRole('region', { name: 'Abzeichen' })
+  const pin = badges.getByRole('button', { name: 'Klappe, die Erste! anpinnen' })
+
+  await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()
+  await pin.click()
+
+  await expect(badges.getByText('1 von 3 angepinnt.')).toBeVisible()
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+
+  await pin.click()
+  await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()
+})

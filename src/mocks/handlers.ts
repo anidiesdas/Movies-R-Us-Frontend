@@ -41,6 +41,7 @@ import {
   HAIR_COLORS,
   SKIN_TONES,
 } from '@/composables/useAvatar'
+import { MAX_PINS } from '@/composables/useBadgeOrder'
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 
@@ -890,6 +891,7 @@ function syncBadges(userId: number): Map<string, string> {
 function badgesOf(userId: number): Badge[] {
   const earned = syncBadges(userId)
   const stats = statsOf(userId, progressOf(userId).level)
+  const pins = db.pins.get(userId) ?? []
   return sortedMilestones()
     .filter((milestone) => milestone.badgeCategory !== null && milestone.enabled)
     .filter((milestone) => !milestone.hidden || earned.has(milestone.key))
@@ -913,6 +915,7 @@ function badgesOf(userId: number): Badge[] {
         descriptionDe: milestone.descriptionDe,
         descriptionEn: milestone.descriptionEn,
         imageUrl: milestone.imageUrl,
+        pinPosition: pins.includes(milestone.key) ? pins.indexOf(milestone.key) + 1 : null,
       }
     })
 }
@@ -1043,6 +1046,24 @@ const gamificationHandlers = [
   http.get(
     '*/api/me/badges',
     authed(({ user }) => HttpResponse.json(badgesOf(user.id))),
+  ),
+  http.put(
+    '*/api/me/badges/pins',
+    authed(async ({ request, user }) => {
+      const keys = (await body<{ keys: string[] }>(request)).keys ?? []
+      if (keys.length > MAX_PINS) {
+        return problem(400, 'Du kannst höchstens drei Abzeichen anpinnen.')
+      }
+      if (new Set(keys).size < keys.length) {
+        return problem(400, 'Du kannst jedes Abzeichen nur einmal anpinnen.')
+      }
+      const earned = badgesOf(user.id).filter((badge) => badge.earned)
+      if (!keys.every((key) => earned.some((badge) => badge.key === key))) {
+        return problem(400, 'Du kannst nur Abzeichen anpinnen, die du schon hast.')
+      }
+      db.pins.set(user.id, keys)
+      return HttpResponse.json(badgesOf(user.id))
+    }),
   ),
   http.get(
     '*/api/cosmetics',

@@ -121,7 +121,7 @@ export const NAVIGATION: Record<string, string[]> = {
   groups: ['group'],
   group: ['movie', 'screen'],
   movie: ['list', 'home'],
-  profile: ['avatar', 'privacy'],
+  profile: ['avatar', 'privacy', 'progress'],
   progress: ['avatar', 'list'],
   avatar: ['onboarding', 'progress'],
 }

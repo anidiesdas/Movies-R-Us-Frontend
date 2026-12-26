@@ -2037,6 +2037,70 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/badges/pins': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Abzeichen anpinnen
+     * @description Höchstens drei erreichte Abzeichen in der gewünschten Reihenfolge; ersetzt die bisherige Auswahl, eine leere Liste löst alle.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgePinsRequest']
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeResponse'][]
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/entries': {
     parameters: {
       query?: never
@@ -3149,6 +3213,18 @@ export interface components {
     /** @enum {string} */
     BadgeCategory: 'MOVIES' | 'VARIETY' | 'MOMENTS' | 'SOCIAL'
     /**
+     * @description Angepinnte Abzeichen im Profil
+     * @example {
+     *       "keys": [
+     *         "MARATHON",
+     *         "FIRST_MOVIE"
+     *       ]
+     *     }
+     */
+    BadgePinsRequest: {
+      keys: string[]
+    }
+    /**
      * @description Abzeichen mit Fortschritt
      * @example {
      *       "key": "MOVIES_10",
@@ -3168,7 +3244,8 @@ export interface components {
      *       "hidden": false,
      *       "descriptionDe": "10 Filme gesehen",
      *       "descriptionEn": "10 movies watched",
-     *       "imageUrl": null
+     *       "imageUrl": null,
+     *       "pinPosition": null
      *     }
      */
     BadgeResponse: {
@@ -3190,6 +3267,8 @@ export interface components {
       descriptionDe?: string
       descriptionEn?: string
       imageUrl?: string
+      /** Format: int32 */
+      pinPosition?: number
     }
     CollectionRef: {
       /** Format: int64 */

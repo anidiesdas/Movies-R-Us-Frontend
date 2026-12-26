@@ -514,6 +514,17 @@ export const en: Messages = {
     hidden: 'Hidden',
     hiddenLater: 'There are hidden badges too. You only see them once you’ve unlocked them.',
     error: 'Badges couldn’t be loaded.',
+    profileEmpty: 'You don’t have any badges yet. You get the first one for your first movie.',
+    pinned: (count: number, max: number) => `${String(count)} of ${String(max)} pinned.`,
+    pinHint: 'Pinned badges come first.',
+    pinsFull: 'Unpin one to pin another.',
+    pin: (name: string) => `Pin ${name}`,
+    pinTitle: 'Pin',
+    unpinTitle: 'Unpin',
+    pinError: 'That didn’t work. Please try again.',
+    showAll: (count: number) => `Show all ${String(count)}`,
+    showLess: 'Show less',
+    toProgress: 'What you’re still missing',
   },
   milestones: {
     types: {

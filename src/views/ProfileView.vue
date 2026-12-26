@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import type { Provider } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import BadgeGrid from '@/components/BadgeGrid.vue'
 import FormField from '@/components/FormField.vue'
 import UsernameField from '@/components/UsernameField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
@@ -137,6 +138,8 @@ async function savePassword(): Promise<void> {
         </p>
       </div>
     </header>
+
+    <BadgeGrid />
 
     <form class="card profile-view__section" @submit.prevent="saveProfile">
       <h2 class="section-title">{{ t.profile.detailsTitle }}</h2>

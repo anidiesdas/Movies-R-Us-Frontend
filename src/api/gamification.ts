@@ -15,6 +15,12 @@ export async function fetchBadges(client: ApiClient): Promise<Badge[]> {
   return response.data
 }
 
+/** Abzeichen im Profil anpinnen; `keys` ersetzt die bisherige Auswahl, Antwort wie `fetchBadges` */
+export async function savePins(client: ApiClient, keys: string[]): Promise<Badge[]> {
+  const response = await client.put<Badge[]>('/me/badges/pins', { keys })
+  return response.data
+}
+
 /** Eigener Avatar; `null`, solange noch keiner gespeichert ist (Backend antwortet `404`) */
 export async function fetchAvatar(client: ApiClient): Promise<Avatar | null> {
   try {

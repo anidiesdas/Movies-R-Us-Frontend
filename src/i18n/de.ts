@@ -517,6 +517,17 @@ export const de = {
     hiddenLater:
       'Dazu kommen versteckte Abzeichen. Du siehst sie erst, wenn du sie freigeschaltet hast.',
     error: 'Abzeichen konnten nicht geladen werden.',
+    profileEmpty: 'Du hast noch keine Abzeichen. Das erste gibt es für deinen ersten Film.',
+    pinned: (count: number, max: number) => `${String(count)} von ${String(max)} angepinnt.`,
+    pinHint: 'Angepinnte stehen ganz vorne.',
+    pinsFull: 'Löse eins, um ein anderes anzupinnen.',
+    pin: (name: string) => `${name} anpinnen`,
+    pinTitle: 'Anpinnen',
+    unpinTitle: 'Lösen',
+    pinError: 'Das hat nicht geklappt. Versuch es bitte nochmal.',
+    showAll: (count: number) => `Alle ${String(count)} anzeigen`,
+    showLess: 'Weniger anzeigen',
+    toProgress: 'Was dir noch fehlt',
   },
   milestones: {
     types: {

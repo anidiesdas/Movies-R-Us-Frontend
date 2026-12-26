@@ -51,6 +51,7 @@ flowchart LR
 
   subgraph menu [Profilmenü]
     profile[/profile/] --> avatar
+    profile --> progress
     privacy[/settings/privacy/]
     settings[/settings/]
   end
@@ -78,6 +79,6 @@ flowchart LR
 | Gruppen                   | `/groups`, `/groups/:id`        | Tab „Gruppen“                                              | Filmdetails, Großbild-Raum                                                 | fertig, Karte „Bald in eurer Gruppe“ als Gerüst |
 | Großbild-Raum             | `/screen/:code`                 | Gruppe                                                     | Fernbedienung (QR-Code), Gruppen                                           | Platzhalter (M7, M8)                            |
 | Fernbedienung             | `/join/:code`                   | QR-Code, Link mit Code (auch Gäste)                        | Startseite                                                                 | Platzhalter (M7, M8)                            |
-| Profil                    | `/profile`                      | Profilmenü                                                 | Avatar (Stift)                                                             | fertig                                          |
+| Profil                    | `/profile`                      | Profilmenü                                                 | Avatar (Stift), Fortschritt und Abzeichen                                  | fertig, mit Abzeichen (bis zu drei angepinnt)   |
 | App-Einstellungen         | `/settings`                     | Profilmenü                                                 | –                                                                          | fertig                                          |
 | Privatsphäre              | `/settings/privacy`             | Profilmenü                                                 | –                                                                          | fertig                                          |

@@ -98,10 +98,10 @@ export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelX
 export type BadgeCategory = Schemas['BadgeCategory']
 /** Regel eines Meilensteins; mit dem Zielwert ergibt sie z. B. „100 Filme gesehen“ */
 export type MilestoneType = Schemas['MilestoneType']
-/** Abzeichen mit Fortschritt; Namen und hochgeladenes Icon (`imageUrl`) kommen aus der Verwaltung */
+/** Abzeichen mit Fortschritt; Namen und hochgeladenes Icon (`imageUrl`) kommen aus der Verwaltung, `pinPosition` ist der Platz im Profil */
 export type Badge = Nullable<
   Strict<Schemas['BadgeResponse']>,
-  'earnedAt' | 'detail' | 'descriptionDe' | 'descriptionEn' | 'imageUrl'
+  'earnedAt' | 'detail' | 'descriptionDe' | 'descriptionEn' | 'imageUrl' | 'pinPosition'
 >
 /** Meilenstein in Kurzform; Namen haben nur Abzeichen */
 export type MilestoneSummary = Nullable<

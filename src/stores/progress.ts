@@ -35,6 +35,11 @@ export const useProgressStore = defineStore('progress', () => {
     return badges.value
   }
 
+  /** Pinnt Abzeichen im Profil an; die Liste ersetzt die bisherige Auswahl */
+  async function pinBadges(keys: string[]): Promise<void> {
+    badges.value = await gamificationApi.savePins(client, keys)
+  }
+
   /**
    * Lädt Fortschritt und Abzeichen neu und zeigt kurz an, was sich geändert hat. Fehler bleiben
    * still, weil die eigentliche Aktion schon geklappt hat.
@@ -84,6 +89,7 @@ export const useProgressStore = defineStore('progress', () => {
     newBadges,
     load,
     loadBadges,
+    pinBadges,
     refresh,
     dismiss,
     reset,
