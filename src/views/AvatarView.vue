@@ -1558,13 +1558,33 @@ const statusText = computed(() => {
     grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
   }
 
+  /* Niedrige Fenster (Laptop, Fernseher quer): die Vorschau passt ganz auf den Bildschirm (Format 3:4) */
   .avatar-view__figure {
-    width: 100%;
+    width: min(100%, (100dvh - 15rem) * 0.75);
   }
 
   .avatar-view__stage {
     position: sticky;
     top: 5.5rem;
+  }
+}
+
+/*
+ * Handy quer und andere flache Fenster: Untereinander wäre die Vorschau höher als der Bildschirm. Deshalb steht sie
+ * schon ab 40rem Breite neben der Auswahl, so hoch, wie das Fenster es erlaubt.
+ */
+@media (40rem <= width < 64rem) and (orientation: landscape) and (height < 36rem) {
+  .avatar-view__editor {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .avatar-view__figure {
+    width: max(9rem, (100dvh - 8rem) * 0.75);
+  }
+
+  .avatar-view__stage {
+    position: sticky;
+    top: 4.5rem;
   }
 }
 </style>

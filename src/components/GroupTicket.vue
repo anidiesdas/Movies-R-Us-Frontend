@@ -44,7 +44,7 @@ const MAX_FACES = 4
   --ticket-notch: 0.875rem;
 
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   min-height: 8.5rem;
   color: var(--color-text);
   text-decoration: none;
@@ -66,6 +66,7 @@ const MAX_FACES = 4
 }
 
 .group-ticket__main {
+  overflow-wrap: anywhere;
   background-color: var(--color-surface-raised);
   border-radius: var(--radius-card) 0 0 var(--radius-card);
   mask:

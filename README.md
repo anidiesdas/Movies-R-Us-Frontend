@@ -55,7 +55,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Dunkel und hell:** Design wählbar im Profilmenü und in den App-Einstellungen, standardmäßig dunkel; im hellen Design stehen weiße Karten auf einem grauen Off-White
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
 - **Verwaltung** (`/admin`, eigener Zugang des Teams statt eines Kontos): Meilensteine als Regel mit Zielwert anlegen und zu Abzeichen machen, Cosmetics anlegen, mit einem Meilenstein verbinden, an- und ausschalten, in ihrer Reihenfolge verschieben und Bilder hochladen
-- **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
+- **Responsiv für jedes Format:** vom schmalen Handy (280 px) über Tablet, Laptop und Ultrawide bis zu Fernseher und Smartboard, hochkant und quer. Auf großen Bildschirmen wächst die ganze Oberfläche fluide mit, statt als schmaler Streifen in der Mitte zu stehen; als App installierbar (PWA)
 
 ### Optional
 

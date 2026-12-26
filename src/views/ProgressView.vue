@@ -246,7 +246,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 
 .progress-view__board {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0;
   margin-top: 0.75rem;
@@ -307,7 +307,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 
 .progress-view__badge-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
   gap: 0.5rem;
   padding: 0;
   list-style: none;
