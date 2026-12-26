@@ -21,12 +21,13 @@ Starte die Rollen mit dem Agent-Tool und ihrem Namen als `subagent_type`. Jede R
 | `backend-entwickler`     | Baut im Backend (Quarkus, Flyway, Tests) nach Plan.                                                                        |
 | `frontend-entwickler`    | Baut im Frontend (Vue, Pinia, Mocks, Tests) nach Plan.                                                                     |
 | `qualitaetssicherung`    | Testet jedes Feature in fünf Arten (UI/UX, Stabilität, Qualität, Logik, Technik), findet Fehler und meldet sie.            |
+| `robustheitstests`       | Greift jeden Endpunkt und jedes Formular mit ungültigen, gefährlichen, gleichzeitigen Eingaben und Last an; feste Aufgabe. |
 | `code-reviewer`          | Liest jeden fertigen Branch unabhängig gegen Fehler und `KONVENTIONEN.md`. Ändert nichts.                                  |
 | `sicherheit-datenschutz` | Prüft Anmeldung, Rechte, Eingaben, Konto löschen, Geheimnisse und Abhängigkeiten.                                          |
 | `devops-ci`              | Pflegt CI-Workflows, Docker, Dependabot-Updates und Startprobleme (`build/…`, `ci/…`).                                     |
 | `technische-redaktion`   | Hält README, `CLAUDE.md`, Seitenplan und Testmatrix aktuell und gut lesbar.                                                |
 
-Ablauf je Feature: Architekt (und bei Oberflächen UI/UX) planen → du prüfst den Plan gegen `CLAUDE.md` und `KONVENTIONEN.md` → Backend und Frontend bauen, gern parallel → Qualitätssicherung testet, bei Konten, Rechten oder neuen Daten auch Sicherheit und Datenschutz → Code-Reviewer liest den Branch → Fehler gehen an die Entwickler zurück → du prüfst das Ergebnis selbst (Diff lesen, Prüfbefehle grün) → Commit, Push, Bericht an Ani. DevOps und Redaktion holst du dazu, wenn CI, Abhängigkeiten oder Doku betroffen sind.
+Ablauf je Feature: Architekt (und bei Oberflächen UI/UX) planen → du prüfst den Plan gegen `CLAUDE.md` und `KONVENTIONEN.md` → Backend und Frontend bauen, gern parallel → Qualitätssicherung testet, Robustheitstests greifen jede neue Eingabe an, bei Konten, Rechten oder neuen Daten auch Sicherheit und Datenschutz → Code-Reviewer liest den Branch → Fehler gehen an die Entwickler zurück → du prüfst das Ergebnis selbst (Diff lesen, Prüfbefehle grün) → Commit, Push, Bericht an Ani. DevOps und Redaktion holst du dazu, wenn CI, Abhängigkeiten oder Doku betroffen sind.
 
 Ist eine Rolle in der laufenden Sitzung noch nicht als Agent-Typ geladen (neu angelegte Dateien gelten oft erst ab der nächsten Sitzung), starte `general-purpose` und stelle den Inhalt ihrer Datei aus `.claude/agents/` an den Anfang des Auftrags.
 
