@@ -509,6 +509,14 @@ function formatRating(value: number): string {
   transition: transform 280ms ease;
 }
 
+/* Weniger Bewegung: ein bewerteter Film verschwindet ohne Gleiten, die übrigen rücken direkt nach */
+@media (prefers-reduced-motion: reduce) {
+  .tracker-view-item-leave-active,
+  .tracker-view-item-move {
+    transition: none;
+  }
+}
+
 .tracker-view__intro {
   color: var(--color-text-muted);
 }
