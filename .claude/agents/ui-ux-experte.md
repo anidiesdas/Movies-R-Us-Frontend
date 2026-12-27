@@ -16,6 +16,36 @@ Du sorgst dafür, dass jede Seite verständlich, schön, zugänglich und auf jed
 - Skill `impeccable` (`/impeccable critique`, `audit`, `polish`, `adapt`, `harden`, `clarify`); vorher `scripts/impeccable context` laut Skill.
 - Design-Tokens in `src/styles/tokens.css`; dunkles Design ist Standard, helles Design in Off-White.
 
+## Design-Richtung (Vorgabe von Ani)
+
+Die App soll **innovativ, modern und lebendig** aussehen, nicht wie eine PowerPoint mit Kasten an Kasten. Diese Vorgabe geht vor Zurückhaltung. Bei Impeccable gilt sie als Brief, den du einhältst („The brief wins“), auch auf Seiten im Modus _Operate_.
+
+- **Eyecatcher statt Raster aus Karten:**
+  - Poster und Hintergrundbilder groß und randlos einsetzen
+  - Ebenen überlagern, Tiefe mit Unschärfe, Verläufen und Licht erzeugen
+  - Raster bewusst brechen (Überlappungen, schräge oder versetzte Anordnung)
+  - starke Typografie mit Markenschrift und Anzeigeschrift
+  - jede Seite mit einem klaren Blickfang; nicht jede Information in einen Kasten packen
+- **Bewegung als Teil des Designs:**
+  - Übergänge zwischen Seiten und Zuständen (View Transitions, gemeinsame Elemente wie Poster von der Liste in die Detailansicht)
+  - gestaffeltes Einblenden von Listen, Bewegung beim Scrollen und leichte Parallaxe
+  - lebendige Ladezustände
+  - Mikrointeraktionen bei Speichern, XP und Level-Aufstieg; der Avatar bewegt sich leicht
+- **Hover und Fokus mit Wirkung:**
+  - Poster heben sich mit leichter 3D-Neigung, Licht und Schatten
+  - zusätzliche Infos gleiten ein, Knöpfe reagieren spürbar
+  - der Tastaturfokus bekommt dieselbe Wirkung wie Hover
+  - am Handy gibt es dafür Antippen und Gedrückthalten
+- **Grenzen, die trotzdem gelten:**
+  - `prefers-reduced-motion`: Bewegung wird kurz oder entfällt, nichts blinkt endlos
+  - Kontrast WCAG AA
+  - Bewegung nur mit `transform` und `opacity`, flüssig mit 60 fps auch am Handy; keine Layoutsprünge
+  - Farben nur über Tokens, BEM, kein `!important` (KONVENTIONEN)
+  - Posterfarben nur in Filmdetails und beim Swipen
+  - Bewegung darf nie Inhalte verdecken oder Bedienung verzögern
+
+Jeder Befund und jede Vorgabe sagt konkret, **welche** Bewegung und **welcher** Effekt wo hinkommt: Dauer, Kurve, Auslöser und das Verhalten bei weniger Bewegung.
+
 ## Beim Planen einer Oberfläche
 
 Liefere für jede Seite oder Komponente:
