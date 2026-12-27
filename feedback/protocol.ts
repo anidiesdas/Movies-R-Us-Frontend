@@ -41,6 +41,14 @@ export interface FeedbackPin {
 
 export type ThemeName = 'light' | 'dark'
 
+/** Dateien der Vorschau; nimmt `receiver.js` an, bevor die App startet */
+export interface FilesMessage {
+  type: 'files'
+  script: string
+  styles: string
+  images: Record<string, Blob>
+}
+
 export type ShellMessage =
   | { type: 'mode'; on: boolean }
   | { type: 'pins'; pins: FeedbackPin[] }

@@ -5,6 +5,11 @@ test('Feedback-Modus: Element markieren, kommentieren und wiederfinden', async (
   const app = page.frameLocator('iframe')
   const heading = app.getByRole('heading', { level: 1 })
   await expect(heading).toBeVisible()
+  // Skript, Styles und Bilder kommen von der Hülle, weil claude.ai sie im Rahmen sperrt
+  const logo = app.getByRole('banner').getByRole('img').first()
+  await expect
+    .poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0)
 
   await page.getByRole('button', { name: 'Kommentieren' }).click()
   await heading.click()

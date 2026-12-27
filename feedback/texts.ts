@@ -43,6 +43,8 @@ export const texts = {
   exported: 'Als JSON gespeichert.',
   exportCopied: 'Speichern geht hier nicht, das JSON liegt in der Zwischenablage.',
   exportFailed: 'Das JSON wurde nicht gespeichert.',
+  previewLoading: 'Vorschau wird geladen …',
+  previewFailed: 'Die Vorschau konnte nicht geladen werden. Bitte lade die Seite neu.',
   loading: 'Kommentare werden geladen …',
   shared: 'Gespeichert und für alle sichtbar, mit denen diese Seite geteilt ist.',
   readOnly:

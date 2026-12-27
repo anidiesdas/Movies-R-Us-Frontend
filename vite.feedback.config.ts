@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, type Plugin } from 'vite'
@@ -43,10 +44,7 @@ process.env.VITE_USE_MOCKS = 'true'
 // Eigene Adresse, weil die Vorschau je nach Umgebung keine eigene Herkunft hat
 process.env.VITE_API_BASE_URL = 'https://mock.invalid/api'
 
-/**
- * Die Vorschau läuft in einem `<iframe>` ohne eigene Herkunft. Module und Schriften bräuchten dort
- * eine Freigabe des Servers (CORS), ein klassisches Skript nicht.
- */
+/** Module bräuchten ohne eigene Herkunft eine Freigabe des Servers (CORS), klassische Skripte nicht */
 function classicScript(): Plugin {
   return {
     name: 'feedback-classic-script',
@@ -55,6 +53,33 @@ function classicScript(): Plugin {
       html
         .replaceAll('<script type="module" crossorigin', '<script defer')
         .replaceAll('<link rel="stylesheet" crossorigin', '<link rel="stylesheet"'),
+  }
+}
+
+/**
+ * Die Vorschau läuft in einem `<iframe>` ohne eigene Herkunft und darf auf claude.ai keine Dateien
+ * laden. Statt Skript und Styles steht in `app.html` nur `receiver.js`; die Hülle lädt die Dateien
+ * (`loader.ts`) und reicht sie hinein. `images.json` nennt ihr die Bilder.
+ */
+function filesFromShell(): Plugin {
+  return {
+    name: 'feedback-files-from-shell',
+    enforce: 'post',
+    transformIndexHtml: (html) =>
+      html
+        .replace(/\s*<link rel="stylesheet"[^>]*>/, '')
+        .replace(
+          /<script defer[^>]*><\/script>/,
+          () => `<script>\n${readFileSync(path('./feedback/receiver.js'), 'utf8')}</script>`,
+        ),
+    generateBundle(_options, bundle) {
+      const images = Object.keys(bundle).filter((name) => name.endsWith('.webp'))
+      this.emitFile({
+        type: 'asset',
+        fileName: 'assets/images.json',
+        source: JSON.stringify(images),
+      })
+    },
   }
 }
 
@@ -74,7 +99,19 @@ export default defineConfig(({ mode }) => {
       vue({ features: { prodDevtools: true } }),
       tailwindcss(),
       classicScript(),
+      ...(shell ? [] : [filesFromShell()]),
     ],
+    // Adressen der Bilder kennt erst `receiver.js`
+    experimental: shell
+      ? {}
+      : {
+          renderBuiltUrl: (name, { hostType }) =>
+            hostType === 'js'
+              ? { runtime: `window.feedbackImage(${JSON.stringify(name)})` }
+              : { relative: true },
+        },
+    // Dieselbe Sperre wie auf claude.ai, damit sie im Test auffällt
+    preview: { headers: { 'Cross-Origin-Resource-Policy': 'same-origin' } },
     resolve: { alias: { '@': path('./src') } },
     build: {
       outDir: path('./dist-feedback'),

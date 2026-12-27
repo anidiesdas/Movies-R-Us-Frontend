@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { type FeedbackComment, type FeedbackKind, nextNumber } from './comment'
 import FeedbackEntry from './FeedbackEntry.vue'
+import { loadPreview } from './loader'
 import type { AppMessage, FeedbackTarget, ShellMessage, ThemeName } from './protocol'
 import { PAGES, texts } from './texts'
 import { useFeedback } from './useFeedback'
@@ -47,6 +48,7 @@ const text = ref('')
 const ownName = ref('')
 const filter = ref<Filter>('open')
 const active = ref<string | null>(null)
+const preview = ref<'loading' | 'ready' | 'failed'>('loading')
 const notice = ref('')
 const busy = ref(false)
 const room = ref({ width: 800, height: 600 })
@@ -91,6 +93,15 @@ const status = computed(() => {
   }
   return notice.value || states[source.value]
 })
+
+/** Reicht die Dateien der App in den Rahmen, sobald er bereit ist */
+async function startPreview(): Promise<void> {
+  try {
+    frame.value?.contentWindow?.postMessage(await loadPreview(), '*')
+  } catch {
+    preview.value = 'failed'
+  }
+}
 
 function send(message: ShellMessage): void {
   frame.value?.contentWindow?.postMessage(message, '*')
@@ -196,6 +207,7 @@ async function receive(event: MessageEvent<AppMessage>): Promise<void> {
   const message = event.data
   switch (message.type) {
     case 'ready':
+      preview.value = 'ready'
       route.value = message.route
       theme.value = message.theme
       send({ type: 'pins', pins: pins.value })
@@ -315,7 +327,11 @@ onMounted(() => {
           height: `${frameHeight}px`,
           transform: `translateX(-50%) scale(${scale})`,
         }"
+        @load="startPreview"
       />
+      <p v-if="preview !== 'ready'" class="feedback-shell__loading" role="status">
+        {{ preview === 'failed' ? texts.previewFailed : texts.previewLoading }}
+      </p>
     </main>
 
     <aside class="feedback-shell__panel" :aria-label="texts.comments">
@@ -516,6 +532,17 @@ onMounted(() => {
   border: 0;
   box-shadow: var(--shadow-card);
   transform-origin: top center;
+}
+
+.feedback-shell__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 1rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  background-color: var(--color-surface-muted);
 }
 
 .feedback-shell__panel {

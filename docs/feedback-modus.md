@@ -43,4 +43,6 @@ Die Bezeichnungen im Menü können abweichen. Wer kommentiert, braucht ein Konto
 
 `npm run feedback:build` baut nach `dist-feedback/`. Claude veröffentlicht den Ordner als Artifact und deklariert `db` (Kommentare), `user` mit `profile` (Namen), `comments` (Senden) und `downloads` (JSON). Eine neue Fassung ersetzt nur die Dateien, die Kommentare bleiben. Gespeichert wird die ID der Person, nicht ihr Name.
 
+Die Vorschau läuft in einem abgeschotteten Rahmen, der auf claude.ai keine Dateien laden darf. Die Hülle lädt sie und reicht sie hinein; `npm run feedback` setzt dieselbe Sperre, damit Fehler schon im Test auffallen.
+
 Lokal gibt es keine gemeinsame Datenbank: Kommentare bleiben im Browser und lassen sich als JSON speichern.
