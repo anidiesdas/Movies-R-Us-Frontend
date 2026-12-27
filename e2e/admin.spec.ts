@@ -43,15 +43,18 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await page.getByRole('tab', { name: 'Cosmetics' }).click()
   await page.getByLabel('Ebene').selectOption('HAIR_FRONT')
   // Ein hochgeladenes Bild ersetzt das Bild der App
-  const bob = page.locator('[data-key="hair_bob"]')
-  await bob.getByLabel('Bild für Bob mit Pony hochladen').setInputFiles({
-    name: 'bob.png',
+  const curls = page.locator('[data-key="hair_curls_tight"]')
+  await curls.getByLabel('Bild für Krause Locken hochladen').setInputFiles({
+    name: 'locken.png',
     mimeType: 'image/png',
     buffer: PNG,
   })
-  await expect(bob.getByRole('img', { name: 'Vorschau: Bob mit Pony' })).toBeVisible()
-  await bob.getByRole('button', { name: 'Bob mit Pony nach oben' }).click()
-  await expect(page.locator('.admin-list__item').first()).toHaveAttribute('data-key', 'hair_bob')
+  await expect(curls.getByRole('img', { name: 'Vorschau: Krause Locken' })).toBeVisible()
+  await curls.getByRole('button', { name: 'Krause Locken nach oben' }).click()
+  await expect(page.locator('.admin-list__item').first()).toHaveAttribute(
+    'data-key',
+    'hair_curls_tight',
+  )
 
   // Ohne Neuladen weiter, damit die Mocks den Stand behalten
   await page.getByRole('link', { name: 'Zur App' }).click()
@@ -69,7 +72,7 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
-  await page.locator('label[for="avatar-part-hair_bob"]').click()
+  await page.locator('label[for="avatar-part-hair_curls_tight"]').click()
   const hair = page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')
   await expect(hair).toHaveAttribute('href', /^data:image\/png;base64,/)
   // Hochgeladene Frisuren färbt die App wie ihre eigenen
