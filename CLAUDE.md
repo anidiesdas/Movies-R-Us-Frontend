@@ -100,10 +100,10 @@ Für diese Detailfragen gibt es keine Vorgabe aus dem Team. **Nicht nachfragen, 
   |---|---|---|
   | `primary` | `rgb(15 80 194)` Blau | Logo, Hauptknöpfe, Links, aktive Navigation |
   | `neutral` | `rgb(149 156 168)` Grau | Rahmen, Sekundärtext, inaktive Elemente, Maskottchen |
-  | `accent` | `rgb(255 229 130)` Gelb | Hervorhebungen, XP, Abzeichen, Level-Aufstieg (Funkeln wie im Logo) |
+  | `accent` | `rgb(255 229 130)` Gelb | Hervorhebungen, XP, Abzeichen, Level-Aufstieg (Funkeln) |
 
   Hellere und dunklere Stufen (`primary-100` … `primary-900`) werden aus diesen Farben abgeleitet. Gelb ist auf Weiß zu hell für Text; Text auf Gelb immer dunkel.
-- **Logos** liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen, für Kopfzeile und Login). Das Maskottchen ist eine **Fledermaus**; ihre 19 Posen liegen in `src/assets/brand/mascot/` und werden nur über `BrandMascot` gezeigt. App-Icon und Favicon in `public/` zeigen ebenfalls die Fledermaus.
+- **Logos** liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug ohne Maskottchen, für Kopfzeile und Login). Das Maskottchen ist eine **Fledermaus**; ihre 19 Posen liegen in `src/assets/brand/mascot/` und werden nur über `BrandMascot` gezeigt. App-Icon und Favicon in `public/` zeigen ebenfalls die Fledermaus.
 - Design wie das System als Standard, hell passend zum Logo auf Weiß; Hell, Dunkel oder System sind im Profilmenü und in den App-Einstellungen wählbar.
 - Schriften: **Rubik** für Fließtext (`--font-sans`), **Special Gothic Expanded One** für Überschriften `h1` bis `h3` (`--font-display`), beide selbst gehostet über Fontsource. Der Name „Movies "R" Us“ steht in der Markenschrift **Toys R Us** (`--font-brand`), selbst gehostet in `src/assets/fonts/toys-r-us.woff2` (ohne Umlaute, nur für den Namen).
 - Posterfarben: Hauptfarbe aus dem `DarkVibrant`-Ton von node-vibrant für den Hintergrund, `Vibrant` für Akzente; Textfarbe nach Kontrast (WCAG AA) hell oder dunkel.
@@ -254,3 +254,4 @@ Nach jedem abgeschlossenen Meilenstein hier abhaken.
 
   Die Boots in Schwarz und Weizen sind fertig gefärbte Bilder des Teams. Eine weiße Boot gibt es nicht als Auswahl. Die Slip-ons ohne neues Bild stehen mit ihrer Unterkante auf derselben Höhe wie die Boots (1048), in ihrer bisherigen Größe.
 - **Belohnungen im Tooltip der Abzeichen:** Auf Wunsch des Teams zeigt der Tooltip in `BadgeTile` unter Voraussetzung, Fortschritt und XP die Teile, die das Abzeichen freischaltet (`rewards`), mit Bild (`AvatarPart`, in den Farben des eigenen Avatars). Ihr Name steht auf Wunsch des Teams nicht dabei, nur Screenreader lesen ihn vor (`visually-hidden`). Solange man es nicht hat, steht dort „Schaltet frei“ und die Bilder sind grau wie das Abzeichen, danach „Freigeschaltet“ in Farbe. Das ersetzt die Zeile „Belohnung: …“. Gezeichnet wird erst beim Öffnen, damit die Seite nicht alle Bilder lädt. Solange Meilensteine und Cosmetics nicht verbunden sind (siehe „Cosmetics vorerst ohne Meilensteine“), steht dort nichts; das Verbinden unter `/admin` genügt. Versteckte Abzeichen verraten auch ihre Belohnung erst, wenn man sie hat.
+- **Logo ohne Maskottchen:** Auf Wunsch des Teams ist das Logo in Kopfzeile und Anmeldung nur noch der blaue Schriftzug mit dem Play-Dreieck im „R“, ohne Fledermaus und Funkeln. Das ersetzt beim Schriftzug „Neues Logo, Fledermaus statt Wolf“. Die Fledermaus bleibt Maskottchen (`BrandMascot`), App-Icon und Favicon.

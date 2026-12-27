@@ -7,7 +7,7 @@ export const de = {
   app: {
     name: 'Movies "R" Us',
     tagline: 'Der soziale Film-Tracker für dich und deine Gruppen',
-    logoAlt: 'Movies "R" Us mit dem Fledermaus-Maskottchen',
+    logoAlt: 'Movies "R" Us',
     skipToContent: 'Zum Inhalt springen',
     homeLink: 'Movies "R" Us – zur Startseite',
   },
