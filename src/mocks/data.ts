@@ -317,9 +317,7 @@ function initialMilestones(): MockMilestone[] {
     ),
     levelBadge(5, 'Stammplatz', 'Regular seat'),
     levelBadge(10, 'Erste Reihe', 'Front row'),
-    levelBadge(15, 'Krümel auf dem Rücksitz', 'Crumbs on the back seat'),
-    levelBadge(20, 'Scheinwerfer aus', 'Headlights off'),
-    levelBadge(30, 'Ruhe am Set', 'Quiet on set', true),
+    levelBadge(25, 'Scheinwerfer aus', 'Spotlights off'),
     levelBadge(50, 'Stern auf dem Gehweg', 'Star on the pavement', true),
     levelBadge(100, 'Und der Oscar geht an …', 'And the Oscar goes to …', true),
     badge(
@@ -394,7 +392,7 @@ function initialMilestones(): MockMilestone[] {
       'Win your first poster quiz',
     ),
   ].map((milestone, index) => ({ ...milestone, sortOrder: (index + 1) * 10 }))
-  const levels = [11, 25].map((level): MockMilestone => ({
+  const levels = [11].map((level): MockMilestone => ({
     key: `LEVEL_${String(level)}`,
     type: 'LEVEL_REACHED',
     target: level,
