@@ -79,7 +79,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
   <div class="progress-view">
     <header class="progress-view__header">
       <div>
-        <h1>{{ t.progress.title }}</h1>
+        <h1 class="progress-view__title">{{ t.progress.title }}</h1>
         <p class="progress-view__intro">{{ t.progress.intro }}</p>
       </div>
       <BrandMascot class="progress-view__mascot" pose="hero" />
@@ -186,6 +186,10 @@ function stateText(state: 'done' | 'current' | 'open'): string {
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
+}
+
+.progress-view__title {
+  font-size: 2rem;
 }
 
 .progress-view__mascot {

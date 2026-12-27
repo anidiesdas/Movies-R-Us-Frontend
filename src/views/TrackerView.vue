@@ -398,18 +398,26 @@ function formatRating(value: number): string {
   border-radius: 50%;
 }
 
+/* Sichtbar 36 px, tippbar 44 px (KONVENTIONEN, Abschnitt 7) */
+.tracker-view__edit-avatar::after {
+  position: absolute;
+  inset: -0.25rem;
+  content: '';
+}
+
 .tracker-view__level {
   display: inline-flex;
   gap: 0.375rem;
   align-items: center;
   align-self: flex-start;
+  min-height: 2.75rem;
   font-weight: 700;
   color: var(--color-link);
 }
 
 .tracker-view__edit-avatar:focus-visible,
 .tracker-view__level:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

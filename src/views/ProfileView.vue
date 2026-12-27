@@ -287,8 +287,15 @@ async function savePassword(): Promise<void> {
   border-radius: 50%;
 }
 
+/* Sichtbar 36 px, tippbar 44 px (KONVENTIONEN, Abschnitt 7) */
+.profile-view__edit-avatar::after {
+  position: absolute;
+  inset: -0.25rem;
+  content: '';
+}
+
 .profile-view__edit-avatar:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
