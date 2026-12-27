@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
 import type { Badge } from '@/api/types'
-import AppIcon from '@/components/AppIcon.vue'
+import AvatarPart from '@/components/AvatarPart.vue'
 import BadgeIcon from '@/components/BadgeIcon.vue'
 import { formatDate } from '@/composables/useFormat'
 import { localName, requirementText, t } from '@/i18n'
@@ -36,8 +36,13 @@ const state = computed(() => {
 const requirement = computed(() =>
   props.badge ? requirementText({ ...props.badge, target: props.badge.goal }) : t.badges.secretHint,
 )
-const rewardNames = computed(() =>
-  (props.badge?.rewards ?? []).map((key) => avatar.nameOf(key)).join(', '),
+/** Teile für den Avatar, die das Abzeichen freischaltet; ohne geladene Teile fehlt nur das Bild */
+const rewards = computed(() =>
+  (props.badge?.rewards ?? []).map((key) => ({
+    key,
+    name: avatar.nameOf(key),
+    category: avatar.cosmetics.find((cosmetic) => cosmetic.key === key)?.category ?? null,
+  })),
 )
 const percent = computed(() =>
   props.badge
@@ -158,10 +163,27 @@ onMounted(() => {
             </p>
           </template>
           <p v-if="badge.xp > 0" class="badge-tile__points">{{ t.badges.points(badge.xp) }}</p>
-          <p v-if="badge.rewards.length > 0" class="badge-tile__reward">
-            <AppIcon name="sparkle" :size="14" />
-            {{ t.badges.reward(rewardNames) }}
-          </p>
+          <div v-if="rewards.length > 0" class="badge-tile__rewards">
+            <p class="badge-tile__status">
+              {{ badge.earned ? t.badges.rewardsUnlocked : t.badges.rewards }}
+            </p>
+            <ul class="badge-tile__list">
+              <li v-for="reward in rewards" :key="reward.key" class="badge-tile__reward">
+                <span v-if="reward.category" class="badge-tile__part" aria-hidden="true">
+                  <!-- Erst beim Öffnen zeichnen, sonst lädt die Seite alle Bilder auf einmal -->
+                  <AvatarPart
+                    v-if="open"
+                    :category="reward.category"
+                    :cosmetic-key="reward.key"
+                    :skin-tone="avatar.skinTone"
+                    :hair-color="avatar.hairColor"
+                    :eye-color="avatar.eyeColor"
+                  />
+                </span>
+                <span>{{ reward.name }}</span>
+              </li>
+            </ul>
+          </div>
         </template>
       </div>
     </div>
@@ -262,13 +284,56 @@ onMounted(() => {
   color: var(--color-text-muted);
 }
 
-.badge-tile__points,
-.badge-tile__reward {
-  display: flex;
-  gap: 0.25rem;
-  align-items: center;
+.badge-tile__points {
   font-weight: 700;
   color: var(--color-brand-ink);
+}
+
+.badge-tile__rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.badge-tile__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.badge-tile__reward {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Heller Grund auch im dunklen Design, sonst gehen dunkle Teile darin unter */
+.badge-tile__part {
+  inline-size: 4rem;
+  block-size: 4rem;
+  overflow: hidden;
+  background-color: var(--color-neutral-100);
+  border-radius: var(--radius-field);
+}
+
+/* Noch nicht freigeschaltet: grau wie das Abzeichen selbst (BadgeIcon) */
+.badge-tile--open .badge-tile__part,
+.badge-tile--soon .badge-tile__part {
+  opacity: 55%;
+  filter: grayscale(1);
+}
+
+.badge-tile--open .badge-tile__reward,
+.badge-tile--soon .badge-tile__reward {
+  color: var(--color-text-muted);
 }
 
 .badge-tile__bar {
