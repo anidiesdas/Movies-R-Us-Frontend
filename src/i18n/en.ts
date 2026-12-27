@@ -580,7 +580,7 @@ export const en: Messages = {
   },
   avatar: {
     title: 'Your avatar',
-    intro: 'Put together your character. Every level unlocks more parts.',
+    intro: 'Put together your character. Every milestone you reach unlocks more parts.',
     figureLabel: (name: string) => `Avatar of ${name}`,
     previewLabel: 'Preview of your avatar',
     suggestion: 'No avatar yet? Here is a suggestion you can change.',

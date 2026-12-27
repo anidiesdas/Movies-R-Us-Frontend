@@ -584,7 +584,8 @@ export const de = {
   },
   avatar: {
     title: 'Dein Avatar',
-    intro: 'Stell dir deine Figur zusammen. Mit jedem Level schaltest du weitere Teile frei.',
+    intro:
+      'Stell dir deine Figur zusammen. Mit jedem erreichten Meilenstein schaltest du weitere Teile frei.',
     figureLabel: (name: string) => `Avatar von ${name}`,
     previewLabel: 'Vorschau deines Avatars',
     suggestion: 'Noch kein Avatar? Hier ist ein Vorschlag, den du ändern kannst.',
