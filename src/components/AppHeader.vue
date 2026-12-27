@@ -80,6 +80,24 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
 .app-header__logo {
   width: auto;
   height: 2.25rem;
+  object-fit: contain;
+  object-position: left;
+}
+
+/* Am Handy braucht das breite Logo neben den beiden Knöpfen für Gäste jeden Platz */
+@media (width < 30rem) {
+  .app-header__inner {
+    gap: 0.5rem;
+  }
+
+  .app-header__guest {
+    flex-shrink: 0;
+    gap: 0;
+  }
+
+  .app-header__guest .button {
+    padding-inline: 0.75rem;
+  }
 }
 
 .app-header__nav {

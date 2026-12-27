@@ -18,8 +18,11 @@ import {
 
 useMockServer()
 
-/** Routen, die kein eigenes Ziel sind (Fehlerseite) */
-const NOT_LINKED = new Set(['not-found'])
+/**
+ * Routen, die bewusst nicht in der App verlinkt sind: die Fehlerseite und die Verwaltung, die das
+ * Team direkt unter `/admin` aufruft
+ */
+const NOT_LINKED = new Set(['not-found', 'admin-login', 'admin'])
 
 /** Knoten im Plan, die keine Route sind (das Profilmenü) */
 const MENU = 'menu'
@@ -90,7 +93,8 @@ const PLACEHOLDER_PATHS: Record<PlannedPage, string> = {
   onboardingSwipe: '/onboarding/swipe',
   discover: '/discover',
   trailers: '/trailers',
-  duel: '/duel',
+  thisOrThat: '/this-or-that',
+  tierList: '/tier-list',
   scan: '/scan',
   stats: '/stats',
   recap: '/recap/2026-11',
