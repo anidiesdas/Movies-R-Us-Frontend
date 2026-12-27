@@ -1,15 +1,24 @@
+import { LAYERS } from '@/composables/useAvatar'
 import type {
+  AdminCosmetic,
+  AdminMilestone,
   Avatar,
+  BadgeCategory,
   Collection,
-  Cosmetic,
+  CosmeticCategory,
   Entry,
   Group,
   GroupMovie,
   MovieDetail,
   MovieSummary,
+  MilestoneType,
   Provider,
+  Rarity,
+  UnlockType,
   User,
 } from '@/api/types'
+import { de } from '@/i18n/de'
+import { en } from '@/i18n/en'
 
 /** Beispieldaten der Mocks; Bilder kommen wie im Backend vom TMDB-Bildserver */
 const IMAGE = 'https://image.tmdb.org/t/p'
@@ -23,6 +32,10 @@ function backdrop(path: string): string {
 }
 
 export const MOCK_PASSWORD = 'geheim-genug-123'
+
+/** Zugang zur Verwaltung in den Mocks, wie im Testprofil des Backends; kein echtes Passwort */
+export const MOCK_ADMIN_EMAIL = 'admin@example.org'
+export const MOCK_ADMIN_PASSWORD = 'admin-nur-fuer-tests-123'
 
 export const MOCK_MOVIES: MovieDetail[] = [
   {
@@ -183,50 +196,327 @@ export const MOCK_PROVIDERS: Provider[] = [
   { id: 2, name: 'Apple TV', logoUrl: null },
 ]
 
-type MockCosmetic = Omit<Cosmetic, 'unlocked'>
+/** Meilenstein wie in der Tabelle `milestones`; mit Gruppe und Namen ist er ein Abzeichen */
+export type MockMilestone = Omit<AdminMilestone, 'available' | 'reachedBy' | 'rewards'>
+/** Cosmetic wie in der Tabelle `cosmetics`, mit Bild aus der Verwaltung */
+export type MockCosmetic = AdminCosmetic
 
-const starter = (key: string, category: Cosmetic['category']): MockCosmetic => ({
+const badge = (
+  key: string,
+  type: MilestoneType,
+  target: number,
+  badgeCategory: BadgeCategory,
+  nameDe: string,
+  nameEn: string,
+  descriptionDe: string,
+  descriptionEn: string,
+  hidden = false,
+): MockMilestone => ({
   key,
-  category,
-  rarity: 'COMMON',
-  unlockType: 'STARTER',
-  unlockValue: null,
+  type,
+  target,
+  badgeCategory,
+  nameDe,
+  nameEn,
+  descriptionDe,
+  descriptionEn,
+  hidden,
+  enabled: true,
+  sortOrder: 0,
+  imageUrl: null,
 })
 
-/** Alle Cosmetics wie in der Backend-Migration V7: Starter-Set und erste Level-Belohnungen */
-export const MOCK_COSMETICS: MockCosmetic[] = [
-  ...['base_round', 'base_oval', 'base_square'].map((key) => starter(key, 'BASE')),
-  ...[1, 2, 3, 4, 5, 6].map((tone) => starter(`skin_${String(tone)}`, 'SKIN_TONE')),
-  ...['hair_short', 'hair_long', 'hair_curly', 'hair_bun', 'hair_buzz', 'hair_ponytail'].map(
-    (key) => starter(key, 'HAIR'),
-  ),
-  ...['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher'].map((key) =>
-    starter(key, 'OUTFIT'),
-  ),
-  ...['background_cinema', 'background_night_sky'].map((key) => starter(key, 'BACKGROUND')),
-  starter('frame_simple', 'FRAME'),
-  {
-    key: 'hair_popcorn_bun',
-    category: 'HAIR',
-    rarity: 'COMMON',
-    unlockType: 'LEVEL',
-    unlockValue: 5,
-  },
-  {
-    key: 'frame_gold_reel',
-    category: 'FRAME',
-    rarity: 'RARE',
-    unlockType: 'LEVEL',
-    unlockValue: 10,
-  },
-  {
-    key: 'background_drive_in',
-    category: 'BACKGROUND',
-    rarity: 'RARE',
-    unlockType: 'LEVEL',
-    unlockValue: 11,
-  },
+const levelBadge = (level: number, nameDe: string, nameEn: string, hidden = false): MockMilestone =>
+  badge(
+    `LEVEL_${String(level)}`,
+    'LEVEL_REACHED',
+    level,
+    'MOMENTS',
+    nameDe,
+    nameEn,
+    `Level ${String(level)} erreicht`,
+    `Level ${String(level)} reached`,
+    hidden,
+  )
+
+/**
+ * Auszug aus dem Google Sheet der Meilensteine in seiner Reihenfolge (im Backend
+ * `gamification/meilensteine.csv`), dann die Level ohne Abzeichen
+ */
+function initialMilestones(): MockMilestone[] {
+  const badges = [
+    badge(
+      'FIRST_MOVIE',
+      'MOVIES_WATCHED',
+      1,
+      'MOVIES',
+      'Klappe, die Erste!',
+      'Action!',
+      'Den ersten Film als gesehen eintragen',
+      'Log your first movie as watched',
+    ),
+    badge(
+      'ONBOARDING_DONE',
+      'ONBOARDING_FINISHED',
+      1,
+      'MOMENTS',
+      'Vorspann vorbei',
+      'End of the trailers',
+      'Das Onboarding abschließen',
+      'Finish the onboarding',
+    ),
+    badge(
+      'FIRST_REWATCH',
+      'SPECIAL',
+      1,
+      'MOVIES',
+      'Zurückspulen',
+      'Rewind',
+      'Einen Film zum zweiten Mal sehen',
+      'Watch a movie for the second time',
+    ),
+    badge(
+      'MOVIES_10',
+      'MOVIES_WATCHED',
+      10,
+      'MOVIES',
+      'Kleine Tüte Popcorn',
+      'Small popcorn',
+      '10 Filme gesehen',
+      '10 movies watched',
+    ),
+    badge(
+      'MOVIES_50',
+      'MOVIES_WATCHED',
+      50,
+      'MOVIES',
+      'Mittlere Tüte Popcorn',
+      'Medium popcorn',
+      '50 Filme gesehen',
+      '50 movies watched',
+    ),
+    badge(
+      'MOVIES_100',
+      'MOVIES_WATCHED',
+      100,
+      'MOVIES',
+      'Großer Eimer Popcorn',
+      'Large bucket of popcorn',
+      '100 Filme gesehen',
+      '100 movies watched',
+    ),
+    badge(
+      'MOVIES_500',
+      'MOVIES_WATCHED',
+      500,
+      'MOVIES',
+      'Kinobesitzer',
+      'Cinema owner',
+      '500 Filme gesehen',
+      '500 movies watched',
+    ),
+    levelBadge(5, 'Stammplatz', 'Regular seat'),
+    levelBadge(10, 'Erste Reihe', 'Front row'),
+    levelBadge(25, 'Scheinwerfer aus', 'Spotlights off'),
+    levelBadge(50, 'Stern auf dem Gehweg', 'Star on the pavement', true),
+    levelBadge(100, 'Und der Oscar geht an …', 'And the Oscar goes to …', true),
+    badge(
+      'MARATHON',
+      'MOVIES_ON_ONE_DAY',
+      3,
+      'MOMENTS',
+      'Marathon',
+      'Marathon',
+      '3 Filme an einem Tag gesehen',
+      '3 movies watched on one day',
+    ),
+    badge(
+      'SIX_DECADES',
+      'DECADES_WATCHED',
+      6,
+      'VARIETY',
+      'Zeitreise',
+      'Time traveller',
+      'Filme aus 6 verschiedenen Jahrzehnten gesehen',
+      'Movies from 6 different decades watched',
+    ),
+    badge(
+      'TEN_GENRES',
+      'GENRES_WATCHED',
+      10,
+      'VARIETY',
+      'Bunte Mischung',
+      'Pick and mix',
+      'Filme aus 10 verschiedenen Genres gesehen',
+      'Movies from 10 different genres watched',
+    ),
+    badge(
+      'COLLECTION_COMPLETE',
+      'COLLECTIONS_COMPLETED',
+      1,
+      'MOMENTS',
+      'Reihe komplett',
+      'Series complete',
+      'Alle erschienenen Teile einer Filmreihe gesehen',
+      'All released parts of a movie series watched',
+    ),
+    badge(
+      'ZERO_POINTS',
+      'SPECIAL',
+      1,
+      'MOVIES',
+      'Reine Zeitverschwendung',
+      'Pure waste of time',
+      'Einen Film mit 0 Punkten bewertet',
+      'A movie rated with 0 points',
+      true,
+    ),
+    badge(
+      'FIRST_MOVIE_NIGHT',
+      'MOVIE_NIGHTS_JOINED',
+      1,
+      'SOCIAL',
+      'Licht aus, Film ab',
+      'Lights out, film on',
+      'Am ersten Filmabend teilnehmen',
+      'Join your first movie night',
+    ),
+    badge(
+      'FIRST_QUIZ_WIN',
+      'QUIZZES_WON',
+      1,
+      'SOCIAL',
+      'Pixel-Orakel',
+      'Pixel oracle',
+      'Das erste Poster-Quiz gewinnen',
+      'Win your first poster quiz',
+    ),
+  ].map((milestone, index) => ({ ...milestone, sortOrder: (index + 1) * 10 }))
+  const levels = [11].map((level): MockMilestone => ({
+    key: `LEVEL_${String(level)}`,
+    type: 'LEVEL_REACHED',
+    target: level,
+    badgeCategory: null,
+    nameDe: null,
+    nameEn: null,
+    descriptionDe: null,
+    descriptionEn: null,
+    hidden: false,
+    enabled: true,
+    sortOrder: 1000 + level,
+    imageUrl: null,
+  }))
+  return [...badges, ...levels]
+}
+
+/** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
+const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
+const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
+/** Kurze Frisuren sperren die Haare hinten (V14, V15) */
+const SHORT_HAIR = /^hair_(shaggy|quiff|swept|wavy)$/
+
+/** Zehn Augenpaare in der Reihenfolge des Design-Bogens */
+const EYE_SHAPES = [
+  'annoyed',
+  'lashes',
+  'happy',
+  'wink',
+  'sparkle',
+  'sleepy',
+  'bored',
+  'wide',
+  'skeptical',
+  'fierce',
 ]
+const MOUTH_SHAPES = ['smile', 'laugh', 'neutral', 'surprised', 'smirk', 'sad', 'tongue', 'cat']
+
+type CosmeticSeed = [
+  key: string,
+  category: CosmeticCategory,
+  rarity?: Rarity,
+  unlockType?: UnlockType,
+]
+
+/**
+ * Cosmetics wie nach den Backend-Migrationen V7 bis V18: Starter-Set und gesperrte Teile. Figur
+ * und Frisuren gibt es nur einmal, Haut und Haare färbt die App.
+ */
+const COSMETIC_SEEDS: CosmeticSeed[] = [
+  ['background_cinema', 'BACKGROUND'],
+  ['background_night_sky', 'BACKGROUND'],
+  ['hair_back_long', 'HAIR_BACK'],
+  ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
+  ['body_base', 'BODY'],
+  ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
+  ...MOUTH_SHAPES.map((shape): CosmeticSeed => [`mouth_${shape}`, 'MOUTH']),
+  ...['hook', 'dot', 'arch', 'u', 'curve'].map((shape): CosmeticSeed => [`nose_${shape}`, 'NOSE']),
+  ...[
+    'outfit_sweater_blue_jeans',
+    'outfit_sweater_light_blue_jeans',
+    'outfit_sweater_black_jeans',
+    'outfit_sweater_grey_jeans',
+    'outfit_hoodie',
+    'outfit_tshirt',
+    'outfit_cardigan',
+    'outfit_usher',
+  ].map((key): CosmeticSeed => [key, 'OUTFIT']),
+  ...[
+    'shoes_sneaker_black',
+    'shoes_sneaker_green',
+    'shoes_red_sneaker',
+    'shoes_loafer_black',
+    'shoes_loafer_brown',
+  ].map((key): CosmeticSeed => [key, 'SHOES']),
+  ...['shaggy', 'quiff', 'swept', 'wavy', 'parted'].map((style): CosmeticSeed => [
+    `hair_${style}`,
+    'HAIR_FRONT',
+  ]),
+  ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
+  ['glasses_round', 'FACE_ACCESSORY'],
+  ['frame_simple', 'FRAME'],
+  ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'MILESTONE'],
+  ['frame_gold_reel', 'FRAME', 'RARE', 'MILESTONE'],
+  ['background_drive_in', 'BACKGROUND', 'RARE', 'MILESTONE'],
+  ['aura_sparkle', 'AURA', 'COMMON', 'MILESTONE'],
+  ['headwear_beanie', 'HEADWEAR', 'RARE', 'MILESTONE'],
+  ['pet_cat', 'PET', 'COMMON', 'MILESTONE'],
+  ['status_popcorn', 'STATUS', 'RARE', 'MILESTONE'],
+  ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
+  ['outfit_usher_vest', 'OUTFIT', 'COMMON', 'MILESTONE'],
+  ['frame_film_strip', 'FRAME', 'RARE', 'MILESTONE'],
+  ['glasses_3d', 'FACE_ACCESSORY', 'RARE', 'MILESTONE'],
+  ['frame_golden_star', 'FRAME', 'LEGENDARY', 'MILESTONE'],
+  ['background_retro_cinema', 'BACKGROUND', 'RARE', 'MILESTONE'],
+  ['outfit_patchwork_jacket', 'OUTFIT', 'RARE', 'MILESTONE'],
+  ['hand_popcorn_bucket', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
+  ['hand_clapperboard', 'HAND_ITEM', 'EPIC', 'MILESTONE'],
+  ['background_starry_night', 'BACKGROUND', 'COMMON', 'MILESTONE'],
+  ['outfit_cozy_hoodie', 'OUTFIT', 'COMMON', 'MILESTONE'],
+  ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
+]
+
+/** Alle Cosmetics mit Namen aus den Texten der App und der Reihenfolge je Ebene in Zehnerschritten */
+function initialCosmetics(): MockCosmetic[] {
+  const perCategory = new Map<CosmeticCategory, number>()
+  return COSMETIC_SEEDS.map(([key, category, rarity = 'COMMON', unlockType = 'STARTER']) => {
+    const position = (perCategory.get(category) ?? 0) + 1
+    perCategory.set(category, position)
+    return {
+      key,
+      category,
+      rarity,
+      unlockType,
+      // Wie nach V18 noch mit keinem Meilenstein verbunden
+      milestoneKey: null,
+      nameDe: de.avatar.parts[key] ?? key,
+      nameEn: en.avatar.parts[key] ?? key,
+      enabled: !DISABLED_HAIR.includes(key) && !DISABLED_HAIR_BACK.includes(key),
+      sortOrder: position * 10,
+      imageUrl: null,
+      blocksHairBack: SHORT_HAIR.test(key),
+    }
+  })
+}
 
 interface MockAccount {
   user: User
@@ -244,6 +534,14 @@ export interface MockDb {
   bonusXp: Map<number, number>
   /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
   avatars: Map<number, Avatar>
+  /** Erreichte Meilensteine je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
+  badges: Map<number, Map<string, string>>
+  /** Im Profil angepinnte Abzeichen je Person in der Reihenfolge ihrer Plätze */
+  pins: Map<number, string[]>
+  /** Meilensteine und Cosmetics, die die Verwaltung ändert */
+  milestones: MockMilestone[]
+  /** Cosmetics; hochgeladene Bilder stehen als `data:`-Adresse in `imageUrl` */
+  cosmetics: MockCosmetic[]
   nextId: number
 }
 
@@ -285,7 +583,7 @@ function initialDb(): MockDb {
       id: 11,
       tmdbId: 129,
       status: 'WATCHED',
-      rating: 4.5,
+      rating: 9,
       watchedOn: '2026-11-21',
       rewatchCount: 0,
       tags: ['kino'],
@@ -328,6 +626,10 @@ function initialDb(): MockDb {
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
     avatars: new Map(),
+    badges: new Map(),
+    pins: new Map(),
+    milestones: initialMilestones(),
+    cosmetics: initialCosmetics(),
     nextId: 100,
   }
 }
@@ -336,4 +638,24 @@ export const db: MockDb = initialDb()
 
 export function resetMockDb(): void {
   Object.assign(db, initialDb())
+}
+
+/** Meilensteine in der Reihenfolge der Verwaltung */
+export function sortedMilestones(): MockMilestone[] {
+  return [...db.milestones].sort((a, b) => a.sortOrder - b.sortOrder)
+}
+
+/** Cosmetics nach Ebene (Zeichenreihenfolge), dann nach Reihenfolge der Verwaltung */
+export function sortedCosmetics(): MockCosmetic[] {
+  return [...db.cosmetics].sort(
+    (a, b) => LAYERS.indexOf(a.category) - LAYERS.indexOf(b.category) || a.sortOrder - b.sortOrder,
+  )
+}
+
+/** Eingeschaltete Teile je Meilenstein, in der Reihenfolge der Verwaltung */
+export function rewardsOf(milestoneKey: string, onlyEnabled = true): string[] {
+  return sortedCosmetics()
+    .filter((cosmetic) => cosmetic.milestoneKey === milestoneKey)
+    .filter((cosmetic) => !onlyEnabled || cosmetic.enabled)
+    .map((cosmetic) => cosmetic.key)
 }

@@ -4,19 +4,44 @@ Dieses Dokument beschreibt die Gestaltung der Oberfläche von Movies "R" Us. Fes
 
 ## Leitidee
 
-Jeder Film bekommt seine Premiere. Blaue Bühnenflächen tragen die Marke, der Inhalt liegt auf ruhigen, runden Karten. Der Wolf aus dem Logo ist Gastgeber: Er begrüßt bei der Anmeldung, steht im Startbanner und tröstet in leeren Zuständen. Der Ton ist verspielt und rund wie das Logo, aber nie laut; Filme und Poster sollen wirken, nicht die Oberfläche.
+Jeder Film bekommt seine Premiere. Blaue Bühnenflächen tragen die Marke, der Inhalt liegt auf ruhigen, runden Karten. Die Fledermaus aus dem Logo ist Gastgeberin: Sie begrüßt bei der Anmeldung, sitzt im Startbanner und tröstet in leeren Zuständen. Der Ton ist verspielt und rund wie das Logo, aber nie laut; Filme und Poster sollen wirken, nicht die Oberfläche.
 
 ## Motive
 
-| Motiv                     | Herkunft        | Einsatz                                                                                        |
-| ------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
-| Play-Dreieck              | das „R“ im Logo | Marke vor jeder Abschnittsüberschrift (`.section-title`), Rot bei Gefahrenbereichen            |
-| Gelbe Funkeln             | Funkeln am Logo | Startbanner, Anmeldung, Spotlight; später Level-Aufstieg und Abzeichen                         |
-| Eintrittskarte mit Abriss | Kinokarte       | Gruppen in „Meine Gruppen“; der Abriss zeigt den Einladungscode                                |
-| Scheinwerferkreis         | Bühne           | hinter dem Maskottchen bei der Anmeldung                                                       |
-| Logo-Aufkleber            | Logo auf Weiß   | Kopfzeile und Anmeldung; im dunklen Design weiß hinterlegt, damit das blaue Logo lesbar bleibt |
-| Spotlight                 | Kinoleinwand    | erster angesagter Film mit Hintergrundbild auf der Startseite                                  |
-| Regal                     | Videothek       | gemeinsame Filme einer Gruppe („Unser Regal“)                                                  |
+| Motiv                     | Herkunft            | Einsatz                                                                             |
+| ------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
+| Play-Dreieck              | das „R“ im Logo     | Marke vor jeder Abschnittsüberschrift (`.section-title`), Rot bei Gefahrenbereichen |
+| Gelbe Funkeln             | Funkeln am Logo     | Startbanner, Anmeldung, Spotlight; später Level-Aufstieg und Abzeichen              |
+| Eintrittskarte mit Abriss | Kinokarte           | Gruppen in „Meine Gruppen“; der Abriss zeigt den Einladungscode                     |
+| Fledermaus                | Maskottchen im Logo | führt durch die App, siehe Maskottchen                                              |
+| Spotlight                 | Kinoleinwand        | erster angesagter Film mit Hintergrundbild auf der Startseite                       |
+| Regal                     | Videothek           | gemeinsame Filme einer Gruppe („Unser Regal“)                                       |
+
+## Maskottchen
+
+Die Fledermaus gibt es in 19 Posen (`src/assets/brand/mascot/`). `BrandMascot` zeigt sie als Schmuck; die Aussage steht immer auch im Text daneben. Höchstens eine große Fledermaus pro Ansicht, nie verzerrt, umgefärbt oder auf einer eigenen Fläche.
+
+| Pose           | Zeigt                     | Einsatz                                                             |
+| -------------- | ------------------------- | ------------------------------------------------------------------- |
+| `hello`        | fliegt und lacht          | Startseite für Gäste, Onboarding, noch keine Gruppe, App-Icon       |
+| `popcorn`      | nascht Popcorn            | Startseite für Angemeldete, Trailer, leeres Gruppenregal            |
+| `clapperboard` | hält eine Filmklappe      | noch nichts gesehen, Großbild-Modus                                 |
+| `cheering`     | jubelt                    | Registrieren, Level-Aufstieg, Fernbedienung                         |
+| `thinking`     | Brille und Notizblock     | Suche ohne Treffer, Statistiken, Tierlist; Standard in `EmptyState` |
+| `snacks`       | trägt einen Berg Snacks   | leere Watchlist, Import                                             |
+| `red-carpet`   | Fliege, roter Teppich     | Anmelden, Rückblick                                                 |
+| `sleepy`       | gähnt mit Schlafmaske     | Sitzung abgelaufen                                                  |
+| `hero`         | Umhang, Faust oben        | Fortschritt, keine abgebrochenen Filme                              |
+| `amazed`       | Sterne in den Augen       | Entdecken                                                           |
+| `in-love`      | Herzen in den Augen       | Onboarding-Swipe; später Stimmung „romantisch“                      |
+| `action`       | Stirnband, Sonnenbrille   | „Dies oder das“; später Stimmung „spannend“                         |
+| `sci-fi`       | leuchtende Zukunftsbrille | Scan; später Stimmung „episch“                                      |
+| `panicked`     | zittert vor Schreck       | Seite nicht gefunden                                                |
+| `crying`       | weint ins Taschentuch     | Gruppe nicht gefunden; später Stimmung „nachdenklich“               |
+| `spooked`      | unter der Kuscheldecke    | reserviert: Stimmung „gruselig“                                     |
+| `laughing`     | lacht Tränen              | reserviert: Stimmung „leicht“                                       |
+| `grumpy`       | schmollt                  | reserviert: Swipe nach links, schlechte Wertung                     |
+| `halloween`    | Hexenhut                  | reserviert: Aktionen rund um Halloween                              |
 
 ## Typografie
 
@@ -42,7 +67,7 @@ Helles Design ist Standard, das dunkle folgt der Systemeinstellung. Alle Farbwer
 
 - Runde Ecken überall (`--radius-card`, `--radius-field`, Knöpfe als Pillen), passend zu den runden Buchstaben des Logos.
 - Karten liegen mit weichem Schatten auf der Fläche (`--shadow-card`), Poster mit stärkerem Schatten (`--shadow-poster`).
-- Leere Zustände zeigen den Wolf auf einer gestrichelten runden Fläche (`EmptyState`), nie nur grauen Text.
+- Leere Zustände zeigen die Fledermaus auf einer gestrichelten runden Fläche (`EmptyState`), nie nur grauen Text.
 
 ## Bewegung
 
@@ -62,8 +87,8 @@ Helles Design ist Standard, das dunkle folgt der Systemeinstellung. Alle Farbwer
 
 | Seite                     | Gestaltung                                                                                                                                                                                                                                        |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anmelden und Registrieren | Desktop geteilt: links blaue Bühne mit Wolf im Scheinwerfer, rechts das Formular. Handy: blaues Band mit Logo-Aufkleber, darunter das Formular als Karte                                                                                          |
-| Startseite                | Banner mit Begrüßung, Suche und Wolf; Spotlight-Film; Reihen „Gerade angesagt“, „Jetzt im Kino“, „Demnächst“, „Die Besten aller Zeiten“                                                                                                           |
+| Anmelden und Registrieren | Desktop geteilt: links die Fledermaus (Anmelden auf dem roten Teppich, Registrieren jubelnd, nach abgelaufener Sitzung gähnend), rechts das Formular. Handy: oben das Logo, darunter das Formular                                                 |
+| Startseite                | Banner mit Begrüßung, Suche und Fledermaus; Spotlight-Film; Reihen „Gerade angesagt“, „Jetzt im Kino“, „Demnächst“, „Die Besten aller Zeiten“                                                                                                     |
 | Filmdetails               | Kopf in den Posterfarben mit schrägem Poster, Genres als Glas-Chips, Fakten als Pillen; daneben „Wo läuft’s?“ mit Länderauswahl und JustWatch-Hinweis, Trailer erst nach Klick (ohne Cookies), Besetzung, Filmreihe, „Zu einer Gruppe hinzufügen“ |
 | Mein Profil               | blauer Kopf mit Avatar; Karten für Über mich, Streamingdienste, Passwort, Sitzungen und den rot markierten Bereich „Konto löschen“                                                                                                                |
 | Meine Gruppen             | Gruppen als Eintrittskarten; Gründen und Beitreten nebeneinander                                                                                                                                                                                  |

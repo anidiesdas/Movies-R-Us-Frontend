@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import logoIcon from '@/assets/brand/logo-icon-tight.webp'
+import type { MascotPose } from '@/assets/brand/mascot'
+import BrandMascot from '@/components/BrandMascot.vue'
 
-const props = defineProps<{ text: string }>()
+const props = withDefaults(defineProps<{ text: string; pose?: MascotPose }>(), { pose: 'thinking' })
 </script>
 
 <template>
   <div class="empty-state">
-    <img class="empty-state__mascot" :src="logoIcon" alt="" />
+    <BrandMascot class="empty-state__mascot" :pose="props.pose" />
     <p class="empty-state__text">{{ props.text }}</p>
     <slot />
   </div>
 </template>
 
 <style scoped>
-/* Leerer Zustand: der Wolf schaut vorbei, damit leere Flächen freundlich statt kaputt wirken */
+/* Leerer Zustand: die Fledermaus schaut vorbei, damit leere Flächen freundlich statt kaputt wirken */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -27,8 +28,7 @@ const props = defineProps<{ text: string }>()
 }
 
 .empty-state__mascot {
-  width: 4.5rem;
-  height: auto;
+  width: 8rem;
 }
 
 .empty-state__text {

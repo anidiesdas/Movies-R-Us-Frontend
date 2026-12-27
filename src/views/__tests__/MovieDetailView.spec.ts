@@ -171,6 +171,30 @@ describe('MovieDetailView', () => {
     wrapper.unmount()
   })
 
+  it('bietet 0 bis 10 Punkte in halben Schritten an und speichert auch 0', async () => {
+    const wrapper = await open(157336)
+
+    await buttonWith(wrapper, de.entry.addWatched).trigger('click')
+    const options = wrapper.findAll('#entry-rating option').map((option) => option.text())
+    expect(options).toHaveLength(22)
+    expect(options).toEqual(
+      expect.arrayContaining([
+        de.entry.ratingNone,
+        '10 Punkte',
+        '6,5 Punkte',
+        '1 Punkt',
+        '0 Punkte',
+      ]),
+    )
+    await wrapper.get('#entry-rating').setValue('0')
+    await wrapper.get('.entry-panel__form').trigger('submit')
+    await settle()
+
+    expect(db.entries.get(1)?.find((entry) => entry.tmdbId === 157336)?.rating).toBe(0)
+    expect(wrapper.get('.entry-panel').text()).toContain('0 von 10 Punkten')
+    wrapper.unmount()
+  })
+
   it('speichert „gesehen“ mit gewähltem Datum und Bewertung', async () => {
     const wrapper = await open(157336)
 

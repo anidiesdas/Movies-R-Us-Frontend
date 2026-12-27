@@ -1,0 +1,87 @@
+import { shallowRef } from 'vue'
+
+import type { CosmeticCategory } from '@/api/types'
+
+/** Bilder nach Dateiname mit `_` statt `-`, z. B. `body_base` für `body/body-base.webp` */
+function byName(files: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(files).map(([path, url]) => [
+      (path.split('/').pop() ?? '').replace('.webp', '').replace(/-/g, '_'),
+      url,
+    ]),
+  )
+}
+
+/**
+ * Bilder der App je Teil, ein Ordner je Ebene unter `src/assets/avatar/`. Jedes Bild liegt auf derselben
+ * Leinwand im Format 3:4 (vom Team 864 × 1152 geliefert), damit alle Teile ohne Verschieben genau auf die
+ * Figur passen. Teile, die die App färbt (Körper, Nase, Haare), sind weiß gefüllt mit schwarzen Linien.
+ */
+export const APP_IMAGES = byName(
+  import.meta.glob<string>('@/assets/avatar/**/*.webp', { eager: true, import: 'default' }),
+)
+
+/** Größe der Leinwand in der Zeichnung; Hintergründe, Rahmen und Status-Bubble nutzen dasselbe Raster */
+export const CANVAS = { width: 432, height: 576 }
+
+/**
+ * In der Verwaltung hochgeladene Bilder je Teil, z. B. `{ hair_curly: 'https://…/image?v=…' }`. Sie
+ * liegen auf derselben Leinwand wie die Bilder der App und gehen ihnen vor. Der Avatar-Store setzt sie,
+ * sobald er die Teile geladen hat.
+ */
+export const uploadedImages = shallowRef<Record<string, string>>({})
+
+export function setUploadedImages(images: Record<string, string>): void {
+  uploadedImages.value = images
+}
+
+/** Bild eines Teils: hochgeladen oder aus der App, sonst `null` */
+export function imageOf(key: string | undefined): string | null {
+  if (key === undefined) {
+    return null
+  }
+  return uploadedImages.value[key] ?? APP_IMAGES[key] ?? null
+}
+
+/**
+ * Ebene eines Teils, die die App mit der Hautfarbe färbt, z. B. die Lider von „Verschlafen“: ein Bild
+ * `<schlüssel>-skin.webp` neben dem Teil, grau statt weiß, damit der Ton etwas dunkler als die Haut wird.
+ * Ersetzt die Verwaltung das Teil durch ein eigenes Bild, entfällt sie.
+ */
+export function skinImageOf(key: string | undefined): string | null {
+  if (key === undefined || uploadedImages.value[key]) {
+    return null
+  }
+  return APP_IMAGES[`${key}_skin`] ?? null
+}
+
+/**
+ * Iris eines Augenpaars, die die App mit der Augenfarbe färbt: ein Bild `<schlüssel>-iris.webp` neben dem
+ * Teil, weiß und im Schatten des Lids grau. Wie bei `skinImageOf` entfällt sie bei hochgeladenen Bildern.
+ */
+export function irisImageOf(key: string | undefined): string | null {
+  if (key === undefined || uploadedImages.value[key]) {
+    return null
+  }
+  return APP_IMAGES[`${key}_iris`] ?? null
+}
+
+/** Ausschnitt rund um den Kopf, auch für den kleinen Avatar in Menü und Tab-Leiste */
+export const HEAD_VIEWBOX = '96 40 240 240'
+
+/**
+ * Ausschnitt je Ebene für die Auswahl im Editor, damit ein Teil ohne Figur groß zu sehen ist. Ebenen ohne
+ * Eintrag zeigen die ganze Leinwand.
+ */
+export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
+  HAIR_BACK: '46 30 340 340',
+  BODY: '-20 50 472 472',
+  FACE: '131 102 170 170',
+  NOSE: '181 160 70 70',
+  MOUTH: '146 150 140 140',
+  SHOES: '126 400 180 180',
+  OUTFIT: '76 230 280 280',
+  HAIR_FRONT: HEAD_VIEWBOX,
+  FACE_ACCESSORY: '116 90 200 200',
+  HEADWEAR: HEAD_VIEWBOX,
+}

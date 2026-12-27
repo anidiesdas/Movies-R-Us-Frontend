@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { AvatarParts } from '@/api/types'
+import type { AvatarParts, EyeColor, HairColor, SkinTone } from '@/api/types'
 import AvatarFigure from '@/components/AvatarFigure.vue'
+import type { FaceSettings } from '@/composables/useAvatar'
 import { initials } from '@/composables/useFormat'
 
 /** Gezeichneter Avatar, wenn `parts` da ist (bisher nur der eigene), sonst die Initialen */
@@ -11,8 +12,19 @@ const props = withDefaults(
     name: string
     size?: 'small' | 'medium' | 'large'
     parts?: AvatarParts | null
+    skinTone?: SkinTone | null
+    hairColor?: HairColor | null
+    eyeColor?: EyeColor | null
+    face?: FaceSettings | null
   }>(),
-  { size: 'medium', parts: null },
+  {
+    size: 'medium',
+    parts: null,
+    skinTone: null,
+    hairColor: null,
+    eyeColor: null,
+    face: null,
+  },
 )
 
 /** Vier Varianten aus den Markenfarben; dieselbe Person bekommt immer dieselbe */
@@ -34,7 +46,14 @@ const variant = computed(() => {
     :class="`user-avatar--${props.size}`"
     aria-hidden="true"
   >
-    <AvatarFigure :parts="props.parts" />
+    <AvatarFigure
+      :parts="props.parts"
+      :skin-tone="props.skinTone"
+      :hair-color="props.hairColor"
+      :eye-color="props.eyeColor"
+      :face="props.face"
+      crop="head"
+    />
   </span>
   <span
     v-else

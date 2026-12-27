@@ -1,20 +1,38 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
+
 import AppIcon from '@/components/AppIcon.vue'
-import { t } from '@/i18n'
+import BadgeIcon from '@/components/BadgeIcon.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
+import { localName, t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
-/** Kurze Meldung „+10 XP“ nach einer Aktion, bei einem Aufstieg mit dem neuen Level */
+/** Kurze Meldung „+10 XP“ nach einer Aktion, mit neuem Level und neuen Abzeichen */
 const progress = useProgressStore()
 </script>
 
 <template>
   <div class="xp-toast" role="status" aria-live="polite">
-    <p v-if="progress.lastGain !== null" class="xp-toast__card">
-      <AppIcon name="sparkle" :size="18" />
-      <span class="xp-toast__points">{{ t.xp.gained(progress.lastGain) }}</span>
+    <p v-if="progress.lastGain !== null || progress.newBadges.length > 0" class="xp-toast__card">
+      <BrandMascot v-if="progress.levelUp !== null" class="xp-toast__mascot" pose="cheering" />
+      <AppIcon v-else name="sparkle" :size="18" />
+      <span v-if="progress.lastGain !== null" class="xp-toast__points">
+        {{ t.xp.gained(progress.lastGain) }}
+      </span>
       <span v-if="progress.levelUp !== null" class="xp-toast__level">
         {{ t.xp.levelUp(progress.levelUp) }}
       </span>
+      <RouterLink
+        v-for="badge in progress.newBadges"
+        :key="badge.key"
+        :to="{ name: 'progress', hash: '#badges' }"
+        class="xp-toast__badge"
+      >
+        <span class="xp-toast__icon">
+          <BadgeIcon :milestone-key="badge.key" :image-url="badge.imageUrl" />
+        </span>
+        {{ t.badges.earnedToast(localName(badge)) }}
+      </RouterLink>
       <button
         type="button"
         class="xp-toast__close"
@@ -42,8 +60,10 @@ const progress = useProgressStore()
 
 .xp-toast__card {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+  max-inline-size: calc(100% - 2rem);
   padding: 0.5rem 0.5rem 0.5rem 1rem;
   font-weight: 700;
   color: var(--color-on-accent);
@@ -54,8 +74,31 @@ const progress = useProgressStore()
   animation: xp-toast-in 240ms ease-out;
 }
 
+.xp-toast__mascot {
+  width: 3rem;
+  margin: -0.375rem 0 -0.375rem -0.5rem;
+}
+
 .xp-toast__level {
   font-weight: 600;
+}
+
+.xp-toast__badge {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-weight: 600;
+  color: inherit;
+}
+
+.xp-toast__icon {
+  flex-shrink: 0;
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.xp-toast__badge:focus-visible {
+  outline: 3px solid var(--color-focus);
 }
 
 .xp-toast__close {

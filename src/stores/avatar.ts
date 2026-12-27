@@ -2,25 +2,59 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import * as gamificationApi from '@/api/gamification'
-import { useApiClient } from '@/api/injection'
-import type { Avatar, AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
+import { useApiClient, useAppConfig } from '@/api/injection'
+import { backendUrl } from '@/api/urls'
+import type {
+  Avatar,
+  AvatarParts,
+  Cosmetic,
+  CosmeticCategory,
+  EyeColor,
+  HairColor,
+  SkinTone,
+} from '@/api/types'
+import {
+  type AvatarDraft,
+  cosmeticName,
+  DEFAULT_EYE_COLOR,
+  DEFAULT_HAIR_COLOR,
+  DEFAULT_SKIN_TONE,
+  draftOf,
+  type FaceSettings,
+  faceOf,
+  REQUIRED_CATEGORIES,
+} from '@/composables/useAvatar'
+import { setUploadedImages } from '@/composables/useAvatarImages'
+import { localName } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
-/** Kategorien in der Reihenfolge des Editors; alle außer Zubehör sind Pflicht */
+/** Kategorien in der Reihenfolge des Editors: erst die Figur, dann Haare, Kleidung und Extras */
 export const AVATAR_CATEGORIES: CosmeticCategory[] = [
-  'BASE',
-  'SKIN_TONE',
-  'HAIR',
+  'BODY',
+  'FACE',
+  'NOSE',
+  'MOUTH',
+  'HAIR_FRONT',
+  'HAIR_BACK',
   'OUTFIT',
-  'ACCESSORY',
+  'SHOES',
+  'HAND_ITEM',
+  'FACE_ACCESSORY',
+  'HEADWEAR',
+  'AURA',
+  'PET',
   'BACKGROUND',
   'FRAME',
+  'STATUS',
 ]
-export const OPTIONAL_CATEGORIES: CosmeticCategory[] = ['ACCESSORY']
+export const OPTIONAL_CATEGORIES: CosmeticCategory[] = AVATAR_CATEGORIES.filter(
+  (category) => !REQUIRED_CATEGORIES.includes(category),
+)
 
 /** Eigener Avatar und die Teile, aus denen er sich zusammensetzen lässt */
 export const useAvatarStore = defineStore('avatar', () => {
   const client = useApiClient()
+  const config = useAppConfig()
   const progress = useProgressStore()
 
   const avatar = ref<Avatar | null>(null)
@@ -29,8 +63,29 @@ export const useAvatarStore = defineStore('avatar', () => {
   const cosmetics = ref<Cosmetic[]>([])
 
   const parts = computed<AvatarParts | null>(() => avatar.value?.parts ?? null)
+  const face = computed<FaceSettings>(() => faceOf(avatar.value?.face))
+  const skinTone = computed<SkinTone>(() => avatar.value?.skinTone ?? DEFAULT_SKIN_TONE)
+  const hairColor = computed<HairColor>(() => avatar.value?.hairColor ?? DEFAULT_HAIR_COLOR)
+  const eyeColor = computed<EyeColor>(() => avatar.value?.eyeColor ?? DEFAULT_EYE_COLOR)
+  /** Gespeicherter Stand als Entwurf für den Editor, ohne Avatar der Vorschlag für den ersten */
+  const draft = computed<AvatarDraft>(() => draftOf(avatar.value))
 
-  /** Teile je Kategorie, freigeschaltete zuerst, sonst in der Reihenfolge des Backends */
+  /** In der Verwaltung hochgeladene Bilder je Teil, als vollständige Adresse beim Backend */
+  const images = computed<Record<string, string>>(() =>
+    Object.fromEntries(
+      cosmetics.value
+        .filter((cosmetic) => cosmetic.imageUrl !== null)
+        .map((cosmetic) => [cosmetic.key, backendUrl(cosmetic.imageUrl ?? '', config.apiBaseUrl)]),
+    ),
+  )
+
+  /** Name eines Teils aus der Verwaltung in der aktuellen Sprache, sonst aus den Texten der App */
+  function nameOf(key: string): string {
+    const cosmetic = cosmetics.value.find((candidate) => candidate.key === key)
+    return cosmetic ? localName(cosmetic) || cosmeticName(key) : cosmeticName(key)
+  }
+
+  /** Teile je Kategorie, freigeschaltete zuerst, sonst in der Reihenfolge der Verwaltung */
   const byCategory = computed(() => {
     const groups = new Map<CosmeticCategory, Cosmetic[]>()
     for (const cosmetic of cosmetics.value) {
@@ -51,25 +106,25 @@ export const useAvatarStore = defineStore('avatar', () => {
     return avatar.value
   }
 
-  /** Lädt den Avatar einmal; Fehler bleiben still, dann zeigt die App weiter die Initialen */
+  /**
+   * Lädt den Avatar und die Teile (für hochgeladene Bilder) einmal; Fehler bleiben still, dann
+   * zeigt die App weiter die Initialen bzw. ihre eigenen Bilder
+   */
   async function ensureLoaded(): Promise<void> {
     if (loaded.value) {
       return
     }
-    try {
-      await load()
-    } catch {
-      // Avatar ist Beiwerk: ohne ihn zeigt die App die Initialen
-    }
+    await Promise.allSettled([load(), cosmetics.value.length > 0 ? null : loadCosmetics()])
   }
 
   async function loadCosmetics(): Promise<Cosmetic[]> {
     cosmetics.value = await gamificationApi.fetchCosmetics(client)
+    setUploadedImages(images.value)
     return cosmetics.value
   }
 
   /** Speichert den Avatar; liefert die XP, die das Speichern gebracht hat (nur beim ersten Mal) */
-  async function save(next: AvatarParts): Promise<number> {
+  async function save(next: AvatarDraft): Promise<number> {
     avatar.value = await gamificationApi.saveAvatar(client, next)
     loaded.value = true
     if (avatar.value.xpAwarded > 0) {
@@ -82,6 +137,7 @@ export const useAvatarStore = defineStore('avatar', () => {
     avatar.value = null
     loaded.value = false
     cosmetics.value = []
+    setUploadedImages({})
   }
 
   return {
@@ -89,7 +145,14 @@ export const useAvatarStore = defineStore('avatar', () => {
     loaded,
     cosmetics,
     parts,
+    face,
+    skinTone,
+    hairColor,
+    eyeColor,
+    draft,
     byCategory,
+    images,
+    nameOf,
     load,
     ensureLoaded,
     loadCosmetics,

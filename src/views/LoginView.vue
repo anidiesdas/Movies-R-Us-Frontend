@@ -2,9 +2,10 @@
 import { computed, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
-import logoIcon from '@/assets/brand/logo-icon-tight.webp'
+import type { MascotPose } from '@/assets/brand/mascot'
 import logoWordmark from '@/assets/brand/logo-wordmark-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import FormField from '@/components/FormField.vue'
 import UsernameField from '@/components/UsernameField.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
@@ -29,6 +30,14 @@ const expired = computed(() => route.query.expired === '1')
 function isInternalPath(path: string): boolean {
   return path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/\\')
 }
+
+/** Neue werden bejubelt, Bekannte auf dem roten Teppich begrüßt; nach langer Pause wird gegähnt */
+const pose = computed<MascotPose>(() => {
+  if (isRegister.value) {
+    return 'cheering'
+  }
+  return expired.value ? 'sleepy' : 'red-carpet'
+})
 
 function redirectTarget(): string {
   const redirect = route.query.redirect
@@ -66,7 +75,7 @@ async function submit(): Promise<void> {
         <img class="login-view__sticker" :src="logoWordmark" alt="" />
       </RouterLink>
       <span class="login-view__spotlight">
-        <img class="login-view__mascot" :src="logoIcon" alt="" />
+        <BrandMascot class="login-view__mascot" :pose="pose" />
       </span>
       <p class="login-view__claim">{{ t.auth.heroTitle }}</p>
       <ul class="login-view__points">
@@ -357,7 +366,7 @@ async function submit(): Promise<void> {
   }
 
   .login-view__mascot {
-    width: 78%;
+    width: 100%;
   }
 
   .login-view__claim {

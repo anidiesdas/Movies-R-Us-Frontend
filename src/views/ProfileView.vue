@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import type { Provider } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import BadgeGrid from '@/components/BadgeGrid.vue'
 import FormField from '@/components/FormField.vue'
 import UsernameField from '@/components/UsernameField.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
@@ -106,7 +107,15 @@ async function savePassword(): Promise<void> {
   <div v-if="auth.user" class="profile-view">
     <header class="profile-view__header">
       <div class="profile-view__avatar">
-        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
+        <UserAvatar
+          :name="auth.user.username"
+          :parts="avatar.parts"
+          :skin-tone="avatar.skinTone"
+          :hair-color="avatar.hairColor"
+          :eye-color="avatar.eyeColor"
+          :face="avatar.face"
+          size="large"
+        />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="profile-view__edit-avatar"
@@ -129,6 +138,8 @@ async function savePassword(): Promise<void> {
         </p>
       </div>
     </header>
+
+    <BadgeGrid />
 
     <form class="card profile-view__section" @submit.prevent="saveProfile">
       <h2 class="section-title">{{ t.profile.detailsTitle }}</h2>
