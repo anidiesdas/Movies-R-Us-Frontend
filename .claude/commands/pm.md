@@ -42,19 +42,19 @@ Gilt, solange das Team mit `/pm start` gestartet und nicht mit `/pm pause` angeh
 - mit `get_session` die eigene Sitzung bestimmen
 - mit `list_events` (`kinds: ["rate_limit_event"]`) das neueste Ereignis lesen
 - `unifiedWindows.five_hour` und `unifiedWindows.seven_day` enthalten `utilization` (0–1) und `resetsAt` (Unix-Zeit)
-- die Grenze ist ein **Wochenlimit von 70 %**
+- die Grenze ist ein **Wochenlimit von 80 %**
 
 **Prüfen** bei jedem 10-Minuten-Bericht, bei jeder stündlichen Fortsetzung und bei jedem Neustart nach einem Reset:
 
 | Lage                                                              | Was passiert                                                                                                                                                                                                                                                                          |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 5-Stunden-Limit unter 90 %                                        | normal weiterarbeiten                                                                                                                                                                                                                                                                 |
-| 5-Stunden-Limit ab 90 % oder erreicht, Wochenlimit **unter 70 %** | laufende Rollen ihren Schritt beenden und den Stand festhalten lassen. Mit `send_later` eine Erinnerung zwei Minuten nach `five_hour.resetsAt` planen, die mit `/pm start` weitermacht. Die stündliche Fortsetzung bleibt als Rückfall eingeschaltet.                                 |
-| 5-Stunden-Limit ab 90 % oder erreicht, Wochenlimit **ab 70 %**    | **automatische Pause:** wie `/pm pause`. Es wird kein Neustart geplant, und die stündliche Fortsetzung wird ausgeschaltet, damit nach dem Reset nichts von selbst startet. Ani bekommt einen Bericht mit beiden Werten und dem Hinweis, dass nur `/pm start` das Team wieder startet. |
-| Neustart nach einem Reset, Wochenlimit ab 70 %                    | nicht weiterarbeiten, sondern automatische Pause wie oben. Das deckt den Fall ab, dass das Limit erreicht wurde, bevor jemand prüfen konnte.                                                                                                                                          |
-| Wochenlimit ab 70 %, 5-Stunden-Limit noch frei                    | weiterarbeiten bis zum nächsten Erreichen des 5-Stunden-Limits, dann automatische Pause                                                                                                                                                                                               |
+| 5-Stunden-Limit ab 90 % oder erreicht, Wochenlimit **unter 80 %** | laufende Rollen ihren Schritt beenden und den Stand festhalten lassen. Mit `send_later` eine Erinnerung zwei Minuten nach `five_hour.resetsAt` planen, die mit `/pm start` weitermacht. Die stündliche Fortsetzung bleibt als Rückfall eingeschaltet.                                 |
+| 5-Stunden-Limit ab 90 % oder erreicht, Wochenlimit **ab 80 %**    | **automatische Pause:** wie `/pm pause`. Es wird kein Neustart geplant, und die stündliche Fortsetzung wird ausgeschaltet, damit nach dem Reset nichts von selbst startet. Ani bekommt einen Bericht mit beiden Werten und dem Hinweis, dass nur `/pm start` das Team wieder startet. |
+| Neustart nach einem Reset, Wochenlimit ab 80 %                    | nicht weiterarbeiten, sondern automatische Pause wie oben. Das deckt den Fall ab, dass das Limit erreicht wurde, bevor jemand prüfen konnte.                                                                                                                                          |
+| Wochenlimit ab 80 %, 5-Stunden-Limit noch frei                    | weiterarbeiten bis zum nächsten Erreichen des 5-Stunden-Limits, dann automatische Pause                                                                                                                                                                                               |
 
-Startet Ani das Team mit `/pm start`, obwohl das Wochenlimit schon über 70 % liegt, wird gearbeitet bis zum nächsten 5-Stunden-Limit, danach automatisch pausiert.
+Startet Ani das Team mit `/pm start`, obwohl das Wochenlimit schon über 80 % liegt, wird gearbeitet bis zum nächsten 5-Stunden-Limit, danach automatisch pausiert.
 
 ## `pause`
 
