@@ -2685,7 +2685,7 @@ export interface paths {
     }
     /**
      * Eigenen Fortschritt lesen
-     * @description Level n gilt ab 50 × n × (n − 1) XP; alle zehn Level beginnt eine neue Welt.
+     * @description Jeder Aufstieg kostet 3 % mehr XP als der vorige; alle zehn Level beginnt eine neue Welt.
      */
     get: {
       parameters: {
@@ -3323,7 +3323,6 @@ export interface components {
      *       "name": "Kinoabend",
      *       "parts": {
      *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
      *         "OUTFIT": "outfit_dress_red",
      *         "SHOES": "shoes_high_top_red"
      *       },
@@ -3344,7 +3343,6 @@ export interface components {
      *       "name": "Kinoabend",
      *       "parts": {
      *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
      *         "OUTFIT": "outfit_dress_red",
      *         "SHOES": "shoes_high_top_red"
      *       },
@@ -3368,22 +3366,21 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_wide",
-     *         "MOUTH": "mouth_smile",
-     *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
-     *         "FRAME": "frame_simple"
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
      *       },
-     *       "skinTone": "SKIN_3",
-     *       "hairColor": "CHESTNUT",
-     *       "eyeColor": "LIGHT_BLUE",
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
      *       "face": {
-     *         "eyeHeight": 2,
-     *         "eyeSpacing": 3,
-     *         "eyeSize": 2,
-     *         "mouthHeight": 1,
-     *         "mouthSize": 2
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       }
      *     }
      */
@@ -3402,22 +3399,21 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_wide",
-     *         "MOUTH": "mouth_smile",
-     *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_medium",
-     *         "HAIR_BACK": "hair_back_long",
-     *         "FRAME": "frame_simple"
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
      *       },
-     *       "skinTone": "SKIN_3",
-     *       "hairColor": "CHESTNUT",
-     *       "eyeColor": "LIGHT_BLUE",
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
      *       "face": {
-     *         "eyeHeight": 2,
-     *         "eyeSpacing": 3,
-     *         "eyeSize": 2,
-     *         "mouthHeight": 1,
-     *         "mouthSize": 2
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       },
      *       "updatedAt": "2026-12-19T15:00:00Z",
      *       "xpAwarded": 25
@@ -3524,6 +3520,11 @@ export interface components {
      *       "sortOrder": 50,
      *       "imageUrl": null,
      *       "blocksHairBack": false,
+     *       "hair": {
+     *         "length": "MEDIUM",
+     *         "texture": "STRAIGHT",
+     *         "shape": "UPDO"
+     *       },
      *       "placement": {
      *         "height": 0,
      *         "size": 100,
@@ -3578,6 +3579,7 @@ export interface components {
      *       "nameEn": "Director's cap",
      *       "enabled": true,
      *       "blocksHairBack": false,
+     *       "hair": null,
      *       "placement": null
      *     }
      */
@@ -3600,7 +3602,7 @@ export interface components {
      *       "category": "SHOES",
      *       "keys": [
      *         "shoes_boot_wheat",
-     *         "shoes_runner_blue",
+     *         "shoes_trainer_white",
      *         "shoes_high_top_red"
      *       ]
      *     }
@@ -3644,6 +3646,11 @@ export interface components {
      *       "imageUrl": null,
      *       "unlocked": false,
      *       "blocksHairBack": false,
+     *       "hair": {
+     *         "length": "MEDIUM",
+     *         "texture": "STRAIGHT",
+     *         "shape": "UPDO"
+     *       },
      *       "placement": {
      *         "height": 0,
      *         "size": 100,
@@ -3675,6 +3682,7 @@ export interface components {
      *       "nameEn": "Popcorn bun",
      *       "enabled": false,
      *       "blocksHairBack": false,
+     *       "hair": null,
      *       "placement": null
      *     }
      */
@@ -4160,11 +4168,11 @@ export interface components {
     /**
      * @description Erfahrungspunkte, Level und Spielfeld
      * @example {
-     *       "xp": 1240,
+     *       "xp": 240,
      *       "level": 5,
      *       "maxLevel": 100,
-     *       "levelXp": 1000,
-     *       "nextLevelXp": 1500,
+     *       "levelXp": 210,
+     *       "nextLevelXp": 266,
      *       "world": "CINEMA_HALL",
      *       "worldName": "Kinosaal",
      *       "worldNumber": 1,
