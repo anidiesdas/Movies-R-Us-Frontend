@@ -39,6 +39,11 @@ describe('nginx-Auslieferung', () => {
     expect(header('Permissions-Policy')).toContain('camera=(self)')
     expect(header('Permissions-Policy')).toContain('microphone=()')
     expect(header('Content-Security-Policy')).toBeDefined()
+    expect(header('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains')
+  })
+
+  it('verrät die nginx-Version nicht', () => {
+    expect(nginx).toMatch(/^ {2}server_tokens off;$/m)
   })
 
   it('erlaubt nur eigene Quellen, TMDB-Bilder und youtube-nocookie.com', () => {
