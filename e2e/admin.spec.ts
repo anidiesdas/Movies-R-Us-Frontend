@@ -59,7 +59,7 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!', { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Fortschritt und Abzeichen' }).click()

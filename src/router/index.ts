@@ -11,6 +11,8 @@ import { useAdminStore } from '@/stores/admin'
 import { useAuthStore } from '@/stores/auth'
 import HomeView from '@/views/HomeView.vue'
 
+import { installPageTransitions } from './pageTransition'
+
 declare module 'vue-router' {
   interface RouteMeta {
     /** Ohne Anmeldung erreichbar */
@@ -163,6 +165,9 @@ export function createAppRouter(
       window.scrollTo({ top: 0 })
     }
   })
+
+  // Seitenwechsel mit View Transitions; nach dem Scroll-Hook, damit die neue Seite oben beginnt
+  installPageTransitions(router)
 
   return router
 }

@@ -71,7 +71,7 @@ const progress = useProgressStore()
   background-color: var(--color-accent);
   border-radius: var(--radius-button);
   box-shadow: var(--shadow-lift);
-  animation: xp-toast-in 240ms ease-out;
+  animation: xp-toast-in var(--duration-base) var(--ease-out);
 }
 
 .xp-toast__mascot {
@@ -124,15 +124,22 @@ const progress = useProgressStore()
   }
 }
 
+@keyframes xp-toast-fade {
+  from {
+    opacity: 0%;
+  }
+}
+
 @media (width >= 48rem) {
   .xp-toast {
     bottom: 1.5rem;
   }
 }
 
+/* Weniger Bewegung: die Meldung blendet nur kurz ein, statt hochzufahren */
 @media (prefers-reduced-motion: reduce) {
   .xp-toast__card {
-    animation: none;
+    animation-name: xp-toast-fade;
   }
 }
 </style>

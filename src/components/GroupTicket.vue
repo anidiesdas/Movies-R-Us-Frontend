@@ -49,12 +49,19 @@ const MAX_FACES = 4
   color: var(--color-text);
   text-decoration: none;
   filter: drop-shadow(0 6px 14px var(--color-glow));
-  transition: transform 200ms ease;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .group-ticket:hover,
 .group-ticket:focus-visible {
   transform: translateY(-3px) rotate(-0.5deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group-ticket:hover,
+  .group-ticket:focus-visible {
+    transform: none;
+  }
 }
 
 .group-ticket__main,

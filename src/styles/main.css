@@ -64,17 +64,26 @@ a {
   border: 2px solid var(--color-border);
   border-radius: var(--radius-button);
   transition:
-    transform 150ms ease,
-    background-color 150ms ease,
-    box-shadow 150ms ease;
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.button:hover {
+/* Heben nur mit echter Maus; der Tastaturfokus bekommt dieselbe Wirkung */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.button:focus-visible {
   transform: translateY(-1px);
 }
 
+/* Druck: schnell kleiner (120 ms), beim Loslassen in 180 ms zurück */
 .button:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
+  transition-duration: var(--duration-instant);
 }
 
 .button:disabled {
@@ -168,26 +177,38 @@ a {
   border-color: var(--color-accent);
 }
 
-/* Platzhalter während des Ladens */
+/*
+ * Platzhalter während des Ladens: ruhige Fläche mit einem Lichtstreifen, der nur per `transform`
+ * wandert und nach drei Durchläufen endet. Sind die Daten da, verschwindet der Platzhalter ohnehin.
+ */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--color-surface-muted) 0%,
-    var(--color-border) 50%,
-    var(--color-surface-muted) 100%
-  );
-  background-size: 200% 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface-muted);
   border-radius: var(--radius-poster);
-  animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
-@keyframes skeleton-shimmer {
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in sRGB, var(--color-border) 70%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: skeleton-shine 1.4s var(--ease-in-out) 3;
+}
+
+@keyframes skeleton-shine {
   from {
-    background-position: 100% 0;
+    transform: translateX(-100%);
   }
 
   to {
-    background-position: -100% 0;
+    transform: translateX(100%);
   }
 }
 
@@ -214,20 +235,144 @@ a {
 }
 
 /*
- * Weniger Bewegung: Übergänge werden kurz, endlose Animationen halten an.
- * Die Regel mit * gilt nur, wo eine Klasse nichts anderes setzt; Klassen mit eigener
- * Animation (Platzhalter, Funkeln) schalten sie deshalb selbst ab.
+ * Gestaffeltes Einblenden von Listen (`useReveal`). Versteckt wird nur, was das Skript markiert;
+ * ohne Skript, ohne IntersectionObserver oder bei weniger Bewegung bleibt alles sofort sichtbar.
  */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms;
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
+@media (prefers-reduced-motion: no-preference) {
+  .reveal--pending {
+    opacity: 0%;
+    transform: translateY(1rem);
   }
 
-  .skeleton {
+  .reveal--shown {
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out);
+    transition-delay: calc(var(--stagger) * var(--reveal-step, 0));
+  }
+}
+
+/*
+ * Seitenwechsel per View Transitions API (`src/router/pageTransition.ts`). Die Namen gelten nur,
+ * solange `data-page-transition` an <html> steht, damit `main` sonst keinen eigenen Stapelkontext
+ * bekommt. Kopfzeile und Tab-Leiste bleiben stehen; die Seite blendet über.
+ */
+:root[data-page-transition] .app-shell__main {
+  view-transition-name: app-main;
+}
+
+:root[data-page-transition] .app-header {
+  view-transition-name: app-header;
+}
+
+:root[data-page-transition] .app-tab-bar {
+  view-transition-name: app-tab-bar;
+}
+
+/* Klicks und Tippen gehen während des Übergangs an die neue Seite */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation: none;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(app-header),
+::view-transition-old(app-tab-bar) {
+  opacity: 0%;
+  animation: none;
+}
+
+::view-transition-new(app-header),
+::view-transition-new(app-tab-bar) {
+  animation: none;
+}
+
+/* Alt: opacity 1→0 in 180 ms; neu: opacity 0→1 und translateY(12px→0) in 260 ms */
+::view-transition-old(root),
+::view-transition-old(app-main) {
+  animation: page-out var(--duration-fast) var(--ease-exit) both;
+}
+
+::view-transition-new(root) {
+  animation: page-fade-in var(--duration-base) var(--ease-out) both;
+}
+
+::view-transition-new(app-main) {
+  animation: page-in-up var(--duration-base) var(--ease-out) both;
+}
+
+/* Vor und zurück im Verlauf: die neue Seite kommt von der Seite, aus der man kommt */
+:root[data-page-transition='back']::view-transition-new(app-main) {
+  animation-name: page-in-from-start;
+}
+
+:root[data-page-transition='forward']::view-transition-new(app-main) {
+  animation-name: page-in-from-end;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0%;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0%;
+  }
+}
+
+@keyframes page-in-up {
+  from {
+    opacity: 0%;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes page-in-from-start {
+  from {
+    opacity: 0%;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes page-in-from-end {
+  from {
+    opacity: 0%;
+    transform: translateX(1.5rem);
+  }
+}
+
+/*
+ * Weniger Bewegung: keine globale Abschaltung mehr. Die Dauern sind schon kurz (`tokens.css`);
+ * hier entfällt jede räumliche Bewegung, Rückmeldungen bleiben als Überblendung oder Farbe.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .button:hover,
+  .button:focus-visible,
+  .button:active {
+    transform: none;
+  }
+
+  .button:active {
+    background-image: linear-gradient(var(--color-press-overlay), var(--color-press-overlay));
+  }
+
+  .skeleton::after {
+    display: none;
     animation: none;
+  }
+
+  :root[data-page-transition='back']::view-transition-new(app-main),
+  :root[data-page-transition='forward']::view-transition-new(app-main),
+  ::view-transition-new(app-main) {
+    animation-name: page-fade-in;
   }
 }

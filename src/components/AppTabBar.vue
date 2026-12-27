@@ -58,8 +58,8 @@ const props = defineProps<{ userName: string; email: string }>()
   color: var(--color-text-muted);
   border-radius: var(--radius-button);
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .app-tab-bar__tab:hover {

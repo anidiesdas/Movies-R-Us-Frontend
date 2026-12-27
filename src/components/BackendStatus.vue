@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { useApiClient } from '@/api/injection'
 import { fetchStatus } from '@/api/status'
@@ -10,6 +10,11 @@ type State = 'checking' | 'online' | 'offline'
 const client = useApiClient()
 const state = ref<State>('checking')
 const version = ref('')
+const label = computed(() =>
+  state.value === 'online'
+    ? `${t.backendStatus.online} (${version.value})`
+    : t.backendStatus[state.value],
+)
 
 onMounted(async () => {
   try {
@@ -23,10 +28,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <p class="backend-status" :class="`backend-status--${state}`" role="status">
+  <!-- Läuft alles, steht nur der Punkt da (Text für Screenreader und als Tooltip); bei einer
+       Störung steht der Text sichtbar daneben -->
+  <p
+    class="backend-status"
+    :class="`backend-status--${state}`"
+    role="status"
+    :title="state === 'offline' ? undefined : label"
+  >
     <span class="backend-status__dot" aria-hidden="true" />
-    {{ t.backendStatus[state] }}
-    <span v-if="state === 'online'" class="backend-status__version">({{ version }})</span>
+    <span :class="{ 'visually-hidden': state !== 'offline' }">{{ label }}</span>
   </p>
 </template>
 
@@ -35,6 +46,7 @@ onMounted(async () => {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  align-self: flex-start;
   font-size: 0.875rem;
   color: var(--color-text-muted);
 }
@@ -48,6 +60,10 @@ onMounted(async () => {
 
 .backend-status--online .backend-status__dot {
   background-color: var(--color-success);
+}
+
+.backend-status--offline {
+  color: var(--color-danger-text);
 }
 
 .backend-status--offline .backend-status__dot {

@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import BadgeCard from '@/components/BadgeCard.vue'
 import BrandMascot from '@/components/BrandMascot.vue'
+import { useReveal } from '@/composables/useReveal'
 import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -13,6 +14,7 @@ const FIELDS_PER_WORLD = 10
 const REWARD_EVERY = 5
 
 const progress = useProgressStore()
+const { vReveal } = useReveal()
 const route = useRoute()
 const error = ref<string | null>(null)
 const badgesError = ref<string | null>(null)
@@ -149,7 +151,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
         </p>
         <!-- Reihenfolge wie im Google Sheet der Meilensteine; das Backend liefert sie so -->
         <ul class="progress-view__badge-list">
-          <li v-for="badge in progress.badges" :key="badge.key">
+          <li v-for="badge in progress.badges" :key="badge.key" v-reveal>
             <BadgeCard :badge="badge" />
           </li>
         </ul>

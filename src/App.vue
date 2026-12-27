@@ -6,6 +6,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import BackendStatus from '@/components/BackendStatus.vue'
 import XpToast from '@/components/XpToast.vue'
+import { usePageAnnouncer } from '@/composables/usePageAnnouncer'
 import { locale, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useAvatarStore } from '@/stores/avatar'
@@ -15,6 +16,7 @@ const auth = useAuthStore()
 const route = useRoute()
 const progress = useProgressStore()
 const avatar = useAvatarStore()
+const { message: pageAnnouncement } = usePageAnnouncer()
 
 /**
  * Fortschritt und Avatar laden, sobald jemand angemeldet ist; so kann „+10 XP“ den Unterschied
@@ -61,6 +63,8 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
     />
     <XpToast v-if="auth.isAuthenticated" />
   </div>
+  <!-- Sagt nach jedem Seitenwechsel den Titel der neuen Seite an -->
+  <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ pageAnnouncement }}</p>
 </template>
 
 <style scoped>

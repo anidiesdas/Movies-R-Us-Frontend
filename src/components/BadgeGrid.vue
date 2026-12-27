@@ -6,6 +6,7 @@ import type { Badge } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import BadgeIcon from '@/components/BadgeIcon.vue'
 import { MAX_PINS, pinnedBadges, profileBadges } from '@/composables/useBadgeOrder'
+import { useReveal } from '@/composables/useReveal'
 import { formatDate } from '@/composables/useFormat'
 import { localName, t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
@@ -15,6 +16,7 @@ const COLLAPSED_COUNT = 12
 
 /** Erreichte Abzeichen im Profil: angepinnte zuerst, dann in der Reihenfolge des Freischaltens */
 const progress = useProgressStore()
+const { vReveal } = useReveal()
 const loadFailed = ref(false)
 const pinFailed = ref(false)
 const busy = ref(false)
@@ -74,6 +76,7 @@ async function togglePin(badge: Badge, event: Event): Promise<void> {
           <li
             v-for="badge in visible"
             :key="badge.key"
+            v-reveal
             class="badge-grid__item"
             :class="{ 'badge-grid__item--pinned': badge.pinPosition !== null }"
           >
