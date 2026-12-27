@@ -58,22 +58,26 @@ describe('App', () => {
     wrapper.unmount()
   })
 
-  it.each(['//evil.example', '/\\evil.example', 'https://evil.example'])(
-    'führt nach dem Login mit redirect %s zur Startseite statt nach außen',
-    async (redirect) => {
-      const harness = createHarness()
-      const wrapper = harness.mount(App)
-      await visit(harness.router, `/login?redirect=${encodeURIComponent(redirect)}`)
+  it.each([
+    '//evil.example',
+    '/\\evil.example',
+    'https://evil.example',
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/ /evil.example',
+  ])('führt nach dem Login mit redirect %s zur Startseite statt nach außen', async (redirect) => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, `/login?redirect=${encodeURIComponent(redirect)}`)
 
-      await wrapper.get('input[type="email"]').setValue(MOCK_EMAIL)
-      await wrapper.get('input[type="password"]').setValue('geheim-genug-123')
-      await wrapper.get('form').trigger('submit')
-      await until(() => harness.router.currentRoute.value.name === 'home')
+    await wrapper.get('input[type="email"]').setValue(MOCK_EMAIL)
+    await wrapper.get('input[type="password"]').setValue('geheim-genug-123')
+    await wrapper.get('form').trigger('submit')
+    await until(() => harness.router.currentRoute.value.name === 'home')
 
-      expect(harness.router.currentRoute.value.fullPath).toBe('/')
-      wrapper.unmount()
-    },
-  )
+    expect(harness.router.currentRoute.value.fullPath).toBe('/')
+    wrapper.unmount()
+  })
 
   it('zeigt Feldfehler bei der Registrierung', async () => {
     const harness = createHarness()
