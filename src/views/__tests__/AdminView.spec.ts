@@ -213,15 +213,58 @@ describe('Verwaltung', () => {
     expect(row('body_base').find('[id$="-blocks-hair-back"]').exists()).toBe(false)
 
     await wrapper.get('select[id$="-layer"]').setValue('HAIR_FRONT')
-    await until(() => wrapper.find('[data-key="hair_parted"]').exists())
+    await until(() => wrapper.find('[data-key="hair_medium"]').exists())
 
     expect(row('hair_shaggy').text()).toContain(de.admin.cosmetics.blocksHairBackShort)
-    expect(row('hair_parted').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
+    expect(row('hair_medium').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
 
-    await edit('hair_parted')
-    await row('hair_parted').get('[id$="-blocks-hair-back"]').setValue(true)
-    await row('hair_parted').get('form').trigger('submit')
-    await until(() => row('hair_parted').text().includes(de.admin.cosmetics.blocksHairBackShort))
+    await edit('hair_medium')
+    await row('hair_medium').get('[id$="-blocks-hair-back"]').setValue(true)
+    await row('hair_medium').get('form').trigger('submit')
+    await until(() => row('hair_medium').text().includes(de.admin.cosmetics.blocksHairBackShort))
+    wrapper.unmount()
+  })
+
+  it('justiert Teile im Gesicht für die Standardstufe fein, mit Vorschau aller drei Stufen', async () => {
+    const { harness, wrapper } = await openAdmin()
+    const row = (key: string) => wrapper.get(`[data-key="${key}"]`)
+    await visit(harness.router, '/admin?tab=cosmetics')
+    await until(() => wrapper.find('select[id$="-layer"]').exists())
+    await wrapper.get('select[id$="-layer"]').setValue('EYEBROWS')
+    await until(() => wrapper.find('[data-key="brows_soft"]').exists())
+    await row('brows_soft')
+      .findAll('button')
+      .find((candidate) => candidate.text() === de.admin.edit)
+      ?.trigger('click')
+    await settle()
+
+    const placement = row('brows_soft')
+      .findAll('fieldset')
+      .find((group) => group.get('legend').text() === de.admin.cosmetics.placement.title)
+    if (!placement) {
+      throw new Error('Feinjustierung fehlt')
+    }
+    expect(placement.findAll('[role="img"]')).toHaveLength(3)
+    expect(placement.findAll('input[type="number"]')).toHaveLength(3)
+    const [height, size] = placement.findAll('input[type="number"]')
+    await height?.setValue('-12')
+    await height?.trigger('change')
+    await size?.setValue('500')
+    await size?.trigger('change')
+    // Stufe 1 liegt einen Schritt unter, enger und kleiner als die neue Standardstufe; über 200 % wird begrenzt
+    expect(placement.findAll('[data-layer="EYEBROWS"] > g')[0]?.attributes('transform')).toContain(
+      'translate(7 20) translate(178 142) scale(1.7)',
+    )
+    await row('brows_soft').get('form').trigger('submit')
+    await until(() => !row('brows_soft').find('form').exists())
+
+    expect(
+      useAdminStore().cosmetics.find((cosmetic) => cosmetic.key === 'brows_soft')?.placement,
+    ).toEqual({
+      height: -12,
+      size: 200,
+      spacing: 0,
+    })
     wrapper.unmount()
   })
 

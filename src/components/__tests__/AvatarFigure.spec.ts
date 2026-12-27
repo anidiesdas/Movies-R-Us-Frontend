@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import { type FaceSettings, faceOf, LAYERS } from '@/composables/useAvatar'
-import { setUploadedImages } from '@/composables/useAvatarImages'
+import { setPlacements, setUploadedImages } from '@/composables/useAvatarImages'
 
 import AvatarFigure from '../AvatarFigure.vue'
 
@@ -13,19 +13,20 @@ const PARTS = {
   HAIR_BACK: 'hair_back_long',
   BODY: 'body_base',
   FACE: 'eyes_wide',
+  EYEBROWS: 'brows_soft',
   NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
-  SHOES: 'shoes_sneaker_green',
+  SHOES: 'shoes_trainer_white',
   OUTFIT: 'outfit_sweater_blue_jeans',
-  HAIR_FRONT: 'hair_parted',
+  HAIR_FRONT: 'hair_medium',
   FRAME: 'frame_gold_reel',
   STATUS: 'status_popcorn',
 }
 
-/** Bilder der Teile, die das Team noch liefert, als hochgeladene Bilder */
+/** Hochgeladene Bilder für einige Teile: Haare hinten haben kein Bild der App, die übrigen ersetzen ihres */
 const UPLOADS = Object.fromEntries(
-  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_sneaker_green']
-    .concat('outfit_sweater_blue_jeans', 'hair_parted')
+  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_trainer_white']
+    .concat('outfit_sweater_blue_jeans', 'hair_medium')
     .map((key) => [key, `https://example.org/${key}.webp`]),
 )
 
@@ -52,11 +53,12 @@ describe('AvatarFigure', () => {
       'HAIR_BACK',
       'BODY',
       'FACE',
+      'EYEBROWS',
       'NOSE',
       'MOUTH',
-      'SHOES',
-      'OUTFIT',
       'HAIR_FRONT',
+      'OUTFIT',
+      'SHOES',
       'FRAME',
       'STATUS',
     ])
@@ -84,6 +86,32 @@ describe('AvatarFigure', () => {
     expect(wrapper.get('[data-layer="MOUTH"]').attributes('filter')).toBeUndefined()
   })
 
+  it('färbt die Augenbrauen mit der Haarfarbe und verschiebt sie nur mit ihren eigenen Reglern', () => {
+    const brows = (settings: Partial<FaceSettings>) => {
+      const wrapper = mount(AvatarFigure, {
+        props: { parts: PARTS, hairColor: 'LIGHT_BROWN', face: faceOf(settings) },
+      })
+      const halves = wrapper.findAll('[data-layer="EYEBROWS"] > g')
+      const id = /url\(#(.+)\)/.exec(halves[0]?.get('image').attributes('filter') ?? '')?.[1]
+      return {
+        transforms: halves.map((half) => half.attributes('transform') ?? ''),
+        href: halves[0]?.get('image').attributes('href'),
+        flood: wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style'),
+      }
+    }
+
+    expect(brows({}).transforms[0]).toContain('translate(0 0)')
+    expect(brows({}).href).toContain('brows-soft')
+    expect(brows({}).flood).toContain('var(--color-avatar-hair-light-brown)')
+    expect(brows({ browHeight: 3 }).transforms[0]).toContain('translate(0 -8)')
+    expect(brows({ browSpacing: 1 }).transforms[1]).toContain('translate(-7 0)')
+    expect(brows({ browSize: 3 }).transforms[0]).toContain('scale(1.15)')
+    // Die Regler der Augen ändern die Brauen nicht
+    expect(brows({ eyeHeight: 3 }).transforms[0]).toContain('translate(0 0)')
+    expect(brows({ eyeSpacing: 3 }).transforms[1]).toContain('translate(0 0)')
+    expect(brows({ eyeSize: 3 }).transforms[0]).toContain('scale(1)')
+  })
+
   it('färbt die Iris der Augen mit der Augenfarbe, die Linien nicht', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS, eyeColor: 'LIGHT_BLUE' } })
     const iris = wrapper.findAll('[data-layer="FACE"] [data-iris]')
@@ -108,7 +136,7 @@ describe('AvatarFigure', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
     const styles = wrapper.findAll('feFlood').map((flood) => flood.attributes('style'))
 
-    expect(styles.join()).toContain('var(--color-avatar-skin-3)')
+    expect(styles.join()).toContain('var(--color-avatar-skin-2)')
     expect(styles.join()).toContain('var(--color-avatar-hair-dark-brown)')
     expect(styles.join()).toContain('var(--color-avatar-eye-dark-brown)')
   })
@@ -178,6 +206,106 @@ describe('AvatarFigure', () => {
     expect(eyes({ eyeSize: 3 })[0]).toContain('scale(1.15)')
   })
 
+  it('legt Stufe 2 der Regler nach der Feinjustierung aus der Verwaltung, die Stufen wandern mit', () => {
+    setPlacements({
+      eyes_happy: { height: 8, size: 100, spacing: 0 },
+      nose_dot: { height: 0, size: 80, spacing: 0 },
+    })
+    const eyes = (settings: Partial<FaceSettings>) =>
+      mount(AvatarFigure, {
+        props: { parts: { ...PARTS, FACE: 'eyes_happy' }, face: faceOf(settings) },
+      })
+        .findAll('[data-layer="FACE"] > g')[0]
+        ?.attributes('transform')
+    const nose = (settings: Partial<FaceSettings>) =>
+      mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
+        .get('[data-layer="NOSE"]')
+        .attributes('transform')
+
+    expect(eyes({})).toContain('translate(0 -8)')
+    expect(eyes({ eyeHeight: 3 })).toContain('translate(0 -16)')
+    expect(eyes({ eyeHeight: 1 })).toContain('translate(0 0)')
+    expect(nose({})).toContain('scale(0.8)')
+    expect(nose({ noseSize: 1 })).toContain('scale(0.64)')
+    expect(nose({ noseSize: 3 })).toContain('scale(1)')
+    setPlacements({})
+  })
+
+  it('zeigt eine Feinjustierung aus der Verwaltung, bevor sie gespeichert ist', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: PARTS,
+        face: faceOf({ mouthHeight: 3 }),
+        placements: {
+          MOUTH: { height: -10, size: 120, spacing: 0 },
+          FACE: { height: 0, size: 100, spacing: 4 },
+        },
+      },
+    })
+
+    expect(wrapper.get('[data-layer="MOUTH"]').attributes('transform')).toContain('translate(0 4)')
+    expect(wrapper.get('[data-layer="MOUTH"]').attributes('transform')).toContain('scale(1.2)')
+    expect(wrapper.findAll('[data-layer="FACE"] > g')[1]?.attributes('transform')).toContain(
+      'translate(4 0)',
+    )
+  })
+
+  it('setzt Frisuren nach der Feinjustierung der Verwaltung, ohne Regler', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: PARTS,
+        face: faceOf({ eyeHeight: 3 }),
+        placements: { HAIR_FRONT: { height: 12, size: 110, spacing: 0 } },
+      },
+    })
+
+    expect(wrapper.get('[data-layer="HAIR_FRONT"]').attributes('transform')).toBe(
+      'translate(0 -12) translate(216 160) scale(1.1) translate(-216 -160)',
+    )
+  })
+
+  it('setzt Kopfbedeckungen nach der Feinjustierung der Verwaltung, ungefärbt über der Frisur', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: { ...PARTS, HEADWEAR: 'headwear_cap' },
+        placements: { HEADWEAR: { height: 25, size: 100, spacing: 0 } },
+      },
+    })
+    const cap = wrapper.get('[data-layer="HEADWEAR"]')
+
+    expect(cap.attributes('href')).toContain('headwear-cap')
+    expect(cap.attributes('filter')).toBeUndefined()
+    expect(cap.attributes('transform')).toBe(
+      'translate(0 -25) translate(216 160) scale(1) translate(-216 -160)',
+    )
+    expect(layers(wrapper).indexOf('HAIR_FRONT')).toBeLessThan(layers(wrapper).indexOf('HEADWEAR'))
+  })
+
+  it('zeichnet die Glanzlichter der Frisur in einem helleren Ton der Haarfarbe über den Haaren', () => {
+    const placements = { HAIR_FRONT: { height: 12, size: 110, spacing: 0 } }
+    const wrapper = mount(AvatarFigure, {
+      props: { parts: { ...PARTS, HAIR_FRONT: 'hair_bob' }, placements },
+    })
+    const hair = wrapper.get('[data-layer="HAIR_FRONT"]')
+    const highlight = wrapper.get('[data-highlight]')
+
+    expect(hair.attributes('href')).toContain('hair-bob')
+    expect(hair.attributes('filter')).toBeDefined()
+    expect(highlight.attributes('href')).toContain('hair-bob-highlight')
+    const id = /url\(#(.+)\)/.exec(highlight.attributes('filter') ?? '')?.[1]
+    expect(wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style')).toContain(
+      'color-mix(in srgb, var(--color-avatar-hair-dark-brown) 55%, var(--color-avatar-hair-shine))',
+    )
+    expect(highlight.attributes('transform')).toBe(hair.attributes('transform'))
+    expect(hair.element.nextElementSibling).toBe(highlight.element)
+  })
+
+  it('zeichnet bei hochgeladenen Frisuren keine Glanzlichter der App', () => {
+    // `hair_medium` hat in UPLOADS ein hochgeladenes Bild
+    const wrapper = mount(AvatarFigure, { props: { parts: PARTS } })
+    expect(wrapper.find('[data-highlight]').exists()).toBe(false)
+  })
+
   it('verschiebt und vergrößert Nase und Mund je Stufe', () => {
     const transform = (layer: string, settings: Partial<FaceSettings>) =>
       mount(AvatarFigure, { props: { parts: PARTS, face: faceOf(settings) } })
@@ -191,11 +319,11 @@ describe('AvatarFigure', () => {
     expect(transform('NOSE', { noseSize: 3 })).toContain('scale(1.25)')
   })
 
-  it('zeichnet die Schuhe unter der Kleidung und die Frisur darüber', () => {
+  it('zeichnet die Frisur unter und die Schuhe über der Kleidung', () => {
     const order = layers(mount(AvatarFigure, { props: { parts: PARTS } }))
 
-    expect(order.indexOf('SHOES')).toBeLessThan(order.indexOf('OUTFIT'))
-    expect(order.indexOf('HAIR_FRONT')).toBeGreaterThan(order.indexOf('OUTFIT'))
+    expect(order.indexOf('SHOES')).toBeGreaterThan(order.indexOf('OUTFIT'))
+    expect(order.indexOf('HAIR_FRONT')).toBeLessThan(order.indexOf('OUTFIT'))
     expect(order.indexOf('HAIR_BACK')).toBeLessThan(order.indexOf('BODY'))
   })
 
@@ -216,5 +344,48 @@ describe('AvatarFigure', () => {
     expect(wrapper.find('[data-layer="HAIR_BACK"]').exists()).toBe(false)
     expect(wrapper.find('[data-layer="PET"]').exists()).toBe(false)
     expect(wrapper.find('[data-layer="BODY"]').exists()).toBe(true)
+  })
+
+  it('färbt die Hände der Gegenstände mit der Hautfarbe und zeichnet sie über der Kleidung', () => {
+    const wrapper = mount(AvatarFigure, {
+      props: { parts: { ...PARTS, HAND_ITEM: 'hand_phone' }, skinTone: 'SKIN_6' },
+    })
+    const order = layers(wrapper)
+    const hand = wrapper.get('[data-skin]')
+    const skinFilter = wrapper.get('[data-layer="BODY"]').attributes('filter')
+
+    expect(order.indexOf('HAND_ITEM')).toBeGreaterThan(order.indexOf('OUTFIT'))
+    expect(hand.attributes('href')).toContain('hand-phone-skin')
+    expect(hand.attributes('filter')).toBe(skinFilter)
+    expect(wrapper.get('[data-layer="HAND_ITEM"]').attributes('href')).toContain('hand-phone')
+    expect(wrapper.get('[data-layer="HAND_ITEM"]').attributes('filter')).toBeUndefined()
+  })
+
+  it('zeichnet hochgeladene Gegenstände ohne eigene Hautebene', () => {
+    setUploadedImages({ ...UPLOADS, hand_phone: 'https://example.org/hand_phone.webp' })
+    const wrapper = mount(AvatarFigure, {
+      props: {
+        parts: { ...PARTS, HAND_ITEM: 'hand_phone' },
+        uploads: { hand_phone: 'https://example.org/hand_phone.webp' },
+      },
+    })
+
+    expect(wrapper.find('[data-skin]').exists()).toBe(false)
+  })
+
+  it('verschiebt und vergrößert die Brille mit ihren Reglern', () => {
+    const glasses = (settings: Partial<FaceSettings>) =>
+      mount(AvatarFigure, {
+        props: {
+          parts: { ...PARTS, FACE_ACCESSORY: 'glasses_aviator' },
+          face: { ...faceOf(null), ...settings },
+        },
+      })
+        .get('[data-layer="FACE_ACCESSORY"]')
+        .attributes('transform')
+
+    expect(glasses({})).not.toBe(glasses({ glassesSize: 3 }))
+    expect(glasses({})).not.toBe(glasses({ glassesHeight: 1 }))
+    expect(glasses({ glassesSize: 3 })).not.toBe(glasses({ glassesHeight: 3 }))
   })
 })
