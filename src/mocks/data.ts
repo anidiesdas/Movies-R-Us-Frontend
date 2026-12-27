@@ -458,12 +458,14 @@ const HAIR_STYLES: [string, HairLength, HairTexture | null, HairShape][] = [
   ['straight', 'LONG', 'STRAIGHT', 'OPEN'],
   ['wavy', 'LONG', 'WAVY', 'OPEN'],
 ]
-const HAIR_TRAITS = new Map<string, HairTraits>(
-  HAIR_STYLES.map(([style, length, texture, shape]) => [
+const HAIR_TRAITS = new Map<string, HairTraits>([
+  ...HAIR_STYLES.map(([style, length, texture, shape]): [string, HairTraits] => [
     `hair_${style}`,
     { length, texture, shape },
   ]),
-)
+  // Die gesperrte Belohnung Popcorn-Dutt hat wie in V28 ebenfalls Merkmale
+  ['hair_popcorn_bun', { length: 'MEDIUM', texture: 'STRAIGHT', shape: 'UPDO' }],
+])
 
 /** Zehn Augenpaare in der Reihenfolge des Design-Bogens */
 const EYE_SHAPES = [

@@ -2032,7 +2032,7 @@ export interface paths {
     put?: never
     /**
      * Outfit speichern
-     * @description Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe; Frisur und Kleidung sind Pflicht. Nur freigeschaltete Teile. Angezogen wird im Frontend und mit PUT /api/me/avatar gespeichert.
+     * @description Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe; nur die Kleidung ist Pflicht (ohne Frisur eine Glatze). Nur freigeschaltete Teile. Angezogen wird im Frontend und mit PUT /api/me/avatar gespeichert.
      */
     post: {
       parameters: {
@@ -2056,7 +2056,7 @@ export interface paths {
             'application/json': components['schemas']['AvatarLookResponse']
           }
         }
-        /** @description Fremde Kategorie, Frisur oder Kleidung fehlt, Teil gesperrt */
+        /** @description Fremde Kategorie, Kleidung fehlt, Teil gesperrt */
         400: {
           headers: {
             [name: string]: unknown
