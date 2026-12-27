@@ -452,6 +452,10 @@ const DISABLED_SHOES = [
   'shoes_red_sneaker',
   ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
 ]
+/** Gegenstände in der Hand sind seit V35 ausgeschaltet, bis die Verwaltung sie wieder einschaltet */
+const DISABLED_HAND_ITEMS = ['phone', 'boombox', 'bubble_tea', 'skateboard', 'spray_can'].map(
+  (name) => `hand_${name}`,
+)
 /** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V23, V28) */
 const SHORT_HAIR =
   /^hair_(crew_cut|curls_tight|swept_up|pompadour|quiff|messy|shaggy|curls_short|bun)$/
@@ -511,7 +515,6 @@ const MOUTH_SHAPES = [
   'neutral',
   'surprised',
   'wavy',
-  'dimple',
   'laugh',
   'grimace',
   'sad',
@@ -539,15 +542,13 @@ type CosmeticSeed = [
 ]
 
 /**
- * Cosmetics wie nach den Backend-Migrationen V7 bis V28: Starter-Set und gesperrte Teile. Figur
+ * Cosmetics wie nach den Backend-Migrationen V7 bis V31 und V35: Starter-Set und gesperrte Teile. Figur
  * und Frisuren gibt es nur einmal, Haut und Haare färbt die App.
  */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
-  ['background_cinema', 'BACKGROUND'],
-  ['background_night_sky', 'BACKGROUND'],
   ...[
     'grid_studio',
-    'pastel_stage',
+    ...['mint', 'lavender', 'rose', 'peach', 'grey'].map((color) => `grid_studio_${color}`),
     'graffiti',
     'desert_suns',
     'server_room',
@@ -561,6 +562,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ...BROW_SHAPES.map((shape): CosmeticSeed => [`brows_${shape}`, 'EYEBROWS']),
   ...[
     ...JEANS.map((color) => `outfit_tshirt_${color}_jeans`),
+    'outfit_tshirt_logo_blue_jeans',
     ...['red', 'black', 'blue', 'pink'].map((color) => `outfit_dress_${color}`),
     ...JEANS.map((color) => `outfit_sweater_${color}_jeans`),
     ...['navy', 'white', 'black'].map((color) => `outfit_suit_${color}`),
@@ -569,6 +571,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...[
     'shoes_trainer_white',
+    'shoes_trainer_black',
     'shoes_canvas_black',
     ...['wheat', 'black'].map((color) => `shoes_boot_${color}`),
     ...['brown', 'black'].map((color) => `shoes_loafer_${color}`),
@@ -589,43 +592,64 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'cat_eye',
     'visor',
   ].map((name): CosmeticSeed => [`glasses_${name}`, 'FACE_ACCESSORY']),
-  ...['phone', 'boombox', 'bubble_tea', 'skateboard', 'spray_can'].map((name): CosmeticSeed => [
-    `hand_${name}`,
-    'HAND_ITEM',
-  ]),
-  ['frame_simple', 'FRAME'],
+  ...['bat_goggles', 'yeti_ball', 'yeti_angel', 'yeti_head', 'yeti_sitting'].map(
+    (name): CosmeticSeed => [`pet_${name}`, 'PET'],
+  ),
+  ...DISABLED_HAND_ITEMS.map((key): CosmeticSeed => [key, 'HAND_ITEM']),
   ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'MILESTONE'],
-  ['frame_gold_reel', 'FRAME', 'RARE', 'MILESTONE'],
-  ['background_drive_in', 'BACKGROUND', 'RARE', 'MILESTONE'],
-  ['aura_sparkle', 'AURA', 'COMMON', 'MILESTONE'],
-  ['headwear_cap', 'HEADWEAR', 'COMMON', 'MILESTONE'],
-  ['headwear_beanie', 'HEADWEAR', 'RARE', 'MILESTONE'],
-  ['headwear_bucket_hat', 'HEADWEAR', 'COMMON', 'MILESTONE'],
-  ['headwear_headphones', 'HEADWEAR', 'RARE', 'MILESTONE'],
-  ['headwear_crown', 'HEADWEAR', 'LEGENDARY', 'MILESTONE'],
+  ['headwear_cap', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_red', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_black', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_green', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_pink', 'HEADWEAR', 'COMMON'],
+  ['headwear_beanie', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_yellow', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_burgundy', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_teal', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_grey', 'HEADWEAR', 'RARE'],
+  ['headwear_bucket_hat', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_beige', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_black', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_lavender', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_denim', 'HEADWEAR', 'COMMON'],
+  ['headwear_headphones', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_white', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_red', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_pink', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_blue', 'HEADWEAR', 'RARE'],
+  ['headwear_crown', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_sapphire', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_emerald', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_amethyst', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_diamond', 'HEADWEAR', 'LEGENDARY'],
   ['pet_cat', 'PET', 'COMMON', 'MILESTONE'],
-  ['status_popcorn', 'STATUS', 'RARE', 'MILESTONE'],
   ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
   ['outfit_usher_vest', 'OUTFIT', 'COMMON', 'MILESTONE'],
-  ['frame_film_strip', 'FRAME', 'RARE', 'MILESTONE'],
-  ['glasses_3d', 'FACE_ACCESSORY', 'RARE', 'MILESTONE'],
-  ['frame_golden_star', 'FRAME', 'LEGENDARY', 'MILESTONE'],
-  ['background_retro_cinema', 'BACKGROUND', 'RARE', 'MILESTONE'],
+  ['glasses_3d', 'FACE_ACCESSORY', 'RARE'],
   ['outfit_patchwork_jacket', 'OUTFIT', 'RARE', 'MILESTONE'],
   ['hand_popcorn_bucket', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
   ['hand_clapperboard', 'HAND_ITEM', 'EPIC', 'MILESTONE'],
-  ['background_starry_night', 'BACKGROUND', 'COMMON', 'MILESTONE'],
   ['outfit_cozy_hoodie', 'OUTFIT', 'COMMON', 'MILESTONE'],
-  ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
-/** Feinjustierung wie in V22, V24 und V27: fröhliche Augen eine Stufe höher, Nasen auf 65 %, Basecap höher */
+/** Feinjustierung wie in V22, V24, V27 und V35: fröhliche Augen höher, Nasen auf 65 %, Basecap höher */
 function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
   if (key === 'eyes_happy') {
     return { height: 8, size: 100, spacing: 0 }
   }
-  if (key === 'headwear_cap') {
+  // Haken eine Stufe größer (65 % × 1,25), U-Form eine Stufe tiefer als gezeichnet
+  if (key === 'nose_hook') {
+    return { height: 0, size: 81, spacing: 0 }
+  }
+  if (key === 'nose_u') {
+    return { height: -4, size: 65, spacing: 0 }
+  }
+  if (key.startsWith('headwear_cap')) {
     return { height: 25, size: 100, spacing: 0 }
+  }
+  // Die neue Krone sitzt etwas tiefer auf dem Kopf, der neue Fischerhut bleibt wie gezeichnet
+  if (key.startsWith('headwear_crown')) {
+    return { height: -15, size: 100, spacing: 0 }
   }
   return category === 'NOSE'
     ? { height: 0, size: 65, spacing: 0 }
@@ -652,6 +676,7 @@ function initialCosmetics(): MockCosmetic[] {
         ...DISABLED_HAIR_BACK,
         ...DISABLED_OUTFITS,
         ...DISABLED_SHOES,
+        ...DISABLED_HAND_ITEMS,
       ].includes(key),
       sortOrder: position * 10,
       imageUrl: null,
@@ -773,6 +798,7 @@ function initialDb(): MockDb {
     groupMovies: new Map([[group.id, shelf]]),
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
+    // Ani hat schon den Standard-Avatar, damit das Profilbild ihn zeigt
     avatars: new Map(),
     looks: new Map(),
     badges: new Map(),

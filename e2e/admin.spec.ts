@@ -69,13 +69,13 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
     'hair_curls_tight',
   )
 
-  // Die Mütze als Belohnung mit dem Meilenstein verbinden
-  await page.getByLabel('Ebene').selectOption('HEADWEAR')
-  const beanie = page.locator('[data-key="headwear_beanie"]')
-  await beanie.getByRole('button', { name: 'Bearbeiten' }).click()
-  await beanie.locator('select[id$="-milestone"]').selectOption('MOVIES_10')
-  await beanie.getByRole('button', { name: 'Speichern' }).click()
-  await expect(beanie.locator('form')).toHaveCount(0)
+  // Die Katze als Belohnung mit dem Meilenstein verbinden; Kopfbedeckungen sind seit V35 frei
+  await page.getByLabel('Ebene').selectOption('PET')
+  const cat = page.locator('[data-key="pet_cat"]')
+  await cat.getByRole('button', { name: 'Bearbeiten' }).click()
+  await cat.locator('select[id$="-milestone"]').selectOption('MOVIES_10')
+  await cat.getByRole('button', { name: 'Speichern' }).click()
+  await expect(cat.locator('form')).toHaveCount(0)
 
   // Ohne Neuladen weiter, damit die Mocks den Stand behalten
   await page.getByRole('link', { name: 'Zur App' }).click()
@@ -96,7 +96,7 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await card.getByRole('button').click()
   const tooltip = card.getByRole('tooltip')
   await expect(tooltip).toContainText('Schaltet frei')
-  await expect(tooltip).toContainText('Mütze')
+  await expect(tooltip).toContainText('Katze')
   await expect(tooltip.locator('.badge-tile__part')).toHaveCSS('filter', 'grayscale(1)')
   await page.keyboard.press('Escape')
 

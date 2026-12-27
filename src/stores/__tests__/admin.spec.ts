@@ -139,11 +139,11 @@ describe('Verwaltungs-Store', () => {
   it('verschiebt Teile innerhalb ihrer Ebene und Meilensteine in der Liste', async () => {
     const { admin } = await signedInAdmin()
 
-    await admin.moveCosmetic('shoes_canvas_black', -1)
+    await admin.moveCosmetic('shoes_trainer_black', -1)
     await admin.moveMilestone('ONBOARDING_DONE', -1)
 
     expect(admin.cosmeticsByCategory.get('SHOES')?.map((cosmetic) => cosmetic.key)[0]).toBe(
-      'shoes_canvas_black',
+      'shoes_trainer_black',
     )
     expect(admin.milestones[0]?.key).toBe('ONBOARDING_DONE')
   })

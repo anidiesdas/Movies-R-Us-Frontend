@@ -140,24 +140,24 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await page.locator('label[for="avatar-hair-color-GINGER"]').click()
   await page.locator('label[for="avatar-part-hair_quiff"]').click()
   await expect(page.locator('#avatar-part-hair_quiff')).toBeChecked()
-  // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Hinweis
+  // Kopfbedeckungen in Farben, die Krone legendär: Auswahl mit Ring und Häkchen trotz Seltenheit
   await page.locator('label[for="avatar-category-HEADWEAR"]').click()
-  await expect(page.getByRole('radio', { name: 'Basecap' })).toBeDisabled()
-  const hint = 'Wie du dieses Teil freischaltest, ist noch geheim.'
-  const lock = page.getByRole('button', { name: hint }).first()
-  await lock.click()
-  await expect(page.getByRole('tooltip', { name: hint }).first()).toBeVisible()
+  await page.locator('label[for="avatar-part-headwear_crown"]').click()
+  await expect(page.locator('#avatar-part-headwear_crown')).toBeChecked()
+  await expect(
+    page.locator('label[for="avatar-part-headwear_crown"] .avatar-view__picked'),
+  ).toBeVisible()
+  await page.locator('label[for="avatar-color-headwear_crown_sapphire"]').click()
+  await expect(page.locator('#avatar-part-headwear_crown_sapphire')).toBeChecked()
 
-  // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur; die Augenbrauen haben
-  // im selben Reiter eigene Regler
+  // Augen, Nase und Mund stehen im Reiter „Gesicht“ und lassen sich wie bei einer Spielfigur
+  // verschieben, auch per Tastatur
   await page.locator('label[for="avatar-category-FACE"]').click()
-  await expect(page.getByRole('slider', { name: 'Brauenhöhe' })).toBeVisible()
   const eyeHeight = page.getByRole('slider', { name: 'Augenhöhe' })
   await eyeHeight.focus()
   await page.keyboard.press('ArrowRight')
   await expect(eyeHeight).toHaveValue('3')
   await expect(eyeHeight).toHaveAttribute('aria-valuetext', 'Höher')
-  await page.locator('label[for="avatar-category-MOUTH"]').click()
   await page.locator('label[for="avatar-part-mouth_laugh"]').click()
   await expect(page.locator('#avatar-part-mouth_laugh')).toBeChecked()
   await page.getByRole('slider', { name: 'Mundgröße' }).fill('3')

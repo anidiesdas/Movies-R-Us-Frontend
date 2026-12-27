@@ -108,10 +108,8 @@ describe('Verwaltung', () => {
     expect(wrapper.get('[data-key="FIRST_MOVIE"]').text()).toContain(de.admin.milestones.noRewards)
 
     await visit(harness.router, '/admin?tab=cosmetics')
-    await wrapper.get('.admin-list__toolbar select').setValue('HAND_ITEM')
-    expect(wrapper.get('[data-key="hand_ticket_stub"]').text()).toContain(
-      de.admin.cosmetics.notLinked,
-    )
+    await wrapper.get('.admin-list__toolbar select').setValue('PET')
+    expect(wrapper.get('[data-key="pet_cat"]').text()).toContain(de.admin.cosmetics.notLinked)
     wrapper.unmount()
   })
 

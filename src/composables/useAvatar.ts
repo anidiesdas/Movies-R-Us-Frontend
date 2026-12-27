@@ -17,15 +17,15 @@ export const LAYERS: CosmeticCategory[] = [
   'AURA',
   'HAIR_BACK',
   'BODY',
-  'FACE',
-  'EYEBROWS',
   'NOSE',
+  'FACE',
   'MOUTH',
+  'EYEBROWS',
   'HAIR_FRONT',
-  'OUTFIT',
-  'SHOES',
-  'HAND_ITEM',
   'FACE_ACCESSORY',
+  'OUTFIT',
+  'HAND_ITEM',
+  'SHOES',
   'HEADWEAR',
   'PET',
   'FRAME',
@@ -114,8 +114,8 @@ export const TINTED_LAYERS: Partial<Record<CosmeticCategory, 'skin' | 'hair'>> =
 
 /** Farben eines neuen Avatars */
 export const DEFAULT_SKIN_TONE: SkinTone = 'SKIN_2'
-export const DEFAULT_HAIR_COLOR: HairColor = 'DARK_BROWN'
-export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_BROWN'
+export const DEFAULT_HAIR_COLOR: HairColor = 'BLACK'
+export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_GREEN'
 
 /**
  * Augen, Augenbrauen, Nase, Mund und Brille wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
@@ -182,9 +182,6 @@ export const DEFAULT_FACE: FaceSettings = {
  */
 export const SUGGESTED_FACE: FaceSettings = {
   ...DEFAULT_FACE,
-  eyeSize: 3,
-  browSize: 3,
-  browHeight: 3,
 }
 
 /** Vollständige Einstellungen; fehlende Angaben bekommen die Standardstufe */
@@ -200,22 +197,7 @@ export function faceOf(face: Partial<FaceSettings> | null | undefined): FaceSett
  * sie sich wählen und speichern, sind aber nicht zu sehen.
  */
 export const SVG_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
-  BACKGROUND: [
-    'background_cinema',
-    'background_night_sky',
-    'background_drive_in',
-    'background_retro_cinema',
-    'background_starry_night',
-  ],
-  AURA: ['aura_sparkle'],
-  FRAME: [
-    'frame_simple',
-    'frame_gold_reel',
-    'frame_film_strip',
-    'frame_golden_star',
-    'frame_quiz_laurel',
-  ],
-  STATUS: ['status_popcorn'],
+  BACKGROUND: [],
 }
 
 /** Farbvarianten desselben Teils: Der Editor zeigt eine Kachel und darüber einen Farbkreis je Variante */
@@ -234,11 +216,75 @@ const JEANS_COLORS = ['blue', 'light_blue', 'grey', 'black']
  */
 export const VARIANT_FAMILIES: VariantFamily[] = [
   {
+    family: 'headwear_cap',
+    variants: [
+      { key: 'headwear_cap', color: 'cap-blue' },
+      { key: 'headwear_cap_red', color: 'cap-red' },
+      { key: 'headwear_cap_black', color: 'cap-black' },
+      { key: 'headwear_cap_green', color: 'cap-green' },
+      { key: 'headwear_cap_pink', color: 'cap-pink' },
+    ],
+  },
+  {
+    family: 'headwear_beanie',
+    variants: [
+      { key: 'headwear_beanie', color: 'beanie-orange' },
+      { key: 'headwear_beanie_yellow', color: 'beanie-yellow' },
+      { key: 'headwear_beanie_burgundy', color: 'beanie-burgundy' },
+      { key: 'headwear_beanie_teal', color: 'beanie-teal' },
+      { key: 'headwear_beanie_grey', color: 'beanie-grey' },
+    ],
+  },
+  {
+    family: 'headwear_bucket_hat',
+    variants: [
+      { key: 'headwear_bucket_hat', color: 'bucket-olive' },
+      { key: 'headwear_bucket_hat_beige', color: 'bucket-beige' },
+      { key: 'headwear_bucket_hat_black', color: 'bucket-black' },
+      { key: 'headwear_bucket_hat_lavender', color: 'bucket-lavender' },
+      { key: 'headwear_bucket_hat_denim', color: 'bucket-denim' },
+    ],
+  },
+  {
+    family: 'headwear_headphones',
+    variants: [
+      { key: 'headwear_headphones', color: 'phones-black' },
+      { key: 'headwear_headphones_white', color: 'phones-white' },
+      { key: 'headwear_headphones_red', color: 'phones-red' },
+      { key: 'headwear_headphones_pink', color: 'phones-pink' },
+      { key: 'headwear_headphones_blue', color: 'phones-blue' },
+    ],
+  },
+  {
+    family: 'headwear_crown',
+    variants: [
+      { key: 'headwear_crown', color: 'crown-ruby' },
+      { key: 'headwear_crown_sapphire', color: 'crown-sapphire' },
+      { key: 'headwear_crown_emerald', color: 'crown-emerald' },
+      { key: 'headwear_crown_amethyst', color: 'crown-amethyst' },
+      { key: 'headwear_crown_diamond', color: 'crown-diamond' },
+    ],
+  },
+  {
+    family: 'background_grid_studio',
+    variants: [
+      { key: 'background_grid_studio', color: 'studio-blue' },
+      ...['mint', 'lavender', 'rose', 'peach', 'grey'].map((color) => ({
+        key: `background_grid_studio_${color}`,
+        color: `studio-${color}`,
+      })),
+    ],
+  },
+  {
     family: 'outfit_tshirt_jeans',
-    variants: JEANS_COLORS.map((color) => ({
-      key: `outfit_tshirt_${color}_jeans`,
-      color: `jeans-${color.replace('_', '-')}`,
-    })),
+    variants: [
+      ...JEANS_COLORS.map((color) => ({
+        key: `outfit_tshirt_${color}_jeans`,
+        color: `jeans-${color.replace('_', '-')}`,
+      })),
+      // Colorway mit dem Logo (Fledermaus mit Popcorn) auf dem Shirt
+      { key: 'outfit_tshirt_logo_blue_jeans', color: 'tshirt-logo' },
+    ],
   },
   {
     family: 'outfit_dress',
@@ -277,7 +323,13 @@ export const VARIANT_FAMILIES: VariantFamily[] = [
   // Kleidung und Schuhe in nur einer Farbe: Der Farbkreis zeigt sie trotzdem, wählen lässt sich nichts anderes
   { family: 'outfit_bee', variants: [{ key: 'outfit_bee', color: 'bee' }] },
   { family: 'shoes_fluffy', variants: [{ key: 'shoes_fluffy', color: 'fluffy' }] },
-  { family: 'shoes_trainer', variants: [{ key: 'shoes_trainer_white', color: 'trainer-white' }] },
+  {
+    family: 'shoes_trainer',
+    variants: [
+      { key: 'shoes_trainer_white', color: 'trainer-white' },
+      { key: 'shoes_trainer_black', color: 'trainer-black' },
+    ],
+  },
   { family: 'shoes_canvas', variants: [{ key: 'shoes_canvas_black', color: 'canvas-black' }] },
 ]
 
@@ -291,15 +343,15 @@ export function variantFamily(key: string | undefined): VariantFamily | null {
 
 /** Vorschlag für den ersten Avatar nach der Vorlage des Teams, nur aus dem Starter-Set */
 export const DEFAULT_PARTS = {
-  BACKGROUND: 'background_cinema',
+  BACKGROUND: 'background_grid_studio',
   BODY: 'body_base',
   FACE: 'eyes_annoyed',
-  EYEBROWS: 'brows_soft',
   NOSE: 'nose_arch',
+  EYEBROWS: 'brows_block',
   MOUTH: 'mouth_wavy',
-  SHOES: 'shoes_slip_on_checker_black',
-  OUTFIT: 'outfit_tshirt_blue_jeans',
-  HAIR_FRONT: 'hair_shaggy',
+  SHOES: 'shoes_trainer_white',
+  OUTFIT: 'outfit_tshirt_logo_blue_jeans',
+  HAIR_FRONT: 'hair_messy',
 } as const satisfies AvatarParts
 
 /** Alles, was gespeichert wird: Teile, Haut-, Haar- und Augenfarbe und die Stufen des Gesichts */
@@ -327,7 +379,7 @@ export function hasArtwork(category: CosmeticCategory, key: string): boolean {
   return (SVG_PARTS[category]?.includes(key) ?? false) || imageOf(key) !== null
 }
 
-/** Gewählter Hintergrund, wenn es ihn gibt, sonst der Kinosaal */
+/** Gewählter Hintergrund, wenn es ihn gibt, sonst der Standard (Studio mit Raster) */
 export function backgroundPart(parts: AvatarParts): string {
   const key = parts.BACKGROUND
   return key !== undefined && hasArtwork('BACKGROUND', key) ? key : DEFAULT_PARTS.BACKGROUND
@@ -404,9 +456,9 @@ export function wearsLook(draft: AvatarDraft, look: AvatarLook): boolean {
 }
 
 /**
- * „Zufällig“ würfelt alles neu: jede Ebene aus den freigeschalteten Teilen (freiwillige Ebenen auch „Ohne“),
- * Haut-, Haar- und Augenfarbe und jede Stufe von Augen, Brauen, Nase und Mund. Nur Teile mit Grafik, damit
- * nichts Unsichtbares gewählt wird; Ebenen ohne solche Teile bleiben, wie sie sind.
+ * „Zufällig“ würfelt die Teile neu: jede Ebene aus den freigeschalteten Teilen (freiwillige Ebenen auch „Ohne“),
+ * dazu Haut-, Haar- und Augenfarbe. Größe, Höhe und Abstand von Augen, Brauen, Nase, Mund und Brille bleiben.
+ * Nur Teile mit Grafik, damit nichts Unsichtbares gewählt wird; Ebenen ohne solche Teile bleiben, wie sie sind.
  */
 export function randomDraft(
   cosmetics: Cosmetic[],
@@ -431,17 +483,13 @@ export function randomDraft(
   const parts = Object.fromEntries(
     entries.filter((entry): entry is [CosmeticCategory, string] => entry[1] !== undefined),
   ) as AvatarParts
-  const levels = FACE_STEP_MAX - FACE_STEP_MIN + 1
   return {
     parts: withoutBlockedHairBack(cosmetics, parts),
     skinTone: pick(SKIN_TONES) ?? current.skinTone,
     hairColor: pick(HAIR_COLORS) ?? current.hairColor,
     eyeColor: pick(EYE_COLORS) ?? current.eyeColor,
-    face: faceOf(
-      Object.fromEntries(
-        FACE_SETTINGS.map((setting) => [setting, FACE_STEP_MIN + Math.floor(random() * levels)]),
-      ),
-    ),
+    // Größen, Höhen und Abstände bleiben, wie man sie eingestellt hat
+    face: { ...current.face },
   }
 }
 

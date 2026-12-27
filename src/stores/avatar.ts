@@ -40,14 +40,10 @@ export const AVATAR_CATEGORIES: CosmeticCategory[] = [
   'HAIR_FRONT',
   'OUTFIT',
   'SHOES',
-  'HAND_ITEM',
   'FACE_ACCESSORY',
   'HEADWEAR',
-  'AURA',
   'PET',
   'BACKGROUND',
-  'FRAME',
-  'STATUS',
 ]
 export const OPTIONAL_CATEGORIES: CosmeticCategory[] = AVATAR_CATEGORIES.filter(
   (category) => !REQUIRED_CATEGORIES.includes(category),

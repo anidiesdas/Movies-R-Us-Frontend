@@ -15,6 +15,7 @@ import {
   SUGGESTED_FACE,
   draftOf,
   eyeColorVar,
+  faceOf,
   hairColorVar,
   hasArtwork,
   optionalPart,
@@ -59,14 +60,15 @@ afterEach(() => {
 })
 
 describe('useAvatar', () => {
-  it('zeichnet unbekannte Hintergründe als Kinosaal', () => {
-    expect(backgroundPart({ BACKGROUND: 'background_night_sky' })).toBe('background_night_sky')
-    expect(backgroundPart({ BACKGROUND: 'background_studio_cream' })).toBe('background_cinema')
+  it('zeichnet unbekannte Hintergründe als Studio mit Raster', () => {
+    expect(backgroundPart({ BACKGROUND: 'background_graffiti' })).toBe('background_graffiti')
+    expect(backgroundPart({ BACKGROUND: 'background_cinema' })).toBe('background_grid_studio')
     expect(backgroundPart({})).toBe(DEFAULT_PARTS.BACKGROUND)
   })
 
   it('zeichnet Ebenen nur mit Grafik: SVG, Bild der App oder hochgeladen', () => {
-    expect(optionalPart({ AURA: 'aura_sparkle' }, 'AURA')).toBe('aura_sparkle')
+    expect(optionalPart({ PET: 'pet_yeti_head' }, 'PET')).toBe('pet_yeti_head')
+    expect(optionalPart({ AURA: 'aura_sparkle' }, 'AURA')).toBeNull()
     expect(optionalPart({ BODY: 'body_base' }, 'BODY')).toBe('body_base')
     expect(optionalPart({ PET: 'pet_cat' }, 'PET')).toBeNull()
     expect(optionalPart({}, 'FRAME')).toBeNull()
@@ -108,8 +110,8 @@ describe('useAvatar', () => {
       eyeColor: DEFAULT_EYE_COLOR,
       face: SUGGESTED_FACE,
     })
-    // Der Vorschlag hat große Augen und große, etwas höhere Brauen
-    expect(SUGGESTED_FACE).toMatchObject({ eyeSize: 3, browSize: 3, browHeight: 3, noseSize: 2 })
+    // Der Vorschlag steht bei allen Reglern in der Mitte
+    expect(SUGGESTED_FACE).toEqual(DEFAULT_FACE)
     const avatar: Avatar = {
       parts: { BODY: 'body_base' },
       skinTone: 'SKIN_5',
@@ -129,14 +131,18 @@ describe('useAvatar', () => {
     expect(sameDraft(draft, { ...draft, face: { ...draft.face, mouthSize: 1 } })).toBe(false)
   })
 
-  it('würfelt alles: Teile, freiwillige Ebenen, Farben und Regler', () => {
+  it('würfelt Teile, freiwillige Ebenen und Farben, aber nicht die Regler', () => {
     const cosmetics = [
       cosmetic('body_base', 'BODY'),
       cosmetic('hair_quiff', 'HAIR_FRONT'),
       cosmetic('hair_curly', 'HAIR_FRONT', false),
       cosmetic('headwear_cap', 'HEADWEAR'),
     ]
-    const current = { ...draftOf(null), parts: { ...DEFAULT_PARTS, PET: 'pet_cat' } }
+    const current = {
+      ...draftOf(null),
+      parts: { ...DEFAULT_PARTS, PET: 'pet_cat' },
+      face: faceOf({ eyeSize: 3, noseHeight: 1, browSpacing: 3 }),
+    }
 
     const high = randomDraft(cosmetics, current, () => 0.99)
     // Die letzte Wahl einer freiwilligen Ebene ist „Ohne“, bei der Frisur eine Glatze
@@ -147,13 +153,14 @@ describe('useAvatar', () => {
     expect(high.skinTone).toBe('SKIN_6')
     expect(high.hairColor).toBe('SILVER')
     expect(high.eyeColor).toBe('RED')
-    expect(Object.values(high.face).every((level) => level === 3)).toBe(true)
+    // Größe, Höhe und Abstand bleiben, wie man sie eingestellt hat
+    expect(high.face).toEqual(current.face)
 
     const low = randomDraft(cosmetics, current, () => 0)
     expect(low.parts.HEADWEAR).toBe('headwear_cap')
     // Gesperrte Teile würfelt „Zufällig“ nie
     expect(low.parts.HAIR_FRONT).toBe('hair_quiff')
-    expect(Object.values(low.face).every((level) => level === 1)).toBe(true)
+    expect(low.face).toEqual(current.face)
   })
 
   it('lässt Haare hinten nur zu Frisuren zu, die sie nicht sperren', () => {
@@ -161,7 +168,7 @@ describe('useAvatar', () => {
       { ...cosmetic('hair_shaggy', 'HAIR_FRONT'), blocksHairBack: true },
       cosmetic('hair_medium', 'HAIR_FRONT'),
     ]
-    const short = { ...DEFAULT_PARTS, HAIR_BACK: 'hair_back_long' }
+    const short = { ...DEFAULT_PARTS, HAIR_FRONT: 'hair_shaggy', HAIR_BACK: 'hair_back_long' }
     const long = { ...short, HAIR_FRONT: 'hair_medium' }
 
     expect(withoutBlockedHairBack(cosmetics, short).HAIR_BACK).toBeUndefined()
@@ -179,6 +186,7 @@ describe('useAvatar', () => {
       'jeans-light-blue',
       'jeans-grey',
       'jeans-black',
+      'tshirt-logo',
     ])
     expect(colors('outfit_dress_pink')).toEqual([
       'dress-red',
