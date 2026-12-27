@@ -16,16 +16,16 @@ const PARTS = {
   EYEBROWS: 'brows_soft',
   NOSE: 'nose_dot',
   MOUTH: 'mouth_smile',
-  SHOES: 'shoes_runner_green',
+  SHOES: 'shoes_trainer_white',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_medium',
   FRAME: 'frame_gold_reel',
   STATUS: 'status_popcorn',
 }
 
-/** Bilder der Teile, die das Team noch liefert, als hochgeladene Bilder */
+/** Hochgeladene Bilder für einige Teile: Haare hinten haben kein Bild der App, die übrigen ersetzen ihres */
 const UPLOADS = Object.fromEntries(
-  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_runner_green']
+  ['hair_back_long', 'nose_dot', 'mouth_smile', 'shoes_trainer_white']
     .concat('outfit_sweater_blue_jeans', 'hair_medium')
     .map((key) => [key, `https://example.org/${key}.webp`]),
 )

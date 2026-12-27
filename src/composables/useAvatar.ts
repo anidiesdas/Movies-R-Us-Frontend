@@ -362,7 +362,8 @@ export function withoutBlockedHairBack(cosmetics: Cosmetic[], parts: AvatarParts
 /**
  * Zieht ein gespeichertes Outfit an: Haare, Kleidung, Schuhe und Zubehör kommen aus dem Outfit, freiwillige
  * Ebenen ohne Teil im Outfit werden „Ohne“, die Haarfarbe wechselt mit. Teile, die es nicht mehr gibt oder die
- * gesperrt sind, fallen weg; bei Frisur und Kleidung bleibt dann die bisherige Wahl.
+ * gesperrt sind, fallen weg; nur bei der Kleidung (Pflicht) bleibt dann die bisherige Wahl. Eine fehlende
+ * Frisur macht den Avatar kahl, weil die Frisur seit der Glatze freiwillig ist.
  */
 export function wearLook(
   cosmetics: Cosmetic[],
@@ -383,7 +384,7 @@ export function wearLook(
       if (usable(category, key)) {
         return [[category, key]]
       }
-      // Frisur und Kleidung sind Pflicht: Fehlt das Teil, bleibt die bisherige Wahl
+      // Pflichtebenen (im Outfit nur die Kleidung): Fehlt das Teil, bleibt die bisherige Wahl
       const fallback = REQUIRED_CATEGORIES.includes(category) ? current.parts[category] : undefined
       return fallback ? [[category, fallback]] : []
     }),

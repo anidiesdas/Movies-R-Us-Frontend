@@ -12,6 +12,7 @@ import type {
   MilestoneCreateRequest,
   MilestoneUpdateRequest,
 } from '@/api/types'
+import { AS_DRAWN, PLACEABLE, WITH_SPACING } from '@/composables/useAvatarImages'
 
 import {
   db,
@@ -23,8 +24,6 @@ import {
   sortedCosmetics,
   sortedMilestones,
 } from './data'
-import { AS_DRAWN, PLACEABLE, WITH_SPACING } from '@/composables/useAvatarImages'
-
 import { body, problem } from './http'
 
 /** Token der Verwaltung in den Mocks; Nutzer-Tokens beginnen mit `mock-access-` */

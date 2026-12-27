@@ -1012,7 +1012,7 @@ function cosmeticsFor(userId: number): Cosmetic[] {
 }
 
 /** Pflicht wie im Backend; die Frisur ist freiwillig (Glatze) */
-const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'OUTFIT'] as const
+const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'MOUTH', 'OUTFIT'] as const
 
 /** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
 function avatarProblem(userId: number, parts: AvatarParts): string | null {

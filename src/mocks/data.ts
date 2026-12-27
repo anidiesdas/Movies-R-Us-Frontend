@@ -528,7 +528,6 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'server_room',
     'town_square_storm',
   ].map((name): CosmeticSeed => [`background_${name}`, 'BACKGROUND']),
-  ['hair_back_long', 'HAIR_BACK'],
   ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
   ['body_base', 'BODY'],
   ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),

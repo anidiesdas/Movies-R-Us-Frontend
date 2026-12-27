@@ -151,8 +151,8 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur; die Augenbrauen haben
   // im selben Reiter eigene Regler
   await page.locator('label[for="avatar-category-FACE"]').click()
-  await expect(page.getByRole('slider', { name: 'Höhe' })).toHaveCount(2)
-  const eyeHeight = page.getByRole('slider', { name: 'Höhe' }).first()
+  await expect(page.getByRole('slider', { name: 'Brauenhöhe' })).toBeVisible()
+  const eyeHeight = page.getByRole('slider', { name: 'Augenhöhe' })
   await eyeHeight.focus()
   await page.keyboard.press('ArrowRight')
   await expect(eyeHeight).toHaveValue('3')
@@ -160,7 +160,7 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await page.locator('label[for="avatar-category-MOUTH"]').click()
   await page.locator('label[for="avatar-part-mouth_laugh"]').click()
   await expect(page.locator('#avatar-part-mouth_laugh')).toBeChecked()
-  await page.getByRole('slider', { name: 'Größe' }).fill('3')
+  await page.getByRole('slider', { name: 'Mundgröße' }).fill('3')
   await page.getByRole('button', { name: 'Avatar speichern' }).click()
 
   await expect(page.getByText('Avatar gespeichert.')).toBeVisible()

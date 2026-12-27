@@ -325,11 +325,23 @@ function colorChoice(layer: CosmeticCategory) {
   })
 }
 
+const looksLoadError = ref<string | null>(null)
+
+/** Outfits lädt der Editor getrennt: Fehlen sie, bleibt nur „Meine Outfits“ leer, der Editor geht weiter */
+async function loadLooks(): Promise<void> {
+  looksLoadError.value = null
+  try {
+    await store.loadLooks()
+  } catch {
+    looksLoadError.value = t.avatar.looks.loadError
+  }
+}
+
 async function load(): Promise<void> {
   loading.value = true
   loadError.value = null
   try {
-    const [avatar] = await Promise.all([store.load(), store.loadCosmetics(), store.loadLooks()])
+    const [avatar] = await Promise.all([store.load(), store.loadCosmetics(), loadLooks()])
     draft.value = draftOf(avatar)
   } catch {
     loadError.value = t.avatar.error
@@ -665,7 +677,10 @@ const statusText = computed(() => {
               {{ t.avatar.looks.save }}
             </button>
           </form>
-          <p v-if="store.looks.length === 0" class="avatar-view__empty">
+          <p v-if="looksLoadError" class="notice notice--error" role="alert">
+            {{ looksLoadError }}
+          </p>
+          <p v-else-if="store.looks.length === 0" class="avatar-view__empty">
             {{ t.avatar.looks.empty }}
           </p>
           <ul v-else class="avatar-view__look-list" :aria-label="t.avatar.looks.listLabel">
@@ -786,7 +801,7 @@ const statusText = computed(() => {
                     :max="FACE_STEP_MAX"
                     step="1"
                     :value="draft.face[setting]"
-                    :aria-label="t.avatar.face.settings[setting].label"
+                    :aria-label="t.avatar.face.settings[setting].name"
                     :aria-valuetext="levelText(setting)"
                     @input="setLevel(setting, $event)"
                   />
@@ -886,12 +901,9 @@ const statusText = computed(() => {
               >
                 {{ t.avatar.hairFilter.reset }}
               </button>
-              <p
-                v-if="hairFiltering && tilesFor(layer).length === 0"
-                class="avatar-view__empty"
-                role="status"
-              >
-                {{ t.avatar.hairFilter.empty }}
+              <!-- Die Live-Region bleibt im DOM, damit Screenreader den Hinweis sicher ansagen -->
+              <p class="avatar-view__empty avatar-view__hair-status" role="status">
+                {{ hairFiltering && tilesFor(layer).length === 0 ? t.avatar.hairFilter.empty : '' }}
               </p>
             </div>
 
@@ -1174,6 +1186,9 @@ const statusText = computed(() => {
   display: inline-flex;
   gap: 0.375rem;
   align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.375rem 0.75rem;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -1210,6 +1225,15 @@ const statusText = computed(() => {
 .avatar-view__empty {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/* Leer nimmt die Live-Region keinen Platz ein, bleibt aber für Screenreader da */
+.avatar-view__hair-status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .avatar-view__looks {
@@ -1278,12 +1302,12 @@ const statusText = computed(() => {
 
 .avatar-view__look-delete {
   position: absolute;
-  top: 0.375rem;
-  right: 0.375rem;
+  top: 0.25rem;
+  right: 0.25rem;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   color: var(--color-danger);
   cursor: pointer;
   background-color: var(--color-surface);

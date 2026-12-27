@@ -238,9 +238,13 @@ describe('Verwaltung', () => {
       ?.trigger('click')
     await settle()
 
-    const placement = row('brows_soft').get('.admin-placement')
-    expect(placement.text()).toContain(de.admin.cosmetics.placement.title)
-    expect(placement.findAll('.admin-placement__figure')).toHaveLength(3)
+    const placement = row('brows_soft')
+      .findAll('fieldset')
+      .find((group) => group.get('legend').text() === de.admin.cosmetics.placement.title)
+    if (!placement) {
+      throw new Error('Feinjustierung fehlt')
+    }
+    expect(placement.findAll('[role="img"]')).toHaveLength(3)
     expect(placement.findAll('input[type="number"]')).toHaveLength(3)
     const [height, size] = placement.findAll('input[type="number"]')
     await height?.setValue('-12')
@@ -252,7 +256,7 @@ describe('Verwaltung', () => {
       'translate(7 20) translate(178 142) scale(1.7)',
     )
     await row('brows_soft').get('form').trigger('submit')
-    await until(() => !wrapper.find('.admin-placement').exists())
+    await until(() => !row('brows_soft').find('form').exists())
 
     expect(
       useAdminStore().cosmetics.find((cosmetic) => cosmetic.key === 'brows_soft')?.placement,

@@ -65,7 +65,7 @@ const form = reactive({
 
 const editing = computed(() => props.cosmetic !== null)
 const config = useAppConfig()
-/** Augen, Augenbrauen, Nase und Mund lassen sich feinjustieren, sobald der Schlüssel feststeht */
+/** Teile mit Feinjustierung (`PLACEABLE`) lassen sich justieren, sobald der Schlüssel feststeht */
 const placeable = computed(() => PLACEABLE.includes(form.category) && form.key.trim() !== '')
 const image = computed(() =>
   props.cosmetic?.imageUrl ? backendUrl(props.cosmetic.imageUrl, config.apiBaseUrl) : null,
