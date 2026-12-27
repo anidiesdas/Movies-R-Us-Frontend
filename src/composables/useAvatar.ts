@@ -263,7 +263,6 @@ export const VARIANT_FAMILIES: VariantFamily[] = [
   },
   ...(
     [
-      ['high_top', ['red', 'navy', 'green']],
       ['boot', ['wheat', 'black']],
       ['loafer', ['brown', 'black']],
       ['slip_on', ['checker_black', 'checker_pink', 'black', 'white']],

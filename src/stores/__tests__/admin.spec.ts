@@ -139,18 +139,18 @@ describe('Verwaltungs-Store', () => {
   it('verschiebt Teile innerhalb ihrer Ebene und Meilensteine in der Liste', async () => {
     const { admin } = await signedInAdmin()
 
-    await admin.moveCosmetic('shoes_high_top_red', -1)
+    await admin.moveCosmetic('shoes_canvas_black', -1)
     await admin.moveMilestone('ONBOARDING_DONE', -1)
 
     expect(admin.cosmeticsByCategory.get('SHOES')?.map((cosmetic) => cosmetic.key)[0]).toBe(
-      'shoes_high_top_red',
+      'shoes_canvas_black',
     )
     expect(admin.milestones[0]?.key).toBe('ONBOARDING_DONE')
   })
 
   it('blendet ausgeschaltete Teile in der App aus', async () => {
     const { harness, admin } = await signedInAdmin()
-    const shoe = admin.cosmetics.find((cosmetic) => cosmetic.key === 'shoes_high_top_red')
+    const shoe = admin.cosmetics.find((cosmetic) => cosmetic.key === 'shoes_canvas_black')
     expect(shoe).toBeDefined()
     if (!shoe) {
       return
@@ -165,7 +165,7 @@ describe('Verwaltungs-Store', () => {
 
     await harness.signIn()
     const cosmetics = await gamificationApi.fetchCosmetics(harness.client)
-    expect(cosmetics.some((cosmetic) => cosmetic.key === 'shoes_high_top_red')).toBe(false)
+    expect(cosmetics.some((cosmetic) => cosmetic.key === 'shoes_canvas_black')).toBe(false)
   })
 
   it('lädt ein PNG hoch, das die App dann statt ihres Bildes zeigt, und entfernt es wieder', async () => {

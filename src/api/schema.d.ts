@@ -3655,7 +3655,7 @@ export interface components {
      *       "parts": {
      *         "HAIR_FRONT": "hair_medium",
      *         "OUTFIT": "outfit_dress_red",
-     *         "SHOES": "shoes_high_top_red"
+     *         "SHOES": "shoes_canvas_black"
      *       },
      *       "hairColor": "CHESTNUT"
      *     }
@@ -3675,7 +3675,7 @@ export interface components {
      *       "parts": {
      *         "HAIR_FRONT": "hair_medium",
      *         "OUTFIT": "outfit_dress_red",
-     *         "SHOES": "shoes_high_top_red"
+     *         "SHOES": "shoes_canvas_black"
      *       },
      *       "hairColor": "CHESTNUT",
      *       "createdAt": "2026-12-26T18:00:00Z"
@@ -4009,7 +4009,7 @@ export interface components {
      *       "keys": [
      *         "shoes_boot_wheat",
      *         "shoes_trainer_white",
-     *         "shoes_high_top_red"
+     *         "shoes_canvas_black"
      *       ]
      *     }
      */
