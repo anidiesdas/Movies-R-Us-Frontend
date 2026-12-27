@@ -17,6 +17,8 @@ const NEUTRAL_RATING = 5
 const RATING_DIVISOR = 5
 const MAX_GENRES = 10
 const MAX_KEYWORDS = 10
+/** Stichwörter je Film wie `moviesrus.taste.keywords-per-movie`; zufällig gleich groß wie die Grenze */
+const KEYWORDS_PER_MOVIE = 10
 const MAX_PEOPLE = 6
 const CAST_PER_MOVIE = 3
 const MS_PER_DAY = 86_400_000
@@ -83,26 +85,42 @@ function features(movie: MovieDetail): Record<Category, [string, string][]> {
     genres: movie.genres.map((genre) => [String(genre.id), genre.name]),
     decades: decade.map((key) => [key, key]),
     keywords: (MOCK_KEYWORDS[movie.tmdbId] ?? [])
-      .slice(0, MAX_KEYWORDS)
+      .slice(0, KEYWORDS_PER_MOVIE)
       .map(([id, name]) => [String(id), name]),
     directors: movie.directors.map((person) => [String(person.id), person.name]),
     actors: movie.cast.slice(0, CAST_PER_MOVIE).map((person) => [String(person.id), person.name]),
   }
 }
 
-function round(value: number): number {
-  return Math.round(value * 100) / 100
+/**
+ * Zwei Stellen wie `BigDecimal.setScale(2, HALF_UP)` im Backend: ab ,5 vom Nullpunkt weg
+ * (−0,125 → −0,13). Gerundet wird die Dezimalschreibweise, damit 1,005 nicht zu 1,00 wird.
+ */
+export function round(value: number): number {
+  const size = Math.abs(value)
+  if (size < 1e-6) {
+    return 0
+  }
+  return (Math.sign(value) * Math.round(Number(`${String(size)}e2`))) / 100
+}
+
+/** Gleich starke Merkmale stehen wie im Backend nach ihrem Schlüssel (Zeichen für Zeichen) */
+function byKey(a: string, b: string): number {
+  if (a === b) {
+    return 0
+  }
+  return a < b ? -1 : 1
 }
 
 /** Stärkste Merkmale nach Betrag, dann von „mag“ bis „mag nicht“ sortiert */
 function top(weights: Weights[Category], limit: number): TasteItem[] {
   const items = [...weights.entries()]
     .filter(([, item]) => Math.abs(item.weight) >= MIN_WEIGHT)
-    .sort((a, b) => Math.abs(b[1].weight) - Math.abs(a[1].weight))
+    .sort((a, b) => Math.abs(b[1].weight) - Math.abs(a[1].weight) || byKey(a[0], b[0]))
     .slice(0, limit)
   const max = Math.max(0, ...items.map(([, item]) => Math.abs(item.weight)))
   return items
-    .sort((a, b) => b[1].weight - a[1].weight)
+    .sort((a, b) => b[1].weight - a[1].weight || byKey(a[0], b[0]))
     .map(([key, item]) => ({
       key,
       name: item.name,

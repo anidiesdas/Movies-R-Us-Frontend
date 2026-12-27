@@ -147,7 +147,7 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
             :class="{ 'taste-balance__point--focused': axis.genre.key === props.selected }"
             :cx="axis.point.x"
             :cy="axis.point.y"
-            :r="axis.genre.key === props.selected ? 8 : 5"
+            r="5"
           />
           <text
             v-for="axis in axes"
@@ -179,13 +179,19 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
       </div>
     </Transition>
 
-    <p v-if="focused" class="taste-balance__detail" aria-live="polite">
-      <strong>{{ focused.name }}</strong>
-      <span class="taste-balance__tier" :class="`taste-balance__tier--${tierOf(focused.affinity)}`">
-        {{ t.taste.tiers[tierOf(focused.affinity)] }}
-      </span>
-      <span class="taste-balance__weight">{{ t.taste.weight(focused.weight) }}</span>
-    </p>
+    <!-- Dauerhafte Live-Region: nur ihr Inhalt wechselt, damit Screenreader die Auswahl ansagen -->
+    <div aria-live="polite">
+      <p v-if="focused" class="taste-balance__detail">
+        <strong>{{ focused.name }}</strong>
+        <span
+          class="taste-balance__tier"
+          :class="`taste-balance__tier--${tierOf(focused.affinity)}`"
+        >
+          {{ t.taste.tiers[tierOf(focused.affinity)] }}
+        </span>
+        <span class="taste-balance__weight">{{ t.taste.weight(focused.weight) }}</span>
+      </p>
+    </div>
   </div>
 </template>
 
@@ -208,7 +214,7 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
 
 .taste-balance__view {
   position: relative;
-  min-height: 2.5rem;
+  min-block-size: 2.5rem;
   padding: 0.5rem 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -248,7 +254,7 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
   gap: 0.75rem;
   align-items: center;
   inline-size: 100%;
-  min-height: 2.75rem;
+  min-block-size: 2.75rem;
   padding: 0.25rem 0.5rem;
   font: inherit;
   color: var(--color-text);
@@ -304,18 +310,22 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
 .taste-balance__fill {
   position: absolute;
   inset-block: 0;
-  inline-size: 0;
+  inline-size: calc(var(--amount) * 50%);
   border-radius: var(--radius-button);
-  transition: inline-size var(--duration-slow) var(--ease-out) calc(var(--index) * 40ms);
+  transform: scaleX(0);
+  transition: transform var(--duration-slow) var(--ease-out)
+    calc(var(--index) * var(--duration-stagger));
 }
 
+/* Die Balken wachsen per `transform` aus der neutralen Mitte, die Breite steht von Anfang an fest */
 .taste-balance--ready .taste-balance__fill {
-  inline-size: calc(var(--amount) * 50%);
+  transform: scaleX(1);
 }
 
 .taste-balance__fill--liked {
   inset-inline-start: 50%;
   background-color: var(--color-primary);
+  transform-origin: left center;
 }
 
 .taste-balance__fill--disliked {
@@ -325,6 +335,7 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
     var(--color-neutral) 0 4px,
     var(--color-neutral-300) 4px 8px
   );
+  transform-origin: right center;
 }
 
 .taste-balance__radar {
@@ -375,12 +386,15 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
   fill: var(--color-primary);
   stroke: var(--color-surface-raised);
   stroke-width: 2;
-  transition: r var(--duration-fast) ease;
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: transform var(--duration-fast) ease;
 }
 
 .taste-balance__point--focused {
   fill: var(--color-accent);
   stroke: var(--color-accent-700);
+  transform: scale(1.6);
 }
 
 .taste-balance__axis-label {
@@ -406,7 +420,7 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
 }
 
 .taste-balance__chip {
-  min-height: 2.75rem;
+  min-block-size: 2.75rem;
   padding: 0.375rem 0.875rem;
   font: inherit;
   font-size: 0.875rem;
@@ -467,6 +481,24 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
 .taste-balance-swap-leave-to {
   opacity: 0%;
   transform: scale(0.97);
+}
+
+/* Weniger Bewegung: Balken und Netz stehen sofort in voller Größe, Wechsel ohne Übergang */
+@media (prefers-reduced-motion: reduce) {
+  .taste-balance__fill,
+  .taste-balance__point,
+  .taste-balance-swap-enter-active,
+  .taste-balance-swap-leave-active {
+    transition: none;
+  }
+
+  .taste-balance__fill {
+    transform: scaleX(1);
+  }
+
+  .taste-balance__area {
+    animation: none;
+  }
 }
 
 @keyframes taste-balance-grow {

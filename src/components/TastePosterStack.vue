@@ -74,13 +74,13 @@ const images = useBrokenImages()
 .taste-poster-stack__item--2 {
   z-index: 2;
   transform: translateX(-22%) rotate(-9deg) scale(0.92);
-  animation-delay: 80ms;
+  animation-delay: calc(2 * var(--duration-stagger));
 }
 
 .taste-poster-stack__item--3 {
   z-index: 1;
   transform: translateX(22%) rotate(9deg) scale(0.92);
-  animation-delay: 160ms;
+  animation-delay: calc(4 * var(--duration-stagger));
 }
 
 .taste-poster-stack:hover .taste-poster-stack__item--2,
@@ -91,6 +91,12 @@ const images = useBrokenImages()
 .taste-poster-stack:hover .taste-poster-stack__item--3,
 .taste-poster-stack:focus-within .taste-poster-stack__item--3 {
   transform: translateX(34%) rotate(13deg) scale(0.92);
+}
+
+/* Das angesteuerte Poster kommt nach vorn, damit Fokusrahmen und Bild ganz zu sehen sind */
+.taste-poster-stack__item:hover,
+.taste-poster-stack__item:focus-within {
+  z-index: 4;
 }
 
 .taste-poster-stack__poster {
@@ -138,9 +144,17 @@ const images = useBrokenImages()
   }
 }
 
+/* Weniger Bewegung: kein Einfliegen, kein Auffächern; die Poster stehen gleich an ihrem Platz */
 @media (prefers-reduced-motion: reduce) {
-  .taste-poster-stack__item {
+  .taste-poster-stack__item,
+  .taste-poster-stack__poster {
+    transition: none;
     animation: none;
+  }
+
+  .taste-poster-stack__poster:hover,
+  .taste-poster-stack__poster:focus-visible {
+    transform: none;
   }
 }
 </style>

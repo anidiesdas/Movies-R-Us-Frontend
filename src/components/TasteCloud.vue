@@ -95,11 +95,14 @@ function toggle(key: string): void {
     </TransitionGroup>
     <p v-else class="taste-cloud__empty">{{ t.taste.keywords.empty }}</p>
 
-    <p v-if="focused" class="taste-cloud__detail" aria-live="polite">
-      <strong>{{ focused.name }}</strong>
-      <span>{{ t.taste.tiers[tierOf(focused.affinity)] }}</span>
-      <span class="taste-cloud__weight">{{ t.taste.weight(focused.weight) }}</span>
-    </p>
+    <!-- Dauerhafte Live-Region: nur ihr Inhalt wechselt, damit Screenreader die Auswahl ansagen -->
+    <div aria-live="polite">
+      <p v-if="focused" class="taste-cloud__detail">
+        <strong>{{ focused.name }}</strong>
+        <span>{{ t.taste.tiers[tierOf(focused.affinity)] }}</span>
+        <span class="taste-cloud__weight">{{ t.taste.weight(focused.weight) }}</span>
+      </p>
+    </div>
   </div>
 </template>
 
@@ -129,7 +132,7 @@ function toggle(key: string): void {
 
 .taste-cloud__filter {
   position: relative;
-  min-height: 2.5rem;
+  min-block-size: 2.5rem;
   padding: 0.5rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 700;
@@ -165,7 +168,7 @@ function toggle(key: string): void {
 }
 
 .taste-cloud__word {
-  min-height: 2.75rem;
+  min-block-size: 2.75rem;
   padding: 0.25rem 0.5rem;
   font-family: var(--font-sans);
   font-weight: 700;
@@ -255,5 +258,19 @@ function toggle(key: string): void {
 
 .taste-cloud-move-leave-active {
   position: absolute;
+}
+
+/* Weniger Bewegung: neu mischen ohne Gleiten, Wörter kippen beim Darüberfahren nicht */
+@media (prefers-reduced-motion: reduce) {
+  .taste-cloud__word,
+  .taste-cloud-move-move,
+  .taste-cloud-move-enter-active,
+  .taste-cloud-move-leave-active {
+    transition: none;
+  }
+
+  .taste-cloud__word:hover {
+    transform: none;
+  }
 }
 </style>

@@ -58,10 +58,11 @@ function findPerson(person: TasteItem): void {
                 type="button"
                 class="taste-credits__person"
                 :class="{ 'taste-credits__person--disliked': person.affinity < 0 }"
+                :aria-label="`${t.taste.people.search(person.name)}, ${t.taste.tiers[tierOf(person.affinity)]}`"
                 :title="t.taste.people.search(person.name)"
                 @click="findPerson(person)"
               >
-                <span class="taste-credits__name">{{ person.name }}</span>
+                <span class="taste-credits__name" aria-hidden="true">{{ person.name }}</span>
                 <span class="taste-credits__dots" aria-hidden="true">
                   <span
                     v-for="dot in DOTS"
@@ -72,10 +73,9 @@ function findPerson(person: TasteItem): void {
                     }"
                   />
                 </span>
-                <span class="taste-credits__tier">{{
+                <span class="taste-credits__tier" aria-hidden="true">{{
                   t.taste.tiers[tierOf(person.affinity)]
                 }}</span>
-                <span class="visually-hidden">{{ t.taste.people.search(person.name) }}</span>
               </button>
             </li>
           </ul>
@@ -90,7 +90,7 @@ function findPerson(person: TasteItem): void {
       :aria-pressed="rolling"
       @click="rolling = !rolling"
     >
-      <AppIcon :name="rolling ? 'close' : 'play'" :size="16" />
+      <AppIcon :name="rolling ? 'pause' : 'play'" :size="16" />
       {{ rolling ? t.taste.people.pause : t.taste.people.play }}
     </button>
   </div>
@@ -130,6 +130,12 @@ function findPerson(person: TasteItem): void {
   animation: taste-credits-roll 14s linear infinite;
 }
 
+/* Wer einen Namen ansteuert oder darüberfährt, hält den Abspann an, damit der Knopf nicht wegläuft */
+.taste-credits__roll--rolling:hover,
+.taste-credits__roll--rolling:focus-within {
+  animation-play-state: paused;
+}
+
 .taste-credits__section {
   display: grid;
   gap: 0.75rem;
@@ -157,7 +163,7 @@ function findPerson(person: TasteItem): void {
   display: grid;
   gap: 0.25rem;
   justify-items: center;
-  min-height: 2.75rem;
+  min-block-size: 2.75rem;
   padding: 0.375rem 1rem;
   font: inherit;
   color: inherit;

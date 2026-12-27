@@ -88,13 +88,20 @@ const sentence = computed(() => {
 /** Höchstens so viele eigene Poster im Stapel neben der Überschrift */
 const STACK_SIZE = 3
 
+/** Ab dieser Bewertung hebt ein Film den Geschmack; darunter zieht er ihn nach unten (`(P − 5) / 5`) */
+const NEUTRAL_RATING = 5
+
 /**
- * Die Filme, die den Geschmack am meisten prägen: gesehene mit der höchsten Bewertung zuerst, dann
- * gesehene ohne Bewertung, dann die Watchlist. Abgebrochene stehen nicht im Stapel.
+ * Die Filme, die den Geschmack am meisten prägen: gesehene mit einer Bewertung über 5 Punkten,
+ * die höchste zuerst, dann gesehene ohne Bewertung, dann die Watchlist. Schlecht bewertete und
+ * abgebrochene Filme stehen nicht im Stapel, auch wenn es sonst wenige Filme gibt.
  */
 const stack = computed<StackMovie[]>(() =>
   [
-    ...[...entries.watched].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1)),
+    ...entries.watched
+      .filter((entry) => entry.rating !== null && entry.rating > NEUTRAL_RATING)
+      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
+    ...entries.watched.filter((entry) => entry.rating === null),
     ...entries.watchlist,
   ]
     .flatMap((entry) =>
@@ -184,7 +191,7 @@ function selectGenre(key: string): void {
           {{ t.taste.private }}
         </p>
       </div>
-      <TastePosterStack v-if="!isEmpty" :movies="stack" class="taste-profile__posters" />
+      <TastePosterStack v-if="profile && !isEmpty" :movies="stack" class="taste-profile__posters" />
     </header>
 
     <p v-if="loading && !profile" class="taste-profile__status" role="status">
@@ -622,24 +629,26 @@ function selectGenre(key: string): void {
 .taste-profile__dots {
   display: flex;
   grid-column: 2;
-  gap: 0.375rem;
+  gap: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Der aktive Punkt wird per `transform` breiter, die Breite im Layout bleibt gleich */
 .taste-profile__dot {
-  inline-size: 0.5rem;
+  inline-size: 1rem;
   block-size: 0.5rem;
   background-color: var(--color-border-field);
   border-radius: var(--radius-button);
+  transform: scaleX(0.5);
   transition:
-    inline-size var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
     background-color var(--duration-base) ease;
 }
 
 .taste-profile__dot--active {
-  inline-size: 1.5rem;
   background-color: var(--color-primary);
+  transform: scaleX(1.5);
 }
 
 @media (width < 36rem) {
@@ -676,5 +685,21 @@ function selectGenre(key: string): void {
 .taste-profile-back-enter-from {
   opacity: 0%;
   transform: translateX(-2rem);
+}
+
+/* Weniger Bewegung: Kapitel wechseln ohne Schieben, Knöpfe heben sich nicht */
+@media (prefers-reduced-motion: reduce) {
+  .taste-profile__chapter,
+  .taste-profile__dot,
+  .taste-profile-forward-enter-active,
+  .taste-profile-forward-leave-active,
+  .taste-profile-back-enter-active,
+  .taste-profile-back-leave-active {
+    transition: none;
+  }
+
+  .taste-profile__chapter:hover {
+    transform: none;
+  }
 }
 </style>

@@ -45,7 +45,6 @@ function brightness(affinity: number): number {
             :class="{
               'taste-timeline__frame--current': index === position,
               'taste-timeline__frame--empty': !frame.item,
-              'taste-timeline__frame--disliked': frame.affinity < 0,
             }"
             :style="{ '--light': brightness(frame.affinity) }"
             :aria-pressed="index === position"
@@ -74,22 +73,25 @@ function brightness(affinity: number): number {
       />
     </label>
 
-    <Transition name="taste-timeline-flip" mode="out-in">
-      <div v-if="current" :key="current.decade" class="taste-timeline__detail" aria-live="polite">
-        <p class="taste-timeline__year">{{ t.taste.decade(current.decade) }}</p>
-        <p v-if="current.item" class="taste-timeline__verdict">
-          <span
-            v-if="position === favouriteIndex && current.affinity > 0"
-            class="chip chip--accent"
-          >
-            {{ t.taste.decades.yours }}
-          </span>
-          <strong>{{ t.taste.tiers[tierOf(current.affinity)] }}</strong>
-          <span class="taste-timeline__weight">{{ t.taste.weight(current.item.weight) }}</span>
-        </p>
-        <p v-else class="taste-timeline__none">{{ t.taste.decades.none }}</p>
-      </div>
-    </Transition>
+    <!-- Die Live-Region bleibt stehen, nur ihr Inhalt wechselt; sonst sagen Screenreader nichts an -->
+    <div aria-live="polite">
+      <Transition name="taste-timeline-flip" mode="out-in">
+        <div v-if="current" :key="current.decade" class="taste-timeline__detail">
+          <p class="taste-timeline__year">{{ t.taste.decade(current.decade) }}</p>
+          <p v-if="current.item" class="taste-timeline__verdict">
+            <span
+              v-if="position === favouriteIndex && current.affinity > 0"
+              class="chip chip--accent"
+            >
+              {{ t.taste.decades.yours }}
+            </span>
+            <strong>{{ t.taste.tiers[tierOf(current.affinity)] }}</strong>
+            <span class="taste-timeline__weight">{{ t.taste.weight(current.item.weight) }}</span>
+          </p>
+          <p v-else class="taste-timeline__none">{{ t.taste.decades.none }}</p>
+        </div>
+      </Transition>
+    </div>
   </div>
 </template>
 
@@ -104,10 +106,10 @@ function brightness(affinity: number): number {
   padding-block: 1.125rem;
   overflow-x: auto;
   background:
-    radial-gradient(circle, var(--color-page) 0.2rem, transparent 0.25rem) 0 0.3rem / 1.25rem
+    radial-gradient(circle, var(--color-surface) 0.2rem, transparent 0.25rem) 0 0.3rem / 1.25rem
       0.75rem repeat-x,
-    radial-gradient(circle, var(--color-page) 0.2rem, transparent 0.25rem) 0 calc(100% - 0.3rem) /
-      1.25rem 0.75rem repeat-x,
+    radial-gradient(circle, var(--color-surface) 0.2rem, transparent 0.25rem) 0
+      calc(100% - 0.3rem) / 1.25rem 0.75rem repeat-x,
     var(--color-stage);
   border-radius: var(--radius-field);
 }
@@ -225,5 +227,18 @@ function brightness(affinity: number): number {
 .taste-timeline-flip-leave-to {
   opacity: 0%;
   transform: translateY(-0.5rem);
+}
+
+/* Weniger Bewegung: Jahrzehnte wechseln ohne Gleiten, Bilder heben sich nicht */
+@media (prefers-reduced-motion: reduce) {
+  .taste-timeline__frame,
+  .taste-timeline-flip-enter-active,
+  .taste-timeline-flip-leave-active {
+    transition: none;
+  }
+
+  .taste-timeline__frame:hover {
+    transform: none;
+  }
 }
 </style>

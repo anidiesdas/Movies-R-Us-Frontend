@@ -13,6 +13,7 @@ export type IconName =
   | 'copy'
   | 'check'
   | 'close'
+  | 'pause'
   | 'trash'
   | 'logout'
   | 'eye'
@@ -59,6 +60,7 @@ const PATHS: Record<IconName, string[]> = {
   user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M4.5 20.5c.8-4 3.7-6.5 7.5-6.5s6.7 2.5 7.5 6.5'],
   search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z', 'm20 20-4-4'],
   play: ['M8 5.5v13l10.5-6.5L8 5.5Z'],
+  pause: ['M8.5 5.5v13', 'M15.5 5.5v13'],
   star: ['m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8L12 3.8Z'],
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7.5V12l3 2'],
   back: ['M15 5 8 12l7 7'],

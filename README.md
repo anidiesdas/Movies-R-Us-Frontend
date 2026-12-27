@@ -212,6 +212,7 @@ src/
 │   ├── TasteTimeline.vue       Jahrzehnte als Filmstreifen mit Regler
 │   ├── TasteCloud.vue          Stichwörter als Wortwolke
 │   ├── TasteCredits.vue        Regie und Hauptrollen als Abspann
+│   ├── TastePosterStack.vue    die drei Filme, die den Geschmack prägen, als Posterstapel
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
@@ -224,7 +225,7 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar; später useSwipe, useEventSource, useCamera
+├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar, useTaste; später useSwipe, useEventSource, useCamera
 ├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, taste, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche

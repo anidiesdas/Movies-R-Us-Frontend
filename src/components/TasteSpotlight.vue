@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
 
 import type { TasteItem } from '@/api/types'
 import { polar, tierOf } from '@/composables/useTaste'
@@ -22,6 +22,12 @@ const LAMP = 46
 const BEAM = 104
 const MIN_BEAM = 10
 
+/** So viele Zeichen passen in einer Zeile in die Lampe; längere Namen brechen um */
+const LAMP_LINE = 11
+/** Breite der Lampenschrift in Einheiten; eine Zeile wird höchstens so breit */
+const LAMP_TEXT_WIDTH = 72
+
+const glowId = `${useId()}-glow`
 const hovered = ref<string | null>(null)
 const lit = ref(false)
 
@@ -48,6 +54,39 @@ const beams = computed(() =>
 const focusKey = computed(() => hovered.value ?? props.selected)
 const focused = computed(() => props.genres.find((genre) => genre.key === focusKey.value) ?? null)
 
+/**
+ * Teilt lange Genre-Namen wie „Science-Fiction“ oder „Dokumentarfilm“ auf zwei Zeilen: am
+ * Bindestrich, sonst am Leerzeichen nahe der Mitte. Was dann noch zu lang ist, staucht `textLength`.
+ */
+function lampLines(name: string): string[] {
+  if (name.length <= LAMP_LINE) {
+    return [name]
+  }
+  const hyphen = name.indexOf('-')
+  if (hyphen > 0) {
+    return [name.slice(0, hyphen + 1), name.slice(hyphen + 1)]
+  }
+  const spaces = [...name.matchAll(/ /g)].map((match) => match.index)
+  if (spaces.length > 0) {
+    const middle = name.length / 2
+    const split = spaces.reduce((best, index) =>
+      Math.abs(index - middle) < Math.abs(best - middle) ? index : best,
+    )
+    return [name.slice(0, split), name.slice(split + 1)]
+  }
+  return [name]
+}
+
+const lampText = computed(() =>
+  focused.value ? lampLines(focused.value.name) : [t.taste.spotlight.center(props.genres.length)],
+)
+
+/** Die erste Zeile rückt so weit nach oben, dass Name und Stufe zusammen mittig stehen */
+const lampOffset = computed(() => {
+  const lines = lampText.value.length + (focused.value ? 1 : 0)
+  return `${String(-0.6 * (lines - 1))}em`
+})
+
 const label = computed(() =>
   t.taste.spotlight.label(
     props.genres
@@ -61,12 +100,12 @@ const label = computed(() =>
   <div class="taste-spotlight" :class="{ 'taste-spotlight--lit': lit }">
     <svg class="taste-spotlight__stage" viewBox="-170 -170 340 340" role="img" :aria-label="label">
       <defs>
-        <radialGradient id="taste-spotlight-glow">
+        <radialGradient :id="glowId">
           <stop offset="0%" class="taste-spotlight__glow-core" />
           <stop offset="100%" class="taste-spotlight__glow-edge" />
         </radialGradient>
       </defs>
-      <circle class="taste-spotlight__halo" r="168" fill="url(#taste-spotlight-glow)" />
+      <circle class="taste-spotlight__halo" r="168" :fill="`url(#${glowId})`" />
       <circle class="taste-spotlight__ring" :r="LAMP + BEAM / 2" />
       <circle class="taste-spotlight__ring" :r="LAMP + BEAM + MIN_BEAM" />
       <line
@@ -85,8 +124,15 @@ const label = computed(() =>
       />
       <circle class="taste-spotlight__lamp" :r="LAMP - 6" />
       <text class="taste-spotlight__lamp-text" text-anchor="middle" dominant-baseline="middle">
-        <tspan x="0" :dy="focused ? '-0.5em' : '0'">
-          {{ focused ? focused.name : t.taste.spotlight.center(props.genres.length) }}
+        <tspan
+          v-for="(line, index) in lampText"
+          :key="index"
+          x="0"
+          :dy="index === 0 ? lampOffset : '1.15em'"
+          :textLength="line.length > LAMP_LINE ? LAMP_TEXT_WIDTH : undefined"
+          :lengthAdjust="line.length > LAMP_LINE ? 'spacingAndGlyphs' : undefined"
+        >
+          {{ line }}
         </tspan>
         <tspan v-if="focused" x="0" dy="1.4em" class="taste-spotlight__lamp-tier">
           {{ t.taste.tiers[tierOf(focused.affinity)] }}
@@ -170,9 +216,8 @@ const label = computed(() =>
   transform-origin: 0 0;
   transform-box: view-box;
   transition:
-    transform var(--duration-slow) var(--ease-out) calc(var(--index) * 45ms),
-    stroke var(--duration-fast) ease,
-    stroke-width var(--duration-fast) ease;
+    transform var(--duration-slow) var(--ease-out) calc(var(--index) * var(--duration-stagger)),
+    stroke var(--duration-fast) ease;
 }
 
 .taste-spotlight--lit .taste-spotlight__beam {
@@ -226,7 +271,7 @@ const label = computed(() =>
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
-  min-height: 2.75rem;
+  min-block-size: 2.75rem;
   padding: 0.375rem 0.875rem;
   font: inherit;
   font-weight: 600;
@@ -266,5 +311,26 @@ const label = computed(() =>
 .taste-spotlight__genre--disliked .taste-spotlight__swatch {
   background-color: transparent;
   border: 2px dashed var(--color-neutral);
+}
+
+/* Weniger Bewegung: Strahlen und Schein stehen sofort, ohne zu wachsen */
+@media (prefers-reduced-motion: reduce) {
+  .taste-spotlight__halo,
+  .taste-spotlight__beam,
+  .taste-spotlight__genre {
+    transition: none;
+  }
+
+  .taste-spotlight__beam {
+    transform: scale(1);
+  }
+
+  .taste-spotlight__halo {
+    opacity: 100%;
+  }
+
+  .taste-spotlight__genre:hover {
+    transform: none;
+  }
 }
 </style>

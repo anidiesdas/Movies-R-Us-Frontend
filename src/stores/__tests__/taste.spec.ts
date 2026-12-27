@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Entry } from '@/api/types'
-import { tasteProfileOf } from '@/mocks/tasteProfile'
+import { round, tasteProfileOf } from '@/mocks/tasteProfile'
 import { createHarness, db, useMockServer } from '@/__tests__/harness'
 
 import { useTasteStore } from '../taste'
@@ -94,5 +94,15 @@ describe('Geschmacks-Store', () => {
 
     expect(profile.basedOn.rated).toBe(1)
     expect(profile.genres).toEqual([])
+  })
+
+  it.each([
+    [-0.125, -0.13],
+    [0.125, 0.13],
+    [1.005, 1.01],
+    [0.654, 0.65],
+    [0, 0],
+  ])('rundet %d wie das Backend (HALF_UP) auf %d', (value, expected) => {
+    expect(round(value)).toBe(expected)
   })
 })

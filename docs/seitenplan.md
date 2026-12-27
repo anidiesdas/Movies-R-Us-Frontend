@@ -7,7 +7,7 @@ Noch nicht gebaute Seiten zeigen einen Platzhalter (`PagePlaceholder`) mit Titel
 ## Überall erreichbar
 
 - **Kopfzeile** (Desktop, Symbol und Text) bzw. schwebende **Tab-Leiste** unten (Handy, nur Symbole): Entdecken (`/`), Meine Filme (`/list`), Gruppen (`/groups`). Ein Klick aufs Logo führt immer zur Startseite, auch auf der Anmeldeseite.
-- **Profilmenü** am Avatar (Desktop oben rechts, Handy ganz rechts in der Tab-Leiste): Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design, Abmelden.
+- **Profilmenü** am Avatar (Desktop oben rechts, Handy ganz rechts in der Tab-Leiste): Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Dein Geschmack, Privatsphäre, App-Einstellungen, Teilen, Design, Abmelden.
 
 ## Übersicht
 
@@ -35,6 +35,8 @@ flowchart LR
     list -->|Stift am Avatar| avatar[/avatar/]
     list -->|Level| progress[/progress/]
     list --> taste[/taste/]
+    taste --> home
+    taste --> list
     list --> stats[/stats/]
     list --> import[/import/]
     list --> thisOrThat[/this-or-that/]
@@ -55,6 +57,7 @@ flowchart LR
   subgraph menu [Profilmenü]
     profile[/profile/] --> avatar
     profile --> progress
+    menuTaste([Dein Geschmack]) --> taste
     privacy[/settings/privacy/]
     settings[/settings/]
   end

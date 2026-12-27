@@ -141,14 +141,27 @@
   --color-avatar-eye-red: rgb(211 45 45);
 
   /*
-   * Bewegung: kurze Rückmeldungen, normale Übergänge, große Auftritte; dazu eine Kurve, die schnell
-   * startet und weich ausläuft. Bei `prefers-reduced-motion` kürzt main.css alle Übergänge. Sie
-   * stehen hier statt in @theme, weil Tailwind nur Variablen behält, die es selbst verwendet sieht.
+   * Bewegung: kurze Rückmeldungen, normale Übergänge, große Auftritte, der Abstand zwischen
+   * nacheinander einsetzenden Teilen; dazu eine Kurve, die schnell startet und weich ausläuft. Bei
+   * `prefers-reduced-motion` setzt der Block unten alle Dauern auf 0,01 ms. Die Regel mit `*` in
+   * main.css hilft gegen Klassen nicht, deshalb hat jede Komponente zusätzlich einen eigenen
+   * Block, der Übergänge abschaltet und den Endzustand festlegt. Sie stehen hier statt in @theme,
+   * weil Tailwind nur Variablen behält, die es selbst verwendet sieht.
    */
   --duration-fast: 150ms;
   --duration-base: 280ms;
   --duration-slow: 700ms;
+  --duration-stagger: 45ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+    --duration-stagger: 0ms;
+  }
 }
 
 /*
