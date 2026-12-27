@@ -1,5 +1,6 @@
 import type {
   Avatar,
+  AvatarLook,
   AvatarParts,
   Cosmetic,
   CosmeticCategory,
@@ -17,12 +18,13 @@ export const LAYERS: CosmeticCategory[] = [
   'HAIR_BACK',
   'BODY',
   'FACE',
+  'EYEBROWS',
   'NOSE',
   'MOUTH',
-  'SHOES',
-  'OUTFIT',
-  'HAND_ITEM',
   'HAIR_FRONT',
+  'OUTFIT',
+  'SHOES',
+  'HAND_ITEM',
   'FACE_ACCESSORY',
   'HEADWEAR',
   'PET',
@@ -30,24 +32,44 @@ export const LAYERS: CosmeticCategory[] = [
   'STATUS',
 ]
 
-/** Kategorien, die jeder Avatar braucht; alle anderen sind freiwillig und haben „Ohne“ */
+/**
+ * Kategorien, die jeder Avatar braucht; alle anderen sind freiwillig und haben „Ohne“. Die Frisur ist
+ * freiwillig, „Ohne“ ist eine Glatze.
+ */
 export const REQUIRED_CATEGORIES: CosmeticCategory[] = [
   'BACKGROUND',
   'BODY',
   'FACE',
   'MOUTH',
   'OUTFIT',
-  'HAIR_FRONT',
 ]
+
+/**
+ * Was zu einem gespeicherten Outfit gehört: Haare, Kleidung, Schuhe und Zubehör. Figur, Gesicht und alles um
+ * die Figur herum bleiben beim Anziehen, wie sie sind (wie `CosmeticCategory.wearable()` im Backend).
+ */
+export const WEARABLE_CATEGORIES: CosmeticCategory[] = [
+  'HAIR_BACK',
+  'HAIR_FRONT',
+  'OUTFIT',
+  'SHOES',
+  'HAND_ITEM',
+  'FACE_ACCESSORY',
+  'HEADWEAR',
+]
+
+/** Höchstzahl gespeicherter Outfits wie `moviesrus.avatar.max-looks` im Backend */
+export const MAX_LOOKS = 20
 
 /** Hautfarben von hell nach dunkel; die Farbwerte stehen als `--color-avatar-skin-1` usw. in den Tokens */
 export const SKIN_TONES: SkinTone[] = ['SKIN_1', 'SKIN_2', 'SKIN_3', 'SKIN_4', 'SKIN_5', 'SKIN_6']
 
-/** Haarfarben in der Reihenfolge der Farbkreise; Farbwerte als `--color-avatar-hair-black` usw. */
+/** Haarfarben in der Reihenfolge der Farbkreise, auch für die Augenbrauen; Farbwerte als `--color-avatar-hair-black` usw. */
 export const HAIR_COLORS: HairColor[] = [
   'BLACK',
   'DARK_BROWN',
   'CHESTNUT',
+  'LIGHT_BROWN',
   'BLOND',
   'GINGER',
   'PINK',
@@ -81,40 +103,58 @@ export function eyeColorVar(color: EyeColor): string {
   return `var(--color-avatar-eye-${color.toLowerCase().replace('_', '-')})`
 }
 
-/** Ebenen, die die App färbt: Körper und Nase mit der Hautfarbe, Frisur und Haare hinten mit der Haarfarbe */
+/** Ebenen, die die App färbt: Körper und Nase mit der Hautfarbe, Frisur, Haare hinten und Augenbrauen mit der Haarfarbe */
 export const TINTED_LAYERS: Partial<Record<CosmeticCategory, 'skin' | 'hair'>> = {
   BODY: 'skin',
   NOSE: 'skin',
+  EYEBROWS: 'hair',
   HAIR_BACK: 'hair',
   HAIR_FRONT: 'hair',
 }
 
 /** Farben eines neuen Avatars */
-export const DEFAULT_SKIN_TONE: SkinTone = 'SKIN_3'
+export const DEFAULT_SKIN_TONE: SkinTone = 'SKIN_2'
 export const DEFAULT_HAIR_COLOR: HairColor = 'DARK_BROWN'
 export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_BROWN'
 
 /**
- * Augen, Nase und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
+ * Augen, Augenbrauen, Nase, Mund und Brille wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
  * tiefer oder enger, 2 wie gezeichnet, 3 größer, höher oder weiter (Backend: `AvatarFace`)
  */
 export interface FaceSettings {
   eyeHeight: number
   eyeSpacing: number
   eyeSize: number
+  browHeight: number
+  browSpacing: number
+  browSize: number
   noseHeight: number
   noseSize: number
   mouthHeight: number
   mouthSize: number
+  glassesHeight: number
+  glassesSize: number
 }
 
 export type FaceSetting = keyof FaceSettings
 
-/** Einstellungen von Augen, Nase und Mund in der Reihenfolge des Editors: immer Größe, Höhe, Abstand */
+/** Einstellungen von Augen, Augenbrauen, Nase und Mund in der Reihenfolge des Editors: immer Größe, Höhe, Abstand */
 export const EYE_SETTINGS = ['eyeSize', 'eyeHeight', 'eyeSpacing'] as const satisfies FaceSetting[]
+export const BROW_SETTINGS = [
+  'browSize',
+  'browHeight',
+  'browSpacing',
+] as const satisfies FaceSetting[]
 export const NOSE_SETTINGS = ['noseSize', 'noseHeight'] as const satisfies FaceSetting[]
 export const MOUTH_SETTINGS = ['mouthSize', 'mouthHeight'] as const satisfies FaceSetting[]
-export const FACE_SETTINGS: FaceSetting[] = [...EYE_SETTINGS, ...NOSE_SETTINGS, ...MOUTH_SETTINGS]
+export const GLASSES_SETTINGS = ['glassesSize', 'glassesHeight'] as const satisfies FaceSetting[]
+export const FACE_SETTINGS: FaceSetting[] = [
+  ...EYE_SETTINGS,
+  ...BROW_SETTINGS,
+  ...NOSE_SETTINGS,
+  ...MOUTH_SETTINGS,
+  ...GLASSES_SETTINGS,
+]
 
 /** Niedrigste und höchste Stufe jeder Einstellung */
 export const FACE_STEP_MIN = 1
@@ -125,10 +165,26 @@ export const DEFAULT_FACE: FaceSettings = {
   eyeHeight: 2,
   eyeSpacing: 2,
   eyeSize: 2,
+  browHeight: 2,
+  browSpacing: 2,
+  browSize: 2,
   noseHeight: 2,
   noseSize: 2,
   mouthHeight: 2,
   mouthSize: 2,
+  glassesHeight: 2,
+  glassesSize: 2,
+}
+
+/**
+ * Stufen des Vorschlags für neue Avatare, nach der Vorlage des Teams: große Augen, große und etwas höhere
+ * Augenbrauen. `DEFAULT_FACE` bleibt die Mitte jedes Reglers.
+ */
+export const SUGGESTED_FACE: FaceSettings = {
+  ...DEFAULT_FACE,
+  eyeSize: 3,
+  browSize: 3,
+  browHeight: 3,
 }
 
 /** Vollständige Einstellungen; fehlende Angaben bekommen die Standardstufe */
@@ -169,32 +225,61 @@ export interface VariantFamily {
   variants: { key: string; color: string }[]
 }
 
+/** Farben der Jeans bei T-Shirt und Pulli, in der Reihenfolge des Teams */
+const JEANS_COLORS = ['blue', 'light_blue', 'grey', 'black']
+
 /**
  * Kleidung und Schuhe in Farbvarianten; jede Variante bleibt ein eigenes Teil mit eigenem Bild, `color`
  * wählt das Token `--color-avatar-<color>`. Haut und Haare färbt die App selbst.
  */
 export const VARIANT_FAMILIES: VariantFamily[] = [
   {
+    family: 'outfit_tshirt_jeans',
+    variants: JEANS_COLORS.map((color) => ({
+      key: `outfit_tshirt_${color}_jeans`,
+      color: `jeans-${color.replace('_', '-')}`,
+    })),
+  },
+  {
+    family: 'outfit_dress',
+    variants: ['red', 'black', 'blue', 'pink'].map((color) => ({
+      key: `outfit_dress_${color}`,
+      color: `dress-${color}`,
+    })),
+  },
+  {
     family: 'outfit_sweater_jeans',
-    variants: ['blue', 'light_blue', 'black', 'grey'].map((color) => ({
+    variants: JEANS_COLORS.map((color) => ({
       key: `outfit_sweater_${color}_jeans`,
       color: `jeans-${color.replace('_', '-')}`,
     })),
   },
   {
-    family: 'shoes_sneaker',
-    variants: ['black', 'green'].map((color) => ({
-      key: `shoes_sneaker_${color}`,
-      color: `sneaker-${color}`,
+    family: 'outfit_suit',
+    variants: ['navy', 'white', 'black'].map((color) => ({
+      key: `outfit_suit_${color}`,
+      color: `suit-${color}`,
     })),
   },
-  {
-    family: 'shoes_loafer',
-    variants: ['black', 'brown'].map((color) => ({
-      key: `shoes_loafer_${color}`,
-      color: `loafer-${color}`,
+  ...(
+    [
+      ['high_top', ['red', 'navy', 'green']],
+      ['boot', ['wheat', 'black']],
+      ['loafer', ['brown', 'black']],
+      ['slip_on', ['checker_black', 'checker_pink', 'black', 'white']],
+    ] as const
+  ).map(([model, colors]) => ({
+    family: `shoes_${model}`,
+    variants: colors.map((color) => ({
+      key: `shoes_${model}_${color}`,
+      color: `${model}-${color}`.replaceAll('_', '-'),
     })),
-  },
+  })),
+  // Kleidung und Schuhe in nur einer Farbe: Der Farbkreis zeigt sie trotzdem, wählen lässt sich nichts anderes
+  { family: 'outfit_bee', variants: [{ key: 'outfit_bee', color: 'bee' }] },
+  { family: 'shoes_fluffy', variants: [{ key: 'shoes_fluffy', color: 'fluffy' }] },
+  { family: 'shoes_trainer', variants: [{ key: 'shoes_trainer_white', color: 'trainer-white' }] },
+  { family: 'shoes_canvas', variants: [{ key: 'shoes_canvas_black', color: 'canvas-black' }] },
 ]
 
 /** Familie eines Teils, oder `null` für Teile ohne Farbvarianten */
@@ -205,17 +290,17 @@ export function variantFamily(key: string | undefined): VariantFamily | null {
   )
 }
 
-/** Vorschlag für den ersten Avatar, nur aus dem Starter-Set */
+/** Vorschlag für den ersten Avatar nach der Vorlage des Teams, nur aus dem Starter-Set */
 export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
   BODY: 'body_base',
-  FACE: 'eyes_wide',
-  NOSE: 'nose_dot',
-  MOUTH: 'mouth_smile',
-  SHOES: 'shoes_sneaker_black',
-  OUTFIT: 'outfit_sweater_blue_jeans',
+  FACE: 'eyes_annoyed',
+  EYEBROWS: 'brows_soft',
+  NOSE: 'nose_arch',
+  MOUTH: 'mouth_wavy',
+  SHOES: 'shoes_slip_on_checker_black',
+  OUTFIT: 'outfit_tshirt_blue_jeans',
   HAIR_FRONT: 'hair_shaggy',
-  FRAME: 'frame_simple',
 } as const satisfies AvatarParts
 
 /** Alles, was gespeichert wird: Teile, Haut-, Haar- und Augenfarbe und die Stufen des Gesichts */
@@ -234,7 +319,7 @@ export function draftOf(avatar: Avatar | null): AvatarDraft {
     skinTone: avatar?.skinTone ?? DEFAULT_SKIN_TONE,
     hairColor: avatar?.hairColor ?? DEFAULT_HAIR_COLOR,
     eyeColor: avatar?.eyeColor ?? DEFAULT_EYE_COLOR,
-    face: faceOf(avatar?.face),
+    face: avatar ? faceOf(avatar.face) : { ...SUGGESTED_FACE },
   }
 }
 
@@ -275,28 +360,89 @@ export function withoutBlockedHairBack(cosmetics: Cosmetic[], parts: AvatarParts
 }
 
 /**
- * Zufälliger Avatar aus den freigeschalteten Teilen mit zufälliger Haut-, Haar- und Augenfarbe; freiwillige Ebenen
- * bleiben wie sie sind, nur die Haare hinten fallen weg, wenn die neue Frisur sie sperrt
+ * Zieht ein gespeichertes Outfit an: Haare, Kleidung, Schuhe und Zubehör kommen aus dem Outfit, freiwillige
+ * Ebenen ohne Teil im Outfit werden „Ohne“, die Haarfarbe wechselt mit. Teile, die es nicht mehr gibt oder die
+ * gesperrt sind, fallen weg; nur bei der Kleidung (Pflicht) bleibt dann die bisherige Wahl. Eine fehlende
+ * Frisur macht den Avatar kahl, weil die Frisur seit der Glatze freiwillig ist.
+ */
+export function wearLook(
+  cosmetics: Cosmetic[],
+  current: AvatarDraft,
+  look: AvatarLook,
+): AvatarDraft {
+  const usable = (category: CosmeticCategory, key: string | undefined): key is string =>
+    key !== undefined &&
+    (current.parts[category] === key ||
+      cosmetics.some((item) => item.key === key && item.category === category && item.unlocked))
+  const parts = Object.fromEntries(
+    LAYERS.flatMap((category) => {
+      if (!WEARABLE_CATEGORIES.includes(category)) {
+        const kept = current.parts[category]
+        return kept ? [[category, kept]] : []
+      }
+      const key = look.parts[category]
+      if (usable(category, key)) {
+        return [[category, key]]
+      }
+      // Pflichtebenen (im Outfit nur die Kleidung): Fehlt das Teil, bleibt die bisherige Wahl
+      const fallback = REQUIRED_CATEGORIES.includes(category) ? current.parts[category] : undefined
+      return fallback ? [[category, fallback]] : []
+    }),
+  ) as AvatarParts
+  return {
+    ...current,
+    parts: withoutBlockedHairBack(cosmetics, parts),
+    hairColor: look.hairColor,
+  }
+}
+
+/** Ob der Entwurf genau dieses Outfit trägt */
+export function wearsLook(draft: AvatarDraft, look: AvatarLook): boolean {
+  return (
+    draft.hairColor === look.hairColor &&
+    WEARABLE_CATEGORIES.every((category) => draft.parts[category] === look.parts[category])
+  )
+}
+
+/**
+ * „Zufällig“ würfelt alles neu: jede Ebene aus den freigeschalteten Teilen (freiwillige Ebenen auch „Ohne“),
+ * Haut-, Haar- und Augenfarbe und jede Stufe von Augen, Brauen, Nase und Mund. Nur Teile mit Grafik, damit
+ * nichts Unsichtbares gewählt wird; Ebenen ohne solche Teile bleiben, wie sie sind.
  */
 export function randomDraft(
   cosmetics: Cosmetic[],
   current: AvatarDraft,
   random: () => number = Math.random,
 ): AvatarDraft {
-  const parts: AvatarParts = { ...current.parts }
-  for (const category of REQUIRED_CATEGORIES) {
-    const options = cosmetics.filter((item) => item.category === category && item.unlocked)
-    const pick = options[Math.floor(random() * options.length)]
-    if (pick) {
-      parts[category] = pick.key
+  const pick = <T>(items: readonly T[]): T | undefined => items[Math.floor(random() * items.length)]
+  const entries = LAYERS.flatMap((category): [CosmeticCategory, string | undefined][] => {
+    const unlocked = cosmetics.filter((item) => item.category === category && item.unlocked)
+    if (unlocked.length === 0) {
+      return [[category, current.parts[category]]]
     }
-  }
+    // Teile ohne Grafik zeigt der Editor nicht, also würfelt sie auch „Zufällig“ nicht
+    const pool = unlocked.filter((item) => hasArtwork(category, item.key)).map((item) => item.key)
+    if (pool.length === 0) {
+      return [[category, current.parts[category]]]
+    }
+    return [
+      [category, REQUIRED_CATEGORIES.includes(category) ? pick(pool) : pick([...pool, undefined])],
+    ]
+  })
+  const parts = Object.fromEntries(
+    entries.filter((entry): entry is [CosmeticCategory, string] => entry[1] !== undefined),
+  ) as AvatarParts
+  const levels = FACE_STEP_MAX - FACE_STEP_MIN + 1
   return {
-    ...current,
     parts: withoutBlockedHairBack(cosmetics, parts),
-    skinTone: SKIN_TONES[Math.floor(random() * SKIN_TONES.length)] ?? current.skinTone,
-    hairColor: HAIR_COLORS[Math.floor(random() * HAIR_COLORS.length)] ?? current.hairColor,
-    eyeColor: EYE_COLORS[Math.floor(random() * EYE_COLORS.length)] ?? current.eyeColor,
+    skinTone: pick(SKIN_TONES) ?? current.skinTone,
+    hairColor: pick(HAIR_COLORS) ?? current.hairColor,
+    eyeColor: pick(EYE_COLORS) ?? current.eyeColor,
+    face: faceOf(
+      Object.fromEntries(
+        FACE_SETTINGS.map((setting) => [setting, FACE_STEP_MIN + Math.floor(random() * levels)]),
+      ),
+    ),
   }
 }
 

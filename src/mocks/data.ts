@@ -3,12 +3,18 @@ import type {
   AdminCosmetic,
   AdminMilestone,
   Avatar,
+  AvatarLook,
   BadgeCategory,
   Collection,
   CosmeticCategory,
+  CosmeticPlacement,
   Entry,
   Group,
   GroupMovie,
+  HairLength,
+  HairShape,
+  HairTexture,
+  HairTraits,
   MovieDetail,
   MovieSummary,
   MilestoneType,
@@ -411,9 +417,55 @@ function initialMilestones(): MockMilestone[] {
 
 /** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
-const DISABLED_HAIR_BACK = ['hair_back_ponytail', 'hair_back_bun']
-/** Kurze Frisuren sperren die Haare hinten (V14, V15) */
-const SHORT_HAIR = /^hair_(shaggy|quiff|swept|wavy)$/
+/** Haare hinten gibt es seit V27 nicht mehr */
+const DISABLED_HAIR_BACK = ['hair_back_long', 'hair_back_ponytail', 'hair_back_bun']
+/** Outfits wie in V25: Jeans in vier Farben, Platzhalter ohne Bild ausgeschaltet */
+const JEANS = ['blue', 'light_blue', 'grey', 'black']
+const DISABLED_OUTFITS = ['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher']
+/** Schuhe wie in V25 und V28: Platzhalter ohne Bild und die Laufschuhe sind ausgeschaltet */
+const DISABLED_SHOES = [
+  'shoes_sneaker_black',
+  'shoes_sneaker_green',
+  'shoes_red_sneaker',
+  ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
+]
+/** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V23, V28) */
+const SHORT_HAIR =
+  /^hair_(crew_cut|curls_tight|swept_up|pompadour|quiff|messy|shaggy|curls_short|bun)$/
+/**
+ * Zwanzig Frisuren nach Haarlänge, kurze zuerst, mit den Merkmalen zum Filtern wie `sort_order` und
+ * `hair_*` in V28: Länge, Struktur (Dreadlocks ohne) und offen oder hochgesteckt
+ */
+const HAIR_STYLES: [string, HairLength, HairTexture | null, HairShape][] = [
+  ['crew_cut', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['curls_tight', 'SHORT', 'CURLY', 'OPEN'],
+  ['swept_up', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['pompadour', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['quiff', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['messy', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['shaggy', 'SHORT', 'STRAIGHT', 'OPEN'],
+  ['curls_short', 'MEDIUM', 'CURLY', 'OPEN'],
+  ['bun', 'MEDIUM', 'STRAIGHT', 'UPDO'],
+  ['afro', 'MEDIUM', 'CURLY', 'OPEN'],
+  ['bob', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['shoulder', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['curls_medium', 'MEDIUM', 'CURLY', 'OPEN'],
+  ['medium', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['layered', 'MEDIUM', 'STRAIGHT', 'OPEN'],
+  ['locs', 'MEDIUM', null, 'OPEN'],
+  ['curls_long', 'LONG', 'CURLY', 'OPEN'],
+  ['pigtails', 'LONG', 'STRAIGHT', 'UPDO'],
+  ['straight', 'LONG', 'STRAIGHT', 'OPEN'],
+  ['wavy', 'LONG', 'WAVY', 'OPEN'],
+]
+const HAIR_TRAITS = new Map<string, HairTraits>([
+  ...HAIR_STYLES.map(([style, length, texture, shape]): [string, HairTraits] => [
+    `hair_${style}`,
+    { length, texture, shape },
+  ]),
+  // Die gesperrte Belohnung Popcorn-Dutt hat wie in V28 ebenfalls Merkmale
+  ['hair_popcorn_bun', { length: 'MEDIUM', texture: 'STRAIGHT', shape: 'UPDO' }],
+])
 
 /** Zehn Augenpaare in der Reihenfolge des Design-Bogens */
 const EYE_SHAPES = [
@@ -428,7 +480,33 @@ const EYE_SHAPES = [
   'skeptical',
   'fierce',
 ]
-const MOUTH_SHAPES = ['smile', 'laugh', 'neutral', 'surprised', 'smirk', 'sad', 'tongue', 'cat']
+/** Zehn Münder in der Reihenfolge des Design-Teams, wie `sort_order` in V22 */
+const MOUTH_SHAPES = [
+  'smile',
+  'wide',
+  'smirk',
+  'neutral',
+  'surprised',
+  'wavy',
+  'dimple',
+  'laugh',
+  'grimace',
+  'sad',
+]
+
+/** Zehn Augenbrauen in der Reihenfolge des Design-Teams, wie `sort_order` in V22 */
+const BROW_SHAPES = [
+  'block',
+  'soft',
+  'thin',
+  'angry',
+  'raised',
+  'worried',
+  'stern',
+  'flat',
+  'skeptical',
+  'bushy',
+]
 
 type CosmeticSeed = [
   key: string,
@@ -438,47 +516,71 @@ type CosmeticSeed = [
 ]
 
 /**
- * Cosmetics wie nach den Backend-Migrationen V7 bis V18: Starter-Set und gesperrte Teile. Figur
+ * Cosmetics wie nach den Backend-Migrationen V7 bis V28: Starter-Set und gesperrte Teile. Figur
  * und Frisuren gibt es nur einmal, Haut und Haare färbt die App.
  */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['background_cinema', 'BACKGROUND'],
   ['background_night_sky', 'BACKGROUND'],
-  ['hair_back_long', 'HAIR_BACK'],
+  ...[
+    'grid_studio',
+    'pastel_stage',
+    'graffiti',
+    'desert_suns',
+    'server_room',
+    'town_square_storm',
+  ].map((name): CosmeticSeed => [`background_${name}`, 'BACKGROUND']),
   ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
   ['body_base', 'BODY'],
   ...EYE_SHAPES.map((shape): CosmeticSeed => [`eyes_${shape}`, 'FACE']),
   ...MOUTH_SHAPES.map((shape): CosmeticSeed => [`mouth_${shape}`, 'MOUTH']),
   ...['hook', 'dot', 'arch', 'u', 'curve'].map((shape): CosmeticSeed => [`nose_${shape}`, 'NOSE']),
+  ...BROW_SHAPES.map((shape): CosmeticSeed => [`brows_${shape}`, 'EYEBROWS']),
   ...[
-    'outfit_sweater_blue_jeans',
-    'outfit_sweater_light_blue_jeans',
-    'outfit_sweater_black_jeans',
-    'outfit_sweater_grey_jeans',
-    'outfit_hoodie',
-    'outfit_tshirt',
-    'outfit_cardigan',
-    'outfit_usher',
+    ...JEANS.map((color) => `outfit_tshirt_${color}_jeans`),
+    ...['red', 'black', 'blue', 'pink'].map((color) => `outfit_dress_${color}`),
+    ...JEANS.map((color) => `outfit_sweater_${color}_jeans`),
+    ...['navy', 'white', 'black'].map((color) => `outfit_suit_${color}`),
+    'outfit_bee',
+    ...DISABLED_OUTFITS,
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...[
-    'shoes_sneaker_black',
-    'shoes_sneaker_green',
-    'shoes_red_sneaker',
-    'shoes_loafer_black',
-    'shoes_loafer_brown',
+    'shoes_trainer_white',
+    ...['red', 'navy', 'green'].map((color) => `shoes_high_top_${color}`),
+    'shoes_canvas_black',
+    ...['wheat', 'black'].map((color) => `shoes_boot_${color}`),
+    ...['brown', 'black'].map((color) => `shoes_loafer_${color}`),
+    ...['checker_black', 'checker_pink', 'black', 'white'].map((color) => `shoes_slip_on_${color}`),
+    'shoes_fluffy',
+    ...DISABLED_SHOES,
   ].map((key): CosmeticSeed => [key, 'SHOES']),
-  ...['shaggy', 'quiff', 'swept', 'wavy', 'parted'].map((style): CosmeticSeed => [
-    `hair_${style}`,
-    'HAIR_FRONT',
-  ]),
+  ...HAIR_STYLES.map(([style]): CosmeticSeed => [`hair_${style}`, 'HAIR_FRONT']),
   ...DISABLED_HAIR.map((key): CosmeticSeed => [key, 'HAIR_FRONT']),
   ['glasses_round', 'FACE_ACCESSORY'],
+  ...[
+    'wayfarer',
+    'clear_square',
+    'octagon',
+    'half_rim',
+    'round_shades',
+    'aviator',
+    'cat_eye',
+    'visor',
+  ].map((name): CosmeticSeed => [`glasses_${name}`, 'FACE_ACCESSORY']),
+  ...['phone', 'boombox', 'bubble_tea', 'skateboard', 'spray_can'].map((name): CosmeticSeed => [
+    `hand_${name}`,
+    'HAND_ITEM',
+  ]),
   ['frame_simple', 'FRAME'],
   ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'MILESTONE'],
   ['frame_gold_reel', 'FRAME', 'RARE', 'MILESTONE'],
   ['background_drive_in', 'BACKGROUND', 'RARE', 'MILESTONE'],
   ['aura_sparkle', 'AURA', 'COMMON', 'MILESTONE'],
+  ['headwear_cap', 'HEADWEAR', 'COMMON', 'MILESTONE'],
   ['headwear_beanie', 'HEADWEAR', 'RARE', 'MILESTONE'],
+  ['headwear_bucket_hat', 'HEADWEAR', 'COMMON', 'MILESTONE'],
+  ['headwear_headphones', 'HEADWEAR', 'RARE', 'MILESTONE'],
+  ['headwear_crown', 'HEADWEAR', 'LEGENDARY', 'MILESTONE'],
   ['pet_cat', 'PET', 'COMMON', 'MILESTONE'],
   ['status_popcorn', 'STATUS', 'RARE', 'MILESTONE'],
   ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
@@ -495,6 +597,19 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
+/** Feinjustierung wie in V22, V24 und V27: fröhliche Augen eine Stufe höher, Nasen auf 65 %, Basecap höher */
+function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
+  if (key === 'eyes_happy') {
+    return { height: 8, size: 100, spacing: 0 }
+  }
+  if (key === 'headwear_cap') {
+    return { height: 25, size: 100, spacing: 0 }
+  }
+  return category === 'NOSE'
+    ? { height: 0, size: 65, spacing: 0 }
+    : { height: 0, size: 100, spacing: 0 }
+}
+
 /** Alle Cosmetics mit Namen aus den Texten der App und der Reihenfolge je Ebene in Zehnerschritten */
 function initialCosmetics(): MockCosmetic[] {
   const perCategory = new Map<CosmeticCategory, number>()
@@ -510,10 +625,17 @@ function initialCosmetics(): MockCosmetic[] {
       milestoneKey: null,
       nameDe: de.avatar.parts[key] ?? key,
       nameEn: en.avatar.parts[key] ?? key,
-      enabled: !DISABLED_HAIR.includes(key) && !DISABLED_HAIR_BACK.includes(key),
+      enabled: ![
+        ...DISABLED_HAIR,
+        ...DISABLED_HAIR_BACK,
+        ...DISABLED_OUTFITS,
+        ...DISABLED_SHOES,
+      ].includes(key),
       sortOrder: position * 10,
       imageUrl: null,
       blocksHairBack: SHORT_HAIR.test(key),
+      hair: HAIR_TRAITS.get(key) ?? null,
+      placement: initialPlacement(key, category),
     }
   })
 }
@@ -534,6 +656,8 @@ export interface MockDb {
   bonusXp: Map<number, number>
   /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
   avatars: Map<number, Avatar>
+  /** Gespeicherte Outfits je Person, neueste zuerst */
+  looks: Map<number, AvatarLook[]>
   /** Erreichte Meilensteine je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
   badges: Map<number, Map<string, string>>
   /** Im Profil angepinnte Abzeichen je Person in der Reihenfolge ihrer Plätze */
@@ -626,6 +750,7 @@ function initialDb(): MockDb {
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
     avatars: new Map(),
+    looks: new Map(),
     badges: new Map(),
     pins: new Map(),
     milestones: initialMilestones(),
