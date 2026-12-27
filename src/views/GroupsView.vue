@@ -82,7 +82,7 @@ async function join(): Promise<void> {
     <div v-else-if="groups.loading && !groups.loaded" class="groups-view__list" aria-busy="true">
       <span v-for="index in 2" :key="index" class="skeleton groups-view__placeholder" />
     </div>
-    <EmptyState v-else-if="groups.groups.length === 0" :text="t.groups.empty" />
+    <EmptyState v-else-if="groups.groups.length === 0" :text="t.groups.empty" pose="hello" />
     <ul v-else class="groups-view__list">
       <li v-for="group in groups.groups" :key="group.id">
         <GroupTicket :group="group" />
