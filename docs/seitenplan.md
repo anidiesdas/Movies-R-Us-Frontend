@@ -34,6 +34,7 @@ flowchart LR
     list[/list/] --> movie
     list -->|Stift am Avatar| avatar[/avatar/]
     list -->|Level| progress[/progress/]
+    list --> taste[/taste/]
     list --> stats[/stats/]
     list --> import[/import/]
     list --> thisOrThat[/this-or-that/]
@@ -77,6 +78,7 @@ flowchart LR
 | Statistiken               | `/stats`                        | Meine Filme                                                | Rückblick, Fortschritt                                                          | Platzhalter mit Filtern (M5, M9)                |
 | Rückblick                 | `/recap/2026-11`, `/recap/2026` | Meine Filme, Statistiken                                   | Statistiken                                                                     | Platzhalter (M9)                                |
 | Fortschritt und Abzeichen | `/progress`                     | Meine Filme (Level), Profilmenü                            | Avatar, Meine Filme                                                             | Level, XP und Spielfeld fertig; Abzeichen M8    |
+| Dein Geschmack            | `/taste`                        | Profilmenü, Meine Filme                                    | Startseite (Suche nach Personen), Meine Filme                                   | fertig aus der Filmliste; Swipes M6             |
 | Avatar ändern             | `/avatar`                       | Profilmenü, Stift in Meine Filme und im Profil, Onboarding | Fortschritt, zurück zum Onboarding                                              | fertig mit Starter-Set und Level-Teilen         |
 | Import und Export         | `/import`                       | Meine Filme, Onboarding                                    | Meine Filme                                                                     | Platzhalter (M4)                                |
 | Gruppen                   | `/groups`, `/groups/:id`        | Tab „Gruppen“                                              | Filmdetails, Großbild-Raum                                                      | fertig, Karte „Bald in eurer Gruppe“ als Gerüst |

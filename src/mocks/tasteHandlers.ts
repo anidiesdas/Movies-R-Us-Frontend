@@ -1,0 +1,168 @@
+import { http, HttpResponse } from 'msw'
+
+import type { Entry, MovieDetail, TasteBasis, TasteItem, TasteProfile } from '@/api/types'
+
+import { db, MOCK_MOVIES } from './data'
+import { authed } from './session'
+
+/**
+ * Geschmacksprofil wie `TasteProfileService` und `TasteMath` im Backend: Jeder Eintrag gibt
+ * jedem Merkmal seines Films einen Beitrag, ältere zählen weniger (Halbwertszeit 180 Tage).
+ */
+const HALF_LIFE_DAYS = 180
+const WATCHED_UNRATED = 0.3
+const REWATCH_BONUS = 0.25
+const MAX_REWATCHES = 4
+const WATCHLIST = 0.5
+const DROPPED = -0.5
+const NEUTRAL_RATING = 3
+const RATING_DIVISOR = 2
+const MAX_GENRES = 10
+const MAX_KEYWORDS = 10
+const MAX_PEOPLE = 6
+const CAST_PER_MOVIE = 3
+const MS_PER_DAY = 86_400_000
+const MIN_WEIGHT = 0.005
+const TIME_ZONE = 'Europe/Berlin'
+
+/** Stichwörter der Beispielfilme; TMDB liefert sie englisch, die Mocks haben sonst keine */
+const MOCK_KEYWORDS: Record<number, [number, string][]> = {
+  157336: [
+    [9882, 'space'],
+    [3801, 'space travel'],
+    [4379, 'time travel'],
+    [10_084, 'rescue'],
+  ],
+  120: [
+    [818, 'based on novel or book'],
+    [1721, 'fight'],
+    [10_364, 'mission'],
+  ],
+  129: [
+    [616, 'witch'],
+    [1415, 'spirit'],
+    [10_084, 'rescue'],
+    [210_024, 'anime'],
+  ],
+  496243: [
+    [10_235, 'family relationships'],
+    [5565, 'class differences'],
+    [3149, 'dark comedy'],
+  ],
+}
+
+type Category = 'genres' | 'decades' | 'keywords' | 'directors' | 'actors'
+type Weights = Record<Category, Map<string, { name: string; weight: number }>>
+
+function valueOf(entry: Entry): number {
+  switch (entry.status) {
+    case 'WATCHED': {
+      const base =
+        entry.rating === null ? WATCHED_UNRATED : (entry.rating - NEUTRAL_RATING) / RATING_DIVISOR
+      return base + REWATCH_BONUS * Math.min(entry.rewatchCount, MAX_REWATCHES)
+    }
+    case 'WATCHLIST':
+      return WATCHLIST
+    case 'DROPPED':
+      return DROPPED
+  }
+}
+
+/** Tag im Format `2026-12-26` in Berlin */
+function dayOf(date: Date): string {
+  return date.toLocaleDateString('sv-SE', { timeZone: TIME_ZONE })
+}
+
+function decay(entry: Entry, today: string): number {
+  const day = entry.watchedOn ?? dayOf(new Date(entry.createdAt))
+  const days = Math.max(0, (Date.parse(today) - Date.parse(day)) / MS_PER_DAY)
+  return 0.5 ** (days / HALF_LIFE_DAYS)
+}
+
+function features(movie: MovieDetail): Record<Category, [string, string][]> {
+  const decade = movie.year === null ? [] : [String(Math.floor(movie.year / 10) * 10)]
+  return {
+    genres: movie.genres.map((genre) => [String(genre.id), genre.name]),
+    decades: decade.map((key) => [key, key]),
+    keywords: (MOCK_KEYWORDS[movie.tmdbId] ?? [])
+      .slice(0, MAX_KEYWORDS)
+      .map(([id, name]) => [String(id), name]),
+    directors: movie.directors.map((person) => [String(person.id), person.name]),
+    actors: movie.cast.slice(0, CAST_PER_MOVIE).map((person) => [String(person.id), person.name]),
+  }
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+/** Stärkste Merkmale nach Betrag, dann von „mag“ bis „mag nicht“ sortiert */
+function top(weights: Weights[Category], limit: number): TasteItem[] {
+  const items = [...weights.entries()]
+    .filter(([, item]) => Math.abs(item.weight) >= MIN_WEIGHT)
+    .sort((a, b) => Math.abs(b[1].weight) - Math.abs(a[1].weight))
+    .slice(0, limit)
+  const max = Math.max(0, ...items.map(([, item]) => Math.abs(item.weight)))
+  return items
+    .sort((a, b) => b[1].weight - a[1].weight)
+    .map(([key, item]) => ({
+      key,
+      name: item.name,
+      weight: round(item.weight),
+      affinity: max === 0 ? 0 : round(item.weight / max),
+    }))
+}
+
+export function tasteProfileOf(userId: number, now: Date = new Date()): TasteProfile {
+  const entries = db.entries.get(userId) ?? []
+  const today = dayOf(now)
+  const weights: Weights = {
+    genres: new Map(),
+    decades: new Map(),
+    keywords: new Map(),
+    directors: new Map(),
+    actors: new Map(),
+  }
+  const basedOn: TasteBasis = { rated: 0, unrated: 0, watchlist: 0, dropped: 0 }
+  for (const entry of entries) {
+    if (entry.status === 'WATCHED') {
+      if (entry.rating === null) {
+        basedOn.unrated += 1
+      } else {
+        basedOn.rated += 1
+      }
+    } else if (entry.status === 'WATCHLIST') {
+      basedOn.watchlist += 1
+    } else {
+      basedOn.dropped += 1
+    }
+    const movie = MOCK_MOVIES.find((candidate) => candidate.tmdbId === entry.tmdbId)
+    if (!movie) {
+      continue
+    }
+    const contribution = valueOf(entry) * decay(entry, today)
+    const movieFeatures = features(movie)
+    for (const category of Object.keys(weights) as Category[]) {
+      for (const [key, name] of movieFeatures[category]) {
+        const current = weights[category].get(key)?.weight ?? 0
+        weights[category].set(key, { name, weight: current + contribution })
+      }
+    }
+  }
+  return {
+    updatedAt: now.toISOString(),
+    basedOn,
+    genres: top(weights.genres, MAX_GENRES),
+    decades: top(weights.decades, MAX_GENRES),
+    keywords: top(weights.keywords, MAX_KEYWORDS),
+    directors: top(weights.directors, MAX_PEOPLE),
+    actors: top(weights.actors, MAX_PEOPLE),
+  }
+}
+
+export const tasteHandlers = [
+  http.get(
+    '*/api/me/taste-profile',
+    authed(({ user }) => HttpResponse.json<TasteProfile>(tasteProfileOf(user.id))),
+  ),
+]

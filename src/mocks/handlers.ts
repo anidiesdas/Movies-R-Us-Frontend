@@ -59,6 +59,7 @@ import {
   toSummary,
 } from './data'
 import { body, problem } from './http'
+import { tasteHandlers } from './tasteHandlers'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -1144,5 +1145,6 @@ export const handlers = [
   ...entryHandlers,
   ...groupHandlers,
   ...gamificationHandlers,
+  ...tasteHandlers,
   ...adminHandlers,
 ]

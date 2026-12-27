@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest'
+
+import type { Entry } from '@/api/types'
+import { tasteProfileOf } from '@/mocks/tasteHandlers'
+import { createHarness, db, useMockServer } from '@/__tests__/harness'
+
+import { useTasteStore } from '../taste'
+
+useMockServer()
+
+/** Ein Tag nach dem Eintragen von Parasite: beide Einträge zählen fast voll */
+const NOW = new Date('2026-12-03T12:00:00Z')
+
+function ownEntries(): Entry[] {
+  return db.entries.get(1) ?? []
+}
+
+describe('Geschmacks-Store', () => {
+  it('lädt das eigene Profil und vergisst es beim Zurücksetzen', async () => {
+    const harness = createHarness()
+    await harness.signIn()
+    const taste = useTasteStore(harness.pinia)
+
+    const profile = await taste.load()
+
+    expect(profile.basedOn).toEqual({ rated: 1, unrated: 0, watchlist: 1, dropped: 0 })
+    expect(taste.profile?.genres.length).toBeGreaterThan(0)
+    taste.reset()
+    expect(taste.profile).toBeNull()
+  })
+
+  it('rechnet in den Mocks wie das Backend: Bewertung vor Watchlist, Merkmale aus dem Film', () => {
+    const profile = tasteProfileOf(1, NOW)
+
+    // Chihiro mit 4,5 Sternen zählt (4,5 − 3) / 2 = 0,75, Parasite auf der Watchlist 0,5
+    expect(profile.genres[0]?.affinity).toBe(1)
+    expect(profile.genres.slice(0, 3).map((genre) => genre.name)).toEqual(
+      expect.arrayContaining(['Animation', 'Familie', 'Fantasy']),
+    )
+    const drama = profile.genres.find((genre) => genre.name === 'Drama')
+    // 0,5 / 0,75 = 0,67, Chihiro ist zwölf Tage älter und zählt etwas weniger
+    expect(drama?.affinity).toBe(0.7)
+    expect(profile.decades.map((decade) => decade.key)).toEqual(['2000', '2010'])
+    expect(profile.directors[0]?.name).toBe('Hayao Miyazaki')
+    expect(profile.keywords.map((keyword) => keyword.name)).toContain('witch')
+  })
+
+  it('macht Abgebrochenes zu „mag ich nicht“ und zählt erneutes Sehen dazu', () => {
+    const [chihiro] = ownEntries()
+    if (!chihiro) {
+      throw new Error('Beispieleintrag fehlt')
+    }
+    db.entries.set(1, [
+      { ...chihiro, rating: null, rewatchCount: 2 },
+      { ...chihiro, id: 99, tmdbId: 157336, status: 'DROPPED', rating: null, watchedOn: null },
+    ])
+
+    const profile = tasteProfileOf(1, NOW)
+
+    expect(profile.basedOn).toEqual({ rated: 0, unrated: 1, watchlist: 0, dropped: 1 })
+    const scifi = profile.genres.find((genre) => genre.name === 'Science-Fiction')
+    expect(scifi?.affinity).toBeLessThan(0)
+    expect(profile.genres.at(-1)?.affinity).toBeLessThan(0)
+    expect(profile.actors.map((actor) => actor.name)).toContain('Anne Hathaway')
+  })
+})
