@@ -6,6 +6,7 @@ import type { TasteItem } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
 import { strengthStep, tierOf } from '@/composables/useTaste'
 import { t } from '@/i18n'
+import { useCatalogStore } from '@/stores/catalog'
 import { useSearchStore } from '@/stores/search'
 
 /**
@@ -20,6 +21,7 @@ const props = defineProps<{
 /** Punkte neben dem Namen: wie stark die Person den Geschmack trifft */
 const DOTS = 5
 
+const catalog = useCatalogStore()
 const search = useSearchStore()
 const router = useRouter()
 const rolling = ref(false)
@@ -31,8 +33,11 @@ const sections = computed(() =>
   ].filter((section) => section.people.length > 0),
 )
 
+/** Sucht die Person auf der Startseite und öffnet dort gleich den Reiter „Personen“ */
 function findPerson(person: TasteItem): void {
-  search.input = person.name
+  search.scope = 'people'
+  void catalog.search(person.name)
+  void search.search(person.name)
   void router.push({ name: 'home' })
 }
 </script>

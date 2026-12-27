@@ -1,9 +1,6 @@
-import { http, HttpResponse } from 'msw'
-
 import type { Entry, MovieDetail, TasteBasis, TasteItem, TasteProfile } from '@/api/types'
 
 import { db, MOCK_MOVIES } from './data'
-import { authed } from './session'
 
 /**
  * Geschmacksprofil wie `TasteProfileService` und `TasteMath` im Backend: Jeder Eintrag gibt
@@ -15,8 +12,9 @@ const REWATCH_BONUS = 0.25
 const MAX_REWATCHES = 4
 const WATCHLIST = 0.5
 const DROPPED = -0.5
-const NEUTRAL_RATING = 3
-const RATING_DIVISOR = 2
+/** Bewertung in Punkten (0–10): Beitrag `(Punkte − 5) / 5`, 10 Punkte ergeben `+1`, 0 Punkte `−1` */
+const NEUTRAL_RATING = 5
+const RATING_DIVISOR = 5
 const MAX_GENRES = 10
 const MAX_KEYWORDS = 10
 const MAX_PEOPLE = 6
@@ -113,6 +111,7 @@ function top(weights: Weights[Category], limit: number): TasteItem[] {
     }))
 }
 
+/** Profil wie `GET /api/me/taste-profile`; `now` legt fest, ab wann ältere Einträge weniger zählen */
 export function tasteProfileOf(userId: number, now: Date = new Date()): TasteProfile {
   const entries = db.entries.get(userId) ?? []
   const today = dayOf(now)
@@ -159,10 +158,3 @@ export function tasteProfileOf(userId: number, now: Date = new Date()): TastePro
     actors: top(weights.actors, MAX_PEOPLE),
   }
 }
-
-export const tasteHandlers = [
-  http.get(
-    '*/api/me/taste-profile',
-    authed(({ user }) => HttpResponse.json<TasteProfile>(tasteProfileOf(user.id))),
-  ),
-]

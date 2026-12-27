@@ -33,4 +33,7 @@ test('Geschmacksprofil über das Profilmenü öffnen und durchklicken', async ({
   await page.getByRole('tab', { name: /Menschen/ }).click()
   await page.getByRole('button', { name: /^Hayao Miyazaki/ }).click()
   await expect(page).toHaveURL(/\/$/)
+  // Die Startseite sucht die Person gleich im Reiter „Personen“
+  await expect(page.getByRole('searchbox').first()).toHaveValue('Hayao Miyazaki')
+  await expect(page.getByRole('tab', { name: /Personen/ })).toHaveAttribute('aria-selected', 'true')
 })

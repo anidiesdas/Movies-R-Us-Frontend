@@ -8,6 +8,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import TasteBalance from '@/components/TasteBalance.vue'
 import TasteCloud from '@/components/TasteCloud.vue'
 import TasteCredits from '@/components/TasteCredits.vue'
+import TastePosterStack, { type StackMovie } from '@/components/TastePosterStack.vue'
 import TasteSpotlight from '@/components/TasteSpotlight.vue'
 import TasteTimeline from '@/components/TasteTimeline.vue'
 import {
@@ -17,6 +18,7 @@ import {
   type TasteChapter,
 } from '@/composables/useTaste'
 import { t } from '@/i18n'
+import { useEntriesStore } from '@/stores/entries'
 import { useTasteStore } from '@/stores/taste'
 
 /**
@@ -24,6 +26,7 @@ import { useTasteStore } from '@/stores/taste'
  * der Adresse (`?chapter=genres`), damit Zurück im Browser und geteilte Links es behalten.
  */
 const taste = useTasteStore()
+const entries = useEntriesStore()
 const route = useRoute()
 const router = useRouter()
 const id = useId()
@@ -82,6 +85,26 @@ const sentence = computed(() => {
   }
 })
 
+/** Höchstens so viele eigene Poster im Stapel neben der Überschrift */
+const STACK_SIZE = 3
+
+/**
+ * Die Filme, die den Geschmack am meisten prägen: gesehene mit der höchsten Bewertung zuerst, dann
+ * gesehene ohne Bewertung, dann die Watchlist. Abgebrochene stehen nicht im Stapel.
+ */
+const stack = computed<StackMovie[]>(() =>
+  [
+    ...[...entries.watched].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1)),
+    ...entries.watchlist,
+  ]
+    .flatMap((entry) =>
+      entry.movie
+        ? [{ tmdbId: entry.tmdbId, title: entry.movie.title, posterUrl: entry.movie.posterUrl }]
+        : [],
+    )
+    .slice(0, STACK_SIZE),
+)
+
 async function load(): Promise<void> {
   loading.value = true
   error.value = false
@@ -97,6 +120,9 @@ async function load(): Promise<void> {
 
 onMounted(() => {
   void load()
+  if (!entries.loaded && !entries.loading) {
+    void entries.loadAll()
+  }
 })
 
 watch(index, (current, before) => {
@@ -151,11 +177,14 @@ function selectGenre(key: string): void {
   <div class="taste-profile">
     <header class="taste-profile__head">
       <h1 class="taste-profile__title">{{ t.taste.title }}</h1>
-      <p class="taste-profile__intro">{{ t.taste.intro }}</p>
-      <p class="taste-profile__private">
-        <AppIcon name="lock" :size="14" />
-        {{ t.taste.private }}
-      </p>
+      <div class="taste-profile__heading">
+        <p class="taste-profile__intro">{{ t.taste.intro }}</p>
+        <p class="taste-profile__private">
+          <AppIcon name="lock" :size="14" />
+          {{ t.taste.private }}
+        </p>
+      </div>
+      <TastePosterStack v-if="!isEmpty" :movies="stack" class="taste-profile__posters" />
     </header>
 
     <p v-if="loading && !profile" class="taste-profile__status" role="status">
@@ -320,11 +349,58 @@ function selectGenre(key: string): void {
 }
 
 .taste-profile__head {
+  position: relative;
   display: grid;
+  grid-template-areas:
+    'title title'
+    'text posters';
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding-block: 0.5rem 0.75rem;
+}
+
+/* Ab Tablet-Breite steht der Stapel neben Überschrift und Text */
+@media (width >= 40rem) {
+  .taste-profile__head {
+    grid-template-areas:
+      'title posters'
+      'text posters';
+    align-items: end;
+  }
+}
+
+/* Weicher Lichtschein hinter dem Posterstapel, gibt dem Kopf Tiefe */
+.taste-profile__head::before {
+  position: absolute;
+  inset: -2rem -1rem auto 35%;
+  z-index: -1;
+  block-size: 14rem;
+  pointer-events: none;
+  content: '';
+  background: radial-gradient(
+    closest-side,
+    color-mix(in sRGB, var(--color-accent) 45%, transparent),
+    transparent
+  );
+  opacity: 60%;
+  filter: blur(1.5rem);
+}
+
+.taste-profile__heading {
+  display: grid;
+  grid-area: text;
   gap: 0.375rem;
+  align-self: start;
+}
+
+.taste-profile__posters {
+  grid-area: posters;
+  margin-inline: 1.25rem;
 }
 
 .taste-profile__title {
+  grid-area: title;
   font-size: 2rem;
 }
 

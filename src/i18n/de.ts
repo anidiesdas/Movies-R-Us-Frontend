@@ -803,6 +803,7 @@ export const de = {
       'Noch ist dein Geschmack ein unbeschriebenes Blatt. Trag ein paar Filme ein oder bewerte sie, dann entsteht hier dein Profil.',
     emptySearch: 'Filme suchen',
     emptyList: 'Zu meinen Filmen',
+    posters: 'Filme, die deinen Geschmack prägen',
     chaptersLabel: 'Bereiche deines Geschmacksprofils',
     chapters: {
       overview: 'Auf einen Blick',

@@ -26,6 +26,7 @@ import type {
   Providers,
   ScoringMode,
   SkinTone,
+  TasteProfile,
   User,
   UserSummary,
   World,
@@ -59,7 +60,7 @@ import {
   toSummary,
 } from './data'
 import { body, problem } from './http'
-import { tasteHandlers } from './tasteHandlers'
+import { tasteProfileOf } from './tasteProfile'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -1039,6 +1040,14 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
   return null
 }
 
+/** Geschmacksprofil nur für die Person selbst, gerechnet wie `TasteMath` im Backend */
+const discoveryHandlers = [
+  http.get(
+    '*/api/me/taste-profile',
+    authed(({ user }) => HttpResponse.json<TasteProfile>(tasteProfileOf(user.id))),
+  ),
+]
+
 const gamificationHandlers = [
   http.get(
     '*/api/me/progress',
@@ -1145,6 +1154,6 @@ export const handlers = [
   ...entryHandlers,
   ...groupHandlers,
   ...gamificationHandlers,
-  ...tasteHandlers,
+  ...discoveryHandlers,
   ...adminHandlers,
 ]

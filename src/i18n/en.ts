@@ -795,6 +795,7 @@ export const en: Messages = {
       'Your taste is still a blank page. Log or rate a few movies and your profile will appear here.',
     emptySearch: 'Search movies',
     emptyList: 'Go to my movies',
+    posters: 'Movies that shape your taste',
     chaptersLabel: 'Parts of your taste profile',
     chapters: {
       overview: 'At a glance',

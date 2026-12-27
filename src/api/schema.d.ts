@@ -2520,7 +2520,7 @@ export interface paths {
     }
     /**
      * Eigenen Fortschritt lesen
-     * @description Level n gilt ab 50 × n × (n − 1) XP; alle zehn Level beginnt eine neue Welt.
+     * @description Jeder Aufstieg kostet 3 % mehr XP als der vorige; alle zehn Level beginnt eine neue Welt.
      */
     get: {
       parameters: {
@@ -2541,6 +2541,59 @@ export interface paths {
           }
         }
         /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/taste-profile': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Eigenes Geschmacksprofil
+     * @description Aus Bewertungen, gesehenen Filmen, Watchlist und abgebrochenen Filmen; nur für die Person selbst. Eine Bewertung zählt (Punkte − 5) / 5; ältere Einträge zählen weniger (Halbwertszeit 180 Tage).
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Profil neu berechnet und gespeichert */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['TasteProfileResponse']
+          }
+        }
+        /** @description Nicht angemeldet */
         401: {
           headers: {
             [name: string]: unknown
@@ -2598,59 +2651,6 @@ export interface paths {
         }
         /** @description Meilenstein oder Icon unbekannt */
         404: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/me/taste-profile': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Eigenes Geschmacksprofil
-     * @description Aus Bewertungen, gesehenen Filmen, Watchlist und abgebrochenen Filmen; nur für die Person selbst. Ältere Einträge zählen weniger (Halbwertszeit 180 Tage).
-     */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': components['schemas']['TasteProfileResponse']
-          }
-        }
-        /** @description Not Authorized */
-        401: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-        /** @description Not Allowed */
-        403: {
           headers: {
             [name: string]: unknown
           }
@@ -3933,11 +3933,11 @@ export interface components {
     /**
      * @description Erfahrungspunkte, Level und Spielfeld
      * @example {
-     *       "xp": 1240,
+     *       "xp": 240,
      *       "level": 5,
      *       "maxLevel": 100,
-     *       "levelXp": 1000,
-     *       "nextLevelXp": 1500,
+     *       "levelXp": 210,
+     *       "nextLevelXp": 266,
      *       "world": "CINEMA_HALL",
      *       "worldName": "Kinosaal",
      *       "worldNumber": 1,

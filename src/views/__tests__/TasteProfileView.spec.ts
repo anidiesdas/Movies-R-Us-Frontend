@@ -46,6 +46,20 @@ describe('TasteProfileView', () => {
     wrapper.unmount()
   })
 
+  it('stapelt die prägenden Filme neben der Überschrift: Bewertetes vor der Watchlist', async () => {
+    const { wrapper } = await openTaste()
+    await settle()
+
+    const stack = wrapper.get('.taste-poster-stack')
+    expect(stack.attributes('aria-label')).toBe(de.taste.posters)
+    expect(stack.findAll('a').map((link) => link.attributes('aria-label'))).toEqual([
+      'Chihiros Reise ins Zauberland',
+      'Parasite',
+    ])
+    expect(stack.get('a').attributes('href')).toBe('/movie/129')
+    wrapper.unmount()
+  })
+
   it('wechselt die Kapitel per Pfeiltaste und merkt sich das Kapitel in der Adresse', async () => {
     const { harness, wrapper } = await openTaste()
 
@@ -72,7 +86,9 @@ describe('TasteProfileView', () => {
     expect(wrapper.findAll('.taste-balance__row')).toHaveLength(6)
     await buttonByText(wrapper, 'Drama').trigger('click')
     expect(wrapper.get('.taste-balance__detail').text()).toContain('Drama')
-    expect(wrapper.get('.taste-balance__detail').text()).toContain(de.taste.tiers.love)
+    // Drama kommt nur von Parasite auf der Watchlist (0,5) gegen Chihiro mit 9 Punkten (0,8):
+    // Anteil 0,65 bleibt unter der Schwelle 0,66 für „Liebst du“
+    expect(wrapper.get('.taste-balance__detail').text()).toContain(de.taste.tiers.like)
 
     const radar = wrapper
       .findAll('.taste-balance__view input')
@@ -118,7 +134,12 @@ describe('TasteProfileView', () => {
     await settle()
 
     expect(harness.router.currentRoute.value.name).toBe('home')
-    expect(useSearchStore(harness.pinia).input).toBe('Hayao Miyazaki')
+    const search = useSearchStore(harness.pinia)
+    expect(search.query).toBe('Hayao Miyazaki')
+    expect(search.scope).toBe('people')
+    expect(wrapper.find<HTMLInputElement>('input[type="search"]').element.value).toBe(
+      'Hayao Miyazaki',
+    )
     wrapper.unmount()
   })
 
