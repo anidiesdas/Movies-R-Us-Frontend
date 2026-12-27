@@ -9,7 +9,7 @@ export const en: Messages = {
   app: {
     name: 'Movies "R" Us',
     tagline: 'The social movie tracker for you and your groups',
-    logoAlt: 'Movies "R" Us with the bat mascot',
+    logoAlt: 'Movies "R" Us',
     skipToContent: 'Skip to content',
     homeLink: 'Movies "R" Us – go to the start page',
   },
