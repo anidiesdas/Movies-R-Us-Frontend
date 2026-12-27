@@ -920,11 +920,11 @@ function badgesOf(userId: number): Badge[] {
     })
 }
 
-/** Gesamt-XP ab Level n wie im Backend: erst 50 XP, dann je Aufstieg 5 % mehr */
+/** Gesamt-XP ab Level n wie im Backend: erst 50 XP, dann je Aufstieg 3 % mehr */
 function xpForLevel(level: number): number {
   let xp = 0
   for (let step = 1; step < level; step++) {
-    xp += Math.round(50 * 1.05 ** (step - 1))
+    xp += Math.round(50 * 1.03 ** (step - 1))
   }
   return xp
 }
