@@ -127,20 +127,36 @@ describe('Auth-Store', () => {
 describe('Auth-Store mit mehreren Tabs', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    // Auch wenn eine Erwartung fehlschlägt, wirken Listener und Web Locks nicht in andere Tests
+    server.events.removeAllListeners()
+    Reflect.deleteProperty(navigator, 'locks')
   })
 
-  /** Erfasst, mit welchem Refresh-Token erneuert wurde */
+  /** Erfasst, mit welchem Refresh-Token erneuert wurde; der Body wird gelesen, bevor der Handler antwortet */
   function recordRefreshTokens(): string[] {
     const sent: string[] = []
-    server.events.on('request:start', ({ request }) => {
-      if (request.url.endsWith('/auth/refresh')) {
-        void request
-          .clone()
-          .json()
-          .then((input: { refreshToken: string }) => sent.push(input.refreshToken))
-      }
-    })
+    server.use(
+      http.post(`${BASE}/auth/refresh`, async ({ request }) => {
+        const input = (await request.clone().json()) as { refreshToken: string }
+        sent.push(input.refreshToken)
+        return undefined
+      }),
+    )
     return sent
+  }
+
+  /** Web Lock, die wie im Browser eine Aufgabe nach der anderen ausführt */
+  function installSerialLocks(): string[] {
+    const names: string[] = []
+    let queue: Promise<unknown> = Promise.resolve()
+    const request = (name: string, task: () => Promise<unknown>) => {
+      names.push(name)
+      const run = queue.then(task)
+      queue = run.catch(() => undefined)
+      return run
+    }
+    Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true })
+    return names
   }
 
   it('refresh nutzt das Token eines anderen Tabs', async () => {
@@ -160,7 +176,6 @@ describe('Auth-Store mit mehreren Tabs', () => {
     expect(sent).toEqual([rotated])
     expect(authA.isAuthenticated).toBe(true)
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(authA.refreshToken)
-    server.events.removeAllListeners()
   })
 
   it('beendet auch nach 30 Sekunden keine Sitzungen, wenn ein anderer Tab erneuert hat', async () => {
@@ -235,7 +250,85 @@ describe('Auth-Store mit mehreren Tabs', () => {
 
     expect(await useAuthStore(pinia).refresh()).toBe(true)
     expect(request).toHaveBeenCalledWith(REFRESH_LOCK, expect.any(Function))
-    Reflect.deleteProperty(navigator, 'locks')
+  })
+
+  it('übernimmt nicht still das Konto einer anderen Person', async () => {
+    const tabA = createHarness()
+    await tabA.signIn()
+    const authA = useAuthStore(tabA.pinia)
+    // Tab A wurde abgemeldet, in Tab C meldet sich jemand anderes an
+    const authC = useAuthStore(createHarness().pinia)
+    await authC.login({ email: 'anime-ani@example.org', password: MOCK_PASSWORD })
+    const before = authA.endedElsewhere
+
+    expect(await authA.refresh()).toBe(false)
+
+    expect(authA.isAuthenticated).toBe(false)
+    expect(authA.user).toBeNull()
+    expect(authA.endedElsewhere).toBe(before + 1)
+    // Die Sitzung der anderen Person läuft mit dem ersetzten Token weiter
+    const stored = localStorage.getItem(REFRESH_TOKEN_KEY) ?? ''
+    expect(isActiveRefreshToken(stored)).toBe(true)
+    expect(await authC.refresh()).toBe(true)
+    expect(authC.user?.username).toBe('anime.ani')
+  })
+
+  it('meldet unter derselben Web Lock ab wie die Erneuerung', async () => {
+    const names = installSerialLocks()
+    const tabA = createHarness()
+    await tabA.signIn()
+    const authA = useAuthStore(tabA.pinia)
+    const authB = useAuthStore(createHarness().pinia)
+
+    // Tab B erneuert, Tab A meldet gleichzeitig ab: das Abmelden wartet und widerruft das neue Token
+    await Promise.all([authB.restore(), authA.logout()])
+
+    expect(names).toEqual([REFRESH_LOCK, REFRESH_LOCK])
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull()
+    expect(isActiveRefreshToken(authB.refreshToken ?? '')).toBe(false)
+  })
+
+  it('meldet sofort ab, wenn ein anderer Tab das Refresh-Token entfernt', async () => {
+    const { pinia, signIn } = createHarness()
+    await signIn()
+    const auth = useAuthStore(pinia)
+    const before = auth.endedElsewhere
+
+    auth.handleStorageEvent(
+      new StorageEvent('storage', {
+        key: 'moviesrus.theme',
+        newValue: 'dark',
+        storageArea: localStorage,
+      }),
+    )
+    expect(auth.isAuthenticated).toBe(true)
+
+    auth.handleStorageEvent(
+      new StorageEvent('storage', {
+        key: REFRESH_TOKEN_KEY,
+        newValue: null,
+        storageArea: localStorage,
+      }),
+    )
+
+    expect(auth.isAuthenticated).toBe(false)
+    expect(auth.endedElsewhere).toBe(before + 1)
+  })
+
+  it('bleibt angemeldet, wenn ein anderer Tab das Token nur ersetzt', async () => {
+    const { pinia, signIn } = createHarness()
+    await signIn()
+    const auth = useAuthStore(pinia)
+
+    auth.handleStorageEvent(
+      new StorageEvent('storage', {
+        key: REFRESH_TOKEN_KEY,
+        newValue: 'neueres-token',
+        storageArea: localStorage,
+      }),
+    )
+
+    expect(auth.isAuthenticated).toBe(true)
   })
 })
 

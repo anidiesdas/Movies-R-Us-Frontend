@@ -57,6 +57,11 @@ export const useAuthStore = defineStore('auth', () => {
   const refreshToken = ref<string | null>(storedRefreshToken())
   const user = ref<User | null>(null)
   let restoring: Promise<boolean> | null = null
+  /**
+   * Zählt hoch, wenn die Sitzung dieses Tabs von außen endet: Ein anderer Tab hat abgemeldet, oder im
+   * selben Browser ist inzwischen jemand anderes angemeldet. Die App vergisst dann die eigenen Daten.
+   */
+  const endedElsewhere = ref(0)
 
   const isAuthenticated = computed(() => accessToken.value !== null && user.value !== null)
 
@@ -78,6 +83,30 @@ export const useAuthStore = defineStore('auth', () => {
     accessToken.value = null
     refreshToken.value = null
     user.value = null
+  }
+
+  /** Beendet die Sitzung nur in diesem Tab; das gespeicherte Token gehört dann nicht mehr zu ihm */
+  function endHere(): void {
+    accessToken.value = null
+    refreshToken.value = null
+    user.value = null
+    endedElsewhere.value += 1
+  }
+
+  /**
+   * Reagiert auf Änderungen des localStorage aus anderen Tabs (`storage`-Ereignis): Ist das
+   * Refresh-Token weg, hat ein anderer Tab abgemeldet, und dieser Tab meldet sofort mit ab, statt bis
+   * zum Ablauf des Zugriffstokens weiter private Daten zu zeigen.
+   */
+  function handleStorageEvent(event: StorageEvent): void {
+    if (event.storageArea !== null && event.storageArea !== localStorage) {
+      return
+    }
+    const removed =
+      event.key === null || (event.key === REFRESH_TOKEN_KEY && event.newValue === null)
+    if (removed && user.value !== null) {
+      endHere()
+    }
   }
 
   async function register(request: RegisterRequest): Promise<void> {
@@ -103,7 +132,16 @@ export const useAuthStore = defineStore('auth', () => {
         }
         refreshToken.value = token
         try {
-          apply(await authApi.refresh(client, token))
+          const tokens = await authApi.refresh(client, token)
+          const previous = user.value?.id
+          if (previous !== undefined && tokens.user.id !== previous) {
+            // Im selben Browser hat sich jemand anderes angemeldet: dessen Sitzung weiterführen, aber
+            // nicht still in diesem Tab übernehmen, sonst landen Daten im falschen Konto
+            localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken)
+            endHere()
+            return false
+          }
+          apply(tokens)
           return true
         } catch (error) {
           if (!(error instanceof ApiError && error.status === 401)) {
@@ -130,17 +168,24 @@ export const useAuthStore = defineStore('auth', () => {
     return restoring
   }
 
-  async function logout(allDevices = false): Promise<void> {
-    // Das aktuelle Token aller Tabs, nicht ein von einem anderen Tab schon ersetztes
-    const token = storedRefreshToken() ?? refreshToken.value
-    refreshToken.value = token
-    try {
-      if (token) {
-        await authApi.logout(client, token, allDevices)
+  /**
+   * Meldet ab, unter derselben Web Lock wie die Erneuerung: Sonst könnte ein anderer Tab das Token
+   * gerade ersetzen, das Abmelden widerriefe nichts mehr, und die Sitzung lebte weiter. Ohne Gefahr
+   * einer Verklemmung, weil Anfragen an `auth/` nie selbst eine Erneuerung auslösen.
+   */
+  function logout(allDevices = false): Promise<void> {
+    return withRefreshLock(async () => {
+      // Das aktuelle Token aller Tabs, nicht ein von einem anderen Tab schon ersetztes
+      const token = storedRefreshToken() ?? refreshToken.value
+      refreshToken.value = token
+      try {
+        if (token) {
+          await authApi.logout(client, token, allDevices)
+        }
+      } finally {
+        clear()
       }
-    } finally {
-      clear()
-    }
+    })
   }
 
   async function updateProfile(request: ProfileUpdateRequest): Promise<void> {
@@ -158,14 +203,19 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function deleteAccount(password: string): Promise<void> {
     await userApi.deleteAccount(client, password)
-    refreshToken.value = storedRefreshToken()
-    clear()
+    // Erst nach der Anfrage sperren: Ein 401 darin erneuert selbst unter der Lock
+    await withRefreshLock(() => {
+      refreshToken.value = storedRefreshToken()
+      clear()
+      return Promise.resolve()
+    })
   }
 
   return {
     accessToken,
     refreshToken,
     user,
+    endedElsewhere,
     isAuthenticated,
     register,
     login,
@@ -173,6 +223,7 @@ export const useAuthStore = defineStore('auth', () => {
     restore,
     logout,
     clear,
+    handleStorageEvent,
     updateProfile,
     changePassword,
     deleteAccount,

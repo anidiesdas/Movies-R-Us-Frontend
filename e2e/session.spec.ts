@@ -36,3 +36,24 @@ test('Erneuert ein zweiter Tab die Sitzung, bleibt der erste angemeldet', async 
   await expect(pageB.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()
   await expect(pageB).toHaveURL(/\/list$/)
 })
+
+test('Meldet ein Tab ab, meldet sich der andere sofort mit ab', async ({ context }) => {
+  const pageA = await context.newPage()
+  await pageA.goto('/login')
+  await pageA.getByLabel('E-Mail-Adresse').fill(EMAIL)
+  await pageA.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
+  await pageA.getByRole('button', { name: 'Anmelden' }).click()
+  await expect(pageA.getByText('Hallo, @ani!')).toBeVisible()
+
+  const pageB = await context.newPage()
+  await pageB.goto('/list')
+  await expect(pageB.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()
+
+  await pageA.goto('/settings/privacy')
+  await pageA.getByRole('button', { name: 'Abmelden', exact: true }).click()
+  await expect(pageA).toHaveURL(/\/login/)
+
+  // Tab B zeigt keine privaten Daten mehr, ohne auf den Ablauf des Zugriffstokens zu warten
+  await expect(pageB).toHaveURL(/\/login/)
+  await expect(pageB.getByRole('link', { name: 'Chihiros Reise ins Zauberland' })).toHaveCount(0)
+})
