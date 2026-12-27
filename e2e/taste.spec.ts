@@ -39,3 +39,41 @@ test('Geschmacksprofil über das Profilmenü öffnen und durchklicken', async ({
   await expect(page.getByRole('searchbox').first()).toHaveValue('Hayao Miyazaki')
   await expect(page.getByRole('tab', { name: /Personen/ })).toHaveAttribute('aria-selected', 'true')
 })
+
+test('Viele Jahrzehnte: der Filmstreifen scrollt für sich, die Seite bleibt so breit wie das Gerät', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
+  await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
+  await page.getByRole('button', { name: 'Anmelden' }).click()
+  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
+
+  // Metropolis (1927) streckt den Streifen von den 1920ern bis in die 2010er: zehn Bilder.
+  // Die Mocks vergessen beim Neuladen alles, deshalb nur Links in der App
+  await page
+    .getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' })
+    .fill('Metropolis')
+  await page
+    .getByRole('link', { name: /Metropolis/ })
+    .first()
+    .click()
+  await page.getByRole('button', { name: 'Auf die Watchlist' }).click()
+  await expect(page.getByText('Auf deiner Watchlist')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  await page.getByRole('menuitem', { name: 'Dein Geschmack' }).click()
+  await page.getByRole('tab', { name: /Jahrzehnte/ }).click()
+  await expect(page.getByRole('button', { name: /1920er/ })).toBeAttached()
+  // Erst wenn der Streifen breiter als das Gerät ist, zeigt der Vergleich etwas. Verglichen wird mit
+  // dem Fenster des Tests, weil ein Handy bei zu breiter Seite herauszoomt und innerWidth mitwächst
+  const viewport = page.viewportSize()?.width ?? 0
+  const strip = page.getByRole('button', { name: /1920er/ }).locator('xpath=ancestor::ol')
+  await expect.poll(() => strip.evaluate((list) => list.scrollWidth)).toBeGreaterThan(viewport)
+  // Während das Kapitel hereingleitet, hält sein `transform` die versteckten Texte noch fest
+  await page.waitForFunction(
+    () => !document.getAnimations().some((animation) => animation instanceof CSSTransition),
+  )
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth)
+  expect(pageWidth).toBeLessThanOrEqual(viewport)
+})

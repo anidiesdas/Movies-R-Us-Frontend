@@ -801,6 +801,8 @@ export const de = {
     retry: 'Nochmal versuchen',
     empty:
       'Noch ist dein Geschmack ein unbeschriebenes Blatt. Trag ein paar Filme ein oder bewerte sie, dann entsteht hier dein Profil.',
+    neutral:
+      'Deine Bewertungen sind bisher alle neutral. Vergib auch mal mehr oder weniger Punkte, dann wird dein Profil schärfer.',
     emptySearch: 'Filme suchen',
     emptyList: 'Zu meinen Filmen',
     posters: 'Filme, die deinen Geschmack prägen',

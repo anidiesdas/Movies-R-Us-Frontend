@@ -249,6 +249,7 @@ function anchor(x: number): 'start' | 'middle' | 'end' {
 }
 
 .taste-balance__row {
+  position: relative;
   display: grid;
   grid-template-columns: 8rem 1fr;
   gap: 0.75rem;

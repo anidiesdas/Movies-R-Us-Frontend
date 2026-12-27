@@ -168,6 +168,7 @@ function toggle(key: string): void {
 }
 
 .taste-cloud__word {
+  position: relative;
   min-block-size: 2.75rem;
   padding: 0.25rem 0.5rem;
   font-family: var(--font-sans);

@@ -793,6 +793,8 @@ export const en: Messages = {
     retry: 'Try again',
     empty:
       'Your taste is still a blank page. Log or rate a few movies and your profile will appear here.',
+    neutral:
+      'Your ratings are all neutral so far. Give some movies more or fewer points and your profile will get sharper.',
     emptySearch: 'Search movies',
     emptyList: 'Go to my movies',
     posters: 'Movies that shape your taste',

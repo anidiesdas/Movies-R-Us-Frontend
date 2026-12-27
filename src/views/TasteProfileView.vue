@@ -52,9 +52,22 @@ const isEmpty = computed(() => {
   if (!value) {
     return false
   }
-  const { rated, unrated, watchlist, dropped } = value.basedOn
-  return rated + unrated + watchlist + dropped === 0 || value.genres.length === 0
+  return countedMovies(value) === 0 || value.genres.length === 0
 })
+
+/** Wie viele Einträge in das Profil eingeflossen sind */
+function countedMovies(value: TasteProfile): number {
+  const { rated, unrated, watchlist, dropped } = value.basedOn
+  return rated + unrated + watchlist + dropped
+}
+
+/**
+ * Leer trotz Einträgen heißt: alle Bewertungen liegen bei 5 Punkten und heben sich auf. Dann soll
+ * die Seite nicht zum ersten Eintragen einladen, sondern zu deutlicheren Bewertungen.
+ */
+const emptyText = computed(() =>
+  profile.value && countedMovies(profile.value) > 0 ? t.taste.neutral : t.taste.empty,
+)
 
 const basis = computed(() => {
   const value = profile.value?.basedOn
@@ -206,7 +219,7 @@ function selectGenre(key: string): void {
       </button>
     </div>
 
-    <EmptyState v-else-if="profile && isEmpty" :text="t.taste.empty">
+    <EmptyState v-else-if="profile && isEmpty" :text="emptyText">
       <div class="taste-profile__empty-actions">
         <RouterLink :to="{ name: 'home' }" class="button button--primary">
           <AppIcon name="search" :size="16" />
@@ -629,7 +642,7 @@ function selectGenre(key: string): void {
 .taste-profile__dots {
   display: flex;
   grid-column: 2;
-  gap: 0;
+  gap: 0.375rem;
   padding: 0;
   list-style: none;
 }

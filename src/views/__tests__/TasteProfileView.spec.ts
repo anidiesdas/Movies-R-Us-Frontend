@@ -199,6 +199,19 @@ describe('TasteProfileView', () => {
     wrapper.unmount()
   })
 
+  it('bittet um deutlichere Punkte, wenn alle Bewertungen neutral sind', async () => {
+    const own = db.entries.get(1) ?? []
+    db.entries.set(
+      1,
+      own.filter((entry) => entry.id === 11).map((entry) => ({ ...entry, rating: 5 })),
+    )
+    const { wrapper } = await openTaste()
+
+    expect(wrapper.text()).toContain(de.taste.neutral)
+    expect(wrapper.text()).not.toContain(de.taste.empty)
+    wrapper.unmount()
+  })
+
   it('meldet einen Fehler und lädt auf Wunsch erneut', async () => {
     server.use(http.get('*/api/me/taste-profile', () => HttpResponse.error()))
     const { wrapper } = await openTaste()

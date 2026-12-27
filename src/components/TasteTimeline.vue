@@ -124,7 +124,9 @@ function brightness(affinity: number): number {
   list-style: none;
 }
 
+/* Positioniert, damit die versteckten Texte im Bild bleiben und die Seite nicht verbreitern */
 .taste-timeline__frame {
+  position: relative;
   display: grid;
   place-items: end start;
   inline-size: 100%;
@@ -176,6 +178,7 @@ function brightness(affinity: number): number {
 }
 
 .taste-timeline__travel {
+  position: relative;
   display: block;
 }
 

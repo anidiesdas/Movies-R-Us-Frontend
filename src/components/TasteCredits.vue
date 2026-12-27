@@ -87,9 +87,9 @@ function findPerson(person: TasteItem): void {
       v-if="sections.length > 0"
       type="button"
       class="button button--small taste-credits__toggle"
-      :aria-pressed="rolling"
       @click="rolling = !rolling"
     >
+      <!-- Die Beschriftung wechselt („abspielen“ / „anhalten“), deshalb ohne aria-pressed -->
       <AppIcon :name="rolling ? 'pause' : 'play'" :size="16" />
       {{ rolling ? t.taste.people.pause : t.taste.people.play }}
     </button>
