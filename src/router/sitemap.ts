@@ -1,3 +1,4 @@
+import type { MascotPose } from '@/assets/brand/mascot'
 import type { IconName } from '@/components/AppIcon.vue'
 
 /**
@@ -15,7 +16,8 @@ export type PlannedPage =
   | 'onboardingSwipe'
   | 'discover'
   | 'trailers'
-  | 'duel'
+  | 'thisOrThat'
+  | 'tierList'
   | 'scan'
   | 'stats'
   | 'recap'
@@ -43,7 +45,8 @@ export interface PagePlan {
   area: Area
   /** Meilenstein aus der CLAUDE.md, in dem die Seite fertig wird */
   milestone: number
-  icon: IconName
+  /** Pose der Fledermaus im Kopf der Seite */
+  pose: MascotPose
   /** Weiter zu: Seiten, die man von hier aus erreicht */
   links: PageTarget[]
 }
@@ -62,39 +65,55 @@ export const PAGE_PLANS: Record<PlannedPage, PagePlan> = {
   onboarding: {
     area: 'start',
     milestone: 6,
-    icon: 'sparkle',
+    pose: 'hello',
     links: [TO_AVATAR, TO_IMPORT, target('onboarding-swipe', 'swap'), TO_HOME],
   },
   onboardingSwipe: {
     area: 'start',
     milestone: 6,
-    icon: 'swap',
+    pose: 'in-love',
     links: [target('onboarding', 'check')],
   },
   discover: {
     area: 'discover',
     milestone: 6,
-    icon: 'swap',
-    links: [target('trailers', 'play'), target('duel', 'star'), target('scan', 'camera')],
+    pose: 'amazed',
+    links: [target('trailers', 'play'), target('this-or-that', 'star'), target('scan', 'camera')],
   },
-  trailers: { area: 'discover', milestone: 7, icon: 'play', links: [target('discover', 'swap')] },
-  duel: { area: 'myMovies', milestone: 6, icon: 'star', links: [TO_LIST, TO_STATS] },
-  scan: { area: 'discover', milestone: 6, icon: 'camera', links: [TO_LIST] },
+  trailers: {
+    area: 'discover',
+    milestone: 7,
+    pose: 'popcorn',
+    links: [target('discover', 'swap')],
+  },
+  thisOrThat: {
+    area: 'myMovies',
+    milestone: 6,
+    pose: 'action',
+    links: [target('tier-list', 'chart'), TO_LIST],
+  },
+  tierList: {
+    area: 'myMovies',
+    milestone: 6,
+    pose: 'thinking',
+    links: [target('this-or-that', 'star'), TO_LIST],
+  },
+  scan: { area: 'discover', milestone: 6, pose: 'sci-fi', links: [TO_LIST] },
   stats: {
     area: 'myMovies',
     milestone: 5,
-    icon: 'chart',
+    pose: 'thinking',
     links: [TO_LIST, target('recap', 'sparkle', { period: lastMonth() }), TO_PROGRESS],
   },
-  recap: { area: 'myMovies', milestone: 9, icon: 'sparkle', links: [TO_STATS] },
-  import: { area: 'myMovies', milestone: 4, icon: 'upload', links: [TO_LIST] },
+  recap: { area: 'myMovies', milestone: 9, pose: 'red-carpet', links: [TO_STATS] },
+  import: { area: 'myMovies', milestone: 4, pose: 'snacks', links: [TO_LIST] },
   screen: {
     area: 'room',
     milestone: 7,
-    icon: 'monitor',
+    pose: 'clapperboard',
     links: [target('join', 'qr', { code: DEMO_ROOM_CODE }), target('groups', 'groups')],
   },
-  remote: { area: 'room', milestone: 7, icon: 'devices', links: [TO_HOME] },
+  remote: { area: 'room', milestone: 7, pose: 'cheering', links: [TO_HOME] },
 }
 
 /**
@@ -109,7 +128,7 @@ export const NAVIGATION: Record<string, string[]> = {
     'movie',
     'discover',
     'trailers',
-    'duel',
+    'this-or-that',
     'scan',
     'login',
     'register',
@@ -117,11 +136,11 @@ export const NAVIGATION: Record<string, string[]> = {
   login: ['register', 'home'],
   register: ['login', 'home', 'onboarding'],
   menu: ['profile', 'avatar', 'progress', 'privacy', 'settings'],
-  list: ['movie', 'avatar', 'progress', 'stats', 'import', 'duel', 'recap'],
+  list: ['movie', 'avatar', 'progress', 'stats', 'import', 'this-or-that', 'tier-list', 'recap'],
   groups: ['group'],
   group: ['movie', 'screen'],
   movie: ['list', 'home'],
-  profile: ['avatar', 'privacy'],
+  profile: ['avatar', 'privacy', 'progress'],
   progress: ['avatar', 'list'],
   avatar: ['onboarding', 'progress'],
 }
@@ -135,7 +154,8 @@ export const PLANNED_ROUTES: Record<PlannedPage, string> = {
   onboardingSwipe: 'onboarding-swipe',
   discover: 'discover',
   trailers: 'trailers',
-  duel: 'duel',
+  thisOrThat: 'this-or-that',
+  tierList: 'tier-list',
   scan: 'scan',
   stats: 'stats',
   recap: 'recap',

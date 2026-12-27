@@ -3,5 +3,5 @@ import PagePlaceholder from '@/components/PagePlaceholder.vue'
 </script>
 
 <template>
-  <PagePlaceholder page="duel" />
+  <PagePlaceholder page="thisOrThat" />
 </template>

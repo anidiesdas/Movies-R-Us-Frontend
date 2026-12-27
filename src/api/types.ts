@@ -95,15 +95,62 @@ export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
+export type BadgeCategory = Schemas['BadgeCategory']
+/** Regel eines Meilensteins; mit dem Zielwert ergibt sie z. B. „100 Filme gesehen“ */
+export type MilestoneType = Schemas['MilestoneType']
+/** Abzeichen mit Fortschritt; Namen und hochgeladenes Icon (`imageUrl`) kommen aus der Verwaltung, `pinPosition` ist der Platz im Profil */
+export type Badge = Nullable<
+  Strict<Schemas['BadgeResponse']>,
+  'earnedAt' | 'detail' | 'descriptionDe' | 'descriptionEn' | 'imageUrl' | 'pinPosition'
+>
+/** Meilenstein in Kurzform; Namen haben nur Abzeichen */
+export type MilestoneSummary = Nullable<
+  Strict<Schemas['MilestoneSummaryResponse']>,
+  'nameDe' | 'nameEn' | 'descriptionDe' | 'descriptionEn'
+>
 
 export type CosmeticCategory = Schemas['CosmeticCategory']
 export type Rarity = Schemas['Rarity']
 export type UnlockType = Schemas['UnlockType']
-/** Teil für den Avatar; `unlockValue` ist das Level, ab dem es frei ist (bei Starter-Teilen `null`) */
-export type Cosmetic = Nullable<Strict<Schemas['CosmeticResponse']>, 'unlockValue'>
+/**
+ * Teil für den Avatar; `milestone` schaltet es frei (`null` bei Starter-Teilen und solange er versteckt ist), `imageUrl` ist ein
+ * in der Verwaltung hochgeladenes Bild (sonst zeichnet die App ihr eigenes)
+ */
+export type Cosmetic = Omit<
+  Nullable<Strict<Schemas['CosmeticResponse']>, 'imageUrl'>,
+  'milestone'
+> & {
+  milestone: MilestoneSummary | null
+}
+
+/** Zugang zur Verwaltung; ohne Refresh-Token */
+export type AdminToken = Strict<Schemas['AdminTokenResponse']>
+/** Meilenstein in der Verwaltung, auch ausgeschaltet */
+export type AdminMilestone = Nullable<
+  Strict<Schemas['MilestoneAdminResponse']>,
+  'badgeCategory' | 'nameDe' | 'nameEn' | 'descriptionDe' | 'descriptionEn' | 'imageUrl'
+>
+export type MilestoneCreateRequest = Schemas['MilestoneCreateRequest']
+export type MilestoneUpdateRequest = Schemas['MilestoneUpdateRequest']
+/** Cosmetic in der Verwaltung, auch ausgeschaltet */
+export type AdminCosmetic = Nullable<
+  Strict<Schemas['CosmeticAdminResponse']>,
+  'milestoneKey' | 'imageUrl'
+>
+export type CosmeticCreateRequest = Schemas['CosmeticCreateRequest']
+export type CosmeticUpdateRequest = Schemas['CosmeticUpdateRequest']
 /** Ein Teil je Kategorie, Zubehör freiwillig */
 export type AvatarParts = Partial<Record<CosmeticCategory, string>>
-export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts'> & { parts: AvatarParts }
+/** Hautfarbe, mit der die App Körper und Nase färbt (`SKIN_1` hell bis `SKIN_6` dunkel) */
+export type SkinTone = Schemas['SkinTone']
+/** Haarfarbe, mit der die App Frisur und Haare hinten färbt */
+export type HairColor = Schemas['HairColor']
+/** Augenfarbe, mit der die App die Iris der Augen färbt */
+export type EyeColor = Schemas['EyeColor']
+export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> & {
+  parts: AvatarParts
+  face: Strict<Schemas['AvatarFace']>
+}
 
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const

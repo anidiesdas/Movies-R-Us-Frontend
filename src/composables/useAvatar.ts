@@ -1,39 +1,258 @@
-import type { AvatarParts, Cosmetic, CosmeticCategory } from '@/api/types'
+import type {
+  Avatar,
+  AvatarParts,
+  Cosmetic,
+  CosmeticCategory,
+  EyeColor,
+  HairColor,
+  SkinTone,
+} from '@/api/types'
 import { t } from '@/i18n'
+import { imageOf } from '@/composables/useAvatarImages'
 
-/** Teile, die `AvatarFigure` zeichnen kann; unbekannte Schlüssel zeichnet sie wie das Standardteil */
-export const DRAWN_PARTS: Record<CosmeticCategory, string[]> = {
-  BASE: ['base_round', 'base_oval', 'base_square'],
-  SKIN_TONE: ['skin_1', 'skin_2', 'skin_3', 'skin_4', 'skin_5', 'skin_6'],
-  HAIR: [
-    'hair_short',
-    'hair_long',
-    'hair_curly',
-    'hair_bun',
-    'hair_buzz',
-    'hair_ponytail',
-    'hair_popcorn_bun',
+/** Ebenen von hinten nach vorne, wie `AvatarFigure` sie zeichnet (Backend: `CosmeticCategory`) */
+export const LAYERS: CosmeticCategory[] = [
+  'BACKGROUND',
+  'AURA',
+  'HAIR_BACK',
+  'BODY',
+  'FACE',
+  'NOSE',
+  'MOUTH',
+  'SHOES',
+  'OUTFIT',
+  'HAND_ITEM',
+  'HAIR_FRONT',
+  'FACE_ACCESSORY',
+  'HEADWEAR',
+  'PET',
+  'FRAME',
+  'STATUS',
+]
+
+/** Kategorien, die jeder Avatar braucht; alle anderen sind freiwillig und haben „Ohne“ */
+export const REQUIRED_CATEGORIES: CosmeticCategory[] = [
+  'BACKGROUND',
+  'BODY',
+  'FACE',
+  'MOUTH',
+  'OUTFIT',
+  'HAIR_FRONT',
+]
+
+/** Hautfarben von hell nach dunkel; die Farbwerte stehen als `--color-avatar-skin-1` usw. in den Tokens */
+export const SKIN_TONES: SkinTone[] = ['SKIN_1', 'SKIN_2', 'SKIN_3', 'SKIN_4', 'SKIN_5', 'SKIN_6']
+
+/** Haarfarben in der Reihenfolge der Farbkreise; Farbwerte als `--color-avatar-hair-black` usw. */
+export const HAIR_COLORS: HairColor[] = [
+  'BLACK',
+  'DARK_BROWN',
+  'CHESTNUT',
+  'BLOND',
+  'GINGER',
+  'PINK',
+  'TEAL',
+  'SILVER',
+]
+
+/** Augenfarben in der Reihenfolge der Farbkreise; Farbwerte als `--color-avatar-eye-red` usw. */
+export const EYE_COLORS: EyeColor[] = [
+  'BLACK',
+  'GREY',
+  'LIGHT_BLUE',
+  'DARK_BLUE',
+  'LIGHT_GREEN',
+  'DARK_GREEN',
+  'LIGHT_BROWN',
+  'DARK_BROWN',
+  'RED',
+]
+
+/** Farbe zum Färben, als Token, z. B. `var(--color-avatar-skin-3)` */
+export function skinColorVar(tone: SkinTone): string {
+  return `var(--color-avatar-skin-${tone.replace('SKIN_', '')})`
+}
+
+export function hairColorVar(color: HairColor): string {
+  return `var(--color-avatar-hair-${color.toLowerCase().replace('_', '-')})`
+}
+
+export function eyeColorVar(color: EyeColor): string {
+  return `var(--color-avatar-eye-${color.toLowerCase().replace('_', '-')})`
+}
+
+/** Ebenen, die die App färbt: Körper und Nase mit der Hautfarbe, Frisur und Haare hinten mit der Haarfarbe */
+export const TINTED_LAYERS: Partial<Record<CosmeticCategory, 'skin' | 'hair'>> = {
+  BODY: 'skin',
+  NOSE: 'skin',
+  HAIR_BACK: 'hair',
+  HAIR_FRONT: 'hair',
+}
+
+/** Farben eines neuen Avatars */
+export const DEFAULT_SKIN_TONE: SkinTone = 'SKIN_3'
+export const DEFAULT_HAIR_COLOR: HairColor = 'DARK_BROWN'
+export const DEFAULT_EYE_COLOR: EyeColor = 'DARK_BROWN'
+
+/**
+ * Augen, Nase und Mund wie bei Spielfiguren, jede Einstellung unabhängig in drei Stufen: 1 kleiner,
+ * tiefer oder enger, 2 wie gezeichnet, 3 größer, höher oder weiter (Backend: `AvatarFace`)
+ */
+export interface FaceSettings {
+  eyeHeight: number
+  eyeSpacing: number
+  eyeSize: number
+  noseHeight: number
+  noseSize: number
+  mouthHeight: number
+  mouthSize: number
+}
+
+export type FaceSetting = keyof FaceSettings
+
+/** Einstellungen von Augen, Nase und Mund in der Reihenfolge des Editors: immer Größe, Höhe, Abstand */
+export const EYE_SETTINGS = ['eyeSize', 'eyeHeight', 'eyeSpacing'] as const satisfies FaceSetting[]
+export const NOSE_SETTINGS = ['noseSize', 'noseHeight'] as const satisfies FaceSetting[]
+export const MOUTH_SETTINGS = ['mouthSize', 'mouthHeight'] as const satisfies FaceSetting[]
+export const FACE_SETTINGS: FaceSetting[] = [...EYE_SETTINGS, ...NOSE_SETTINGS, ...MOUTH_SETTINGS]
+
+/** Niedrigste und höchste Stufe jeder Einstellung */
+export const FACE_STEP_MIN = 1
+export const FACE_STEP_MAX = 3
+
+/** Stufen ohne Einstellung, so wie Augen, Nase und Mund gezeichnet sind */
+export const DEFAULT_FACE: FaceSettings = {
+  eyeHeight: 2,
+  eyeSpacing: 2,
+  eyeSize: 2,
+  noseHeight: 2,
+  noseSize: 2,
+  mouthHeight: 2,
+  mouthSize: 2,
+}
+
+/** Vollständige Einstellungen; fehlende Angaben bekommen die Standardstufe */
+export function faceOf(face: Partial<FaceSettings> | null | undefined): FaceSettings {
+  return Object.fromEntries(
+    FACE_SETTINGS.map((setting) => [setting, face?.[setting] ?? DEFAULT_FACE[setting]]),
+  ) as unknown as FaceSettings
+}
+
+/**
+ * Teile, die `AvatarFigure` selbst als SVG zeichnet: Hintergründe, Aura, Rahmen und Status-Bubble. Alle
+ * anderen Teile sind Bilder des Teams (`APP_IMAGES`) oder in der Verwaltung hochgeladen; ohne Bild lassen
+ * sie sich wählen und speichern, sind aber nicht zu sehen.
+ */
+export const SVG_PARTS: Partial<Record<CosmeticCategory, string[]>> = {
+  BACKGROUND: [
+    'background_cinema',
+    'background_night_sky',
+    'background_drive_in',
+    'background_retro_cinema',
+    'background_starry_night',
   ],
-  OUTFIT: ['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher'],
-  ACCESSORY: [],
-  BACKGROUND: ['background_cinema', 'background_night_sky', 'background_drive_in'],
-  FRAME: ['frame_simple', 'frame_gold_reel'],
+  AURA: ['aura_sparkle'],
+  FRAME: [
+    'frame_simple',
+    'frame_gold_reel',
+    'frame_film_strip',
+    'frame_golden_star',
+    'frame_quiz_laurel',
+  ],
+  STATUS: ['status_popcorn'],
+}
+
+/** Farbvarianten desselben Teils: Der Editor zeigt eine Kachel und darüber einen Farbkreis je Variante */
+export interface VariantFamily {
+  /** Name der Kachel in `t.avatar.families` */
+  family: string
+  variants: { key: string; color: string }[]
+}
+
+/**
+ * Kleidung und Schuhe in Farbvarianten; jede Variante bleibt ein eigenes Teil mit eigenem Bild, `color`
+ * wählt das Token `--color-avatar-<color>`. Haut und Haare färbt die App selbst.
+ */
+export const VARIANT_FAMILIES: VariantFamily[] = [
+  {
+    family: 'outfit_sweater_jeans',
+    variants: ['blue', 'light_blue', 'black', 'grey'].map((color) => ({
+      key: `outfit_sweater_${color}_jeans`,
+      color: `jeans-${color.replace('_', '-')}`,
+    })),
+  },
+  {
+    family: 'shoes_sneaker',
+    variants: ['black', 'green'].map((color) => ({
+      key: `shoes_sneaker_${color}`,
+      color: `sneaker-${color}`,
+    })),
+  },
+  {
+    family: 'shoes_loafer',
+    variants: ['black', 'brown'].map((color) => ({
+      key: `shoes_loafer_${color}`,
+      color: `loafer-${color}`,
+    })),
+  },
+]
+
+/** Familie eines Teils, oder `null` für Teile ohne Farbvarianten */
+export function variantFamily(key: string | undefined): VariantFamily | null {
+  return (
+    VARIANT_FAMILIES.find((family) => family.variants.some((variant) => variant.key === key)) ??
+    null
+  )
 }
 
 /** Vorschlag für den ersten Avatar, nur aus dem Starter-Set */
-export const DEFAULT_PARTS: Required<Omit<AvatarParts, 'ACCESSORY'>> = {
-  BASE: 'base_round',
-  SKIN_TONE: 'skin_3',
-  HAIR: 'hair_short',
-  OUTFIT: 'outfit_hoodie',
+export const DEFAULT_PARTS = {
   BACKGROUND: 'background_cinema',
+  BODY: 'body_base',
+  FACE: 'eyes_wide',
+  NOSE: 'nose_dot',
+  MOUTH: 'mouth_smile',
+  SHOES: 'shoes_sneaker_black',
+  OUTFIT: 'outfit_sweater_blue_jeans',
+  HAIR_FRONT: 'hair_shaggy',
   FRAME: 'frame_simple',
+} as const satisfies AvatarParts
+
+/** Alles, was gespeichert wird: Teile, Haut-, Haar- und Augenfarbe und die Stufen des Gesichts */
+export interface AvatarDraft {
+  parts: AvatarParts
+  skinTone: SkinTone
+  hairColor: HairColor
+  eyeColor: EyeColor
+  face: FaceSettings
 }
 
-/** Teil, das gezeichnet wird: das gewählte, wenn bekannt, sonst das Standardteil der Kategorie */
-export function drawnPart(parts: AvatarParts, category: Exclude<CosmeticCategory, 'ACCESSORY'>) {
+/** Entwurf aus einem gespeicherten Avatar, ohne Avatar der Vorschlag für den ersten */
+export function draftOf(avatar: Avatar | null): AvatarDraft {
+  return {
+    parts: avatar ? { ...avatar.parts } : { ...DEFAULT_PARTS },
+    skinTone: avatar?.skinTone ?? DEFAULT_SKIN_TONE,
+    hairColor: avatar?.hairColor ?? DEFAULT_HAIR_COLOR,
+    eyeColor: avatar?.eyeColor ?? DEFAULT_EYE_COLOR,
+    face: faceOf(avatar?.face),
+  }
+}
+
+/** Ob es für ein Teil schon eine Grafik gibt: als SVG, als Bild der App oder hochgeladen */
+export function hasArtwork(category: CosmeticCategory, key: string): boolean {
+  return (SVG_PARTS[category]?.includes(key) ?? false) || imageOf(key) !== null
+}
+
+/** Gewählter Hintergrund, wenn es ihn gibt, sonst der Kinosaal */
+export function backgroundPart(parts: AvatarParts): string {
+  const key = parts.BACKGROUND
+  return key !== undefined && hasArtwork('BACKGROUND', key) ? key : DEFAULT_PARTS.BACKGROUND
+}
+
+/** Gewähltes Teil einer Ebene, wenn es dafür eine Grafik gibt, sonst `null` */
+export function optionalPart(parts: AvatarParts, category: CosmeticCategory): string | null {
   const key = parts[category]
-  return key !== undefined && DRAWN_PARTS[category].includes(key) ? key : DEFAULT_PARTS[category]
+  return key !== undefined && hasArtwork(category, key) ? key : null
 }
 
 /** Anzeigename eines Teils in der aktuellen Sprache; unbekannte Teile zeigen ihren Schlüssel */
@@ -41,25 +260,59 @@ export function cosmeticName(key: string): string {
   return t.avatar.parts[key] ?? key
 }
 
-/** Zufälliger Avatar aus den freigeschalteten Teilen; Zubehör bleibt wie es ist */
-export function randomParts(
+/** Ob die gewählte Frisur keine Haare hinten zulässt (kurze Frisuren, `blocksHairBack` vom Backend) */
+export function hairBackBlocked(cosmetics: Cosmetic[], parts: AvatarParts): boolean {
+  return cosmetics.some((item) => item.key === parts.HAIR_FRONT && item.blocksHairBack)
+}
+
+/** Entfernt die Haare hinten, wenn die Frisur sie nicht zulässt */
+export function withoutBlockedHairBack(cosmetics: Cosmetic[], parts: AvatarParts): AvatarParts {
+  if (!parts.HAIR_BACK || !hairBackBlocked(cosmetics, parts)) {
+    return parts
+  }
+  const { HAIR_BACK: _removed, ...rest } = parts
+  return rest
+}
+
+/**
+ * Zufälliger Avatar aus den freigeschalteten Teilen mit zufälliger Haut-, Haar- und Augenfarbe; freiwillige Ebenen
+ * bleiben wie sie sind, nur die Haare hinten fallen weg, wenn die neue Frisur sie sperrt
+ */
+export function randomDraft(
   cosmetics: Cosmetic[],
-  current: AvatarParts,
+  current: AvatarDraft,
   random: () => number = Math.random,
-): AvatarParts {
-  const next: AvatarParts = { ...current }
-  for (const category of Object.keys(DEFAULT_PARTS) as (keyof typeof DEFAULT_PARTS)[]) {
+): AvatarDraft {
+  const parts: AvatarParts = { ...current.parts }
+  for (const category of REQUIRED_CATEGORIES) {
     const options = cosmetics.filter((item) => item.category === category && item.unlocked)
     const pick = options[Math.floor(random() * options.length)]
     if (pick) {
-      next[category] = pick.key
+      parts[category] = pick.key
     }
   }
-  return next
+  return {
+    ...current,
+    parts: withoutBlockedHairBack(cosmetics, parts),
+    skinTone: SKIN_TONES[Math.floor(random() * SKIN_TONES.length)] ?? current.skinTone,
+    hairColor: HAIR_COLORS[Math.floor(random() * HAIR_COLORS.length)] ?? current.hairColor,
+    eyeColor: EYE_COLORS[Math.floor(random() * EYE_COLORS.length)] ?? current.eyeColor,
+  }
 }
 
 /** Gleiche Auswahl, auch wenn die Reihenfolge der Kategorien abweicht */
 export function sameParts(a: AvatarParts, b: AvatarParts): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<CosmeticCategory>
   return [...keys].every((key) => a[key] === b[key])
+}
+
+/** Gleicher Entwurf: Teile, Farben und alle Stufen des Gesichts */
+export function sameDraft(a: AvatarDraft, b: AvatarDraft): boolean {
+  return (
+    sameParts(a.parts, b.parts) &&
+    a.skinTone === b.skinTone &&
+    a.hairColor === b.hairColor &&
+    a.eyeColor === b.eyeColor &&
+    FACE_SETTINGS.every((setting) => a.face[setting] === b.face[setting])
+  )
 }

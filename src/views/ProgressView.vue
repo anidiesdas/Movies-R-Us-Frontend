@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import BadgeCard from '@/components/BadgeCard.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -11,13 +13,29 @@ const FIELDS_PER_WORLD = 10
 const REWARD_EVERY = 5
 
 const progress = useProgressStore()
+const route = useRoute()
 const error = ref<string | null>(null)
+const badgesError = ref<string | null>(null)
 
 onMounted(() => {
   progress.load().catch(() => {
     error.value = t.progress.error
   })
+  progress
+    .loadBadges()
+    .then(async () => {
+      // Aus der Meldung „Abzeichen: …“ kommend: erst nach dem Laden gibt es den Abschnitt
+      if (route.hash === '#badges') {
+        await nextTick()
+        document.getElementById('badges')?.scrollIntoView({ block: 'start' })
+      }
+    })
+    .catch(() => {
+      badgesError.value = t.badges.error
+    })
 })
+
+const earnedCount = computed(() => (progress.badges ?? []).filter((badge) => badge.earned).length)
 
 const current = computed(() => progress.progress)
 
@@ -60,8 +78,11 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 <template>
   <div class="progress-view">
     <header class="progress-view__header">
-      <h1>{{ t.progress.title }}</h1>
-      <p class="progress-view__intro">{{ t.progress.intro }}</p>
+      <div>
+        <h1>{{ t.progress.title }}</h1>
+        <p class="progress-view__intro">{{ t.progress.intro }}</p>
+      </div>
+      <BrandMascot class="progress-view__mascot" pose="hero" />
     </header>
 
     <p v-if="error" class="notice notice--error" role="alert">{{ error }}</p>
@@ -118,6 +139,24 @@ function stateText(state: 'done' | 'current' | 'open'): string {
       </section>
     </template>
 
+    <section id="badges" class="card progress-view__badges" aria-labelledby="progress-badges">
+      <h2 id="progress-badges" class="section-title">{{ t.badges.title }}</h2>
+      <p class="progress-view__intro">{{ t.badges.intro }}</p>
+      <p v-if="badgesError" class="notice notice--error" role="alert">{{ badgesError }}</p>
+      <template v-if="progress.badges">
+        <p class="progress-view__summary">
+          {{ t.badges.summary(earnedCount, progress.badges.length) }}
+        </p>
+        <!-- Reihenfolge wie im Google Sheet der Meilensteine; das Backend liefert sie so -->
+        <ul class="progress-view__badge-list">
+          <li v-for="badge in progress.badges" :key="badge.key">
+            <BadgeCard :badge="badge" />
+          </li>
+        </ul>
+        <p class="progress-view__later">{{ t.badges.hiddenLater }}</p>
+      </template>
+    </section>
+
     <section class="card" aria-labelledby="progress-how">
       <h2 id="progress-how" class="section-title">{{ t.progress.howTitle }}</h2>
       <ul class="progress-view__how">
@@ -140,6 +179,17 @@ function stateText(state: 'done' | 'current' | 'open'): string {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.progress-view__header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.progress-view__mascot {
+  width: clamp(6rem, 24vw, 9rem);
 }
 
 .progress-view__intro,
@@ -218,6 +268,26 @@ function stateText(state: 'done' | 'current' | 'open'): string {
   border-color: var(--color-accent-700);
 }
 
+.progress-view__badges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  scroll-margin-top: 5rem;
+}
+
+.progress-view__summary {
+  font-weight: 700;
+  color: var(--color-brand-ink);
+}
+
+.progress-view__badge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
 .progress-view__how {
   display: flex;
   flex-direction: column;
@@ -235,6 +305,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 
 .progress-view__points {
   color: var(--color-brand-ink);
+  white-space: nowrap;
 }
 
 .progress-view__later {
