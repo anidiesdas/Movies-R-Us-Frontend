@@ -250,3 +250,31 @@ test('Profil: Abzeichen anpinnen und wieder lösen', async ({ page }) => {
   await pin.click()
   await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()
 })
+
+test('Abzeichen stehen nach Kategorien, der Tooltip bleibt im Bildschirm', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/progress')
+
+  const movies = page.getByRole('region', { name: 'Filme sammeln' })
+  await expect(movies.getByText('1 von 6 freigeschaltet')).toBeVisible()
+  await expect(movies.getByText('10 Filme gesehen')).toBeHidden()
+  await movies.getByRole('button', { name: 'Kleine Tüte Popcorn' }).hover()
+  await expect(movies.getByText('10 Filme gesehen')).toBeVisible()
+  await expect(movies.getByText('1 von 10', { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(movies.getByText('10 Filme gesehen')).toBeHidden()
+
+  await page.setViewportSize({ width: 360, height: 740 })
+  const hidden = page.getByRole('region', { name: 'Versteckt' })
+  await expect(hidden.getByText('0 von 2 freigeschaltet')).toBeVisible()
+  await hidden.getByRole('button', { name: 'Geheim' }).first().click()
+  const tooltip = page.getByRole('tooltip').filter({ visible: true })
+  await expect(tooltip).toHaveCount(1)
+  const box = await tooltip.boundingBox()
+  expect(box?.x).toBeGreaterThanOrEqual(0)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
+})

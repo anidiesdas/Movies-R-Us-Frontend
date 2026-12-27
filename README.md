@@ -53,7 +53,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen (unter Privatsphäre)
 - **Hell und dunkel:** Design wählbar im Profilmenü und in den App-Einstellungen, standardmäßig wie das System
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
-- **Verwaltung** (`/admin`, eigener Zugang des Teams statt eines Kontos): Meilensteine als Regel mit Zielwert anlegen und zu Abzeichen machen, Cosmetics anlegen, mit einem Meilenstein verbinden, an- und ausschalten, in ihrer Reihenfolge verschieben und Bilder hochladen
+- **Verwaltung** (`/admin`, eigener Zugang des Teams statt eines Kontos): Meilensteine als Regel mit Zielwert anlegen und zu Abzeichen machen, sie und ihre Kategorien umbenennen und neue Kategorien anlegen, Cosmetics anlegen, mit einem Meilenstein verbinden, an- und ausschalten, in ihrer Reihenfolge verschieben und Bilder hochladen
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
 
 ### Optional
@@ -187,7 +187,7 @@ src/
 │   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
 │   ├── PrivacyView.vue         Daten, Sitzungen, Konto löschen
 │   ├── AdminLoginView.vue      Anmeldung der Verwaltung
-│   └── AdminView.vue           Verwaltung: Meilensteine und Cosmetics
+│   └── AdminView.vue           Verwaltung: Meilensteine, Kategorien und Cosmetics
 ├── components/         Wiederverwendbare UI-Komponenten
 │   ├── FilmCard.vue
 │   ├── RatingStars.vue
@@ -208,6 +208,8 @@ src/
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
+│   ├── BadgeCollection.vue     Abzeichen einer Kategorie mit „3 von 11 freigeschaltet“
+│   ├── BadgeTile.vue           ein Abzeichen, Voraussetzung und Fortschritt im Tooltip
 │   ├── BadgeGrid.vue           erreichte Abzeichen im Profil, bis zu drei angepinnt
 │   ├── AvatarFigure.vue        zeichnet einen Avatar in 17 Ebenen, ganz oder als Kopf-Ausschnitt
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
@@ -335,8 +337,8 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.
-- **Abzeichen:** Unter dem Spielfeld zeigt `ProgressView` alle Abzeichen in der Reihenfolge aus dem Google Sheet des Teams, das das Backend überträgt. `BadgeCard` sagt, was man dafür tun muss, wie weit man ist und welches Avatar-Teil es bringt. Versteckte Abzeichen erscheinen erst, wenn man sie freigeschaltet hat, und sind dann mit „Versteckt“ gekennzeichnet; Abzeichen für spätere Funktionen stehen als „Kommt bald“ in der Liste.
-- **Verwaltung:** Unter `/admin/login` meldet sich das Team mit `ADMIN_EMAIL` und dem Passwort zu `ADMIN_PASSWORD_HASH` aus der Umgebung des Backends an; ohne diese Werte ist die Verwaltung abgeschaltet. `AdminView` hat zwei Reiter. **Meilensteine:** anlegen (Schlüssel, Regel, Zielwert, wahlweise als Abzeichen mit Gruppe und Namen auf Deutsch und Englisch), ändern, an- und ausschalten, verschieben und löschen, solange ihn niemand erreicht hat und kein Teil an ihm hängt. **Cosmetics** je Ebene: anlegen, Namen und Seltenheit ändern, mit einem Meilenstein verbinden, an- und ausschalten, in der Reihenfolge des Avatar-Editors verschieben und ein Bild (WebP oder PNG, höchstens 2 MB, 432 × 576) hochladen oder entfernen. Hochgeladene Bilder gehen den Bildern der App vor. Augen, Augenbrauen, Nase, Mund und Brillen lassen sich feinjustieren (Höhe, Größe, bei Augen und Brauen auch Abstand) mit einer Vorschau aller drei Stufen; Frisuren und Kopfbedeckungen zeigen dafür die ganze Figur.
+- **Abzeichen:** Unter dem Spielfeld zeigt `ProgressView` alle Abzeichen nach Kategorien wie Sammlungen bei Steam, jede mit „3 von 11 freigeschaltet“ und Balken (`BadgeCollection`). Darin gilt die Reihenfolge aus dem Google Sheet des Teams, das das Backend überträgt. Zu sehen sind Icon und Name; was man tun muss, wie weit man ist und welche XP oder welches Avatar-Teil es bringt, steht im Tooltip (`BadgeTile`). Versteckte Abzeichen bilden eine eigene Sammlung und stehen dort als Fragezeichen, bis man sie erreicht hat.
+- **Verwaltung:** Unter `/admin/login` meldet sich das Team mit `ADMIN_EMAIL` und dem Passwort zu `ADMIN_PASSWORD_HASH` aus der Umgebung des Backends an; ohne diese Werte ist die Verwaltung abgeschaltet. `AdminView` hat drei Reiter. **Meilensteine:** anlegen (Schlüssel, Regel, Zielwert, wahlweise als Abzeichen mit Kategorie, Namen und Voraussetzung auf Deutsch und Englisch), umschreiben, in eine andere Kategorie verschieben, an- und ausschalten, verschieben und löschen, solange ihn niemand erreicht hat und kein Teil an ihm hängt. **Kategorien:** anlegen, umbenennen, verschieben und löschen, solange sie leer sind. **Cosmetics** je Ebene: anlegen, Namen und Seltenheit ändern, mit einem Meilenstein verbinden, an- und ausschalten, in der Reihenfolge des Avatar-Editors verschieben und ein Bild (WebP oder PNG, höchstens 2 MB, 432 × 576) hochladen oder entfernen. Hochgeladene Bilder gehen den Bildern der App vor. Augen, Augenbrauen, Nase, Mund und Brillen lassen sich feinjustieren (Höhe, Größe, bei Augen und Brauen auch Abstand) mit einer Vorschau aller drei Stufen; Frisuren und Kopfbedeckungen zeigen dafür die ganze Figur.
 - **Level-Aufstieg:** Beim Erreichen eines neuen Levels erscheint eine kurze Feier-Animation mit dem freigeschalteten Cosmetic; sie lässt sich in den Einstellungen abschalten („Bewegung reduzieren“ wird automatisch beachtet).
 
 ### Filmabende und gemeinsame Termine
