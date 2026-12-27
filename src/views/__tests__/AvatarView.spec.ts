@@ -404,7 +404,7 @@ describe('AvatarView', () => {
   it('schaltet Teile mit dem Level frei', async () => {
     link('hair_popcorn_bun', 'LEVEL_5')
     link('frame_gold_reel', 'LEVEL_10')
-    db.bonusXp.set(1, 1000)
+    db.bonusXp.set(1, 200)
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAIR_FRONT')

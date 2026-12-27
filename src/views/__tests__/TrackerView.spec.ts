@@ -96,7 +96,7 @@ describe('TrackerView', () => {
     expect(wrapper.text()).toContain(de.entry.rewatchCount(1))
     expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(28))
     expect(wrapper.get('.xp-toast').text()).toContain(de.badges.earnedToast('Zurückspulen'))
-    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 67))
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(2, 67))
     wrapper.unmount()
   })
 })
