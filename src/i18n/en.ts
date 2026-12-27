@@ -227,7 +227,7 @@ export const en: Messages = {
     title: 'My movies',
     intro: 'Everything you’ve watched and still want to watch.',
     tabsLabel: 'Movie list',
-    tabs: { WATCHED: 'Watched', WATCHLIST: 'Watchlist', DROPPED: 'Dropped' },
+    tabs: { WATCHED: 'Watched', WATCHLIST: 'Watchlist' },
     stats: {
       label: 'Your numbers',
       watched: 'Watched',
@@ -239,7 +239,6 @@ export const en: Messages = {
     empty: {
       WATCHED: 'Nothing watched yet? Find a movie and log it.',
       WATCHLIST: 'Your watchlist is empty. Save movies from their detail page.',
-      DROPPED: 'No dropped movies. Well persevered!',
     },
     discover: 'Discover movies',
     editAvatar: 'Edit avatar',
@@ -446,7 +445,6 @@ export const en: Messages = {
     rate: (value: number) => (value === 1 ? '1 point' : `${String(value)} points`),
     onWatchlist: 'On your watchlist',
     watched: 'Watched',
-    dropped: 'Dropped',
     markWatched: 'Mark as watched now',
     remove: 'Remove from list',
     duplicate: 'Already in your list.',
