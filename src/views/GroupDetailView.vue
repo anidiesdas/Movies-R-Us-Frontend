@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
       :open="memberToRemove !== null"
       :title="t.group.removeDialogTitle"
       :text="t.group.removeDialogText(memberToRemove ? atName(memberToRemove.username) : '')"
-      :confirm-label="t.group.removeDialogTitle"
+      :confirm-label="t.group.removeDialogConfirm"
       danger
       :busy="busy"
       :error="actionErrors.message.value"

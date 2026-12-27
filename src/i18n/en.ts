@@ -959,6 +959,7 @@ export const en: Messages = {
       'You can rejoin with the code at any time. If you are the last admin, the longest-standing member becomes admin.',
     removeDialogTitle: 'Remove member?',
     removeDialogText: (name: string) => `${name} will be removed from the group.`,
+    removeDialogConfirm: 'Remove',
     settingsTitle: 'Scoring',
     settingsIntro: 'What counts in the group’s statistics?',
     scoringModes: {

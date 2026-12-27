@@ -970,6 +970,7 @@ export const de = {
       'Du kannst jederzeit mit dem Code wieder beitreten. Bist du der letzte Admin, wird das älteste Mitglied Admin.',
     removeDialogTitle: 'Mitglied entfernen?',
     removeDialogText: (name: string) => `${name} wird aus der Gruppe entfernt.`,
+    removeDialogConfirm: 'Entfernen',
     settingsTitle: 'Wertung',
     settingsIntro: 'Was zählt in den Statistiken der Gruppe?',
     scoringModes: {
