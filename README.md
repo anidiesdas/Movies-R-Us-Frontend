@@ -156,6 +156,7 @@ Variablen mit dem Präfix `VITE_` landen im ausgelieferten Code. Hier gehören *
 | `npm run test:coverage` | Tests mit Abdeckungsbericht |
 | `npm run test:e2e` | End-to-End-Tests mit Playwright; startet die App selbst im Modus `e2e` mit Mocks (Port 5174) |
 | `npm run api:types` | Erzeugt `src/api/schema.d.ts` aus `/q/openapi` des laufenden Backends (andere Adresse über `API_DOCS_URL`) |
+| `npm run feedback` | Baut den Feedback-Modus nach `dist-feedback/` und zeigt ihn auf Port 5175 (siehe `docs/feedback-modus.md`) |
 | `npm run check` | Alles, was die CI prüft: Format, Lint, Stylelint, Markdown, Typen, Tests mit Abdeckung |
 
 ## Projektstruktur
@@ -232,6 +233,7 @@ src/
 ├── **/__tests__/       Vitest und Vue Test Utils, neben dem getesteten Code
 └── main.ts
 e2e/                    Playwright
+feedback/               Feedback-Modus: Vorschau der App, in der man Elemente markiert und kommentiert
 docs/                   Designkonzept
 ```
 

@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": [".claude/**"],
+  "ignorePatterns": [".claude/**", "dist-feedback/**"],
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue", "vitest"],
   "env": {
     "browser": true

@@ -1,0 +1,611 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+
+import { type FeedbackComment, type FeedbackKind, nextNumber } from './comment'
+import FeedbackEntry from './FeedbackEntry.vue'
+import type { AppMessage, FeedbackTarget, ShellMessage, ThemeName } from './protocol'
+import { PAGES, texts } from './texts'
+import { useFeedback } from './useFeedback'
+
+const DEVICES = {
+  desktop: { width: 1280, height: 800 },
+  phone: { width: 390, height: 800 },
+} as const
+/** Selbst eingetragener Name, nur auf diesem Gerät */
+const NAME_KEY = 'moviesrus.feedback.name'
+type Device = keyof typeof DEVICES
+type Filter = keyof typeof texts.filters
+
+const {
+  comments,
+  source,
+  me,
+  mayWrite,
+  maySend,
+  authorOf,
+  unsent,
+  start,
+  add,
+  change,
+  remove,
+  sendToClaude,
+  exportJson,
+} = useFeedback()
+
+const frame = useTemplateRef('frame')
+const stage = useTemplateRef('stage')
+const header = useTemplateRef('header')
+const field = useTemplateRef('field')
+
+const device = ref<Device>(window.innerWidth < 900 ? 'phone' : 'desktop')
+const theme = ref<ThemeName>('light')
+const route = ref('/')
+const picking = ref(false)
+const target = ref<FeedbackTarget | null>(null)
+const kind = ref<FeedbackKind>('change')
+const text = ref('')
+const ownName = ref('')
+const filter = ref<Filter>('open')
+const active = ref<string | null>(null)
+const notice = ref('')
+const busy = ref(false)
+const room = ref({ width: 800, height: 600 })
+
+/** Vorschau in echter Breite, verkleinert auf den freien Platz */
+const scale = computed(() => Math.min(1, room.value.width / DEVICES[device.value].width))
+const frameHeight = computed(() => Math.round(room.value.height / scale.value))
+
+const pages = computed(() =>
+  PAGES.some((page) => page.route === route.value)
+    ? PAGES
+    : [...PAGES, { route: route.value, name: route.value }],
+)
+
+const shown = computed(() =>
+  comments.value.filter((comment) => {
+    if (filter.value === 'page') {
+      return comment.target.route === route.value
+    }
+    return comment.status === filter.value
+  }),
+)
+
+const pins = computed(() =>
+  comments.value
+    .filter((comment) => comment.status === 'open')
+    .map(({ id, number, light, target: { selector, route: page } }) => ({
+      id,
+      number,
+      light,
+      selector,
+      route: page,
+    })),
+)
+
+const status = computed(() => {
+  const states = {
+    loading: texts.loading,
+    local: texts.localOnly,
+    failed: texts.loadFailed,
+    claude: mayWrite.value ? texts.shared : texts.readOnly,
+  }
+  return notice.value || states[source.value]
+})
+
+function send(message: ShellMessage): void {
+  frame.value?.contentWindow?.postMessage(message, '*')
+}
+
+function setPicking(on: boolean): void {
+  picking.value = on
+  if (!on) {
+    target.value = null
+  }
+  send({ type: 'mode', on })
+}
+
+function openPage(event: Event): void {
+  send({ type: 'open', route: (event.target as HTMLSelectElement).value })
+}
+
+function setTheme(next: ThemeName): void {
+  theme.value = next
+  send({ type: 'theme', theme: next })
+}
+
+function cancel(): void {
+  target.value = null
+  text.value = ''
+  send({ type: 'clear' })
+}
+
+async function save(): Promise<void> {
+  if (!target.value || !text.value.trim() || busy.value) {
+    return
+  }
+  busy.value = true
+  notice.value = ''
+  try {
+    await add({
+      number: nextNumber(comments.value),
+      kind: kind.value,
+      text: text.value.trim(),
+      status: 'open',
+      createdAt: new Date().toISOString(),
+      sentAt: null,
+      light: null,
+      authorId: me.value.id,
+      authorName: me.value.name ? '' : ownName.value.trim(),
+      target: target.value,
+    })
+    cancel()
+  } catch {
+    notice.value = texts.saveFailed
+  } finally {
+    busy.value = false
+  }
+}
+
+/** Änderungen an der Liste; scheitern sie, bleibt alles, wie es ist */
+async function attempt(action: Promise<void>): Promise<void> {
+  try {
+    await action
+    notice.value = ''
+  } catch {
+    notice.value = texts.saveFailed
+  }
+}
+
+function show(comment: FeedbackComment): void {
+  active.value = comment.id
+  send({ type: 'open', route: comment.target.route, selector: comment.target.selector })
+}
+
+async function submit(): Promise<void> {
+  if (!header.value || busy.value) {
+    return
+  }
+  busy.value = true
+  notice.value = texts.sending
+  notice.value = (await sendToClaude(header.value)) ? texts.sendDone : texts.sendFailed
+  busy.value = false
+}
+
+async function saveJson(): Promise<void> {
+  try {
+    notice.value = (await exportJson()) === 'saved' ? texts.exported : texts.exportCopied
+  } catch {
+    notice.value = texts.exportFailed
+  }
+}
+
+async function selectPin(id: string): Promise<void> {
+  const comment = comments.value.find((entry) => entry.id === id)
+  if (comment && !shown.value.includes(comment)) {
+    filter.value = 'open'
+  }
+  active.value = id
+  await nextTick()
+  document.getElementById(`comment-entry-${id}`)?.scrollIntoView({ block: 'nearest' })
+}
+
+async function receive(event: MessageEvent<AppMessage>): Promise<void> {
+  if (event.source !== frame.value?.contentWindow) {
+    return
+  }
+  const message = event.data
+  switch (message.type) {
+    case 'ready':
+      route.value = message.route
+      theme.value = message.theme
+      send({ type: 'pins', pins: pins.value })
+      send({ type: 'mode', on: picking.value })
+      break
+    case 'route':
+      route.value = message.route
+      target.value = null
+      break
+    case 'mode':
+      setPicking(message.on)
+      break
+    case 'picked':
+      target.value = message.target
+      await nextTick()
+      field.value?.focus()
+      break
+    case 'pin':
+      await selectPin(message.id)
+      break
+  }
+}
+
+watch(ownName, (name) => {
+  localStorage.setItem(NAME_KEY, name)
+})
+
+watch(pins, (next) => {
+  send({ type: 'pins', pins: next })
+})
+
+onMounted(() => {
+  window.addEventListener('message', (event: MessageEvent<AppMessage>) => void receive(event))
+  window.addEventListener('keydown', (event) => {
+    if (event.altKey && event.code === 'KeyK') {
+      event.preventDefault()
+      setPicking(!picking.value)
+    }
+  })
+  if (stage.value) {
+    new ResizeObserver(([entry]) => {
+      if (entry) {
+        room.value = { width: entry.contentRect.width, height: entry.contentRect.height }
+      }
+    }).observe(stage.value)
+  }
+  // Eine neue Fassung der Seite lädt sie neu; ein angefangener Kommentar bleibt erhalten
+  const draft = window.claude?.hot?.data as { text?: string } | undefined
+  text.value = draft?.text ?? ''
+  // `storage.ts` stellt sicher, dass es den Speicher gibt
+  ownName.value = localStorage.getItem(NAME_KEY) ?? ''
+  window.claude?.hot?.snapshot?.(() => ({ text: text.value }))
+  void start()
+})
+</script>
+
+<template>
+  <div class="feedback-shell">
+    <header ref="header" class="feedback-shell__bar">
+      <h1 class="feedback-shell__title">{{ texts.title }}</h1>
+      <button
+        type="button"
+        class="button button--small"
+        :class="{ 'button--primary': !picking, 'button--accent': picking }"
+        :aria-pressed="picking"
+        :title="texts.pickHint"
+        :disabled="!mayWrite"
+        @click="setPicking(!picking)"
+      >
+        {{ picking ? texts.picking : texts.pick }}
+      </button>
+      <label class="feedback-shell__page" for="feedback-page">
+        <span class="visually-hidden">{{ texts.page }}</span>
+        <select id="feedback-page" class="feedback-shell__select" :value="route" @change="openPage">
+          <option v-for="page in pages" :key="page.route" :value="page.route">
+            {{ page.name }}
+          </option>
+        </select>
+      </label>
+      <div class="feedback-shell__switch" role="group" :aria-label="texts.device">
+        <button
+          v-for="(_, name) in DEVICES"
+          :key="name"
+          type="button"
+          class="feedback-shell__option"
+          :class="{ 'feedback-shell__option--active': device === name }"
+          :aria-pressed="device === name"
+          @click="device = name"
+        >
+          {{ texts[name] }}
+        </button>
+      </div>
+      <div class="feedback-shell__switch" role="group" :aria-label="texts.themeLabel">
+        <button
+          v-for="(label, name) in texts.theme"
+          :key="name"
+          type="button"
+          class="feedback-shell__option"
+          :class="{ 'feedback-shell__option--active': theme === name }"
+          :aria-pressed="theme === name"
+          @click="setTheme(name)"
+        >
+          {{ label }}
+        </button>
+      </div>
+    </header>
+
+    <main ref="stage" class="feedback-shell__stage">
+      <iframe
+        ref="frame"
+        class="feedback-shell__frame"
+        src="./app.html"
+        sandbox="allow-scripts allow-forms"
+        :title="texts.preview"
+        :style="{
+          width: `${DEVICES[device].width}px`,
+          height: `${frameHeight}px`,
+          transform: `translateX(-50%) scale(${scale})`,
+        }"
+      />
+    </main>
+
+    <aside class="feedback-shell__panel" :aria-label="texts.comments">
+      <form v-if="target" class="feedback-shell__form" @submit.prevent="save">
+        <p class="feedback-shell__target">
+          <strong>{{ target.label }}</strong>
+          <span class="feedback-shell__place">
+            {{ target.file ?? target.tag }} · {{ target.rect.width }} × {{ target.rect.height }} px
+          </span>
+        </p>
+        <button
+          type="button"
+          class="button button--small feedback-shell__widen"
+          @click="send({ type: 'widen' })"
+        >
+          {{ texts.widen }}
+        </button>
+        <div class="feedback-shell__switch" role="group" :aria-label="texts.kindLabel">
+          <button
+            v-for="(label, name) in texts.kinds"
+            :key="name"
+            type="button"
+            class="feedback-shell__option"
+            :class="{ 'feedback-shell__option--active': kind === name }"
+            :aria-pressed="kind === name"
+            @click="kind = name"
+          >
+            {{ label }}
+          </button>
+        </div>
+        <label class="feedback-shell__label" for="feedback-text">
+          {{ texts.textLabel }}
+          <textarea
+            id="feedback-text"
+            ref="field"
+            v-model="text"
+            class="feedback-shell__text"
+            rows="4"
+            maxlength="2000"
+            :placeholder="texts.placeholder"
+            @keydown.ctrl.enter="save"
+            @keydown.meta.enter="save"
+          />
+        </label>
+        <label
+          v-if="source === 'claude' && !me.name"
+          class="feedback-shell__label"
+          for="feedback-name"
+        >
+          {{ texts.nameLabel }}
+          <input
+            id="feedback-name"
+            v-model="ownName"
+            class="feedback-shell__text"
+            maxlength="40"
+            autocomplete="nickname"
+          />
+        </label>
+        <div class="feedback-shell__row">
+          <button
+            type="submit"
+            class="button button--primary button--small"
+            :disabled="!text.trim() || busy"
+          >
+            {{ texts.save }}
+          </button>
+          <button type="button" class="button button--ghost button--small" @click="cancel">
+            {{ texts.cancel }}
+          </button>
+        </div>
+      </form>
+
+      <div class="feedback-shell__switch" role="group" :aria-label="texts.filterLabel">
+        <button
+          v-for="(label, name) in texts.filters"
+          :key="name"
+          type="button"
+          class="feedback-shell__option"
+          :class="{ 'feedback-shell__option--active': filter === name }"
+          :aria-pressed="filter === name"
+          @click="filter = name"
+        >
+          {{ label }}
+        </button>
+      </div>
+      <p v-if="comments.length === 0 && source !== 'loading'" class="feedback-shell__empty">
+        {{ texts.empty }}
+      </p>
+      <p v-else-if="shown.length === 0" class="feedback-shell__empty">{{ texts.emptyFilter }}</p>
+      <ul class="feedback-shell__list">
+        <FeedbackEntry
+          v-for="comment in shown"
+          :key="comment.id"
+          :comment="comment"
+          :author="authorOf(comment)"
+          :active="active === comment.id"
+          :editable="mayWrite"
+          :removable="me.canEdit || comment.authorId === me.id"
+          @show="show(comment)"
+          @toggle="
+            attempt(change(comment.id, { status: comment.status === 'open' ? 'done' : 'open' }))
+          "
+          @remove="attempt(remove(comment.id))"
+        />
+      </ul>
+      <footer v-show="!target" class="feedback-shell__footer">
+        <p class="feedback-shell__status" role="status">{{ status }}</p>
+        <div class="feedback-shell__row">
+          <button
+            v-if="maySend"
+            type="button"
+            class="button button--primary button--small"
+            :disabled="unsent.length === 0 || busy"
+            @click="submit"
+          >
+            {{ texts.send(unsent.length) }}
+          </button>
+          <button
+            type="button"
+            class="button button--small"
+            :disabled="comments.length === 0"
+            @click="saveJson"
+          >
+            {{ texts.exportJson }}
+          </button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+</template>
+
+<style scoped>
+.feedback-shell {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 22rem;
+  height: 100dvh;
+}
+
+.feedback-shell__bar {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.feedback-shell__title {
+  font-size: 1rem;
+}
+
+.feedback-shell__select {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font: inherit;
+  color: inherit;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-field);
+}
+
+.feedback-shell__switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.feedback-shell__option {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-button);
+}
+
+.feedback-shell__option--active {
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-focus-ring);
+}
+
+.feedback-shell__stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--color-surface-muted);
+}
+
+.feedback-shell__frame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  max-width: none;
+  background-color: var(--color-surface);
+  border: 0;
+  box-shadow: var(--shadow-card);
+  transform-origin: top center;
+}
+
+.feedback-shell__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 0.75rem 0.75rem 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--color-border);
+}
+
+.feedback-shell__form {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border: 2px solid var(--color-link);
+  border-radius: var(--radius-field);
+}
+
+.feedback-shell__target {
+  overflow-wrap: anywhere;
+}
+
+.feedback-shell__place {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.feedback-shell__widen {
+  justify-self: start;
+}
+
+.feedback-shell__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.feedback-shell__text {
+  width: 100%;
+  padding: 0.625rem;
+  margin-top: 0.25rem;
+  font: 400 1rem/1.5 var(--font-sans);
+  color: inherit;
+  resize: vertical;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border-field);
+  border-radius: 0.625rem;
+}
+
+.feedback-shell__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feedback-shell__empty {
+  color: var(--color-text-muted);
+}
+
+.feedback-shell__list {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.feedback-shell__footer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  margin-top: auto;
+  background-color: var(--color-surface);
+}
+
+.feedback-shell__status {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* Schmal: Vorschau oben, Kommentare darunter */
+@media (width < 56rem) {
+  .feedback-shell {
+    grid-template: auto minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
+  }
+
+  .feedback-shell__panel {
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+}
+</style>
