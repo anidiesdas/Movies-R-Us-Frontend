@@ -209,7 +209,7 @@ export type MockCategory = Omit<AdminBadgeCategory, 'milestones'>
 /** Cosmetic wie in der Tabelle `cosmetics`, mit Bild aus der Verwaltung */
 export type MockCosmetic = AdminCosmetic
 
-/** Startbestand wie in `V30__abzeichen_kategorien.sql` */
+/** Startbestand wie in `V31__abzeichen_kategorien.sql` */
 function initialCategories(): MockCategory[] {
   return [
     ['PROGRESS', 'Dein Weg', 'Your journey'],
