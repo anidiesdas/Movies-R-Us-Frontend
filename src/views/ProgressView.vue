@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BadgeCard from '@/components/BadgeCard.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -77,8 +78,11 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 <template>
   <div class="progress-view">
     <header class="progress-view__header">
-      <h1>{{ t.progress.title }}</h1>
-      <p class="progress-view__intro">{{ t.progress.intro }}</p>
+      <div>
+        <h1>{{ t.progress.title }}</h1>
+        <p class="progress-view__intro">{{ t.progress.intro }}</p>
+      </div>
+      <BrandMascot class="progress-view__mascot" pose="hero" />
     </header>
 
     <p v-if="error" class="notice notice--error" role="alert">{{ error }}</p>
@@ -175,6 +179,17 @@ function stateText(state: 'done' | 'current' | 'open'): string {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.progress-view__header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.progress-view__mascot {
+  width: clamp(6rem, 24vw, 9rem);
 }
 
 .progress-view__intro,

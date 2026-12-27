@@ -2,7 +2,7 @@
 import { reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
-import logoIcon from '@/assets/brand/logo-icon-tight.webp'
+import BrandMascot from '@/components/BrandMascot.vue'
 import FormField from '@/components/FormField.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { t } from '@/i18n'
@@ -33,7 +33,7 @@ async function submit(): Promise<void> {
 <template>
   <main class="admin-login">
     <section class="admin-login__panel card">
-      <img class="admin-login__logo" :src="logoIcon" alt="" />
+      <BrandMascot class="admin-login__logo" pose="hello" />
       <h1 class="admin-login__title">{{ t.admin.title }}</h1>
       <p class="admin-login__intro">{{ t.admin.loginIntro }}</p>
       <p v-if="admin.expired && !errors.message.value" class="notice" role="status">
@@ -90,7 +90,6 @@ async function submit(): Promise<void> {
 
 .admin-login__logo {
   width: 3.5rem;
-  height: auto;
 }
 
 .admin-login__title {

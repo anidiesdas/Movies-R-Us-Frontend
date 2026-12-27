@@ -2,10 +2,10 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
-import logoIcon from '@/assets/brand/logo-icon-tight.webp'
 import AdminCosmetics from '@/components/AdminCosmetics.vue'
 import AdminMilestones from '@/components/AdminMilestones.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import { t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 
@@ -79,7 +79,7 @@ function logout(): void {
 <template>
   <div class="admin-view">
     <header class="admin-view__header">
-      <img class="admin-view__logo" :src="logoIcon" alt="" />
+      <BrandMascot class="admin-view__logo" pose="hello" />
       <h1 class="admin-view__title">{{ t.admin.title }}</h1>
       <RouterLink class="admin-view__back" :to="{ name: 'home' }">{{
         t.admin.backToApp
@@ -151,7 +151,6 @@ function logout(): void {
 
 .admin-view__logo {
   inline-size: 2.25rem;
-  block-size: auto;
 }
 
 .admin-view__title {

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import { t } from '@/i18n'
 import { PAGE_PLANS, type PlannedPage } from '@/router/sitemap'
 
@@ -19,10 +20,8 @@ const text = computed(() => t.pages[props.page])
 <template>
   <div class="page-placeholder">
     <header class="page-placeholder__header">
-      <span class="page-placeholder__icon">
-        <AppIcon :name="plan.icon" :size="28" />
-      </span>
-      <div>
+      <BrandMascot class="page-placeholder__mascot" :pose="plan.pose" />
+      <div class="page-placeholder__heading">
         <h1 class="page-placeholder__title">{{ text.title }}</h1>
         <p class="page-placeholder__intro">{{ text.intro }}</p>
       </div>
@@ -77,14 +76,12 @@ const text = computed(() => t.pages[props.page])
   align-items: center;
 }
 
-.page-placeholder__icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  color: var(--color-on-primary);
-  background-color: var(--color-primary);
-  border-radius: var(--radius-card);
+.page-placeholder__mascot {
+  width: 7rem;
+}
+
+.page-placeholder__heading {
+  flex: 1 1 12rem;
 }
 
 .page-placeholder__title {

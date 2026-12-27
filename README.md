@@ -223,7 +223,7 @@ src/
 ├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche
 ├── i18n/               Texte der Oberfläche (de.ts, en.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
-├── assets/brand/       Logo, Maskottchen, Icons
+├── assets/brand/       Logo und Maskottchen
 ├── assets/taste-map/   Grafiken und Klänge der Geschmackslandkarte
 ├── assets/board/       Grafiken der Spielfeld-Welten
 ├── styles/             tokens.css (Design-Tokens), main.css (Tailwind-Einstieg)
@@ -267,7 +267,7 @@ Am Desktop gibt es dieselben Aktionen über die Pfeiltasten und Knöpfe. Eine Ka
 
 ### Minispiele
 
-Extras zum Spaß, ohne XP. **Dies oder das:** `MoviePair` zeigt zwei zufällige gesehene Filme nebeneinander, die Person tippt den besseren an. Die daraus entstehende Rangliste ist im Profil sichtbar. **Tierlist:** Wer lieber selbst sortiert, zieht gesehene Filme in die Stufen S bis D, per Ziehen oder mit Knöpfen.
+Extras zum Spaß, ohne XP. **Dies oder das:** `MoviePair` zeigt zwei zufällige gesehene Filme nebeneinander, die Person tippt den besseren an. Die daraus entstehende Rangliste ist im Profil sichtbar. **Tierlist:** Wer lieber selbst sortiert, zieht gesehene Filme in die Stufen S bis D, per Ziehen oder mit Knöpfen. Beide sind noch nicht gebaut; Beschreibung und Kriterien stehen im [Backlog](https://github.com/anidiesdas/movies-r-us-backend/blob/main/docs/backlog.md).
 
 ### Filmfarben
 
@@ -369,7 +369,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 | Gelb | `rgb(255 229 130)` | `--color-accent` | Hervorhebungen, XP, Abzeichen, Level-Aufstieg |
 
 - Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
-- Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen) und `logo-icon.webp` (das „R“ mit Maskottchen, auch App-Icon). Das Maskottchen ist ein Wolf. Die Logos stehen immer direkt auf dem Seitenhintergrund, ohne Fläche dahinter.
+- Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug mit Maskottchen, Original) und `logo-wordmark-tight.webp` (zugeschnitten, für die App). Das Maskottchen ist eine Fledermaus mit 19 Posen in `mascot/` (Originale in `mascot/original/`); Komponenten zeigen sie mit `<BrandMascot pose="popcorn" />`. Logo und Maskottchen stehen immer direkt auf dem Hintergrund, ohne eigene Fläche dahinter. Die Übersicht der Posen steht im [Designkonzept](docs/designkonzept.md#maskottchen).
 - Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
 - **Dunkles Design:** `tokens.css` setzt die dunklen Werte unter `:root[data-theme='dark']`. Der Store `settings` setzt `data-theme` nach der Wahl im Profilmenü (Hell, Dunkel, wie das System) und merkt sie sich im `localStorage`; ein kleines Skript in `index.html` setzt es schon vor dem ersten Zeichnen.
 - Einzige Ausnahme von den festen Farben sind die **Posterfarben** in der Detailansicht und beim Swipen; sie werden als CSS-Variablen gesetzt und nur dort verwendet.

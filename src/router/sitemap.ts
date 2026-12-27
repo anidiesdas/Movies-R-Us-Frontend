@@ -1,3 +1,4 @@
+import type { MascotPose } from '@/assets/brand/mascot'
 import type { IconName } from '@/components/AppIcon.vue'
 
 /**
@@ -44,7 +45,8 @@ export interface PagePlan {
   area: Area
   /** Meilenstein aus der CLAUDE.md, in dem die Seite fertig wird */
   milestone: number
-  icon: IconName
+  /** Pose der Fledermaus im Kopf der Seite */
+  pose: MascotPose
   /** Weiter zu: Seiten, die man von hier aus erreicht */
   links: PageTarget[]
 }
@@ -63,50 +65,55 @@ export const PAGE_PLANS: Record<PlannedPage, PagePlan> = {
   onboarding: {
     area: 'start',
     milestone: 6,
-    icon: 'sparkle',
+    pose: 'hello',
     links: [TO_AVATAR, TO_IMPORT, target('onboarding-swipe', 'swap'), TO_HOME],
   },
   onboardingSwipe: {
     area: 'start',
     milestone: 6,
-    icon: 'swap',
+    pose: 'in-love',
     links: [target('onboarding', 'check')],
   },
   discover: {
     area: 'discover',
     milestone: 6,
-    icon: 'swap',
+    pose: 'amazed',
     links: [target('trailers', 'play'), target('this-or-that', 'star'), target('scan', 'camera')],
   },
-  trailers: { area: 'discover', milestone: 7, icon: 'play', links: [target('discover', 'swap')] },
+  trailers: {
+    area: 'discover',
+    milestone: 7,
+    pose: 'popcorn',
+    links: [target('discover', 'swap')],
+  },
   thisOrThat: {
     area: 'myMovies',
     milestone: 6,
-    icon: 'star',
+    pose: 'action',
     links: [target('tier-list', 'chart'), TO_LIST],
   },
   tierList: {
     area: 'myMovies',
     milestone: 6,
-    icon: 'chart',
+    pose: 'thinking',
     links: [target('this-or-that', 'star'), TO_LIST],
   },
-  scan: { area: 'discover', milestone: 6, icon: 'camera', links: [TO_LIST] },
+  scan: { area: 'discover', milestone: 6, pose: 'sci-fi', links: [TO_LIST] },
   stats: {
     area: 'myMovies',
     milestone: 5,
-    icon: 'chart',
+    pose: 'thinking',
     links: [TO_LIST, target('recap', 'sparkle', { period: lastMonth() }), TO_PROGRESS],
   },
-  recap: { area: 'myMovies', milestone: 9, icon: 'sparkle', links: [TO_STATS] },
-  import: { area: 'myMovies', milestone: 4, icon: 'upload', links: [TO_LIST] },
+  recap: { area: 'myMovies', milestone: 9, pose: 'red-carpet', links: [TO_STATS] },
+  import: { area: 'myMovies', milestone: 4, pose: 'snacks', links: [TO_LIST] },
   screen: {
     area: 'room',
     milestone: 7,
-    icon: 'monitor',
+    pose: 'clapperboard',
     links: [target('join', 'qr', { code: DEMO_ROOM_CODE }), target('groups', 'groups')],
   },
-  remote: { area: 'room', milestone: 7, icon: 'devices', links: [TO_HOME] },
+  remote: { area: 'room', milestone: 7, pose: 'cheering', links: [TO_HOME] },
 }
 
 /**

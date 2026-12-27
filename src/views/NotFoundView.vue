@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
-import logoIcon from '@/assets/brand/logo-icon-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import { t } from '@/i18n'
 </script>
 
 <template>
   <section class="not-found-view">
-    <img class="not-found-view__mascot" :src="logoIcon" alt="" width="195" height="240" />
+    <BrandMascot class="not-found-view__mascot" pose="panicked" />
     <h1 class="not-found-view__title">{{ t.notFound.title }}</h1>
     <p class="not-found-view__text">{{ t.notFound.text }}</p>
     <RouterLink class="button button--primary" :to="{ name: 'home' }">
@@ -29,10 +29,7 @@ import { t } from '@/i18n'
 }
 
 .not-found-view__mascot {
-  width: 8rem;
-  height: auto;
-  opacity: 70%;
-  filter: grayscale(100%);
+  width: min(16rem, 70%);
 }
 
 .not-found-view__title {

@@ -3,6 +3,7 @@ import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BadgeIcon from '@/components/BadgeIcon.vue'
+import BrandMascot from '@/components/BrandMascot.vue'
 import { localName, t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -13,7 +14,8 @@ const progress = useProgressStore()
 <template>
   <div class="xp-toast" role="status" aria-live="polite">
     <p v-if="progress.lastGain !== null || progress.newBadges.length > 0" class="xp-toast__card">
-      <AppIcon name="sparkle" :size="18" />
+      <BrandMascot v-if="progress.levelUp !== null" class="xp-toast__mascot" pose="cheering" />
+      <AppIcon v-else name="sparkle" :size="18" />
       <span v-if="progress.lastGain !== null" class="xp-toast__points">
         {{ t.xp.gained(progress.lastGain) }}
       </span>
@@ -70,6 +72,11 @@ const progress = useProgressStore()
   border-radius: var(--radius-button);
   box-shadow: var(--shadow-lift);
   animation: xp-toast-in 240ms ease-out;
+}
+
+.xp-toast__mascot {
+  width: 3rem;
+  margin: -0.375rem 0 -0.375rem -0.5rem;
 }
 
 .xp-toast__level {
