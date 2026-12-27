@@ -1,10 +1,10 @@
 import { LAYERS } from '@/composables/useAvatar'
 import type {
+  AdminBadgeCategory,
   AdminCosmetic,
   AdminMilestone,
   Avatar,
   AvatarLook,
-  BadgeCategory,
   Collection,
   CosmeticCategory,
   CosmeticPlacement,
@@ -204,14 +204,35 @@ export const MOCK_PROVIDERS: Provider[] = [
 
 /** Meilenstein wie in der Tabelle `milestones`; mit Gruppe und Namen ist er ein Abzeichen */
 export type MockMilestone = Omit<AdminMilestone, 'available' | 'reachedBy' | 'rewards'>
+/** Kategorie wie in der Tabelle `badge_categories` */
+export type MockCategory = Omit<AdminBadgeCategory, 'milestones'>
 /** Cosmetic wie in der Tabelle `cosmetics`, mit Bild aus der Verwaltung */
 export type MockCosmetic = AdminCosmetic
+
+/** Startbestand wie in `V31__abzeichen_kategorien.sql` */
+function initialCategories(): MockCategory[] {
+  return [
+    ['PROGRESS', 'Dein Weg', 'Your journey'],
+    ['MOVIES', 'Filme sammeln', 'Collecting movies'],
+    ['RATINGS', 'Bewertungen', 'Ratings'],
+    ['GENRES', 'Genres', 'Genres'],
+    ['SERIES', 'Filmreihen', 'Movie series'],
+    ['VARIETY', 'Vielfalt', 'Variety'],
+    ['MOMENTS', 'Besondere Momente', 'Special moments'],
+    ['SOCIAL', 'Gemeinsam', 'Together'],
+  ].map(([key = '', nameDe = '', nameEn = ''], index) => ({
+    key,
+    nameDe,
+    nameEn,
+    sortOrder: (index + 1) * 10,
+  }))
+}
 
 const badge = (
   key: string,
   type: MilestoneType,
   target: number,
-  badgeCategory: BadgeCategory,
+  badgeCategory: string,
   nameDe: string,
   nameEn: string,
   descriptionDe: string,
@@ -230,6 +251,7 @@ const badge = (
   enabled: true,
   sortOrder: 0,
   imageUrl: null,
+  fromSheet: true,
 })
 
 const levelBadge = (level: number, nameDe: string, nameEn: string, hidden = false): MockMilestone =>
@@ -237,7 +259,7 @@ const levelBadge = (level: number, nameDe: string, nameEn: string, hidden = fals
     `LEVEL_${String(level)}`,
     'LEVEL_REACHED',
     level,
-    'MOMENTS',
+    'PROGRESS',
     nameDe,
     nameEn,
     `Level ${String(level)} erreicht`,
@@ -265,7 +287,7 @@ function initialMilestones(): MockMilestone[] {
       'ONBOARDING_DONE',
       'ONBOARDING_FINISHED',
       1,
-      'MOMENTS',
+      'PROGRESS',
       'Vorspann vorbei',
       'End of the trailers',
       'Das Onboarding abschließen',
@@ -324,7 +346,7 @@ function initialMilestones(): MockMilestone[] {
     levelBadge(5, 'Stammplatz', 'Regular seat'),
     levelBadge(10, 'Erste Reihe', 'Front row'),
     levelBadge(25, 'Scheinwerfer aus', 'Spotlights off'),
-    levelBadge(50, 'Stern auf dem Gehweg', 'Star on the pavement', true),
+    levelBadge(50, 'Stern auf dem Gehweg', 'Star on the pavement'),
     levelBadge(100, 'Und der Oscar geht an …', 'And the Oscar goes to …', true),
     badge(
       'MARATHON',
@@ -350,7 +372,7 @@ function initialMilestones(): MockMilestone[] {
       'TEN_GENRES',
       'GENRES_WATCHED',
       10,
-      'VARIETY',
+      'GENRES',
       'Bunte Mischung',
       'Pick and mix',
       'Filme aus 10 verschiedenen Genres gesehen',
@@ -360,7 +382,7 @@ function initialMilestones(): MockMilestone[] {
       'COLLECTION_COMPLETE',
       'COLLECTIONS_COMPLETED',
       1,
-      'MOMENTS',
+      'SERIES',
       'Reihe komplett',
       'Series complete',
       'Alle erschienenen Teile einer Filmreihe gesehen',
@@ -370,7 +392,7 @@ function initialMilestones(): MockMilestone[] {
       'ZERO_POINTS',
       'SPECIAL',
       1,
-      'MOVIES',
+      'RATINGS',
       'Reine Zeitverschwendung',
       'Pure waste of time',
       'Einen Film mit 0 Punkten bewertet',
@@ -411,6 +433,7 @@ function initialMilestones(): MockMilestone[] {
     enabled: true,
     sortOrder: 1000 + level,
     imageUrl: null,
+    fromSheet: false,
   }))
   return [...badges, ...levels]
 }
@@ -661,6 +684,8 @@ export interface MockDb {
   badges: Map<number, Map<string, string>>
   /** Im Profil angepinnte Abzeichen je Person in der Reihenfolge ihrer Plätze */
   pins: Map<number, string[]>
+  /** Kategorien der Abzeichen; `sortOrder` bestimmt die Reihenfolge */
+  categories: MockCategory[]
   /** Meilensteine und Cosmetics, die die Verwaltung ändert */
   milestones: MockMilestone[]
   /** Cosmetics; hochgeladene Bilder stehen als `data:`-Adresse in `imageUrl` */
@@ -752,6 +777,7 @@ function initialDb(): MockDb {
     looks: new Map(),
     badges: new Map(),
     pins: new Map(),
+    categories: initialCategories(),
     milestones: initialMilestones(),
     cosmetics: initialCosmetics(),
     nextId: 100,
@@ -762,6 +788,11 @@ export const db: MockDb = initialDb()
 
 export function resetMockDb(): void {
   Object.assign(db, initialDb())
+}
+
+/** Kategorien in der Reihenfolge der Verwaltung */
+export function sortedCategories(): MockCategory[] {
+  return [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder)
 }
 
 /** Meilensteine in der Reihenfolge der Verwaltung */

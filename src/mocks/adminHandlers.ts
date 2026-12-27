@@ -1,9 +1,11 @@
 import { http, HttpResponse } from 'msw'
 
 import type {
+  AdminBadgeCategory,
   AdminCosmetic,
   AdminMilestone,
   AdminToken,
+  BadgeCategoryRequest,
   CosmeticCategory,
   CosmeticCreateRequest,
   CosmeticPlacement,
@@ -18,9 +20,11 @@ import {
   db,
   MOCK_ADMIN_EMAIL,
   MOCK_ADMIN_PASSWORD,
+  type MockCategory,
   type MockCosmetic,
   type MockMilestone,
   rewardsOf,
+  sortedCategories,
   sortedCosmetics,
   sortedMilestones,
 } from './data'
@@ -70,6 +74,12 @@ function cosmeticResponse(cosmetic: MockCosmetic): AdminCosmetic {
   return { ...cosmetic }
 }
 
+function categoryResponse(category: MockCategory): AdminBadgeCategory {
+  const milestones = db.milestones.filter(({ badgeCategory }) => badgeCategory === category.key)
+  return { ...category, milestones: milestones.length }
+}
+
+const categoryList = () => sortedCategories().map(categoryResponse)
 const milestoneList = () => sortedMilestones().map(milestoneResponse)
 const cosmeticList = () => sortedCosmetics().map(cosmeticResponse)
 
@@ -97,7 +107,48 @@ function milestoneProblem(sent: Partial<MilestoneCreateRequest>, fromSheet = fal
   if (sent.badgeCategory && (!sent.nameDe?.trim() || !sent.nameEn?.trim())) {
     return problem(400, 'Ein Abzeichen braucht einen deutschen und einen englischen Namen.')
   }
+  if (sent.badgeCategory && !db.categories.some(({ key }) => key === sent.badgeCategory)) {
+    return problem(400, 'Diese Kategorie gibt es nicht.')
+  }
+  if (fromSheet && !sent.badgeCategory) {
+    return problem(400, 'Meilensteine aus dem Google Sheet brauchen eine Kategorie.')
+  }
+  if (fromSheet && (!sent.descriptionDe?.trim() || !sent.descriptionEn?.trim())) {
+    return problem(400, 'Dieser Meilenstein braucht eine Voraussetzung auf Deutsch und Englisch.')
+  }
   return null
+}
+
+/** Prüft die Namen einer Kategorie wie `BadgeCategoryService` */
+function categoryProblem(sent: Partial<BadgeCategoryRequest>, ownKey?: string) {
+  const fields: { field: string; message: string }[] = []
+  if (!sent.nameDe?.trim()) {
+    fields.push({ field: 'nameDe', message: 'Bitte einen deutschen Namen angeben.' })
+  }
+  if (!sent.nameEn?.trim()) {
+    fields.push({ field: 'nameEn', message: 'Bitte einen englischen Namen angeben.' })
+  }
+  if (fields.length > 0) {
+    return problem(400, INVALID, fields)
+  }
+  const name = sent.nameDe?.trim().toLowerCase()
+  if (name === 'versteckt') {
+    return problem(400, 'Versteckte Abzeichen bilden von selbst eine eigene Kategorie.')
+  }
+  return db.categories.some(({ key, nameDe }) => key !== ownKey && nameDe.toLowerCase() === name)
+    ? problem(409, 'Diese Kategorie gibt es schon.')
+    : null
+}
+
+/** Schlüssel aus dem englischen Namen, bei Bedarf mit Zahl dahinter */
+function categoryKey(nameEn: string): string {
+  const ascii = nameEn.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()
+  const base = ascii.replace(/[^A-Z0-9]+/g, '_').replace(/^[^A-Z]+|_+$/g, '') || 'CATEGORY'
+  let key = base
+  for (let number = 2; db.categories.some((category) => category.key === key); number++) {
+    key = `${base}_${String(number)}`
+  }
+  return key
 }
 
 function applyMilestone(milestone: MockMilestone, sent: Partial<MilestoneUpdateRequest>): void {
@@ -108,6 +159,8 @@ function applyMilestone(milestone: MockMilestone, sent: Partial<MilestoneUpdateR
     badgeCategory: badge,
     nameDe: badge ? (sent.nameDe?.trim() ?? null) : null,
     nameEn: badge ? (sent.nameEn?.trim() ?? null) : null,
+    descriptionDe: sent.descriptionDe?.trim() || null,
+    descriptionEn: sent.descriptionEn?.trim() || null,
     enabled: sent.enabled ?? false,
   })
 }
@@ -295,6 +348,7 @@ export const adminHandlers = [
         hidden: false,
         enabled: false,
         sortOrder: Math.max(0, ...db.milestones.map((item) => item.sortOrder)) + STEP,
+        fromSheet: false,
       }
       applyMilestone(milestone, sent)
       db.milestones.push(milestone)
@@ -341,7 +395,7 @@ export const adminHandlers = [
         return problem(404, 'Diesen Meilenstein gibt es nicht.')
       }
       const sent = await body<MilestoneUpdateRequest>(request)
-      const fromSheet = milestone.descriptionDe !== null
+      const { fromSheet } = milestone
       if (fromSheet && (sent.type !== milestone.type || sent.target !== milestone.target)) {
         return problem(400, 'Regel und Zielwert dieses Meilensteins kommen aus dem Google Sheet.')
       }
@@ -368,6 +422,70 @@ export const adminHandlers = [
         )
       }
       db.milestones = db.milestones.filter((candidate) => candidate !== milestone)
+      return new HttpResponse(null, { status: 204 })
+    }),
+  ),
+
+  http.get(
+    '*/api/admin/badge-categories',
+    admin(() => HttpResponse.json(categoryList())),
+  ),
+  http.post(
+    '*/api/admin/badge-categories',
+    admin(async ({ request }) => {
+      const sent = await body<BadgeCategoryRequest>(request)
+      const invalid = categoryProblem(sent)
+      if (invalid) {
+        return invalid
+      }
+      const nameEn = sent.nameEn?.trim() ?? ''
+      const category: MockCategory = {
+        key: categoryKey(nameEn),
+        nameDe: sent.nameDe?.trim() ?? '',
+        nameEn,
+        sortOrder: Math.max(0, ...db.categories.map((item) => item.sortOrder)) + STEP,
+      }
+      db.categories.push(category)
+      return HttpResponse.json(categoryResponse(category), { status: 201 })
+    }),
+  ),
+  http.put(
+    '*/api/admin/badge-categories/order',
+    admin(async ({ request }) => {
+      const sent = await body<{ keys: string[] }>(request)
+      return reorder(db.categories, sent.keys ?? [])
+        ? HttpResponse.json(categoryList())
+        : problem(400, 'Bitte jede Kategorie genau einmal angeben.')
+    }),
+  ),
+  http.put<{ key: string }>(
+    '*/api/admin/badge-categories/:key',
+    admin<{ key: string }>(async ({ request, params }) => {
+      const category = db.categories.find((candidate) => candidate.key === params.key)
+      if (!category) {
+        return problem(404, 'Diese Kategorie gibt es nicht.')
+      }
+      const sent = await body<BadgeCategoryRequest>(request)
+      const invalid = categoryProblem(sent, category.key)
+      if (invalid) {
+        return invalid
+      }
+      category.nameDe = sent.nameDe?.trim() ?? ''
+      category.nameEn = sent.nameEn?.trim() ?? ''
+      return HttpResponse.json(categoryResponse(category))
+    }),
+  ),
+  http.delete<{ key: string }>(
+    '*/api/admin/badge-categories/:key',
+    admin<{ key: string }>(({ params }) => {
+      const category = db.categories.find((candidate) => candidate.key === params.key)
+      if (!category) {
+        return problem(404, 'Diese Kategorie gibt es nicht.')
+      }
+      if (categoryResponse(category).milestones > 0) {
+        return problem(409, 'In dieser Kategorie sind noch Meilensteine. Verschiebe sie zuerst.')
+      }
+      db.categories = db.categories.filter((candidate) => candidate !== category)
       return new HttpResponse(null, { status: 204 })
     }),
   ),

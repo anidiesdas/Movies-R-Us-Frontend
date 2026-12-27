@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import AdminCategories from '@/components/AdminCategories.vue'
 import AdminCosmetics from '@/components/AdminCosmetics.vue'
 import AdminMilestones from '@/components/AdminMilestones.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -9,11 +10,11 @@ import BrandMascot from '@/components/BrandMascot.vue'
 import { t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 
-type AdminTab = 'milestones' | 'cosmetics'
-const TABS: AdminTab[] = ['milestones', 'cosmetics']
+type AdminTab = 'milestones' | 'categories' | 'cosmetics'
+const TABS: AdminTab[] = ['milestones', 'categories', 'cosmetics']
 
 /**
- * Verwaltung mit zwei Reitern nach dem WAI-ARIA-Muster „Tabs“; der gewählte Reiter steht in der
+ * Verwaltung mit drei Reitern nach dem WAI-ARIA-Muster „Tabs“; der gewählte Reiter steht in der
  * Adresse (`?tab=cosmetics`). Endet die Sitzung, geht es zurück zur Anmeldung der Verwaltung.
  */
 const admin = useAdminStore()
@@ -24,7 +25,7 @@ const loading = ref(true)
 const loadError = ref(false)
 const tabs = ref<HTMLButtonElement[]>([])
 
-const tab = computed<AdminTab>(() => (route.query.tab === 'cosmetics' ? 'cosmetics' : 'milestones'))
+const tab = computed<AdminTab>(() => TABS.find((name) => name === route.query.tab) ?? 'milestones')
 
 async function load(): Promise<void> {
   loading.value = true
@@ -127,6 +128,7 @@ function logout(): void {
           </button>
         </div>
         <AdminMilestones v-else-if="tab === 'milestones'" />
+        <AdminCategories v-else-if="tab === 'categories'" />
         <AdminCosmetics v-else />
       </div>
     </main>

@@ -40,6 +40,19 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   })
   await expect(popcorn.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
 
+  // Eine neue Kategorie anlegen und den Meilenstein hineinverschieben
+  await page.getByRole('tab', { name: 'Kategorien' }).click()
+  await page.getByRole('button', { name: 'Neue Kategorie' }).click()
+  await page.getByLabel('Name auf Deutsch').fill('Popcorn-Ecke')
+  await page.getByLabel('Name auf Englisch').fill('Popcorn corner')
+  await page.getByRole('button', { name: 'Anlegen' }).click()
+  await expect(page.locator('[data-key="POPCORN_CORNER"]')).toContainText('0 Meilensteine')
+  await page.getByRole('tab', { name: 'Meilensteine' }).click()
+  await popcorn.getByRole('button', { name: 'Bearbeiten' }).click()
+  await popcorn.getByLabel('Kategorie').selectOption('Popcorn-Ecke')
+  await popcorn.getByRole('button', { name: 'Speichern' }).click()
+  await expect(popcorn).toContainText('Abzeichen · Popcorn-Ecke')
+
   await page.getByRole('tab', { name: 'Cosmetics' }).click()
   await page.getByLabel('Ebene').selectOption('HAIR_FRONT')
   // Ein hochgeladenes Bild ersetzt das Bild der App
@@ -66,7 +79,9 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Fortschritt und Abzeichen' }).click()
-  const card = page.locator('.badge-card', { hasText: 'Kleine Tüte Popcorn' })
+  const corner = page.getByRole('region', { name: 'Popcorn-Ecke' })
+  await expect(corner.getByText('0 von 1 freigeschaltet')).toBeVisible()
+  const card = page.locator('.badge-tile', { hasText: 'Kleine Tüte Popcorn' })
   await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
