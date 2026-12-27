@@ -1431,18 +1431,6 @@ const statusText = computed(() => {
   background: var(--color-avatar-suit-black);
 }
 
-.avatar-view__swatch--high-top-red {
-  background: var(--color-avatar-high-top-red);
-}
-
-.avatar-view__swatch--high-top-navy {
-  background: var(--color-avatar-high-top-navy);
-}
-
-.avatar-view__swatch--high-top-green {
-  background: var(--color-avatar-high-top-green);
-}
-
 .avatar-view__swatch--boot-wheat {
   background: var(--color-avatar-boot-wheat);
 }

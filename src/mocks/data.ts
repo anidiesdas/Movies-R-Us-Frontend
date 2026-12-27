@@ -546,7 +546,6 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...[
     'shoes_trainer_white',
-    ...['red', 'navy', 'green'].map((color) => `shoes_high_top_${color}`),
     'shoes_canvas_black',
     ...['wheat', 'black'].map((color) => `shoes_boot_${color}`),
     ...['brown', 'black'].map((color) => `shoes_loafer_${color}`),
