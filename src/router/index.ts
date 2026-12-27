@@ -76,7 +76,12 @@ export const routes: RouteRecordRaw[] = [
   },
   { path: '/discover', name: 'discover', component: () => import('@/views/DiscoverView.vue') },
   { path: '/trailers', name: 'trailers', component: () => import('@/views/TrailerFeedView.vue') },
-  { path: '/duel', name: 'duel', component: () => import('@/views/DuelView.vue') },
+  {
+    path: '/this-or-that',
+    name: 'this-or-that',
+    component: () => import('@/views/ThisOrThatView.vue'),
+  },
+  { path: '/tier-list', name: 'tier-list', component: () => import('@/views/TierListView.vue') },
   { path: '/scan', name: 'scan', component: () => import('@/views/ScanView.vue') },
   { path: '/stats', name: 'stats', component: () => import('@/views/StatsView.vue') },
   {

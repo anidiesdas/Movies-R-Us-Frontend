@@ -16,8 +16,8 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
 - **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
-- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
-- **Duell-Bewertung:** Extra-Modus, zwei Filme vergleichen, daraus entsteht eine persönliche Rangliste
+- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend
+- **Minispiele:** „Dies oder das“ (zwei zufällige gesehene Filme, einen wählen, daraus entsteht eine persönliche Rangliste) und Tierlist
 - **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
@@ -169,7 +169,8 @@ src/
 │   ├── HomeView.vue            Trends und Suche nach Filmen, Personen und Nutzern
 │   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
 │   ├── TrailerFeedView.vue
-│   ├── DuelView.vue
+│   ├── ThisOrThatView.vue      Minispiel „Dies oder das“
+│   ├── TierListView.vue        Minispiel Tierlist
 │   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Watchlist; später Import und Export
 │   ├── ScanView.vue
 │   ├── MovieDetailView.vue
@@ -194,7 +195,7 @@ src/
 │   ├── GroupMemberList.vue
 │   ├── SwipeCard.vue           ein Film oder eine Filmreihe mit drei Postern
 │   ├── SwipeDeck.vue
-│   ├── DuelPair.vue
+│   ├── MoviePair.vue
 │   ├── LuckyWheel.vue
 │   ├── MoodPicker.vue
 │   ├── TrailerFeed.vue
@@ -264,9 +265,9 @@ Logik, die mehrere Komponenten brauchen (Gesten, Posterfarben, Kamera, Live-Verb
 
 Am Desktop gibt es dieselben Aktionen über die Pfeiltasten und Knöpfe. Eine Karte kann eine ganze **Filmreihe** sein; dann zeigt sie drei Poster nebeneinander, und der Swipe gilt für alle Teile. Ein Fortschrittsbalken zeigt, wie gut das Profil schon ist.
 
-### Duell-Bewertung
+### Minispiele
 
-Ein eigener Modus, kein Standard: `DuelPair` zeigt zwei gesehene Filme nebeneinander, die Person tippt den besseren an. Die daraus entstehende Rangliste ist im Profil sichtbar.
+Extras zum Spaß, ohne XP. **Dies oder das:** `MoviePair` zeigt zwei zufällige gesehene Filme nebeneinander, die Person tippt den besseren an. Die daraus entstehende Rangliste ist im Profil sichtbar. **Tierlist:** Wer lieber selbst sortiert, zieht gesehene Filme in die Stufen S bis D, per Ziehen oder mit Knöpfen.
 
 ### Filmfarben
 

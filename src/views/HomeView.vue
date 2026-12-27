@@ -31,7 +31,7 @@ const searchId = useId()
 const DISCOVER_MODES: PageTarget[] = [
   { name: 'discover', icon: 'swap' },
   { name: 'trailers', icon: 'play' },
-  { name: 'duel', icon: 'star' },
+  { name: 'this-or-that', icon: 'star' },
   { name: 'scan', icon: 'camera' },
 ]
 const catalog = useCatalogStore()

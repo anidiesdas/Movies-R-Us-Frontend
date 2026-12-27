@@ -66,7 +66,7 @@ export const de = {
     heroPoints: [
       'Finde Filme und sieh sofort, wo sie laufen',
       'Gründe Gruppen mit deinen Leuten',
-      'Bald: Swipen, Duelle und Filmabende',
+      'Bald: Swipen, Minispiele und Filmabende',
     ],
     email: 'E-Mail-Adresse',
     password: 'Passwort',
@@ -293,7 +293,8 @@ export const de = {
     'onboarding-swipe': 'Geschmack per Swipe',
     discover: 'Swipen und Stimmung',
     trailers: 'Trailer-Feed',
-    duel: 'Duelle',
+    'this-or-that': 'Dies oder das',
+    'tier-list': 'Tierlist',
     scan: 'Scannen',
     stats: 'Statistiken',
     recap: 'Rückblick',
@@ -344,13 +345,23 @@ export const de = {
         'Was du dir ansiehst oder überspringst, schärft deine Vorschläge',
       ],
     },
-    duel: {
-      title: 'Duelle',
+    thisOrThat: {
+      title: 'Dies oder das',
       intro: 'Zwei Filme, eine Wahl: Daraus entsteht deine persönliche Rangliste.',
       planned: [
-        'Zwei gesehene Filme nebeneinander, du wählst den besseren',
-        'Rangliste nach Elo-Wertung',
-        'Extra-Modus neben den Punkten, kein Ersatz dafür',
+        'Zwei zufällige Filme, die du gesehen hast: Du tippst den besseren an',
+        'Mit jeder Wahl wird deine Rangliste genauer',
+        'Ein Minispiel zum Spaß, nur für dich und ohne XP',
+      ],
+    },
+    tierList: {
+      title: 'Tierlist',
+      intro: 'Sortiere deine Filme selbst, von S bis D.',
+      planned: [
+        'Gesehene Filme in die Stufen S, A, B, C und D ziehen',
+        'Mehrere Listen, z. B. nur für Horrorfilme',
+        'Knöpfe als Alternative zum Ziehen',
+        'Ein Minispiel zum Spaß, ohne XP',
       ],
     },
     scan: {

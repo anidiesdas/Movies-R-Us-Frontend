@@ -15,7 +15,8 @@ export type PlannedPage =
   | 'onboardingSwipe'
   | 'discover'
   | 'trailers'
-  | 'duel'
+  | 'thisOrThat'
+  | 'tierList'
   | 'scan'
   | 'stats'
   | 'recap'
@@ -75,10 +76,21 @@ export const PAGE_PLANS: Record<PlannedPage, PagePlan> = {
     area: 'discover',
     milestone: 6,
     icon: 'swap',
-    links: [target('trailers', 'play'), target('duel', 'star'), target('scan', 'camera')],
+    links: [target('trailers', 'play'), target('this-or-that', 'star'), target('scan', 'camera')],
   },
   trailers: { area: 'discover', milestone: 7, icon: 'play', links: [target('discover', 'swap')] },
-  duel: { area: 'myMovies', milestone: 6, icon: 'star', links: [TO_LIST, TO_STATS] },
+  thisOrThat: {
+    area: 'myMovies',
+    milestone: 6,
+    icon: 'star',
+    links: [target('tier-list', 'chart'), TO_LIST],
+  },
+  tierList: {
+    area: 'myMovies',
+    milestone: 6,
+    icon: 'chart',
+    links: [target('this-or-that', 'star'), TO_LIST],
+  },
   scan: { area: 'discover', milestone: 6, icon: 'camera', links: [TO_LIST] },
   stats: {
     area: 'myMovies',
@@ -109,7 +121,7 @@ export const NAVIGATION: Record<string, string[]> = {
     'movie',
     'discover',
     'trailers',
-    'duel',
+    'this-or-that',
     'scan',
     'login',
     'register',
@@ -117,7 +129,7 @@ export const NAVIGATION: Record<string, string[]> = {
   login: ['register', 'home'],
   register: ['login', 'home', 'onboarding'],
   menu: ['profile', 'avatar', 'progress', 'privacy', 'settings'],
-  list: ['movie', 'avatar', 'progress', 'stats', 'import', 'duel', 'recap'],
+  list: ['movie', 'avatar', 'progress', 'stats', 'import', 'this-or-that', 'tier-list', 'recap'],
   groups: ['group'],
   group: ['movie', 'screen'],
   movie: ['list', 'home'],
@@ -135,7 +147,8 @@ export const PLANNED_ROUTES: Record<PlannedPage, string> = {
   onboardingSwipe: 'onboarding-swipe',
   discover: 'discover',
   trailers: 'trailers',
-  duel: 'duel',
+  thisOrThat: 'this-or-that',
+  tierList: 'tier-list',
   scan: 'scan',
   stats: 'stats',
   recap: 'recap',

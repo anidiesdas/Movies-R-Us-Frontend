@@ -27,7 +27,8 @@ const TOOLS: PageTarget[] = [
   { name: 'progress', icon: 'trophy' },
   { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
   { name: 'import', icon: 'upload' },
-  { name: 'duel', icon: 'star' },
+  { name: 'this-or-that', icon: 'star' },
+  { name: 'tier-list', icon: 'chart' },
 ]
 const route = useRoute()
 const router = useRouter()

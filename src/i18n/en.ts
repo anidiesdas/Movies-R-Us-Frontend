@@ -68,7 +68,7 @@ export const en: Messages = {
     heroPoints: [
       'Find movies and see right away where they’re streaming',
       'Start groups with your people',
-      'Coming soon: swiping, duels and movie nights',
+      'Coming soon: swiping, mini-games and movie nights',
     ],
     email: 'Email address',
     password: 'Password',
@@ -293,7 +293,8 @@ export const en: Messages = {
     'onboarding-swipe': 'Taste by swiping',
     discover: 'Swipe and mood',
     trailers: 'Trailer feed',
-    duel: 'Duels',
+    'this-or-that': 'This or that',
+    'tier-list': 'Tier list',
     scan: 'Scan',
     stats: 'Statistics',
     recap: 'Recap',
@@ -344,13 +345,23 @@ export const en: Messages = {
         'What you watch or skip sharpens your suggestions',
       ],
     },
-    duel: {
-      title: 'Duels',
+    thisOrThat: {
+      title: 'This or that',
       intro: 'Two movies, one choice: this builds your personal ranking.',
       planned: [
-        'Two watched movies side by side, you pick the better one',
-        'Ranking by Elo rating',
-        'An extra mode next to points, not a replacement',
+        'Two random movies you have watched: tap the better one',
+        'Every choice makes your ranking more accurate',
+        'A mini-game for fun, just for you and without XP',
+      ],
+    },
+    tierList: {
+      title: 'Tier list',
+      intro: 'Sort your movies yourself, from S to D.',
+      planned: [
+        'Drag watched movies into the tiers S, A, B, C and D',
+        'Several lists, e.g. just for horror movies',
+        'Buttons as an alternative to dragging',
+        'A mini-game for fun, without XP',
       ],
     },
     scan: {

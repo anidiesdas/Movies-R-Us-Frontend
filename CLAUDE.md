@@ -30,7 +30,7 @@ Nicht neu diskutieren, sondern so umsetzen:
 - **Pflicht und optional:** Alles ist Pflicht außer KI-Funktionen und Benachrichtigungen. Fehlen diese im Backend, blendet das Frontend die Bedienelemente aus.
 - **Mobile first:** Jede Seite muss am Smartphone voll bedienbar sein. Am Desktop gibt es für alle Gesten auch Tasten und Knöpfe.
 - **Posterfarben nur in der Detailansicht eines Films und beim Swipen.** Überall sonst gelten die festen Design-Tokens.
-- **Duell-Bewertung ist ein Extra-Modus**, erreichbar über das Profil bzw. die Filmliste; der normale Weg sind 0 bis 10 Punkte.
+- **Minispiele („Dies oder das“ und Tierlist) sind Extras ohne XP**, erreichbar über die Filmliste, „Dies oder das“ auch über die Startseite; der normale Weg sind 0 bis 10 Punkte.
 - **Geschmackslandkarte:** Ton ist standardmäßig **aus**. Neben der Karte gibt es immer die klassische Statistik (Diagramm und Tabelle). Kein Erkunden- oder Expeditionsmodus.
 - **Scan:** Texterkennung mit Tesseract.js im Browser; Fotos verlassen das Gerät nicht, an das Backend gehen nur Textzeilen.
 - **Trailer:** YouTube IFrame Player über `youtube-nocookie.com`, erst nach Nutzeraktion mit Ton.
@@ -51,7 +51,8 @@ Nicht neu diskutieren, sondern so umsetzen:
 | `/` | `HomeView` | öffentlich; Gäste sehen Trends, Suche und einen Hinweis zur Registrierung |
 | `/discover` | `DiscoverView` | angemeldet |
 | `/trailers` | `TrailerFeedView` | angemeldet |
-| `/duel` | `DuelView` | angemeldet |
+| `/this-or-that` | `ThisOrThatView` („Dies oder das“) | angemeldet |
+| `/tier-list` | `TierListView` | angemeldet |
 | `/list` | `TrackerView` („Meine Filme“) | angemeldet |
 | `/scan` | `ScanView` | angemeldet |
 | `/movie/:tmdbId` | `MovieDetailView` | öffentlich; Gruppen und eigene Dienste nur angemeldet |
@@ -80,7 +81,7 @@ Die Reihenfolge ist verbindlich und folgt dem Backend: **erst Konventionen, dann
 | 3 | **Katalog und Filmliste (Basics):** Suche, Detailansicht mit Posterfarben, Trailer, Anbieter mit Länderauswahl; Film als gesehen oder auf die Watchlist, ändern, löschen | Alle Grenzfälle aus der Backend-`CLAUDE.md` haben eine verständliche Anzeige (z. B. „Schon in deiner Liste – öffnen?“); keine doppelten Klicks möglich |
 | 4 | **Import und Export:** CSV hochladen, unsichere Treffer bestätigen, Export herunterladen | Import einer Letterboxd-Beispieldatei klappt im E2E-Test |
 | 5 | **Gruppen und Statistiken:** Gruppen, Beitritt per Code, Gruppenfilme, Vorschläge der Mitglieder, eigene und Gruppenstatistiken mit Chart.js | Admin kann Wertungsmodus umstellen, Statistik ändert sich |
-| 6 | **Entdecken I:** Onboarding-Swipe (auch Filmreihen), Entdecken mit Stimmungs-Picker und Glücksrad, Duelle, Scan | Alle vier Gesten per Touch und per Tastatur |
+| 6 | **Entdecken I:** Onboarding-Swipe (auch Filmreihen), Entdecken mit Stimmungs-Picker und Glücksrad, Minispiele („Dies oder das“, Tierlist), Scan | Alle vier Gesten per Touch und per Tastatur |
 | 7 | **Entdecken II:** Trailer-Feed, Gruppenvorschläge für alle, Gruppen-Match live | Match erscheint bei zwei Browser-Kontexten gleichzeitig |
 | 8 | **Gamification:** Spielfeld mit Welten und Timeline, Cosmetics, Abzeichen, Challenges; Großbild-Modus mit Poster-Quiz | Avatar läuft zum neuen Feld; Quiz mit einem Bildschirm und zwei Handys im E2E-Test |
 | 9 | **Statistiken erweitert:** Geschmackslandkarte, Geschmacks-Match, Rückblicke als teilbare Karten | Karte für Person und Gruppe; Rückblick als Bild speicherbar |
@@ -214,3 +215,4 @@ Nach jedem abgeschlossenen Meilenstein hier abhaken.
 - **Icons der Meilensteine:** Auf Wunsch des Teams hat jeder Meilenstein ein Icon: runde Medaillen als Pixel-Art, vom Team mit durchsichtigem Hintergrund geliefert. Sie liegen unter `src/assets/badges/` und heißen wie der Schlüssel (`first-movie.webp` für `FIRST_MOVIE`, `appIconOf()` in `useBadgeIcons`); ein neues Icon braucht nur eine Datei. Beim Einbau sind alle auf den Rand der Medaille zugeschnitten und auf 192 × 192 Pixel verkleinert, damit sie gleich groß wirken. `BadgeIcon` zeigt das in der Verwaltung hochgeladene Icon (`imageUrl`), sonst das der App, sonst wie bisher einen Pokal (bzw. ein Schloss bei „Kommt bald“). Es steht auf `/progress`, in der Meldung `XpToast` und in der Verwaltung; nicht erreichte Abzeichen sind ausgegraut. Unter `/admin` lässt sich das Icon je Meilenstein austauschen („Icon austauschen“, WebP oder PNG, höchstens 2 MB) und entfernen, dann gilt wieder das der App. Die Prüfung der Datei teilen sich Meilensteine und Cosmetics (`pickImage()` in `useImageFile`).
 - **Abzeichen im Profil anpinnen:** Auf Wunsch des Teams zeigt das Profil (`BadgeGrid`, direkt unter dem Kopf) die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat, ältestes zuerst. Bis zu drei lassen sich mit der Nadel oben rechts anpinnen (`aria-pressed`) und stehen dann ganz vorne, in der Reihenfolge, in der man sie angepinnt hat. Sind drei angepinnt, sind die übrigen Nadeln gesperrt, und ein Hinweis sagt, dass man erst eine lösen muss. `profileBadges()` in `useBadgeOrder` sortiert, gespeichert wird im Backend (`PUT /api/me/badges/pins` mit der ganzen Auswahl). Ab dem 13. Abzeichen klappt man die übrigen mit „Alle … anzeigen“ auf, damit die Formulare erreichbar bleiben. `/progress` zeigt weiter alle Abzeichen in der Reihenfolge des Google Sheets.
 - **Meilensteine für Level:** Wie im Backend gibt es Abzeichen für Level 5, 10 und 25 sowie versteckte für 50 und 100. `/progress` zeigt dafür den Fortschritt als „3 von 5“. Bis das Team Icons liefert (`level-5.webp` usw. unter `src/assets/badges/`), steht dort der Pokal. Die Mocks enthalten alle fünf.
+- **„Dies oder das“ statt Duell, dazu eine Tierlist:** Wie im Backend heißt das Duell jetzt „Dies oder das“ (englisch „This or that“), weil „Duell“ nach einem Gegner klingt. Daneben gibt es als zweites Minispiel die Tierlist. Beide Seiten sind bis Meilenstein 6 Platzhalter mit Plan und verweisen aufeinander.
