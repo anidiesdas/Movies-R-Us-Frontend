@@ -36,13 +36,12 @@ const state = computed(() => {
 const requirement = computed(() =>
   props.badge ? requirementText({ ...props.badge, target: props.badge.goal }) : t.badges.secretHint,
 )
-/** Teile für den Avatar, die das Abzeichen freischaltet; ohne geladene Teile fehlt nur das Bild */
+/** Teile für den Avatar, die das Abzeichen freischaltet, soweit ihre Ebene schon geladen ist */
 const rewards = computed(() =>
-  (props.badge?.rewards ?? []).map((key) => ({
-    key,
-    name: avatar.nameOf(key),
-    category: avatar.cosmetics.find((cosmetic) => cosmetic.key === key)?.category ?? null,
-  })),
+  (props.badge?.rewards ?? []).flatMap((key) => {
+    const cosmetic = avatar.cosmetics.find((candidate) => candidate.key === key)
+    return cosmetic ? [{ key, name: avatar.nameOf(key), category: cosmetic.category }] : []
+  }),
 )
 const percent = computed(() =>
   props.badge
@@ -168,19 +167,17 @@ onMounted(() => {
               {{ badge.earned ? t.badges.rewardsUnlocked : t.badges.rewards }}
             </p>
             <ul class="badge-tile__list">
-              <li v-for="reward in rewards" :key="reward.key" class="badge-tile__reward">
-                <span v-if="reward.category" class="badge-tile__part" aria-hidden="true">
-                  <!-- Erst beim Öffnen zeichnen, sonst lädt die Seite alle Bilder auf einmal -->
-                  <AvatarPart
-                    v-if="open"
-                    :category="reward.category"
-                    :cosmetic-key="reward.key"
-                    :skin-tone="avatar.skinTone"
-                    :hair-color="avatar.hairColor"
-                    :eye-color="avatar.eyeColor"
-                  />
-                </span>
-                <span>{{ reward.name }}</span>
+              <li v-for="reward in rewards" :key="reward.key" class="badge-tile__part">
+                <!-- Erst beim Öffnen zeichnen, sonst lädt die Seite alle Bilder auf einmal -->
+                <AvatarPart
+                  v-if="open"
+                  :category="reward.category"
+                  :cosmetic-key="reward.key"
+                  :skin-tone="avatar.skinTone"
+                  :hair-color="avatar.hairColor"
+                  :eye-color="avatar.eyeColor"
+                />
+                <span class="visually-hidden">{{ reward.name }}</span>
               </li>
             </ul>
           </div>
@@ -298,25 +295,14 @@ onMounted(() => {
 }
 
 .badge-tile__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-  gap: 0.5rem;
-}
-
-.badge-tile__reward {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  align-items: center;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.25;
-  text-align: center;
-  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 /* Heller Grund auch im dunklen Design, sonst gehen dunkle Teile darin unter */
 .badge-tile__part {
+  position: relative;
   inline-size: 4rem;
   block-size: 4rem;
   overflow: hidden;
@@ -329,11 +315,6 @@ onMounted(() => {
 .badge-tile--soon .badge-tile__part {
   opacity: 55%;
   filter: grayscale(1);
-}
-
-.badge-tile--open .badge-tile__reward,
-.badge-tile--soon .badge-tile__reward {
-  color: var(--color-text-muted);
 }
 
 .badge-tile__bar {

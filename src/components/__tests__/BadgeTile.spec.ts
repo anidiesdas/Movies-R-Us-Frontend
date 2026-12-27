@@ -121,7 +121,8 @@ describe('BadgeTile', () => {
     expect(wrapper.classes()).toContain('badge-tile--open')
     const rewards = wrapper.get('.badge-tile__rewards')
     expect(rewards.text()).toContain(de.badges.rewards)
-    expect(rewards.text()).toContain('Mütze')
+    // Der Name ist nur für Screenreader da
+    expect(rewards.get('.visually-hidden').text()).toBe('Mütze')
     expect(rewards.find('[data-layer="HEADWEAR"]').exists()).toBe(true)
 
     await wrapper.setProps({
@@ -137,11 +138,11 @@ describe('BadgeTile', () => {
     expect(wrapper.find('[data-layer="HEADWEAR"]').exists()).toBe(false)
   })
 
-  it('nennt nur den Namen, wenn die Teile nicht geladen sind, und nichts ohne Belohnung', async () => {
+  it('zeigt nichts, wenn die Teile nicht geladen sind oder es keine Belohnung gibt', async () => {
     await openBadge(BADGE, [])
-    expect(wrapper.find('.badge-tile__part').exists()).toBe(false)
-    expect(wrapper.get('.badge-tile__reward').text()).not.toBe('')
+    expect(wrapper.find('.badge-tile__rewards').exists()).toBe(false)
 
+    useAvatarStore().cosmetics = [BEANIE]
     await wrapper.setProps({ badge: { ...BADGE, rewards: [] } })
     expect(wrapper.find('.badge-tile__rewards').exists()).toBe(false)
   })
