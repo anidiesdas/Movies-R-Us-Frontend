@@ -5,6 +5,12 @@ import * as gamificationApi from '@/api/gamification'
 import { useApiClient } from '@/api/injection'
 import type { Badge, Progress } from '@/api/types'
 
+/**
+ * XP für die erste Bewertung eines Films wie `moviesrus.xp.entry-rated` im Backend. Das Backend
+ * schreibt sie je Film nur einmal gut; was wirklich dazukam, meldet `XpToast`.
+ */
+export const RATING_XP = 4
+
 /** So lange bleibt die Meldung „+10 XP“ sichtbar */
 const GAIN_VISIBLE_MS = 3500
 

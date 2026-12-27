@@ -8,7 +8,7 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Profil und Einstellungen öffnet ein Menü am Avatar, am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
+Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Unbewertet, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Profil und Einstellungen öffnet ein Menü am Avatar, am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
 
 ### Start und eigene Filme
 
@@ -21,7 +21,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
-- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde
+- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde; gesehene Filme ohne Bewertung sammelt der Reiter „Unbewertet“, dort bewertet man sie mit einem Tipp auf eine Punkteleiste von 0 bis 10
 - **Import und Export:** Letterboxd, IMDb, Netflix (CSV) übernehmen; Export als CSV
 - **Regal- und Plakat-Scan:** Regal oder Plakat fotografieren, erkannte Filme mit einem Tipp eintragen
 
@@ -171,7 +171,7 @@ src/
 │   ├── TrailerFeedView.vue
 │   ├── ThisOrThatView.vue      Minispiel „Dies oder das“
 │   ├── TierListView.vue        Minispiel Tierlist
-│   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Watchlist; später Import und Export
+│   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Unbewertet, Watchlist; später Import und Export
 │   ├── ScanView.vue
 │   ├── MovieDetailView.vue
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
@@ -204,6 +204,7 @@ src/
 │   ├── ProviderList.vue        mit Länderauswahl und JustWatch-Hinweis
 │   ├── ProfileMenu.vue         Menü am Avatar (Profil, Teilen, Privatsphäre, Einstellungen, Design)
 │   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum
+│   ├── PointsRating.vue        Punkteleiste 0 bis 10 zum schnellen Bewerten
 │   ├── TasteMap.vue            PixiJS-Karte mit Klängen
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue

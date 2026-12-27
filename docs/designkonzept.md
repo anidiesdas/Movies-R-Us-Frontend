@@ -26,7 +26,7 @@ Die Fledermaus gibt es in 19 Posen (`src/assets/brand/mascot/`). `BrandMascot` z
 | `hello`        | fliegt und lacht          | Startseite für Gäste, Onboarding, noch keine Gruppe, App-Icon       |
 | `popcorn`      | nascht Popcorn            | Startseite für Angemeldete, Trailer, leeres Gruppenregal            |
 | `clapperboard` | hält eine Filmklappe      | noch nichts gesehen, Großbild-Modus                                 |
-| `cheering`     | jubelt                    | Registrieren, Level-Aufstieg, Fernbedienung                         |
+| `cheering`     | jubelt                    | Registrieren, Level-Aufstieg, Fernbedienung, alles bewertet         |
 | `thinking`     | Brille und Notizblock     | Suche ohne Treffer, Statistiken, Tierlist; Standard in `EmptyState` |
 | `snacks`       | trägt einen Berg Snacks   | leere Watchlist, Import                                             |
 | `red-carpet`   | Fliege, roter Teppich     | Anmelden, Rückblick                                                 |

@@ -225,7 +225,12 @@ export const de = {
     title: 'Meine Filme',
     intro: 'Alles, was du gesehen hast und noch sehen willst.',
     tabsLabel: 'Filmliste',
-    tabs: { WATCHED: 'Gesehen', WATCHLIST: 'Watchlist', DROPPED: 'Abgebrochen' },
+    tabs: {
+      WATCHED: 'Gesehen',
+      UNRATED: 'Unbewertet',
+      WATCHLIST: 'Watchlist',
+      DROPPED: 'Abgebrochen',
+    },
     stats: {
       label: 'Deine Zahlen',
       watched: 'Gesehen',
@@ -238,7 +243,13 @@ export const de = {
       WATCHED: 'Noch nichts gesehen? Such dir einen Film und trag ihn ein.',
       WATCHLIST: 'Deine Watchlist ist leer. Merk dir Filme in den Filmdetails.',
       DROPPED: 'Keine abgebrochenen Filme. Gut durchgehalten!',
+      UNRATED: 'Alles bewertet! Jeder gesehene Film hat seine Punkte.',
     },
+    unratedIntro: (xp: number) =>
+      `Diese Filme hast du gesehen, aber noch nicht bewertet. Ein Tipp auf die Punkte genügt; die erste Bewertung eines Films bringt ${String(xp)} XP und schärft deinen Geschmack. Halbe Punkte vergibst du über „Bearbeiten“ in den Filmdetails.`,
+    rate: (title: string) => `${title} bewerten`,
+    rated: (title: string, points: string) => `${title}: ${points}`,
+    pointsHint: 'Wie viele Punkte von 10?',
     discover: 'Filme entdecken',
     editAvatar: 'Avatar bearbeiten',
     level: 'Level und Abzeichen ansehen',

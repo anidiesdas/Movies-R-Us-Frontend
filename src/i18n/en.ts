@@ -227,7 +227,7 @@ export const en: Messages = {
     title: 'My movies',
     intro: 'Everything you’ve watched and still want to watch.',
     tabsLabel: 'Movie list',
-    tabs: { WATCHED: 'Watched', WATCHLIST: 'Watchlist', DROPPED: 'Dropped' },
+    tabs: { WATCHED: 'Watched', UNRATED: 'Unrated', WATCHLIST: 'Watchlist', DROPPED: 'Dropped' },
     stats: {
       label: 'Your numbers',
       watched: 'Watched',
@@ -240,7 +240,13 @@ export const en: Messages = {
       WATCHED: 'Nothing watched yet? Find a movie and log it.',
       WATCHLIST: 'Your watchlist is empty. Save movies from their detail page.',
       DROPPED: 'No dropped movies. Well persevered!',
+      UNRATED: 'All rated! Every watched movie has its points.',
     },
+    unratedIntro: (xp: number) =>
+      `You’ve watched these movies but haven’t rated them yet. One tap on the points is enough; the first rating of a movie earns ${String(xp)} XP and sharpens your taste. Give half points via “Edit” on the movie page.`,
+    rate: (title: string) => `Rate ${title}`,
+    rated: (title: string, points: string) => `${title}: ${points}`,
+    pointsHint: 'How many points out of 10?',
     discover: 'Discover movies',
     editAvatar: 'Edit avatar',
     level: 'See level and badges',
