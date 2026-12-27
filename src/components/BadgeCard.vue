@@ -120,7 +120,6 @@ const state = computed(() =>
 }
 
 .badge-card__points {
-  margin-inline-start: 0.25rem;
   font-weight: 700;
   color: var(--color-brand-ink);
   white-space: nowrap;
