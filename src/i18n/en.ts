@@ -497,14 +497,13 @@ export const en: Messages = {
       { action: 'Rate a movie', points: 4 },
       { action: 'Watch a movie again', points: 3 },
       { action: 'Create your avatar (once)', points: 25 },
-      { action: 'Earn a badge (per badge)', points: 25 },
     ],
     later: 'Timeline and challenges arrive in milestone 8.',
     error: 'Progress couldn’t be loaded.',
   },
   badges: {
     title: 'Badges',
-    intro: 'Here are all badges and what you still need for them. Each one gives 25 XP once.',
+    intro: 'Here are all badges and what you still need for them.',
     summary: (earned: number, total: number) => `${String(earned)} of ${String(total)} badges`,
     categories: {
       MOVIES: 'Movies',
@@ -888,7 +887,7 @@ export const en: Messages = {
     nameEn: 'Name in English',
     milestones: {
       intro:
-        'A milestone is a rule with a target, e.g. “100 movies watched”. With a group and names it becomes a badge (25 XP). Link items under “Cosmetics”. Title, order and requirement of most of them come from the Google Sheet; the next sync overwrites changes to them.',
+        'A milestone is a rule with a target, e.g. “100 movies watched”. With a group and names it becomes a badge. Link items under “Cosmetics”. Title, order and requirement of most of them come from the Google Sheet; the next sync overwrites changes to them.',
       add: 'New milestone',
       keyHint: 'Capital letters, digits and _, e.g. MOVIES_250. Cannot be changed later.',
       type: 'Rule',

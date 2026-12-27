@@ -22,10 +22,10 @@ describe('ProgressView', () => {
     const wrapper = await open()
 
     expect(wrapper.text()).toContain(de.progress.level(1))
-    // 14 XP aus der Filmliste und 25 XP für das Abzeichen „Klappe, die Erste!“
-    expect(wrapper.text()).toContain(de.progress.xpTotal(39))
-    expect(wrapper.text()).toContain(de.progress.toNext(11, 2))
-    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('78')
+    // 14 XP aus der Filmliste; Abzeichen bringen keine XP
+    expect(wrapper.text()).toContain(de.progress.xpTotal(14))
+    expect(wrapper.text()).toContain(de.progress.toNext(36, 2))
+    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('28')
     wrapper.unmount()
   })
 
@@ -36,7 +36,7 @@ describe('ProgressView', () => {
     expect(wrapper.text()).toContain(de.progress.world(1, 'Kinosaal'))
     const fields = wrapper.findAll('.progress-view__field')
     expect(fields).toHaveLength(10)
-    // 239 XP und 25 XP für „Stammplatz“: Level 5 (ab 210 XP)
+    // 214 XP: Level 5 (ab 210 XP)
     expect(fields[4]?.attributes('aria-current')).toBe('step')
     expect(fields[4]?.classes()).toContain('progress-view__field--reward')
     expect(fields.filter((field) => field.classes('progress-view__field--done'))).toHaveLength(4)

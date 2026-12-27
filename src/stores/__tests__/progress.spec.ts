@@ -9,7 +9,7 @@ import { useProgressStore } from '../progress'
 useMockServer()
 
 describe('Fortschritts-Store', () => {
-  it('meldet ein neues Abzeichen zusammen mit seinen XP', async () => {
+  it('meldet ein neues Abzeichen zusammen mit den XP des Films', async () => {
     const harness = createHarness()
     await harness.signIn()
     const progress = useProgressStore(harness.pinia)
@@ -22,8 +22,8 @@ describe('Fortschritts-Store', () => {
     await progress.refresh()
 
     expect(progress.newBadges.map((badge) => badge.key)).toEqual(['FIRST_MOVIE'])
-    // 10 gesehen + 4 bewertet + 25 für das Abzeichen
-    expect(progress.lastGain).toBe(39)
+    // 10 gesehen + 4 bewertet; das Abzeichen selbst bringt keine XP
+    expect(progress.lastGain).toBe(14)
     const toast = harness.mount(XpToast)
     expect(toast.text()).toContain(de.badges.earnedToast('Klappe, die Erste!'))
     expect(toast.get('a').attributes('href')).toBe('/progress#badges')
