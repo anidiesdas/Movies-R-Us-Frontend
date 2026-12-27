@@ -174,7 +174,7 @@ src/
 │   ├── MovieDetailView.vue
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
 │   ├── RecapView.vue
-│   ├── ProgressView.vue        Spielfeld mit Level und Timeline
+│   ├── ProgressView.vue        Spielfeld mit Level, Abzeichen und Timeline
 │   ├── AvatarView.vue          Avatar ändern (Profilmenü, Stift in „Meine Filme“)
 │   ├── ImportView.vue          Import und Export
 │   ├── GroupsView.vue
@@ -331,6 +331,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.
+- **Abzeichen:** Unter dem Spielfeld zeigt `ProgressView` alle Abzeichen nach Gruppen (Filme, Vielfalt, Momente, Gemeinsam). `BadgeCard` sagt, was man dafür tun muss, und zeigt den Fortschritt („7 von 10“) oder wann man es bekommen hat; Abzeichen für spätere Funktionen stehen mit „Kommt bald“ da. Ein neues Abzeichen erscheint in der Einblendung („Abzeichen: Erster Film“) und bringt 25 XP.
 - **Level-Aufstieg:** Beim Erreichen eines neuen Levels erscheint eine kurze Feier-Animation mit dem freigeschalteten Cosmetic; sie lässt sich in den Einstellungen abschalten („Bewegung reduzieren“ wird automatisch beachtet).
 
 ### Filmabende und gemeinsame Termine

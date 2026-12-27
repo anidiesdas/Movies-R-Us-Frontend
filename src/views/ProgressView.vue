@@ -1,23 +1,61 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
+import type { Badge, BadgeCategory } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
+import BadgeCard from '@/components/BadgeCard.vue'
 import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
 /** Jede Welt hat zehn Felder; jedes fünfte ist ein Belohnungsfeld (Backend-CLAUDE.md) */
 const FIELDS_PER_WORLD = 10
 const REWARD_EVERY = 5
+/** Reihenfolge der Gruppen wie im Backend (`BadgeCategory`) */
+const BADGE_CATEGORIES: BadgeCategory[] = ['MOVIES', 'VARIETY', 'MOMENTS', 'SOCIAL']
 
 const progress = useProgressStore()
+const route = useRoute()
 const error = ref<string | null>(null)
+const badgesError = ref<string | null>(null)
 
 onMounted(() => {
   progress.load().catch(() => {
     error.value = t.progress.error
   })
+  progress
+    .loadBadges()
+    .then(async () => {
+      // Aus der Meldung „Abzeichen: …“ kommend: erst nach dem Laden gibt es den Abschnitt
+      if (route.hash === '#badges') {
+        await nextTick()
+        document.getElementById('badges')?.scrollIntoView({ block: 'start' })
+      }
+    })
+    .catch(() => {
+      badgesError.value = t.badges.error
+    })
 })
+
+/** Abzeichen je Gruppe; erhaltene zuerst, dann die, bei denen man am weitesten ist */
+const badgeGroups = computed(() => {
+  const list = progress.badges ?? []
+  return BADGE_CATEGORIES.map((category) => ({
+    category,
+    badges: list.filter((badge) => badge.category === category).sort(compareBadges),
+  })).filter((group) => group.badges.length > 0)
+})
+
+const earnedCount = computed(() => (progress.badges ?? []).filter((badge) => badge.earned).length)
+
+function compareBadges(a: Badge, b: Badge): number {
+  return rank(a) - rank(b)
+}
+
+/** Erhalten vor offen vor „kommt bald“; die Reihenfolge des Backends bleibt sonst erhalten */
+function rank(badge: Badge): number {
+  return badge.earned ? 0 : badge.available ? 1 : 2
+}
 
 const current = computed(() => progress.progress)
 
@@ -117,6 +155,33 @@ function stateText(state: 'done' | 'current' | 'open'): string {
         </ol>
       </section>
     </template>
+
+    <section id="badges" class="card progress-view__badges" aria-labelledby="progress-badges">
+      <h2 id="progress-badges" class="section-title">{{ t.badges.title }}</h2>
+      <p class="progress-view__intro">{{ t.badges.intro }}</p>
+      <p v-if="badgesError" class="notice notice--error" role="alert">{{ badgesError }}</p>
+      <template v-if="progress.badges">
+        <p class="progress-view__summary">
+          {{ t.badges.summary(earnedCount, progress.badges.length) }}
+        </p>
+        <section
+          v-for="group in badgeGroups"
+          :key="group.category"
+          class="progress-view__badge-group"
+          :aria-labelledby="`badges-${group.category}`"
+        >
+          <h3 :id="`badges-${group.category}`" class="progress-view__group-title">
+            {{ t.badges.categories[group.category] }}
+          </h3>
+          <ul class="progress-view__badge-list">
+            <li v-for="badge in group.badges" :key="badge.key">
+              <BadgeCard :badge="badge" />
+            </li>
+          </ul>
+        </section>
+        <p class="progress-view__later">{{ t.badges.hiddenLater }}</p>
+      </template>
+    </section>
 
     <section class="card" aria-labelledby="progress-how">
       <h2 id="progress-how" class="section-title">{{ t.progress.howTitle }}</h2>
@@ -218,6 +283,36 @@ function stateText(state: 'done' | 'current' | 'open'): string {
   border-color: var(--color-accent-700);
 }
 
+.progress-view__badges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  scroll-margin-top: 5rem;
+}
+
+.progress-view__summary {
+  font-weight: 700;
+  color: var(--color-brand-ink);
+}
+
+.progress-view__group-title {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.progress-view__badge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
 .progress-view__how {
   display: flex;
   flex-direction: column;
@@ -235,6 +330,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 
 .progress-view__points {
   color: var(--color-brand-ink);
+  white-space: nowrap;
 }
 
 .progress-view__later {

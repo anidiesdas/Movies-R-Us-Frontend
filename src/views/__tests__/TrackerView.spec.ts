@@ -83,8 +83,8 @@ describe('TrackerView', () => {
 
   it('zeigt Level und XP und meldet „+2 XP“ nach „nochmal gesehen“', async () => {
     const { wrapper } = await openList()
-    // Chihiro: gesehen (10) und bewertet (5)
-    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 15))
+    // Chihiro: gesehen (10), bewertet (5) und Abzeichen „Erster Film“ (25)
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 40))
 
     const button = wrapper
       .findAll('button')
@@ -94,7 +94,7 @@ describe('TrackerView', () => {
 
     expect(wrapper.text()).toContain(de.entry.rewatchCount(1))
     expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(2))
-    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 17))
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 42))
     wrapper.unmount()
   })
 })
