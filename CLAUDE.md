@@ -253,3 +253,4 @@ Nach jedem abgeschlossenen Meilenstein hier abhaken.
   - Schwarze Lederschuhe: die braunen ohne Farbe und dunkler.
 
   Die Boots in Schwarz und Weizen sind fertig gefärbte Bilder des Teams. Eine weiße Boot gibt es nicht als Auswahl. Die Slip-ons ohne neues Bild stehen mit ihrer Unterkante auf derselben Höhe wie die Boots (1048), in ihrer bisherigen Größe.
+- **Hintergründe Dschungeltor und Stadtdach:** Auf Wunsch des Teams kommen zwei Hintergründe des Teams als Hommage an Filmreihen dazu: „Tor im Dschungel“ (`background_jungle_gate`) und „Dach über der Stadt“ (`background_city_rooftop`, Vollmond und Suchscheinwerfer). Sie ersetzen frühere Entwürfe mit geschützten Logos, die nie eingebaut wurden; Namen und Schlüssel nennen keine Filmreihe. Die Bilder liegen unverändert als WebP unter `src/assets/avatar/background/`, das Backend legt die Teile mit `V33__hintergruende_dschungeltor_und_stadtdach.sql` an.

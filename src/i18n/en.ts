@@ -860,6 +860,8 @@ export const en: Messages = {
       background_desert_suns: 'Twin-sun desert',
       background_server_room: 'Server room',
       background_town_square_storm: 'Town square in a storm',
+      background_jungle_gate: 'Jungle gate',
+      background_city_rooftop: 'City rooftop',
       background_drive_in: 'Drive-in',
       background_retro_cinema: 'Retro cinema',
       background_starry_night: 'Starry night',

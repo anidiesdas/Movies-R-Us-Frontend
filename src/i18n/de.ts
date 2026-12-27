@@ -867,6 +867,8 @@ export const de = {
       background_desert_suns: 'Wüste mit zwei Sonnen',
       background_server_room: 'Serverraum',
       background_town_square_storm: 'Rathausplatz im Gewitter',
+      background_jungle_gate: 'Tor im Dschungel',
+      background_city_rooftop: 'Dach über der Stadt',
       background_drive_in: 'Autokino',
       background_retro_cinema: 'Retro-Kino',
       background_starry_night: 'Sternennacht',
