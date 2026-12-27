@@ -16,8 +16,8 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
 - **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
-- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, Duelle und Trailer-Feed schärfen das Profil laufend
-- **Duell-Bewertung:** Extra-Modus, zwei Filme vergleichen, daraus entsteht eine persönliche Rangliste
+- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend
+- **Minispiele:** „Dies oder das“ (zwei zufällige gesehene Filme, einen wählen, daraus entsteht eine persönliche Rangliste) und Tierlist
 - **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
@@ -32,8 +32,8 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Was schauen wir als Nächstes?** Swipe allein, Gruppen-Match live, Glücksrad, Stimmungs-Picker
 - **Trailer-Feed:** neue Filme in einem senkrechten Trailer-Feed entdecken
 - **Rückblicke:** Monats- und Jahresrückblick als teilbare Karten
-- **Abzeichen** für Meilensteine, z. B. Filme aus sechs Jahrzehnten
-- **Level, Avatar und Spielfeld:** eigener Avatar; Erfahrungspunkte und Level schalten Cosmetics frei; der Fortschritt ist ein Spielfeld mit den Highlights der eigenen Film-Timeline
+- **Abzeichen** für Meilensteine, z. B. Filme aus sechs Jahrzehnten, mit eigenem Icon; nicht erreichte sind ausgegraut
+- **Level, Avatar und Spielfeld:** eigener Avatar im 2D-Stil aus Figur, Augen, Nase, Mund, Haaren, Schuhen und Kleidung, Haut und Haare in frei wählbaren Farben, Augen, Nase und Mund wie bei Spielfiguren verschiebbar; gesperrte Teile nennen Titel und Voraussetzung ihres Meilensteins („Schalte „Erster Film – 1 Film gesehen“ frei“); Erfahrungspunkte und Level schalten Cosmetics frei; der Fortschritt ist ein Spielfeld mit den Highlights der eigenen Film-Timeline
 
 ### Gruppen
 
@@ -53,6 +53,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Konto:** Passwort ändern, Abmelden auf allen Geräten, Konto mit allen Daten löschen (unter Privatsphäre)
 - **Hell und dunkel:** Design wählbar im Profilmenü und in den App-Einstellungen, standardmäßig wie das System
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
+- **Verwaltung** (`/admin`, eigener Zugang des Teams statt eines Kontos): Meilensteine als Regel mit Zielwert anlegen und zu Abzeichen machen, Cosmetics anlegen, mit einem Meilenstein verbinden, an- und ausschalten, in ihrer Reihenfolge verschieben und Bilder hochladen
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
 
 ### Optional
@@ -70,7 +71,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 | Styling und CI | Tailwind CSS (mobile-first), eigene Klassen nach BEM, Farben als `rgb()` |
 | Diagramme | Chart.js |
 | Geschmackslandkarte und Spielfeld | PixiJS (2D-Grafik mit WebGL), Howler.js (Klänge) |
-| Avatar | Geschichtete SVG-Teile als Vue-Komponenten |
+| Avatar | 16 Ebenen in einem SVG: Figur und Teile als Bilder (WebP) auf einer gemeinsamen Leinwand, Haut und Haare per SVG-Filter gefärbt; Hintergrund, Aura, Rahmen und Status-Bubble als SVG |
 | Swipe-Gesten | `@vueuse/gesture` bzw. Pointer Events |
 | Texterkennung beim Scan | Tesseract.js (läuft im Browser) |
 | Posterfarben | node-vibrant |
@@ -168,7 +169,8 @@ src/
 │   ├── HomeView.vue            Trends und Suche nach Filmen, Personen und Nutzern
 │   ├── DiscoverView.vue        Vorschläge, Glücksrad, Stimmungs-Picker
 │   ├── TrailerFeedView.vue
-│   ├── DuelView.vue
+│   ├── ThisOrThatView.vue      Minispiel „Dies oder das“
+│   ├── TierListView.vue        Minispiel Tierlist
 │   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Watchlist; später Import und Export
 │   ├── ScanView.vue
 │   ├── MovieDetailView.vue
@@ -183,7 +185,9 @@ src/
 │   ├── RemoteView.vue          Handy als Fernbedienung
 │   ├── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden
 │   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
-│   └── PrivacyView.vue         Daten, Sitzungen, Konto löschen
+│   ├── PrivacyView.vue         Daten, Sitzungen, Konto löschen
+│   ├── AdminLoginView.vue      Anmeldung der Verwaltung
+│   └── AdminView.vue           Verwaltung: Meilensteine und Cosmetics
 ├── components/         Wiederverwendbare UI-Komponenten
 │   ├── FilmCard.vue
 │   ├── RatingStars.vue
@@ -191,7 +195,7 @@ src/
 │   ├── GroupMemberList.vue
 │   ├── SwipeCard.vue           ein Film oder eine Filmreihe mit drei Postern
 │   ├── SwipeDeck.vue
-│   ├── DuelPair.vue
+│   ├── MoviePair.vue
 │   ├── LuckyWheel.vue
 │   ├── MoodPicker.vue
 │   ├── TrailerFeed.vue
@@ -204,8 +208,8 @@ src/
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
-│   ├── BadgeGrid.vue
-│   ├── AvatarFigure.vue        zeichnet einen Avatar aus seinen Teilen (SVG)
+│   ├── BadgeGrid.vue           erreichte Abzeichen im Profil, bis zu drei angepinnt
+│   ├── AvatarFigure.vue        zeichnet einen Avatar in 16 Ebenen, ganz oder als Kopf-Ausschnitt
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
 │   ├── LevelBadge.vue          Level und XP-Fortschritt
@@ -261,9 +265,9 @@ Logik, die mehrere Komponenten brauchen (Gesten, Posterfarben, Kamera, Live-Verb
 
 Am Desktop gibt es dieselben Aktionen über die Pfeiltasten und Knöpfe. Eine Karte kann eine ganze **Filmreihe** sein; dann zeigt sie drei Poster nebeneinander, und der Swipe gilt für alle Teile. Ein Fortschrittsbalken zeigt, wie gut das Profil schon ist.
 
-### Duell-Bewertung
+### Minispiele
 
-Ein eigener Modus, kein Standard: `DuelPair` zeigt zwei gesehene Filme nebeneinander, die Person tippt den besseren an. Die daraus entstehende Rangliste ist im Profil sichtbar.
+Extras zum Spaß, ohne XP. **Dies oder das:** `MoviePair` zeigt zwei zufällige gesehene Filme nebeneinander, die Person tippt den besseren an. Die daraus entstehende Rangliste ist im Profil sichtbar. **Tierlist:** Wer lieber selbst sortiert, zieht gesehene Filme in die Stufen S bis D, per Ziehen oder mit Knöpfen. Beide sind noch nicht gebaut; Beschreibung und Kriterien stehen im [Backlog](https://github.com/anidiesdas/movies-r-us-backend/blob/main/docs/backlog.md).
 
 ### Filmfarben
 
@@ -322,16 +326,17 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - **Poster-Quiz:** `QuizBoard` zeigt ein unscharfes Poster, das langsam schärfer wird; wer zuerst richtig rät, bekommt die meisten Punkte.
 - **Gruppen-Challenges:** `ChallengeProgress` zeigt den gemeinsamen Fortschritt.
-- **Abzeichen:** `BadgeGrid` im Profil; neue Abzeichen erscheinen mit einer kurzen Animation.
+- **Abzeichen im Profil:** `BadgeGrid` zeigt die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat. Bis zu drei lassen sich anpinnen und stehen dann ganz vorne.
 - **Rückblicke:** `RecapCard` erzeugt eine Karte im Hochformat, die sich als Bild speichern oder über die Teilen-Funktion des Handys verschicken lässt.
 
 ### Level, Avatar und Spielfeld
 
-- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar aus Teilen zusammen: Kopfform, Hautton, Frisur, Outfit, Zubehör (sobald es welches gibt), Hintergrund und Rahmen. Jede Auswahl zeigt eine kleine Vorschau der ganzen Figur; „Zufällig“ würfelt aus den freigeschalteten Teilen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (z. B. „Ab Level 5“). Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar als SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert.
+- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar in 16 Ebenen zusammen: eine Figur im 2D-Stil, Augen, Nase, Mund, Schuhe, Kleidung, Frisur, Haare hinten, Zubehör, Hintergrund, Rahmen und mehr. Unter „Körper“ und „Nase“ wählt man eine von sechs Hautfarben, unter „Frisur“ und „Haare hinten“ eine von acht Haarfarben und unter „Augen“ eine von neun Augenfarben; die App färbt Figur, Nase, Haare und Iris damit ein. Augen (Größe, Höhe, Abstand), Nase und Mund (je Größe, Höhe) stellt man mit Schiebereglern in drei Stufen ein. Farbvarianten derselben Kleidung sind eine Kachel mit Farbkreisen darüber, etwa „Pulli & Jeans“. Haare hinten wählt man getrennt von der Frisur; kurze Frisuren sperren sie. Jede Auswahl zeigt nur das Teil selbst, ohne Figur; „Zufällig“ würfelt aus den freigeschalteten Teilen und den Farben. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (Titel und Voraussetzung des Meilensteins, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“). Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar aus Bildern und SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.
-- **Abzeichen:** Unter dem Spielfeld zeigt `ProgressView` alle Abzeichen nach Gruppen (Filme, Vielfalt, Momente, Gemeinsam). `BadgeCard` sagt, was man dafür tun muss, und zeigt den Fortschritt („7 von 10“) oder wann man es bekommen hat; Abzeichen für spätere Funktionen stehen mit „Kommt bald“ da. Ein neues Abzeichen erscheint in der Einblendung („Abzeichen: Erster Film“) und bringt 25 XP.
+- **Abzeichen:** Unter dem Spielfeld zeigt `ProgressView` alle Abzeichen in der Reihenfolge aus dem Google Sheet des Teams, das das Backend überträgt. `BadgeCard` sagt, was man dafür tun muss, wie weit man ist und welches Avatar-Teil es bringt. Versteckte Abzeichen erscheinen erst, wenn man sie freigeschaltet hat, und sind dann mit „Versteckt“ gekennzeichnet; Abzeichen für spätere Funktionen stehen als „Kommt bald“ in der Liste.
+- **Verwaltung:** Unter `/admin/login` meldet sich das Team mit `ADMIN_EMAIL` und dem Passwort zu `ADMIN_PASSWORD_HASH` aus der Umgebung des Backends an; ohne diese Werte ist die Verwaltung abgeschaltet. `AdminView` hat zwei Reiter. **Meilensteine:** anlegen (Schlüssel, Regel, Zielwert, wahlweise als Abzeichen mit Gruppe und Namen auf Deutsch und Englisch), ändern, an- und ausschalten, verschieben und löschen, solange ihn niemand erreicht hat und kein Teil an ihm hängt. **Cosmetics** je Ebene: anlegen, Namen und Seltenheit ändern, mit einem Meilenstein verbinden, an- und ausschalten, in der Reihenfolge des Avatar-Editors verschieben und ein Bild (WebP oder PNG, höchstens 2 MB, 432 × 576) hochladen oder entfernen. Hochgeladene Bilder gehen den Bildern der App vor.
 - **Level-Aufstieg:** Beim Erreichen eines neuen Levels erscheint eine kurze Feier-Animation mit dem freigeschalteten Cosmetic; sie lässt sich in den Einstellungen abschalten („Bewegung reduzieren“ wird automatisch beachtet).
 
 ### Filmabende und gemeinsame Termine

@@ -3,20 +3,28 @@ import { computed } from 'vue'
 
 import type { Badge } from '@/api/types'
 import AppIcon from '@/components/AppIcon.vue'
-import { cosmeticName } from '@/composables/useAvatar'
+import BadgeIcon from '@/components/BadgeIcon.vue'
 import { formatDate } from '@/composables/useFormat'
-import { t } from '@/i18n'
+import { localName, requirementText, t } from '@/i18n'
+import { useAvatarStore } from '@/stores/avatar'
 
 /** Ein Abzeichen: Name, was man dafür tun muss, und wie weit man ist */
 const props = defineProps<{ badge: Badge }>()
 
-const text = computed(() => t.badges.items[props.badge.key])
+const avatar = useAvatarStore()
+const name = computed(() => localName(props.badge))
+/** Was man dafür tun muss, z. B. „100 Filme gesehen“ */
+const milestone = computed(() => requirementText({ ...props.badge, target: props.badge.goal }))
+const rewardNames = computed(() => props.badge.rewards.map((key) => avatar.nameOf(key)).join(', '))
 const percent = computed(() =>
   Math.round((Math.min(props.badge.progress, props.badge.goal) / props.badge.goal) * 100),
 )
 /** Filmreihe: Solange keine angefangen ist, hat das Ziel noch keine Größe */
 const noCollectionYet = computed(
-  () => props.badge.key === 'COLLECTION_COMPLETE' && props.badge.detail === null,
+  () =>
+    props.badge.type === 'COLLECTIONS_COMPLETED' &&
+    props.badge.goal === 1 &&
+    props.badge.detail === null,
 )
 const state = computed(() =>
   props.badge.earned ? 'earned' : props.badge.available ? 'open' : 'soon',
@@ -25,12 +33,15 @@ const state = computed(() =>
 
 <template>
   <article class="badge-card" :class="`badge-card--${state}`">
-    <span class="badge-card__medal" aria-hidden="true">
-      <AppIcon :name="state === 'soon' ? 'lock' : 'trophy'" :size="26" />
+    <span class="badge-card__medal">
+      <BadgeIcon :milestone-key="badge.key" :image-url="badge.imageUrl" :state="state" />
     </span>
     <div class="badge-card__body">
-      <h4 class="badge-card__name">{{ text.name }}</h4>
-      <p class="badge-card__how">{{ text.how }}</p>
+      <h3 class="badge-card__name">
+        {{ name }}
+        <span v-if="badge.hidden" class="chip">{{ t.badges.hidden }}</span>
+      </h3>
+      <p class="badge-card__how">{{ milestone }}</p>
       <p v-if="badge.earned && badge.earnedAt" class="badge-card__status">
         {{ t.badges.earnedOn(formatDate(badge.earnedAt)) }}
       </p>
@@ -40,7 +51,7 @@ const state = computed(() =>
         <div
           class="badge-card__bar"
           role="progressbar"
-          :aria-label="t.badges.progressLabel(text.name)"
+          :aria-label="t.badges.progressLabel(name)"
           aria-valuemin="0"
           :aria-valuemax="badge.goal"
           :aria-valuenow="badge.progress"
@@ -53,9 +64,9 @@ const state = computed(() =>
           <template v-if="badge.detail">· {{ t.badges.collectionDetail(badge.detail) }}</template>
         </p>
       </template>
-      <p v-if="badge.reward" class="badge-card__reward">
+      <p v-if="badge.rewards.length > 0" class="badge-card__reward">
         <AppIcon name="sparkle" :size="14" />
-        {{ t.badges.reward(cosmeticName(badge.reward)) }}
+        {{ t.badges.reward(rewardNames) }}
       </p>
     </div>
   </article>
@@ -72,24 +83,13 @@ const state = computed(() =>
 }
 
 .badge-card__medal {
-  display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  color: var(--color-text-muted);
-  background-color: var(--color-surface-muted);
-  border-radius: 50%;
+  inline-size: 4rem;
+  block-size: 4rem;
 }
 
 .badge-card--earned {
   border-color: var(--color-accent-700);
-}
-
-.badge-card--earned .badge-card__medal {
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
 }
 
 .badge-card__body {
@@ -101,6 +101,10 @@ const state = computed(() =>
 }
 
 .badge-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 700;
@@ -113,6 +117,10 @@ const state = computed(() =>
 }
 
 .badge-card--soon .badge-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
   color: var(--color-text-muted);
 }
 

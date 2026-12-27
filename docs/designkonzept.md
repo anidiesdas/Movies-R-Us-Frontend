@@ -21,27 +21,27 @@ Jeder Film bekommt seine Premiere. Blaue Bühnenflächen tragen die Marke, der I
 
 Die Fledermaus gibt es in 19 Posen (`src/assets/brand/mascot/`). `BrandMascot` zeigt sie als Schmuck; die Aussage steht immer auch im Text daneben. Höchstens eine große Fledermaus pro Ansicht, nie verzerrt, umgefärbt oder auf einer eigenen Fläche.
 
-| Pose           | Zeigt                     | Einsatz                                                       |
-| -------------- | ------------------------- | ------------------------------------------------------------- |
-| `hello`        | fliegt und lacht          | Startseite für Gäste, Onboarding, noch keine Gruppe, App-Icon |
-| `popcorn`      | nascht Popcorn            | Startseite für Angemeldete, Trailer, leeres Gruppenregal      |
-| `clapperboard` | hält eine Filmklappe      | noch nichts gesehen, Großbild-Modus                           |
-| `cheering`     | jubelt                    | Registrieren, Level-Aufstieg, Fernbedienung                   |
-| `thinking`     | Brille und Notizblock     | Suche ohne Treffer, Statistiken; Standard in `EmptyState`     |
-| `snacks`       | trägt einen Berg Snacks   | leere Watchlist, Import                                       |
-| `red-carpet`   | Fliege, roter Teppich     | Anmelden, Rückblick                                           |
-| `sleepy`       | gähnt mit Schlafmaske     | Sitzung abgelaufen                                            |
-| `hero`         | Umhang, Faust oben        | Fortschritt, keine abgebrochenen Filme                        |
-| `amazed`       | Sterne in den Augen       | Entdecken                                                     |
-| `in-love`      | Herzen in den Augen       | Onboarding-Swipe; später Stimmung „romantisch“                |
-| `action`       | Stirnband, Sonnenbrille   | Duell; später Stimmung „spannend“                             |
-| `sci-fi`       | leuchtende Zukunftsbrille | Scan; später Stimmung „episch“                                |
-| `panicked`     | zittert vor Schreck       | Seite nicht gefunden                                          |
-| `crying`       | weint ins Taschentuch     | Gruppe nicht gefunden; später Stimmung „nachdenklich“         |
-| `spooked`      | unter der Kuscheldecke    | reserviert: Stimmung „gruselig“                               |
-| `laughing`     | lacht Tränen              | reserviert: Stimmung „leicht“                                 |
-| `grumpy`       | schmollt                  | reserviert: Swipe nach links, schlechte Wertung               |
-| `halloween`    | Hexenhut                  | reserviert: Aktionen rund um Halloween                        |
+| Pose           | Zeigt                     | Einsatz                                                             |
+| -------------- | ------------------------- | ------------------------------------------------------------------- |
+| `hello`        | fliegt und lacht          | Startseite für Gäste, Onboarding, noch keine Gruppe, App-Icon       |
+| `popcorn`      | nascht Popcorn            | Startseite für Angemeldete, Trailer, leeres Gruppenregal            |
+| `clapperboard` | hält eine Filmklappe      | noch nichts gesehen, Großbild-Modus                                 |
+| `cheering`     | jubelt                    | Registrieren, Level-Aufstieg, Fernbedienung                         |
+| `thinking`     | Brille und Notizblock     | Suche ohne Treffer, Statistiken, Tierlist; Standard in `EmptyState` |
+| `snacks`       | trägt einen Berg Snacks   | leere Watchlist, Import                                             |
+| `red-carpet`   | Fliege, roter Teppich     | Anmelden, Rückblick                                                 |
+| `sleepy`       | gähnt mit Schlafmaske     | Sitzung abgelaufen                                                  |
+| `hero`         | Umhang, Faust oben        | Fortschritt, keine abgebrochenen Filme                              |
+| `amazed`       | Sterne in den Augen       | Entdecken                                                           |
+| `in-love`      | Herzen in den Augen       | Onboarding-Swipe; später Stimmung „romantisch“                      |
+| `action`       | Stirnband, Sonnenbrille   | „Dies oder das“; später Stimmung „spannend“                         |
+| `sci-fi`       | leuchtende Zukunftsbrille | Scan; später Stimmung „episch“                                      |
+| `panicked`     | zittert vor Schreck       | Seite nicht gefunden                                                |
+| `crying`       | weint ins Taschentuch     | Gruppe nicht gefunden; später Stimmung „nachdenklich“               |
+| `spooked`      | unter der Kuscheldecke    | reserviert: Stimmung „gruselig“                                     |
+| `laughing`     | lacht Tränen              | reserviert: Stimmung „leicht“                                       |
+| `grumpy`       | schmollt                  | reserviert: Swipe nach links, schlechte Wertung                     |
+| `halloween`    | Hexenhut                  | reserviert: Aktionen rund um Halloween                              |
 
 ## Typografie
 

@@ -31,7 +31,7 @@ const searchId = useId()
 const DISCOVER_MODES: PageTarget[] = [
   { name: 'discover', icon: 'swap' },
   { name: 'trailers', icon: 'play' },
-  { name: 'duel', icon: 'star' },
+  { name: 'this-or-that', icon: 'star' },
   { name: 'scan', icon: 'camera' },
 ]
 const catalog = useCatalogStore()
@@ -236,6 +236,10 @@ onMounted(loadRows)
             <UserAvatar
               :name="user.username"
               :parts="user.id === auth.user?.id ? avatar.parts : null"
+              :skin-tone="avatar.skinTone"
+              :hair-color="avatar.hairColor"
+              :eye-color="avatar.eyeColor"
+              :face="avatar.face"
             />
             <span class="home-view__username">{{ atName(user.username) }}</span>
             <span v-if="user.id === auth.user?.id" class="home-view__you">{{ t.search.you }}</span>

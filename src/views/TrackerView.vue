@@ -28,7 +28,8 @@ const TOOLS: PageTarget[] = [
   { name: 'progress', icon: 'trophy' },
   { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
   { name: 'import', icon: 'upload' },
-  { name: 'duel', icon: 'star' },
+  { name: 'this-or-that', icon: 'star' },
+  { name: 'tier-list', icon: 'chart' },
 ]
 const route = useRoute()
 const router = useRouter()
@@ -137,7 +138,15 @@ function formatRating(value: number): string {
   <div class="tracker-view">
     <header class="tracker-view__header">
       <div v-if="auth.user" class="tracker-view__me">
-        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
+        <UserAvatar
+          :name="auth.user.username"
+          :parts="avatar.parts"
+          :skin-tone="avatar.skinTone"
+          :hair-color="avatar.hairColor"
+          :eye-color="avatar.eyeColor"
+          :face="avatar.face"
+          size="large"
+        />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="tracker-view__edit-avatar"
@@ -290,8 +299,7 @@ function formatRating(value: number): string {
               </time>
             </p>
             <p v-if="entry.rating !== null" class="tracker-view__rating">
-              <AppIcon name="star" :size="16" />
-              <span>{{ t.tracker.stars(entry.rating) }}</span>
+              {{ t.tracker.points(entry.rating) }}
             </p>
             <p v-if="entry.rewatchCount > 0" class="tracker-view__when">
               <AppIcon name="repeat" :size="16" />
