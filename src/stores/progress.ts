@@ -3,20 +3,26 @@ import { defineStore } from 'pinia'
 
 import * as gamificationApi from '@/api/gamification'
 import { useApiClient } from '@/api/injection'
-import type { Progress } from '@/api/types'
+import type { Badge, BadgeKey, Progress } from '@/api/types'
 
 /** So lange bleibt die Meldung „+10 XP“ sichtbar */
 const GAIN_VISIBLE_MS = 3500
 
-/** Eigene Erfahrungspunkte und Level; merkt sich, wie viele Punkte die letzte Aktion brachte */
+/**
+ * Eigene Erfahrungspunkte, Level und Abzeichen; merkt sich, was die letzte Aktion brachte
+ * (Punkte, ein neues Level, neue Abzeichen)
+ */
 export const useProgressStore = defineStore('progress', () => {
   const client = useApiClient()
 
   const progress = ref<Progress | null>(null)
+  const badges = ref<Badge[] | null>(null)
   /** Punkte der letzten Aktion, solange die Meldung sichtbar ist */
   const lastGain = ref<number | null>(null)
   /** Neues Level, wenn die letzte Aktion eins gebracht hat */
   const levelUp = ref<number | null>(null)
+  /** Abzeichen, die die letzte Aktion gebracht hat */
+  const newBadges = ref<BadgeKey[]>([])
   let hideTimer: ReturnType<typeof setTimeout> | undefined
 
   async function load(): Promise<Progress> {
@@ -24,21 +30,32 @@ export const useProgressStore = defineStore('progress', () => {
     return progress.value
   }
 
+  async function loadBadges(): Promise<Badge[]> {
+    badges.value = await gamificationApi.fetchBadges(client)
+    return badges.value
+  }
+
   /**
-   * Lädt den Fortschritt neu und zeigt kurz an, was sich geändert hat. Fehler bleiben still,
-   * weil die eigentliche Aktion schon geklappt hat.
+   * Lädt Fortschritt und Abzeichen neu und zeigt kurz an, was sich geändert hat. Fehler bleiben
+   * still, weil die eigentliche Aktion schon geklappt hat.
    */
   async function refresh(): Promise<void> {
     const before = progress.value
+    const earnedBefore = earnedKeys(badges.value)
     try {
-      const after = await load()
+      const [after, list] = await Promise.all([load(), loadBadges()])
       if (before === null) {
         return
       }
       const gain = after.xp - before.xp
-      if (gain > 0) {
-        lastGain.value = gain
+      const fresh =
+        earnedBefore === null
+          ? []
+          : list.filter((badge) => badge.earned && !earnedBefore.has(badge.key)).map((b) => b.key)
+      if (gain > 0 || fresh.length > 0) {
+        lastGain.value = gain > 0 ? gain : null
         levelUp.value = after.level > before.level ? after.level : null
+        newBadges.value = fresh
         clearTimeout(hideTimer)
         hideTimer = setTimeout(dismiss, GAIN_VISIBLE_MS)
       }
@@ -50,12 +67,31 @@ export const useProgressStore = defineStore('progress', () => {
   function dismiss(): void {
     lastGain.value = null
     levelUp.value = null
+    newBadges.value = []
   }
 
   function reset(): void {
     progress.value = null
+    badges.value = null
     dismiss()
   }
 
-  return { progress, lastGain, levelUp, load, refresh, dismiss, reset }
+  return {
+    progress,
+    badges,
+    lastGain,
+    levelUp,
+    newBadges,
+    load,
+    loadBadges,
+    refresh,
+    dismiss,
+    reset,
+  }
 })
+
+function earnedKeys(list: Badge[] | null): Set<BadgeKey> | null {
+  return list === null
+    ? null
+    : new Set(list.filter((badge) => badge.earned).map((badge) => badge.key))
+}

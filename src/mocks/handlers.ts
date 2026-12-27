@@ -6,6 +6,9 @@ import type {
   AuthTokens,
   Avatar,
   AvatarParts,
+  Badge,
+  BadgeCategory,
+  BadgeKey,
   Cosmetic,
   Entry,
   EntryCreateRequest,
@@ -723,7 +726,112 @@ const WORLDS: { world: World; name: string }[] = [
 ]
 const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
-const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25 }
+const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25, badge: 25 }
+
+/** Abzeichen wie `BadgeKey` im Backend: Gruppe, Ziel und ob es sich schon verdienen lässt */
+const BADGES: { key: BadgeKey; category: BadgeCategory; goal: number; available: boolean }[] = [
+  { key: 'FIRST_MOVIE', category: 'MOVIES', goal: 1, available: true },
+  { key: 'MOVIES_10', category: 'MOVIES', goal: 10, available: true },
+  { key: 'MOVIES_50', category: 'MOVIES', goal: 50, available: true },
+  { key: 'MOVIES_100', category: 'MOVIES', goal: 100, available: true },
+  { key: 'MOVIES_500', category: 'MOVIES', goal: 500, available: true },
+  { key: 'SIX_DECADES', category: 'VARIETY', goal: 6, available: true },
+  { key: 'TEN_GENRES', category: 'VARIETY', goal: 10, available: true },
+  { key: 'MARATHON', category: 'MOMENTS', goal: 3, available: true },
+  { key: 'COLLECTION_COMPLETE', category: 'MOMENTS', goal: 1, available: true },
+  { key: 'ONBOARDING_DONE', category: 'MOMENTS', goal: 1, available: false },
+  { key: 'FIRST_MOVIE_NIGHT', category: 'SOCIAL', goal: 1, available: false },
+  { key: 'FIRST_QUIZ_WIN', category: 'SOCIAL', goal: 1, available: false },
+]
+
+/** Stand eines Abzeichens: bisher, Ziel und bei Filmreihen deren Name */
+interface BadgeProgress {
+  progress: number
+  goal: number
+  detail: string | null
+}
+
+/** Rechnet wie `BadgeRules` im Backend aus der Filmliste und den Beispielfilmen */
+function badgeProgress(userId: number): Map<BadgeKey, BadgeProgress> {
+  const watched = (db.entries.get(userId) ?? []).filter((entry) => entry.status === 'WATCHED')
+  const facts = watched
+    .map((entry) => MOCK_MOVIES.find((movie) => movie.tmdbId === entry.tmdbId))
+    .filter((movie) => movie !== undefined)
+  const decades = new Set(
+    facts
+      .map((movie) => movie.releaseDate)
+      .filter((date) => date !== null)
+      .map((date) => Math.floor(Number(date.slice(0, 4)) / 10)),
+  ).size
+  const genres = new Set(facts.flatMap((movie) => movie.genres.map((genre) => genre.id))).size
+  const perDay = new Map<string, number>()
+  for (const entry of watched) {
+    if (entry.watchedOn !== null) {
+      perDay.set(entry.watchedOn, (perDay.get(entry.watchedOn) ?? 0) + 1)
+    }
+  }
+  const bestDay = Math.max(0, ...perDay.values())
+  const parts = MOCK_COLLECTION.parts.map((part) => part.tmdbId)
+  const seenParts = parts.filter((id) => watched.some((entry) => entry.tmdbId === id)).length
+  const collection: BadgeProgress =
+    parts.length >= 2 && seenParts > 0
+      ? { progress: seenParts, goal: parts.length, detail: MOCK_COLLECTION.name }
+      : { progress: 0, goal: 1, detail: null }
+
+  const values: Partial<Record<BadgeKey, number>> = {
+    FIRST_MOVIE: watched.length,
+    MOVIES_10: watched.length,
+    MOVIES_50: watched.length,
+    MOVIES_100: watched.length,
+    MOVIES_500: watched.length,
+    SIX_DECADES: decades,
+    TEN_GENRES: genres,
+    MARATHON: bestDay,
+  }
+  return new Map(
+    BADGES.map(({ key, goal }) => [
+      key,
+      key === 'COLLECTION_COMPLETE'
+        ? collection
+        : { progress: Math.min(values[key] ?? 0, goal), goal, detail: null },
+    ]),
+  )
+}
+
+/** Verleiht erreichte Abzeichen und gibt die erhaltenen mit Zeitpunkt zurück */
+function syncBadges(userId: number): Map<string, string> {
+  const earned = db.badges.get(userId) ?? new Map<string, string>()
+  const progress = badgeProgress(userId)
+  for (const badge of BADGES) {
+    const value = progress.get(badge.key)
+    if (badge.available && value && value.progress >= value.goal && !earned.has(badge.key)) {
+      earned.set(badge.key, new Date().toISOString())
+    }
+  }
+  db.badges.set(userId, earned)
+  return earned
+}
+
+/** Antwort von `GET /api/me/badges` */
+function badgesOf(userId: number): Badge[] {
+  const earned = syncBadges(userId)
+  const progress = badgeProgress(userId)
+  return BADGES.map(({ key, category, available }) => {
+    const value = progress.get(key) ?? { progress: 0, goal: 1, detail: null }
+    const earnedAt = earned.get(key) ?? null
+    return {
+      key,
+      category,
+      earned: earnedAt !== null,
+      earnedAt,
+      progress: earnedAt === null ? value.progress : value.goal,
+      goal: value.goal,
+      detail: value.detail,
+      available,
+      reward: MOCK_COSMETICS.find((cosmetic) => cosmetic.unlockBadge === key)?.key ?? null,
+    }
+  })
+}
 
 /** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
 function xpForLevel(level: number): number {
@@ -741,7 +849,9 @@ export function progressOf(userId: number): Progress {
         (entry.rating === null ? 0 : XP.rated) +
         entry.rewatchCount * XP.rewatch,
       0,
-    ) + (db.bonusXp.get(userId) ?? 0)
+    ) +
+    (db.bonusXp.get(userId) ?? 0) +
+    syncBadges(userId).size * XP.badge
   let level = 1
   while (level < MAX_LEVEL && xpForLevel(level + 1) <= xp) {
     level++
@@ -761,14 +871,21 @@ export function progressOf(userId: number): Progress {
   }
 }
 
-/** Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level */
+/**
+ * Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level,
+ * Abzeichen-Teile mit ihrem Abzeichen
+ */
 function cosmeticsFor(userId: number): Cosmetic[] {
   const { level } = progressOf(userId)
+  const earned = db.badges.get(userId) ?? new Map<string, string>()
   return MOCK_COSMETICS.map((cosmetic) => ({
     ...cosmetic,
     unlocked:
       cosmetic.unlockType === 'STARTER' ||
-      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)),
+      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)) ||
+      (cosmetic.unlockType === 'BADGE' &&
+        cosmetic.unlockBadge !== null &&
+        earned.has(cosmetic.unlockBadge)),
   }))
 }
 
@@ -799,6 +916,10 @@ const gamificationHandlers = [
   http.get(
     '*/api/me/progress',
     authed(({ user }) => HttpResponse.json(progressOf(user.id))),
+  ),
+  http.get(
+    '*/api/me/badges',
+    authed(({ user }) => HttpResponse.json(badgesOf(user.id))),
   ),
   http.get(
     '*/api/cosmetics',

@@ -1146,6 +1146,59 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/badges': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Eigene Abzeichen
+     * @description Alle Abzeichen mit Fortschritt; erreichte werden dabei verliehen (je 25 XP).
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/entries': {
     parameters: {
       query?: never
@@ -2135,6 +2188,49 @@ export interface components {
       /** Format: int32 */
       xpAwarded?: number
     }
+    /** @enum {string} */
+    BadgeCategory: 'MOVIES' | 'VARIETY' | 'MOMENTS' | 'SOCIAL'
+    /** @enum {string} */
+    BadgeKey:
+      | 'FIRST_MOVIE'
+      | 'MOVIES_10'
+      | 'MOVIES_50'
+      | 'MOVIES_100'
+      | 'MOVIES_500'
+      | 'SIX_DECADES'
+      | 'TEN_GENRES'
+      | 'MARATHON'
+      | 'COLLECTION_COMPLETE'
+      | 'ONBOARDING_DONE'
+      | 'FIRST_MOVIE_NIGHT'
+      | 'FIRST_QUIZ_WIN'
+    /**
+     * @description Abzeichen mit Fortschritt
+     * @example {
+     *       "key": "MOVIES_10",
+     *       "category": "MOVIES",
+     *       "earned": false,
+     *       "earnedAt": null,
+     *       "progress": 7,
+     *       "goal": 10,
+     *       "detail": null,
+     *       "available": true,
+     *       "reward": "outfit_usher_vest"
+     *     }
+     */
+    BadgeResponse: {
+      key?: components['schemas']['BadgeKey']
+      category?: components['schemas']['BadgeCategory']
+      earned?: boolean
+      earnedAt?: components['schemas']['Instant']
+      /** Format: int32 */
+      progress?: number
+      /** Format: int32 */
+      goal?: number
+      detail?: string
+      available?: boolean
+      reward?: string
+    }
     CollectionRef: {
       /** Format: int64 */
       id?: number
@@ -2161,6 +2257,7 @@ export interface components {
      *       "rarity": "COMMON",
      *       "unlockType": "LEVEL",
      *       "unlockValue": 5,
+     *       "unlockBadge": null,
      *       "unlocked": false
      *     }
      */
@@ -2171,6 +2268,7 @@ export interface components {
       unlockType?: components['schemas']['UnlockType']
       /** Format: int32 */
       unlockValue?: number
+      unlockBadge?: components['schemas']['BadgeKey']
       unlocked?: boolean
     }
     /**
