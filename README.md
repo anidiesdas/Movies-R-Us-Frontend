@@ -400,6 +400,8 @@ Die GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) läuft bei jedem Push u
 5. `npm run test:e2e`
 6. Docker-Image bauen
 
+Alle Workflows haben auf oberster Ebene nur Leserechte (`contents: read`, `pr-title.yml` `pull-requests: read`); ein Job, der mehr braucht, erweitert die Rechte selbst. Fremde Actions sind per Commit-SHA gebunden, die Version steht als Kommentar dahinter (`actions/checkout@<sha> # v7.0.1`). Dependabot (`github-actions`, monatlich) aktualisiert SHA und Kommentar gemeinsam; actionlint kommt als Release-Archiv mit fester Version und SHA-256-Prüfsumme (`sha256sum --check`) und wird von Hand aktualisiert.
+
 ## Docker
 
 ```bash
