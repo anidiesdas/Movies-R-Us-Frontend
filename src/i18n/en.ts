@@ -813,7 +813,6 @@ export const en: Messages = {
       rated: (count: number) => `${String(count)} rated`,
       unrated: (count: number) => `${String(count)} without rating`,
       watchlist: (count: number) => `${String(count)} on the watchlist`,
-      dropped: (count: number) => `${String(count)} dropped`,
     },
     sentence: {
       start: 'You’re into ',

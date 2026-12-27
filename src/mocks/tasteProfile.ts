@@ -11,7 +11,6 @@ const WATCHED_UNRATED = 0.3
 const REWATCH_BONUS = 0.25
 const MAX_REWATCHES = 4
 const WATCHLIST = 0.5
-const DROPPED = -0.5
 /** Bewertung in Punkten (0–10): Beitrag `(Punkte − 5) / 5`, 10 Punkte ergeben `+1`, 0 Punkte `−1` */
 const NEUTRAL_RATING = 5
 const RATING_DIVISOR = 5
@@ -64,7 +63,8 @@ function valueOf(entry: Entry): number {
     case 'WATCHLIST':
       return WATCHLIST
     case 'DROPPED':
-      return DROPPED
+      // Abgebrochene Filme werden nicht getrackt und zählen nicht
+      return 0
   }
 }
 
@@ -140,18 +140,16 @@ export function tasteProfileOf(userId: number, now: Date = new Date()): TastePro
     directors: new Map(),
     actors: new Map(),
   }
-  const basedOn: TasteBasis = { rated: 0, unrated: 0, watchlist: 0, dropped: 0 }
-  for (const entry of entries) {
+  const basedOn: TasteBasis = { rated: 0, unrated: 0, watchlist: 0 }
+  for (const entry of entries.filter((candidate) => candidate.status !== 'DROPPED')) {
     if (entry.status === 'WATCHED') {
       if (entry.rating === null) {
         basedOn.unrated += 1
       } else {
         basedOn.rated += 1
       }
-    } else if (entry.status === 'WATCHLIST') {
-      basedOn.watchlist += 1
     } else {
-      basedOn.dropped += 1
+      basedOn.watchlist += 1
     }
     const movie = MOCK_MOVIES.find((candidate) => candidate.tmdbId === entry.tmdbId)
     if (!movie) {

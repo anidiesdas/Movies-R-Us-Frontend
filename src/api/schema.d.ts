@@ -2573,7 +2573,7 @@ export interface paths {
     }
     /**
      * Eigenes Geschmacksprofil
-     * @description Aus Bewertungen, gesehenen Filmen, Watchlist und abgebrochenen Filmen; nur für die Person selbst. Eine Bewertung zählt (Punkte − 5) / 5; ältere Einträge zählen weniger (Halbwertszeit 180 Tage).
+     * @description Aus Bewertungen, gesehenen Filmen und Watchlist; abgebrochene Filme zählen nicht. Nur für die Person selbst. Eine Bewertung zählt (Punkte − 5) / 5; ältere Einträge zählen weniger (Halbwertszeit 180 Tage).
      */
     get: {
       parameters: {
@@ -3330,8 +3330,6 @@ export interface components {
       unrated?: number
       /** Format: int32 */
       watchlist?: number
-      /** Format: int32 */
-      dropped?: number
     }
     CollectionRef: {
       /** Format: int64 */
@@ -4014,8 +4012,7 @@ export interface components {
      *       "basedOn": {
      *         "rated": 12,
      *         "unrated": 3,
-     *         "watchlist": 5,
-     *         "dropped": 1
+     *         "watchlist": 5
      *       },
      *       "genres": [
      *         {

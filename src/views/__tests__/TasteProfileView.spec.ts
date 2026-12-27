@@ -64,7 +64,6 @@ describe('TasteProfileView', () => {
     expect(marks).toEqual(['Familie', '2000ern', 'Hayao Miyazaki'])
     expect(text).toContain(de.taste.basis.rated(1))
     expect(text).toContain(de.taste.basis.watchlist(1))
-    expect(text).not.toContain(de.taste.basis.dropped(0))
     expect(text).toContain(de.taste.spotlight.title)
     const spotlight = wrapper.get('svg[role="img"]').attributes('aria-label')
     expect(spotlight).toContain(`Familie (${de.taste.tiers.love})`)

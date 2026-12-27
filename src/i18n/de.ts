@@ -821,7 +821,6 @@ export const de = {
       rated: (count: number) => `${String(count)} bewertet`,
       unrated: (count: number) => `${String(count)} ohne Bewertung`,
       watchlist: (count: number) => `${String(count)} auf der Watchlist`,
-      dropped: (count: number) => `${String(count)} abgebrochen`,
     },
     /** Satz „Du stehst auf Science-Fiction, am liebsten aus den 2010ern, und Christopher Nolan trifft deinen Nerv.“ */
     sentence: {

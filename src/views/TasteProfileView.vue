@@ -57,8 +57,8 @@ const isEmpty = computed(() => {
 
 /** Wie viele Einträge in das Profil eingeflossen sind */
 function countedMovies(value: TasteProfile): number {
-  const { rated, unrated, watchlist, dropped } = value.basedOn
-  return rated + unrated + watchlist + dropped
+  const { rated, unrated, watchlist } = value.basedOn
+  return rated + unrated + watchlist
 }
 
 /**
@@ -74,7 +74,7 @@ const basis = computed(() => {
   if (!value) {
     return []
   }
-  return (['rated', 'unrated', 'watchlist', 'dropped'] as const)
+  return (['rated', 'unrated', 'watchlist'] as const)
     .filter((key) => value[key] > 0)
     .map((key) => ({ key, text: t.taste.basis[key](value[key]) }))
 })

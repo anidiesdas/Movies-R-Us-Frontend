@@ -23,7 +23,7 @@ describe('Geschmacks-Store', () => {
 
     const profile = await taste.load()
 
-    expect(profile.basedOn).toEqual({ rated: 1, unrated: 0, watchlist: 1, dropped: 0 })
+    expect(profile.basedOn).toEqual({ rated: 1, unrated: 0, watchlist: 1 })
     expect(taste.profile?.genres.length).toBeGreaterThan(0)
     taste.reset()
     expect(taste.profile).toBeNull()
@@ -45,7 +45,7 @@ describe('Geschmacks-Store', () => {
     expect(profile.keywords.map((keyword) => keyword.name)).toContain('witch')
   })
 
-  it('macht Abgebrochenes zu „mag ich nicht“ und zählt erneutes Sehen dazu', () => {
+  it('lässt Abgebrochenes ganz weg und zählt erneutes Sehen dazu', () => {
     const [chihiro] = ownEntries()
     if (!chihiro) {
       throw new Error('Beispieleintrag fehlt')
@@ -57,11 +57,12 @@ describe('Geschmacks-Store', () => {
 
     const profile = tasteProfileOf(1, NOW)
 
-    expect(profile.basedOn).toEqual({ rated: 0, unrated: 1, watchlist: 0, dropped: 1 })
-    const scifi = profile.genres.find((genre) => genre.name === 'Science-Fiction')
-    expect(scifi?.affinity).toBeLessThan(0)
-    expect(profile.genres.at(-1)?.affinity).toBeLessThan(0)
-    expect(profile.actors.map((actor) => actor.name)).toContain('Anne Hathaway')
+    // Abgebrochene Filme werden nicht getrackt: Interstellar zählt weder in basedOn noch als Merkmal
+    expect(profile.basedOn).toEqual({ rated: 0, unrated: 1, watchlist: 0 })
+    expect(profile.genres.map((genre) => genre.name)).not.toContain('Science-Fiction')
+    expect(profile.actors.map((actor) => actor.name)).not.toContain('Anne Hathaway')
+    // Chihiro ohne Bewertung, zweimal erneut gesehen: 0,3 + 2 × 0,25 = 0,8, alles positiv
+    expect(profile.genres.every((genre) => genre.affinity > 0)).toBe(true)
   })
 
   it.each([
