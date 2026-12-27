@@ -497,6 +497,8 @@ export const en: Messages = {
       { action: 'Rate a movie', points: 4 },
       { action: 'Watch a movie again', points: 3 },
       { action: 'Create your avatar (once)', points: 25 },
+      { action: 'Unlock a badge (except for levels)', points: 25 },
+      { action: 'Unlock a hidden badge (except for levels)', points: 50 },
     ],
     later: 'Timeline and challenges arrive in milestone 8.',
     error: 'Progress couldn’t be loaded.',
@@ -517,6 +519,7 @@ export const en: Messages = {
     progressLabel: (name: string) => `Progress for ${name}`,
     comingSoon: 'Coming soon',
     reward: (name: string) => `Reward: ${name}`,
+    points: (xp: number) => `${String(xp)} XP`,
     noCollection: 'No series started yet.',
     collectionDetail: (name: string) => `Furthest along: ${name}`,
     earnedToast: (name: string) => `Badge: ${name}`,
@@ -1015,7 +1018,7 @@ export const en: Messages = {
     nameEn: 'Name in English',
     milestones: {
       intro:
-        'A milestone is a rule with a target, e.g. “100 movies watched”. With a group and names it becomes a badge. Link items under “Cosmetics”. Title, order and requirement of most of them come from the Google Sheet; the next sync overwrites changes to them.',
+        'A milestone is a rule with a target, e.g. “100 movies watched”. With a group and names it becomes a badge (25 XP, hidden 50 XP, none for reaching a level). Link items under “Cosmetics”. Title, order and requirement of most of them come from the Google Sheet; the next sync overwrites changes to them.',
       add: 'New milestone',
       keyHint: 'Capital letters, digits and _, e.g. MOVIES_250. Cannot be changed later.',
       type: 'Rule',

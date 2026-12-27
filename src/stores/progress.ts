@@ -48,7 +48,9 @@ export const useProgressStore = defineStore('progress', () => {
     const before = progress.value
     const earnedBefore = earnedKeys(badges.value)
     try {
-      const [after, list] = await Promise.all([load(), loadBadges()])
+      // Erst die Abzeichen: Beim Abruf verleiht das Backend neue, und die bringen XP
+      const list = await loadBadges()
+      const after = await load()
       if (before === null) {
         return
       }

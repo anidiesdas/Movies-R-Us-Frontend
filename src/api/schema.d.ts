@@ -2158,7 +2158,7 @@ export interface paths {
     }
     /**
      * Eigene Abzeichen
-     * @description Alle Abzeichen mit Fortschritt; erreichte werden dabei verliehen. Sie bringen keine XP.
+     * @description Alle Abzeichen mit Fortschritt; erreichte werden dabei verliehen. Sie bringen 25 XP, versteckte 50 und die für Level keine.
      */
     get: {
       parameters: {
@@ -3466,7 +3466,8 @@ export interface components {
      *       "descriptionDe": "10 Filme gesehen",
      *       "descriptionEn": "10 movies watched",
      *       "imageUrl": null,
-     *       "pinPosition": null
+     *       "pinPosition": null,
+     *       "xp": 25
      *     }
      */
     BadgeResponse: {
@@ -3490,6 +3491,8 @@ export interface components {
       imageUrl?: string
       /** Format: int32 */
       pinPosition?: number
+      /** Format: int32 */
+      xp?: number
     }
     CollectionRef: {
       /** Format: int64 */

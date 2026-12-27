@@ -104,6 +104,8 @@ describe('BadgeGrid', () => {
     if (!template) {
       throw new Error('Marathon fehlt in den Mocks')
     }
+    // Die XP der vielen Abzeichen sollen keine Level-Abzeichen auslösen
+    db.milestones = db.milestones.filter((milestone) => milestone.type !== 'LEVEL_REACHED')
     const many = new Map<string, string>()
     for (let index = 0; index < 13; index += 1) {
       const key = `EXTRA_${String(index)}`

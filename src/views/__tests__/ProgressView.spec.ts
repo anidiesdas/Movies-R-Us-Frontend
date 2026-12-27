@@ -22,10 +22,10 @@ describe('ProgressView', () => {
     const wrapper = await open()
 
     expect(wrapper.text()).toContain(de.progress.level(1))
-    // 14 XP aus der Filmliste; Abzeichen bringen keine XP
-    expect(wrapper.text()).toContain(de.progress.xpTotal(14))
-    expect(wrapper.text()).toContain(de.progress.toNext(36, 2))
-    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('28')
+    // 14 XP aus der Filmliste und 25 XP für „Klappe, die Erste!“
+    expect(wrapper.text()).toContain(de.progress.xpTotal(39))
+    expect(wrapper.text()).toContain(de.progress.toNext(11, 2))
+    expect(wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('78')
     wrapper.unmount()
   })
 
@@ -36,7 +36,7 @@ describe('ProgressView', () => {
     expect(wrapper.text()).toContain(de.progress.world(1, 'Kinosaal'))
     const fields = wrapper.findAll('.progress-view__field')
     expect(fields).toHaveLength(10)
-    // 214 XP: Level 5 (ab 210 XP)
+    // 239 XP: Level 5 (ab 210 XP); das Abzeichen für Level 5 bringt nichts dazu
     expect(fields[4]?.attributes('aria-current')).toBe('step')
     expect(fields[4]?.classes()).toContain('progress-view__field--reward')
     expect(fields.filter((field) => field.classes('progress-view__field--done'))).toHaveLength(4)
@@ -71,6 +71,9 @@ describe('ProgressView', () => {
     expect(ten?.text()).toContain('10 Filme gesehen')
     expect(ten?.text()).toContain(de.badges.progress(1, 10))
     expect(ten?.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
+    expect(ten?.get('.badge-card__points').text()).toBe(de.badges.points(25))
+    const level = cards.find((card) => card.text().includes('Stammplatz'))
+    expect(level?.find('.badge-card__points').exists()).toBe(false)
     // Cosmetics sind noch mit keinem Meilenstein verbunden
     expect(wrapper.find('.badge-card__reward').exists()).toBe(false)
     wrapper.unmount()
@@ -123,6 +126,7 @@ describe('ProgressView', () => {
       .find((card) => card.text().includes('Reine Zeitverschwendung'))
     expect(secret?.classes()).toContain('badge-card--earned')
     expect(secret?.text()).toContain(de.badges.hidden)
+    expect(secret?.get('.badge-card__points').text()).toBe(de.badges.points(50))
     wrapper.unmount()
   })
 

@@ -499,6 +499,8 @@ export const de = {
       { action: 'Film bewerten', points: 4 },
       { action: 'Film nochmal gesehen', points: 3 },
       { action: 'Avatar erstellen (einmalig)', points: 25 },
+      { action: 'Abzeichen freischalten (außer für Level)', points: 25 },
+      { action: 'Verstecktes Abzeichen freischalten (außer für Level)', points: 50 },
     ],
     later: 'Timeline und Challenges kommen in Meilenstein 8.',
     error: 'Fortschritt konnte nicht geladen werden.',
@@ -519,6 +521,7 @@ export const de = {
     progressLabel: (name: string) => `Fortschritt für ${name}`,
     comingSoon: 'Kommt bald',
     reward: (name: string) => `Belohnung: ${name}`,
+    points: (xp: number) => `${String(xp)} XP`,
     noCollection: 'Noch keine Filmreihe angefangen.',
     collectionDetail: (name: string) => `Am weitesten: ${name}`,
     earnedToast: (name: string) => `Abzeichen: ${name}`,
@@ -1026,7 +1029,7 @@ export const de = {
     nameEn: 'Name auf Englisch',
     milestones: {
       intro:
-        'Ein Meilenstein ist eine Regel mit Zielwert, z. B. „100 Filme gesehen“. Mit Gruppe und Namen wird er ein Abzeichen. Teile verbindest du unter „Cosmetics“. Titel, Reihenfolge und Voraussetzung der meisten kommen aus dem Google Sheet; die nächste Übertragung überschreibt Änderungen daran.',
+        'Ein Meilenstein ist eine Regel mit Zielwert, z. B. „100 Filme gesehen“. Mit Gruppe und Namen wird er ein Abzeichen (25 XP, versteckt 50 XP, für erreichte Level keine). Teile verbindest du unter „Cosmetics“. Titel, Reihenfolge und Voraussetzung der meisten kommen aus dem Google Sheet; die nächste Übertragung überschreibt Änderungen daran.',
       add: 'Neuer Meilenstein',
       keyHint: 'Großbuchstaben, Ziffern und _, z. B. MOVIES_250. Bleibt danach fest.',
       type: 'Regel',

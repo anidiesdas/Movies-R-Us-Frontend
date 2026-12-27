@@ -741,7 +741,7 @@ const WORLDS: { world: World; name: string }[] = [
 ]
 const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
-const XP = { watched: 10, rated: 4, rewatch: 3, avatar: 25 }
+const XP = { watched: 10, rated: 4, rewatch: 3, avatar: 25, milestone: 25, hiddenMilestone: 50 }
 
 /** Regeln, die sich schon verdienen lassen (`MilestoneType.available()` im Backend) */
 const UNAVAILABLE: MilestoneType[] = ['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON']
@@ -863,23 +863,43 @@ function baseXp(userId: number): number {
   )
 }
 
+/** XP für einen Meilenstein: nur für Abzeichen und nie für erreichte Level */
+function milestoneXp(milestone: (typeof db.milestones)[number]): number {
+  if (milestone.badgeCategory === null || milestone.type === 'LEVEL_REACHED') {
+    return 0
+  }
+  return milestone.hidden ? XP.hiddenMilestone : XP.milestone
+}
+
+/** XP einer Person mit den Punkten für ihre erreichten Meilensteine */
+function totalXp(userId: number, earned: Map<string, string>): number {
+  return db.milestones
+    .filter((milestone) => earned.has(milestone.key))
+    .reduce((sum, milestone) => sum + milestoneXp(milestone), baseXp(userId))
+}
+
 /**
  * Verleiht erreichte Meilensteine (eingeschaltet und schon verfügbar) und gibt alle erreichten
  * mit Zeitpunkt zurück; wie im Backend auch die, die kein Abzeichen sind
  */
 function syncBadges(userId: number): Map<string, string> {
   const earned = db.badges.get(userId) ?? new Map<string, string>()
-  const stats = statsOf(userId, levelFor(baseXp(userId)))
-  for (const milestone of db.milestones) {
-    if (
-      milestone.enabled &&
-      !UNAVAILABLE.includes(milestone.type) &&
-      !earned.has(milestone.key) &&
-      reached(milestoneProgress(milestone, stats))
-    ) {
-      earned.set(milestone.key, new Date().toISOString())
+  let before: number
+  // Punkte für Meilensteine können das Level heben, deshalb prüfen, bis nichts Neues dazukommt
+  do {
+    before = earned.size
+    const stats = statsOf(userId, levelFor(totalXp(userId, earned)))
+    for (const milestone of db.milestones) {
+      if (
+        milestone.enabled &&
+        !UNAVAILABLE.includes(milestone.type) &&
+        !earned.has(milestone.key) &&
+        reached(milestoneProgress(milestone, stats))
+      ) {
+        earned.set(milestone.key, new Date().toISOString())
+      }
     }
-  }
+  } while (earned.size > before)
   db.badges.set(userId, earned)
   return earned
 }
@@ -913,6 +933,7 @@ function badgesOf(userId: number): Badge[] {
         descriptionEn: milestone.descriptionEn,
         imageUrl: milestone.imageUrl,
         pinPosition: pins.includes(milestone.key) ? pins.indexOf(milestone.key) + 1 : null,
+        xp: milestoneXp(milestone),
       }
     })
 }
@@ -936,9 +957,7 @@ function levelFor(xp: number): number {
 
 /** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
 export function progressOf(userId: number): Progress {
-  // Wie im Backend werden erreichte Abzeichen gleich verliehen; XP bringen sie nicht
-  syncBadges(userId)
-  const xp = baseXp(userId)
+  const xp = totalXp(userId, syncBadges(userId))
   const level = levelFor(xp)
   const worldIndex = Math.floor((level - 1) / LEVELS_PER_WORLD)
   const world = WORLDS[worldIndex] ?? WORLDS[0]

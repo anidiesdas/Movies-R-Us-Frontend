@@ -41,7 +41,10 @@ const state = computed(() =>
         {{ name }}
         <span v-if="badge.hidden" class="chip">{{ t.badges.hidden }}</span>
       </h3>
-      <p class="badge-card__how">{{ milestone }}</p>
+      <p class="badge-card__how">
+        {{ milestone }}
+        <span v-if="badge.xp > 0" class="badge-card__points">{{ t.badges.points(badge.xp) }}</span>
+      </p>
       <p v-if="badge.earned && badge.earnedAt" class="badge-card__status">
         {{ t.badges.earnedOn(formatDate(badge.earnedAt)) }}
       </p>
@@ -114,6 +117,13 @@ const state = computed(() =>
 .badge-card__status {
   font-size: 0.875rem;
   color: var(--color-text-muted);
+}
+
+.badge-card__points {
+  margin-inline-start: 0.25rem;
+  font-weight: 700;
+  color: var(--color-brand-ink);
+  white-space: nowrap;
 }
 
 .badge-card--soon .badge-card__name {
