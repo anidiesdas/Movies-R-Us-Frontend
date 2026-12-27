@@ -1,8 +1,10 @@
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { setLocale } from '@/i18n'
 import { de } from '@/i18n/de'
 import type { Entry } from '@/api/types'
+import { server } from '@/mocks/node'
 import { createHarness, db, settle, useMockServer } from '@/__tests__/harness'
 
 import ProgressView from '../ProgressView.vue'
@@ -54,28 +56,44 @@ describe('ProgressView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt Abzeichen in der Reihenfolge des Sheets mit Voraussetzung und Fortschritt', async () => {
+  it('zeigt Abzeichen je Kategorie mit Anzahl, Voraussetzung und Fortschritt', async () => {
     const wrapper = await open()
 
-    expect(wrapper.text()).toContain(de.badges.summary(1, 16))
-    const cards = wrapper.findAll('.badge-card')
-    expect(cards.map((card) => card.get('.badge-card__name').text()).slice(0, 4)).toEqual([
+    // 17 sichtbare und 2 versteckte
+    expect(wrapper.text()).toContain(de.badges.summary(1, 19))
+    const groups = wrapper.findAll('.badge-collection')
+    expect(groups.map((group) => group.get('h3').text())).toEqual([
+      'Dein Weg',
+      'Filme sammeln',
+      'Genres',
+      'Filmreihen',
+      'Vielfalt',
+      'Besondere Momente',
+      'Gemeinsam',
+      'Versteckt',
+    ])
+    const movies = groups[1]
+    expect(movies?.get('.badge-collection__count').text()).toBe(de.badges.unlocked(1, 6))
+    const tiles = movies?.findAll('.badge-tile') ?? []
+    expect(tiles.map((tile) => tile.get('.badge-tile__name').text()).slice(0, 3)).toEqual([
       'Klappe, die Erste!',
-      'Vorspann vorbei',
       'Zurückspulen',
       'Kleine Tüte Popcorn',
     ])
-    expect(cards[0]?.classes()).toContain('badge-card--earned')
-    expect(cards[0]?.text()).toContain('Den ersten Film als gesehen eintragen')
-    const ten = cards[3]
+    expect(tiles[0]?.classes()).toContain('badge-tile--earned')
+    expect(tiles[0]?.get('[role="tooltip"]').text()).toContain(
+      'Den ersten Film als gesehen eintragen',
+    )
+    const ten = tiles[2]?.get('[role="tooltip"]')
     expect(ten?.text()).toContain('10 Filme gesehen')
     expect(ten?.text()).toContain(de.badges.progress(1, 10))
-    expect(ten?.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
-    expect(ten?.get('.badge-card__points').text()).toBe(de.badges.points(25))
-    const level = cards.find((card) => card.text().includes('Stammplatz'))
-    expect(level?.find('.badge-card__points').exists()).toBe(false)
+    expect(ten?.get('.badge-tile__points').text()).toBe(de.badges.points(25))
+    const level = groups[0]
+      ?.findAll('.badge-tile')
+      .find((tile) => tile.text().includes('Stammplatz'))
+    expect(level?.find('.badge-tile__points').exists()).toBe(false)
     // Cosmetics sind noch mit keinem Meilenstein verbunden
-    expect(wrapper.find('.badge-card__reward').exists()).toBe(false)
+    expect(wrapper.find('.badge-tile__reward').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -89,29 +107,36 @@ describe('ProgressView', () => {
       marathon.key = 'OHNE_ICON'
     }
     const wrapper = await open()
-    const cards = wrapper.findAll('.badge-card')
+    const cards = wrapper.findAll('.badge-tile')
+    const card = (name: string) => cards.find((tile) => tile.text().includes(name))
 
-    expect(cards[0]?.get('.badge-icon img').attributes('src')).toContain('first-movie')
-    expect(cards[0]?.find('.badge-icon--earned').exists()).toBe(true)
+    expect(card('Klappe, die Erste!')?.get('.badge-icon img').attributes('src')).toContain(
+      'first-movie',
+    )
+    expect(card('Klappe, die Erste!')?.find('.badge-icon--earned').exists()).toBe(true)
     // Noch nicht erreicht: dasselbe Icon, aber ausgegraut
-    expect(cards[1]?.find('.badge-icon--soon img').exists()).toBe(true)
-    const uploaded = cards[3]
+    expect(card('Vorspann vorbei')?.find('.badge-icon--soon img').exists()).toBe(true)
+    const uploaded = card('Kleine Tüte Popcorn')
     expect(uploaded?.get('.badge-icon--open img').attributes('src')).toBe(
       'data:image/png;base64,AAAA',
     )
     // Lädt das hochgeladene nicht, springt das Icon der App ein
     await uploaded?.get('.badge-icon img').trigger('error')
     expect(uploaded?.get('.badge-icon img').attributes('src')).toContain('movies-10')
-    const plain = cards.find((card) => card.text().includes('Marathon'))
+    const plain = card('Marathon')
     expect(plain?.find('.badge-icon img').exists()).toBe(false)
     expect(plain?.find('.badge-icon__medal').exists()).toBe(true)
     wrapper.unmount()
   })
 
-  it('verrät versteckte Abzeichen erst, wenn man sie erreicht hat', async () => {
+  it('sammelt versteckte Abzeichen für sich und verrät sie erst, wenn man sie erreicht hat', async () => {
     const before = await open()
+    const closed = before.findAll('.badge-collection').at(-1)
     expect(before.text()).not.toContain('Reine Zeitverschwendung')
-    expect(before.text()).toContain(de.badges.hiddenLater)
+    expect(closed?.get('h3').text()).toBe(de.badges.hiddenCategory)
+    expect(closed?.get('.badge-collection__count').text()).toBe(de.badges.unlocked(0, 2))
+    expect(closed?.findAll('.badge-tile--secret')).toHaveLength(2)
+    expect(closed?.text()).toContain(de.badges.secretHint)
     before.unmount()
 
     const own = db.entries.get(1) ?? []
@@ -121,12 +146,25 @@ describe('ProgressView', () => {
     )
     const wrapper = await open()
 
-    const secret = wrapper
-      .findAll('.badge-card')
-      .find((card) => card.text().includes('Reine Zeitverschwendung'))
-    expect(secret?.classes()).toContain('badge-card--earned')
-    expect(secret?.text()).toContain(de.badges.hidden)
-    expect(secret?.get('.badge-card__points').text()).toBe(de.badges.points(50))
+    const hidden = wrapper.findAll('.badge-collection').at(-1)
+    expect(hidden?.get('.badge-collection__count').text()).toBe(de.badges.unlocked(1, 2))
+    expect(hidden?.findAll('.badge-tile--secret')).toHaveLength(1)
+    const secret = hidden?.get('.badge-tile--earned')
+    expect(secret?.text()).toContain('Reine Zeitverschwendung')
+    expect(secret?.get('.badge-tile__points').text()).toBe(de.badges.points(50))
+    wrapper.unmount()
+  })
+
+  it('meldet, wenn die Kategorien nicht laden', async () => {
+    server.use(
+      http.get('*/api/me/badges/categories', () =>
+        HttpResponse.json({ status: 500 }, { status: 500 }),
+      ),
+    )
+    const wrapper = await open()
+
+    expect(wrapper.get('[role="alert"]').text()).toBe(de.badges.error)
+    expect(wrapper.find('.badge-collection').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -134,7 +172,7 @@ describe('ProgressView', () => {
     setLocale('en')
     try {
       const wrapper = await open()
-      expect(wrapper.findAll('.badge-card')[0]?.text()).toContain('Log your first movie as watched')
+      expect(wrapper.get('.badge-tile--earned').text()).toContain('Log your first movie as watched')
       wrapper.unmount()
     } finally {
       setLocale('de')
@@ -144,10 +182,10 @@ describe('ProgressView', () => {
   it('zeigt Abzeichen für spätere Funktionen als „Kommt bald“ ohne Balken', async () => {
     const wrapper = await open()
 
-    const quiz = wrapper.findAll('.badge-card').find((card) => card.text().includes('Pixel-Orakel'))
-    expect(quiz?.classes()).toContain('badge-card--soon')
+    const quiz = wrapper.findAll('.badge-tile').find((card) => card.text().includes('Pixel-Orakel'))
+    expect(quiz?.classes()).toContain('badge-tile--soon')
     expect(quiz?.text()).toContain(de.badges.comingSoon)
-    expect(quiz?.find('[role="progressbar"]').exists()).toBe(false)
+    expect(quiz?.find('.badge-tile__bar').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -163,8 +201,8 @@ describe('ProgressView', () => {
     db.entries.set(1, [...own, copy(157336, 901), copy(120, 902)])
     const wrapper = await open()
 
-    const marathon = wrapper.findAll('.badge-card').find((card) => card.text().includes('Marathon'))
-    expect(marathon?.classes()).toContain('badge-card--earned')
+    const marathon = wrapper.findAll('.badge-tile').find((card) => card.text().includes('Marathon'))
+    expect(marathon?.classes()).toContain('badge-tile--earned')
     wrapper.unmount()
   })
 })
