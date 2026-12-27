@@ -3,6 +3,7 @@ import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import type { Entry, EntryStatus } from '@/api/types'
+import type { MascotPose } from '@/assets/brand/mascot'
 import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -27,13 +28,20 @@ const TOOLS: PageTarget[] = [
   { name: 'progress', icon: 'trophy' },
   { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
   { name: 'import', icon: 'upload' },
-  { name: 'duel', icon: 'star' },
+  { name: 'this-or-that', icon: 'star' },
+  { name: 'tier-list', icon: 'chart' },
 ]
 const route = useRoute()
 const router = useRouter()
 const images = useBrokenImages()
 
 const TABS: EntryStatus[] = ['WATCHED', 'WATCHLIST', 'DROPPED']
+
+const EMPTY_POSES: Record<EntryStatus, MascotPose> = {
+  WATCHED: 'clapperboard',
+  WATCHLIST: 'snacks',
+  DROPPED: 'hero',
+}
 const year = new Date().getFullYear()
 
 /** Der Reiter steht in der Adresse (`?tab=WATCHLIST`), damit Zurück und Teilen funktionieren */
@@ -130,7 +138,15 @@ function formatRating(value: number): string {
   <div class="tracker-view">
     <header class="tracker-view__header">
       <div v-if="auth.user" class="tracker-view__me">
-        <UserAvatar :name="auth.user.username" :parts="avatar.parts" size="large" />
+        <UserAvatar
+          :name="auth.user.username"
+          :parts="avatar.parts"
+          :skin-tone="avatar.skinTone"
+          :hair-color="avatar.hairColor"
+          :eye-color="avatar.eyeColor"
+          :face="avatar.face"
+          size="large"
+        />
         <RouterLink
           :to="{ name: 'avatar' }"
           class="tracker-view__edit-avatar"
@@ -232,7 +248,11 @@ function formatRating(value: number): string {
         </li>
       </ul>
 
-      <EmptyState v-else-if="shown.length === 0 && !entries.error" :text="t.tracker.empty[active]">
+      <EmptyState
+        v-else-if="shown.length === 0 && !entries.error"
+        :text="t.tracker.empty[active]"
+        :pose="EMPTY_POSES[active]"
+      >
         <RouterLink to="/" class="button button--primary">
           <AppIcon name="compass" :size="18" />
           {{ t.tracker.discover }}
@@ -279,8 +299,7 @@ function formatRating(value: number): string {
               </time>
             </p>
             <p v-if="entry.rating !== null" class="tracker-view__rating">
-              <AppIcon name="star" :size="16" />
-              <span>{{ t.tracker.stars(entry.rating) }}</span>
+              {{ t.tracker.points(entry.rating) }}
             </p>
             <p v-if="entry.rewatchCount > 0" class="tracker-view__when">
               <AppIcon name="repeat" :size="16" />

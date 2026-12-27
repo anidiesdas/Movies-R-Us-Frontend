@@ -24,8 +24,8 @@ describe('TrackerView', () => {
     expect(item.text()).toContain('Chihiros Reise ins Zauberland')
     expect(item.get('time').attributes('datetime')).toBe('2026-11-21')
     expect(item.text()).toContain('Gesehen am 21.11.2026')
-    expect(item.text()).toContain(de.tracker.stars(4.5))
-    expect(wrapper.get('.tracker-view__stats').text()).toContain('4,5')
+    expect(item.text()).toContain(de.tracker.points(9))
+    expect(wrapper.get('.tracker-view__stats').text()).toContain('9,0')
     wrapper.unmount()
   })
 
@@ -81,11 +81,12 @@ describe('TrackerView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt Level und XP und meldet „+2 XP“ nach „nochmal gesehen“', async () => {
+  it('zeigt Level und XP und meldet XP und Abzeichen nach „nochmal gesehen“', async () => {
     const { wrapper } = await openList()
-    // Chihiro: gesehen (10) und bewertet (5)
-    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 15))
+    // Chihiro: gesehen (10) und bewertet (4)
+    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 14))
 
+    // Nochmal gesehen (3), dazu das Abzeichen „Zurückspulen“ ohne XP
     const button = wrapper
       .findAll('button')
       .find((candidate) => candidate.text().includes(de.entry.rewatch))
@@ -93,7 +94,8 @@ describe('TrackerView', () => {
     await settle()
 
     expect(wrapper.text()).toContain(de.entry.rewatchCount(1))
-    expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(2))
+    expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(3))
+    expect(wrapper.get('.xp-toast').text()).toContain(de.badges.earnedToast('Zurückspulen'))
     expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 17))
     wrapper.unmount()
   })

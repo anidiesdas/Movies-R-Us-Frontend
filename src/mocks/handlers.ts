@@ -1,12 +1,15 @@
 import { http, HttpResponse, type JsonBodyType } from 'msw'
 
-import type { ErrorResponse } from '@/api/errors'
 import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
   Avatar,
   AvatarParts,
+  EyeColor,
+  HairColor,
+  Badge,
   Cosmetic,
+  CosmeticCategory,
   Entry,
   EntryCreateRequest,
   EntryRewatchRequest,
@@ -14,21 +17,48 @@ import type {
   EntryUpdateRequest,
   Group,
   GroupMovie,
+  MilestoneSummary,
+  MilestoneType,
   MovieDetail,
   Page,
   PersonSummary,
   Progress,
   Providers,
   ScoringMode,
+  SkinTone,
   User,
   UserSummary,
   World,
 } from '@/api/types'
 
+import {
+  FACE_SETTINGS,
+  FACE_STEP_MAX,
+  FACE_STEP_MIN,
+  type FaceSettings,
+  EYE_COLORS,
+  faceOf,
+  HAIR_COLORS,
+  SKIN_TONES,
+} from '@/composables/useAvatar'
+import { MAX_PINS } from '@/composables/useBadgeOrder'
 import { toDay } from '@/composables/useFormat'
 import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 
-import { db, MOCK_COLLECTION, MOCK_COSMETICS, MOCK_MOVIES, MOCK_PROVIDERS, toSummary } from './data'
+import { adminHandlers } from './adminHandlers'
+import {
+  db,
+  MOCK_COLLECTION,
+  MOCK_MOVIES,
+  MOCK_PROVIDERS,
+  type MockCosmetic,
+  type MockMilestone,
+  rewardsOf,
+  sortedCosmetics,
+  sortedMilestones,
+  toSummary,
+} from './data'
+import { body, problem } from './http'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -43,13 +73,6 @@ const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
 const MAX_USER_RESULTS = 20
-
-function problem(status: number, message: string, fields?: ErrorResponse['fields']) {
-  return HttpResponse.json<ErrorResponse>(
-    { status, error: String(status), message, path: '', ...(fields ? { fields } : {}) },
-    { status },
-  )
-}
 
 const notFound = () => problem(404, 'Nicht gefunden.')
 const unauthorized = () => problem(401, 'Bitte melde dich an.')
@@ -69,14 +92,6 @@ function currentUser(request: Request): User | null {
   const header = request.headers.get('Authorization') ?? ''
   const id = Number(header.replace(`Bearer ${ACCESS_PREFIX}`, ''))
   return db.accounts.find((account) => account.user.id === id)?.user ?? null
-}
-
-async function body<T>(request: Request): Promise<Partial<T>> {
-  try {
-    return (await request.json()) as Partial<T>
-  } catch {
-    return {}
-  }
 }
 
 /** Antwort nur für Angemeldete; sonst 401 wie das Backend */
@@ -525,7 +540,7 @@ const groupHandlers = [
 ]
 
 const RATING_STEPS = 2
-const MAX_RATING = 5
+const MAX_RATING = 10
 
 /** Heutiger Kalendertag wie im Backend, z. B. „2026-12-17“ */
 function today(): string {
@@ -540,8 +555,8 @@ function entryProblem(input: Partial<EntryUpdateRequest>): string | null {
       return 'Bewerten kannst du nur Filme, die du gesehen hast.'
     }
     const steps = input.rating * RATING_STEPS
-    if (input.rating < 0.5 || input.rating > MAX_RATING || !Number.isInteger(steps)) {
-      return 'Die Bewertung muss zwischen 0,5 und 5 Sternen in halben Schritten liegen.'
+    if (input.rating < 0 || input.rating > MAX_RATING || !Number.isInteger(steps)) {
+      return 'Die Bewertung muss zwischen 0 und 10 Punkten in halben Schritten liegen.'
     }
   }
   if (input.watchedOn !== undefined) {
@@ -723,17 +738,117 @@ const WORLDS: { world: World; name: string }[] = [
 ]
 const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
-const XP = { watched: 10, rated: 5, rewatch: 2, avatar: 25 }
+const XP = { watched: 10, rated: 4, rewatch: 3, avatar: 25 }
 
-/** Gesamt-XP ab Level n wie im Backend: 50 × n × (n − 1) */
-function xpForLevel(level: number): number {
-  return 50 * level * (level - 1)
+/** Regeln, die sich schon verdienen lassen (`MilestoneType.available()` im Backend) */
+const UNAVAILABLE: MilestoneType[] = ['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON']
+
+/** Zahlen, aus denen die Meilensteine ihren Fortschritt lesen (`MilestoneRules.Stats`) */
+interface MilestoneStats {
+  watched: number
+  rated: number
+  decades: number
+  genres: number
+  bestDay: number
+  /** Gesehene und erschienene Teile der Beispiel-Filmreihe */
+  collectionSeen: number
+  collectionParts: number
+  level: number
+  /** Stand der eigenen Regeln (`SPECIAL`) je Schlüssel, wie `SpecialRules` im Backend */
+  special: Record<string, number>
 }
 
-/** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
-export function progressOf(userId: number): Progress {
+/** Stand eines Meilensteins: bisher, Ziel und bei Filmreihen deren Name */
+interface MilestoneProgress {
+  progress: number
+  goal: number
+  detail: string | null
+}
+
+function statsOf(userId: number, level: number): MilestoneStats {
+  const watched = (db.entries.get(userId) ?? []).filter((entry) => entry.status === 'WATCHED')
+  const facts = watched
+    .map((entry) => MOCK_MOVIES.find((movie) => movie.tmdbId === entry.tmdbId))
+    .filter((movie) => movie !== undefined)
+  const perDay = new Map<string, number>()
+  for (const entry of watched) {
+    if (entry.watchedOn !== null) {
+      perDay.set(entry.watchedOn, (perDay.get(entry.watchedOn) ?? 0) + 1)
+    }
+  }
+  const parts = MOCK_COLLECTION.parts.map((part) => part.tmdbId)
+  return {
+    watched: watched.length,
+    rated: watched.filter((entry) => entry.rating !== null).length,
+    decades: new Set(
+      facts
+        .map((movie) => movie.releaseDate)
+        .filter((date) => date !== null)
+        .map((date) => Math.floor(Number(date.slice(0, 4)) / 10)),
+    ).size,
+    genres: new Set(facts.flatMap((movie) => movie.genres.map((genre) => genre.id))).size,
+    bestDay: Math.max(0, ...perDay.values()),
+    collectionSeen: parts.filter((id) => watched.some((entry) => entry.tmdbId === id)).length,
+    collectionParts: parts.length,
+    level,
+    special: {
+      FIRST_REWATCH: watched.filter((entry) => entry.rewatchCount > 0).length,
+      ZERO_POINTS: watched.filter((entry) => entry.rating === 0).length,
+    },
+  }
+}
+
+/** Rechnet wie `MilestoneRules.progress` im Backend */
+function milestoneProgress(
+  { key, type, target }: MockMilestone,
+  stats: MilestoneStats,
+): MilestoneProgress {
+  const plain = (value: number): MilestoneProgress => ({
+    progress: Math.min(value, target),
+    goal: target,
+    detail: null,
+  })
+  switch (type) {
+    case 'MOVIES_WATCHED':
+      return plain(stats.watched)
+    case 'MOVIES_RATED':
+      return plain(stats.rated)
+    case 'DECADES_WATCHED':
+      return plain(stats.decades)
+    case 'GENRES_WATCHED':
+      return plain(stats.genres)
+    case 'MOVIES_ON_ONE_DAY':
+      return plain(stats.bestDay)
+    case 'LEVEL_REACHED':
+      return plain(stats.level)
+    case 'SPECIAL':
+      return plain(stats.special[key] ?? 0)
+    case 'COLLECTIONS_COMPLETED': {
+      const complete = stats.collectionParts >= 2 && stats.collectionSeen === stats.collectionParts
+      if (target > 1) {
+        return plain(complete ? 1 : 0)
+      }
+      return stats.collectionParts >= 2 && stats.collectionSeen > 0
+        ? {
+            progress: stats.collectionSeen,
+            goal: stats.collectionParts,
+            detail: MOCK_COLLECTION.name,
+          }
+        : { progress: 0, goal: 1, detail: null }
+    }
+    default:
+      return plain(0)
+  }
+}
+
+function reached(value: MilestoneProgress): boolean {
+  return value.progress >= value.goal
+}
+
+/** XP aus der Filmliste und den übrigen Gutschriften, ohne Abzeichen */
+function baseXp(userId: number): number {
   const entries = db.entries.get(userId) ?? []
-  const xp =
+  return (
     entries.reduce(
       (sum, entry) =>
         sum +
@@ -742,10 +857,86 @@ export function progressOf(userId: number): Progress {
         entry.rewatchCount * XP.rewatch,
       0,
     ) + (db.bonusXp.get(userId) ?? 0)
+  )
+}
+
+/**
+ * Verleiht erreichte Meilensteine (eingeschaltet und schon verfügbar) und gibt alle erreichten
+ * mit Zeitpunkt zurück; wie im Backend auch die, die kein Abzeichen sind
+ */
+function syncBadges(userId: number): Map<string, string> {
+  const earned = db.badges.get(userId) ?? new Map<string, string>()
+  const stats = statsOf(userId, levelFor(baseXp(userId)))
+  for (const milestone of db.milestones) {
+    if (
+      milestone.enabled &&
+      !UNAVAILABLE.includes(milestone.type) &&
+      !earned.has(milestone.key) &&
+      reached(milestoneProgress(milestone, stats))
+    ) {
+      earned.set(milestone.key, new Date().toISOString())
+    }
+  }
+  db.badges.set(userId, earned)
+  return earned
+}
+
+/** Antwort von `GET /api/me/badges`: eingeschaltete Abzeichen in der Reihenfolge der Verwaltung */
+function badgesOf(userId: number): Badge[] {
+  const earned = syncBadges(userId)
+  const stats = statsOf(userId, progressOf(userId).level)
+  const pins = db.pins.get(userId) ?? []
+  return sortedMilestones()
+    .filter((milestone) => milestone.badgeCategory !== null && milestone.enabled)
+    .filter((milestone) => !milestone.hidden || earned.has(milestone.key))
+    .map((milestone) => {
+      const value = milestoneProgress(milestone, stats)
+      const earnedAt = earned.get(milestone.key) ?? null
+      return {
+        key: milestone.key,
+        category: milestone.badgeCategory ?? 'MOVIES',
+        type: milestone.type,
+        nameDe: milestone.nameDe ?? milestone.key,
+        nameEn: milestone.nameEn ?? milestone.key,
+        earned: earnedAt !== null,
+        earnedAt,
+        progress: earnedAt === null ? value.progress : value.goal,
+        goal: value.goal,
+        detail: value.detail,
+        available: !UNAVAILABLE.includes(milestone.type),
+        rewards: rewardsOf(milestone.key),
+        hidden: milestone.hidden,
+        descriptionDe: milestone.descriptionDe,
+        descriptionEn: milestone.descriptionEn,
+        imageUrl: milestone.imageUrl,
+        pinPosition: pins.includes(milestone.key) ? pins.indexOf(milestone.key) + 1 : null,
+      }
+    })
+}
+
+/** Gesamt-XP ab Level n wie im Backend: erst 50 XP, dann je Aufstieg 3 % mehr */
+function xpForLevel(level: number): number {
+  let xp = 0
+  for (let step = 1; step < level; step++) {
+    xp += Math.round(50 * 1.03 ** (step - 1))
+  }
+  return xp
+}
+
+function levelFor(xp: number): number {
   let level = 1
   while (level < MAX_LEVEL && xpForLevel(level + 1) <= xp) {
     level++
   }
+  return level
+}
+
+/** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
+export function progressOf(userId: number): Progress {
+  // Wie im Backend werden erreichte Abzeichen gleich verliehen; XP bringen sie nicht
+  syncBadges(userId)
+  const xp = baseXp(userId)
+  const level = levelFor(xp)
   const worldIndex = Math.floor((level - 1) / LEVELS_PER_WORLD)
   const world = WORLDS[worldIndex] ?? WORLDS[0]
   return {
@@ -761,18 +952,61 @@ export function progressOf(userId: number): Progress {
   }
 }
 
-/** Cosmetics mit Freischaltstatus wie im Backend: Starter immer, Level-Teile ab ihrem Level */
-function cosmeticsFor(userId: number): Cosmetic[] {
-  const { level } = progressOf(userId)
-  return MOCK_COSMETICS.map((cosmetic) => ({
-    ...cosmetic,
-    unlocked:
-      cosmetic.unlockType === 'STARTER' ||
-      (cosmetic.unlockType === 'LEVEL' && level >= (cosmetic.unlockValue ?? Infinity)),
-  }))
+/** Kurzform für `CosmeticResponse.milestone`; versteckte bleiben geheim, bis man sie erreicht hat */
+function milestoneSummary(
+  key: string | null,
+  earned: Map<string, string>,
+): MilestoneSummary | null {
+  const milestone = db.milestones.find((candidate) => candidate.key === key)
+  return milestone && (!milestone.hidden || earned.has(milestone.key))
+    ? {
+        key: milestone.key,
+        type: milestone.type,
+        target: milestone.target,
+        nameDe: milestone.nameDe,
+        nameEn: milestone.nameEn,
+        descriptionDe: milestone.descriptionDe,
+        descriptionEn: milestone.descriptionEn,
+      }
+    : null
 }
 
-const REQUIRED_CATEGORIES = ['BASE', 'SKIN_TONE', 'HAIR', 'OUTFIT', 'BACKGROUND', 'FRAME'] as const
+/** Freigeschaltet wie `AvatarService.unlocked`: Starter immer, sonst mit dem Meilenstein */
+function isUnlocked(cosmetic: MockCosmetic, level: number, earned: Map<string, string>): boolean {
+  if (cosmetic.unlockType === 'STARTER') {
+    return true
+  }
+  const milestone = db.milestones.find((candidate) => candidate.key === cosmetic.milestoneKey)
+  if (cosmetic.unlockType !== 'MILESTONE' || !milestone) {
+    return false
+  }
+  return (
+    earned.has(milestone.key) ||
+    (milestone.enabled && milestone.type === 'LEVEL_REACHED' && level >= milestone.target)
+  )
+}
+
+/** Eingeschaltete Cosmetics mit Freischaltstatus wie `GET /api/cosmetics` im Backend */
+function cosmeticsFor(userId: number): Cosmetic[] {
+  const { level } = progressOf(userId)
+  const earned = db.badges.get(userId) ?? new Map<string, string>()
+  return sortedCosmetics()
+    .filter((cosmetic) => cosmetic.enabled)
+    .map((cosmetic) => ({
+      key: cosmetic.key,
+      category: cosmetic.category,
+      rarity: cosmetic.rarity,
+      unlockType: cosmetic.unlockType,
+      milestone: milestoneSummary(cosmetic.milestoneKey, earned),
+      nameDe: cosmetic.nameDe,
+      nameEn: cosmetic.nameEn,
+      imageUrl: cosmetic.imageUrl,
+      unlocked: isUnlocked(cosmetic, level, earned),
+      blocksHairBack: cosmetic.blocksHairBack,
+    }))
+}
+
+const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'OUTFIT', 'HAIR_FRONT'] as const
 
 /** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
 function avatarProblem(userId: number, parts: AvatarParts): string | null {
@@ -780,9 +1014,14 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
     return 'Bitte wähle für jede Kategorie ein Teil.'
   }
   const available = cosmeticsFor(userId)
+  const worn = db.avatars.get(userId)?.parts ?? {}
   for (const [category, key] of Object.entries(parts)) {
     const cosmetic = available.find((candidate) => candidate.key === key)
     if (!cosmetic) {
+      // Ausgeschaltete Teile darf behalten, wer sie schon trägt
+      if (worn[category as CosmeticCategory] === key) {
+        continue
+      }
       return 'Dieses Teil gibt es nicht.'
     }
     if (cosmetic.category !== category) {
@@ -792,6 +1031,10 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
       return 'Dieses Teil ist noch nicht freigeschaltet.'
     }
   }
+  const front = db.cosmetics.find((candidate) => candidate.key === parts.HAIR_FRONT)
+  if (front?.blocksHairBack && parts.HAIR_BACK) {
+    return 'Zu dieser Frisur passen keine Haare hinten.'
+  }
   return null
 }
 
@@ -799,6 +1042,28 @@ const gamificationHandlers = [
   http.get(
     '*/api/me/progress',
     authed(({ user }) => HttpResponse.json(progressOf(user.id))),
+  ),
+  http.get(
+    '*/api/me/badges',
+    authed(({ user }) => HttpResponse.json(badgesOf(user.id))),
+  ),
+  http.put(
+    '*/api/me/badges/pins',
+    authed(async ({ request, user }) => {
+      const keys = (await body<{ keys: string[] }>(request)).keys ?? []
+      if (keys.length > MAX_PINS) {
+        return problem(400, 'Du kannst höchstens drei Abzeichen anpinnen.')
+      }
+      if (new Set(keys).size < keys.length) {
+        return problem(400, 'Du kannst jedes Abzeichen nur einmal anpinnen.')
+      }
+      const earned = badgesOf(user.id).filter((badge) => badge.earned)
+      if (!keys.every((key) => earned.some((badge) => badge.key === key))) {
+        return problem(400, 'Du kannst nur Abzeichen anpinnen, die du schon hast.')
+      }
+      db.pins.set(user.id, keys)
+      return HttpResponse.json(badgesOf(user.id))
+    }),
   ),
   http.get(
     '*/api/cosmetics',
@@ -816,10 +1081,35 @@ const gamificationHandlers = [
   http.put(
     '*/api/me/avatar',
     authed(async ({ request, user }) => {
-      const parts = (await body<{ parts: AvatarParts }>(request)).parts ?? {}
+      const sent = await body<{
+        parts: AvatarParts
+        skinTone?: SkinTone
+        hairColor?: HairColor
+        eyeColor?: EyeColor
+        face?: Partial<FaceSettings>
+      }>(request)
+      const parts = sent.parts ?? {}
       const invalid = avatarProblem(user.id, parts)
       if (invalid) {
         return problem(400, invalid)
+      }
+      const { skinTone, hairColor, eyeColor } = sent
+      if (!skinTone || !SKIN_TONES.includes(skinTone)) {
+        return problem(400, 'Bitte wähle eine Hautfarbe.')
+      }
+      if (!hairColor || !HAIR_COLORS.includes(hairColor)) {
+        return problem(400, 'Bitte wähle eine Haarfarbe.')
+      }
+      if (!eyeColor || !EYE_COLORS.includes(eyeColor)) {
+        return problem(400, 'Bitte wähle eine Augenfarbe.')
+      }
+      const face = faceOf(sent.face)
+      if (
+        FACE_SETTINGS.some(
+          (setting) => face[setting] < FACE_STEP_MIN || face[setting] > FACE_STEP_MAX,
+        )
+      ) {
+        return problem(400, 'Bitte wähle eine Stufe von 1 bis 3.')
       }
       const first = !db.avatars.has(user.id)
       if (first) {
@@ -827,6 +1117,10 @@ const gamificationHandlers = [
       }
       const avatar: Avatar = {
         parts,
+        skinTone,
+        hairColor,
+        eyeColor,
+        face,
         updatedAt: new Date().toISOString(),
         xpAwarded: first ? XP.avatar : 0,
       }
@@ -850,4 +1144,5 @@ export const handlers = [
   ...entryHandlers,
   ...groupHandlers,
   ...gamificationHandlers,
+  ...adminHandlers,
 ]

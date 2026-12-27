@@ -15,8 +15,8 @@ const props = withDefaults(defineProps<{ tmdbId: number; title?: string }>(), { 
 
 const entries = useEntriesStore()
 
-/** Halbe Sterne von 0,5 bis 5 wie im Backend */
-const RATINGS = Array.from({ length: 10 }, (_, index) => (index + 1) / 2)
+/** 0 bis 10 Punkte in halben Schritten wie im Backend, die beste Bewertung zuerst */
+const RATINGS = Array.from({ length: 21 }, (_, index) => 10 - index / 2)
 const STATUSES: EntryStatus[] = ['WATCHED', 'WATCHLIST', 'DROPPED']
 /** Grenzen für Tags wie im Backend */
 const MAX_TAGS = 10
@@ -187,8 +187,7 @@ function formatRating(value: number): string {
         </time>
       </p>
       <p v-if="entry.rating !== null" class="entry-panel__when">
-        <AppIcon name="star" :size="16" />
-        {{ t.tracker.stars(entry.rating) }}
+        {{ t.tracker.points(entry.rating) }}
       </p>
       <p v-if="entry.rewatchCount > 0" class="entry-panel__when">
         <AppIcon name="repeat" :size="16" />

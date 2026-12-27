@@ -1,10 +1,23 @@
 import type { ApiClient } from './client'
 import { ApiError } from './errors'
-import type { Avatar, AvatarParts, Cosmetic, Progress } from './types'
+import type { Avatar, Badge, Cosmetic, Progress } from './types'
+import type { AvatarDraft } from '@/composables/useAvatar'
 
 /** Eigene Erfahrungspunkte, Level und Platz auf dem Spielfeld */
 export async function fetchProgress(client: ApiClient): Promise<Progress> {
   const response = await client.get<Progress>('/me/progress')
+  return response.data
+}
+
+/** Alle Abzeichen mit Ziel und Fortschritt; erreichte verleiht das Backend dabei */
+export async function fetchBadges(client: ApiClient): Promise<Badge[]> {
+  const response = await client.get<Badge[]>('/me/badges')
+  return response.data
+}
+
+/** Abzeichen im Profil anpinnen; `keys` ersetzt die bisherige Auswahl, Antwort wie `fetchBadges` */
+export async function savePins(client: ApiClient, keys: string[]): Promise<Badge[]> {
+  const response = await client.put<Badge[]>('/me/badges/pins', { keys })
   return response.data
 }
 
@@ -21,9 +34,9 @@ export async function fetchAvatar(client: ApiClient): Promise<Avatar | null> {
   }
 }
 
-/** Avatar speichern; der erste bringt einmalig XP (`xpAwarded`) */
-export async function saveAvatar(client: ApiClient, parts: AvatarParts): Promise<Avatar> {
-  const response = await client.put<Avatar>('/me/avatar', { parts })
+/** Avatar speichern: Teile, Haut-, Haar- und Augenfarbe, Gesicht; der erste bringt einmalig XP (`xpAwarded`) */
+export async function saveAvatar(client: ApiClient, draft: AvatarDraft): Promise<Avatar> {
+  const response = await client.put<Avatar>('/me/avatar', draft)
   return response.data
 }
 

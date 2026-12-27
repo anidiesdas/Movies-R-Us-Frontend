@@ -191,7 +191,15 @@ async function logout(): Promise<void> {
       @click="toggle"
       @keydown="onTriggerKeydown"
     >
-      <UserAvatar :name="props.userName" :parts="avatar.parts" size="small" />
+      <UserAvatar
+        :name="props.userName"
+        :parts="avatar.parts"
+        :skin-tone="avatar.skinTone"
+        :hair-color="avatar.hairColor"
+        :eye-color="avatar.eyeColor"
+        :face="avatar.face"
+        size="small"
+      />
       <AppIcon
         v-if="props.placement === 'down'"
         name="chevron-down"
@@ -211,7 +219,15 @@ async function logout(): Promise<void> {
       @keydown="onMenuKeydown"
     >
       <div class="profile-menu__identity" role="presentation">
-        <UserAvatar :name="props.userName" :parts="avatar.parts" size="small" />
+        <UserAvatar
+          :name="props.userName"
+          :parts="avatar.parts"
+          :skin-tone="avatar.skinTone"
+          :hair-color="avatar.hairColor"
+          :eye-color="avatar.eyeColor"
+          :face="avatar.face"
+          size="small"
+        />
         <div class="profile-menu__who">
           <span class="profile-menu__name">{{ atName(props.userName) }}</span>
           <span class="profile-menu__email">{{ props.email }}</span>
