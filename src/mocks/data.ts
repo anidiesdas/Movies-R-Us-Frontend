@@ -417,24 +417,24 @@ function initialMilestones(): MockMilestone[] {
 
 /** Platzhalter-Haare ohne Bild; V13 und V14 schalten sie aus, wer sie trägt, behält sie */
 const DISABLED_HAIR = ['hair_short', 'hair_side_swept', 'hair_curly', 'hair_buzz']
-/** Haare hinten gibt es seit V17 nicht mehr */
+/** Haare hinten gibt es seit V27 nicht mehr */
 const DISABLED_HAIR_BACK = ['hair_back_long', 'hair_back_ponytail', 'hair_back_bun']
-/** Outfits wie in V15: Jeans in vier Farben, Platzhalter ohne Bild ausgeschaltet */
+/** Outfits wie in V25: Jeans in vier Farben, Platzhalter ohne Bild ausgeschaltet */
 const JEANS = ['blue', 'light_blue', 'grey', 'black']
 const DISABLED_OUTFITS = ['outfit_hoodie', 'outfit_tshirt', 'outfit_cardigan', 'outfit_usher']
-/** Schuhe wie in V15 und V20: Platzhalter ohne Bild und die Laufschuhe sind ausgeschaltet */
+/** Schuhe wie in V25 und V28: Platzhalter ohne Bild und die Laufschuhe sind ausgeschaltet */
 const DISABLED_SHOES = [
   'shoes_sneaker_black',
   'shoes_sneaker_green',
   'shoes_red_sneaker',
   ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
 ]
-/** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V15, V20) */
+/** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V23, V28) */
 const SHORT_HAIR =
   /^hair_(crew_cut|curls_tight|swept_up|pompadour|quiff|messy|shaggy|curls_short|bun)$/
 /**
  * Zwanzig Frisuren nach Haarlänge, kurze zuerst, mit den Merkmalen zum Filtern wie `sort_order` und
- * `hair_*` in V20: Länge, Struktur (Dreadlocks ohne) und offen oder hochgesteckt
+ * `hair_*` in V28: Länge, Struktur (Dreadlocks ohne) und offen oder hochgesteckt
  */
 const HAIR_STYLES: [string, HairLength, HairTexture | null, HairShape][] = [
   ['crew_cut', 'SHORT', 'STRAIGHT', 'OPEN'],
@@ -478,7 +478,7 @@ const EYE_SHAPES = [
   'skeptical',
   'fierce',
 ]
-/** Zehn Münder in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
+/** Zehn Münder in der Reihenfolge des Design-Teams, wie `sort_order` in V22 */
 const MOUTH_SHAPES = [
   'smile',
   'wide',
@@ -492,7 +492,7 @@ const MOUTH_SHAPES = [
   'sad',
 ]
 
-/** Zehn Augenbrauen in der Reihenfolge des Design-Teams, wie `sort_order` in V15 */
+/** Zehn Augenbrauen in der Reihenfolge des Design-Teams, wie `sort_order` in V22 */
 const BROW_SHAPES = [
   'block',
   'soft',
@@ -514,7 +514,7 @@ type CosmeticSeed = [
 ]
 
 /**
- * Cosmetics wie nach den Backend-Migrationen V7 bis V18: Starter-Set und gesperrte Teile. Figur
+ * Cosmetics wie nach den Backend-Migrationen V7 bis V28: Starter-Set und gesperrte Teile. Figur
  * und Frisuren gibt es nur einmal, Haut und Haare färbt die App.
  */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
@@ -596,7 +596,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
-/** Feinjustierung wie in V15 und V17: fröhliche Augen eine Stufe höher, Nasen auf 65 %, Basecap höher */
+/** Feinjustierung wie in V22, V24 und V27: fröhliche Augen eine Stufe höher, Nasen auf 65 %, Basecap höher */
 function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
   if (key === 'eyes_happy') {
     return { height: 8, size: 100, spacing: 0 }

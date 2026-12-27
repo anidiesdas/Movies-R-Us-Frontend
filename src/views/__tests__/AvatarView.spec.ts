@@ -564,6 +564,7 @@ describe('AvatarView', () => {
   it('verrät bei gesperrten Teilen keinen versteckten Meilenstein', async () => {
     db.entries.set(1, [])
     link('hand_ticket_stub', 'ZERO_POINTS')
+    withUpload('hand_ticket_stub')
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAND_ITEM')
@@ -574,6 +575,7 @@ describe('AvatarView', () => {
 
   it('sperrt Teile ohne verbundenen Meilenstein, auch wenn man viel erreicht hat', async () => {
     db.bonusXp.set(1, 100000)
+    withUpload('hand_ticket_stub')
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-category-HAND_ITEM')

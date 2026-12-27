@@ -22,8 +22,7 @@
   --color-accent-300: color-mix(in sRGB, var(--color-accent) 60%, rgb(255 255 255));
   --color-accent-700: color-mix(in sRGB, var(--color-accent) 70%, rgb(120 80 0));
 
-  /* Flächen und Text: Die Seite ist ein kühles Off-White, Karten und Bereiche darauf echtes Weiß */
-  --color-page: rgb(241 242 244);
+  /* Flächen und Text */
   --color-surface: rgb(255 255 255);
   --color-surface-muted: var(--color-primary-50);
   --color-surface-raised: rgb(255 255 255);
@@ -166,24 +165,22 @@
 }
 
 /*
- * Dunkles Design, der Standard der App: `data-theme` an <html> setzt der Einstellungs-Store (Dunkel, Hell
- * oder wie das System); ein kleines Skript in index.html setzt es schon vor dem ersten Zeichnen. Neutrales
- * Grau nach der Vorlage des Teams, Karten etwas heller als die Seite.
+ * Dunkles Design: `data-theme` an <html> setzt der Einstellungs-Store (Hell, Dunkel oder wie das
+ * System); ein kleines Skript in index.html setzt es schon vor dem ersten Zeichnen.
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-page: rgb(31 31 31);
-  --color-surface: rgb(31 31 31);
-  --color-surface-muted: rgb(46 46 48);
-  --color-surface-raised: rgb(40 40 42);
-  --color-border: rgb(62 62 66);
+  --color-surface: rgb(11 15 26);
+  --color-surface-muted: rgb(20 26 42);
+  --color-surface-raised: rgb(24 31 50);
+  --color-border: rgb(48 57 80);
   --color-text: rgb(236 239 244);
   --color-text-muted: var(--color-neutral);
   --color-link: rgb(132 172 245);
   --color-focus: rgb(132 172 245);
   --color-focus-ring: rgb(132 172 245 / 30%);
-  --color-border-field: rgb(124 124 130);
+  --color-border-field: rgb(118 128 150);
   --color-brand-ink: rgb(132 172 245);
   --color-glow: rgb(0 0 0 / 45%);
   --color-success: rgb(88 200 130);
