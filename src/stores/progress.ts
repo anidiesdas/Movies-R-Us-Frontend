@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 
 import * as gamificationApi from '@/api/gamification'
 import { useApiClient } from '@/api/injection'
-import type { Badge, Progress } from '@/api/types'
+import type { Badge, BadgeCategories, Progress } from '@/api/types'
 
 /** So lange bleibt die Meldung „+10 XP“ sichtbar */
 const GAIN_VISIBLE_MS = 3500
@@ -17,6 +17,8 @@ export const useProgressStore = defineStore('progress', () => {
 
   const progress = ref<Progress | null>(null)
   const badges = ref<Badge[] | null>(null)
+  /** Kategorien der Abzeichen und Anzahl der versteckten */
+  const categories = ref<BadgeCategories | null>(null)
   /** Punkte der letzten Aktion, solange die Meldung sichtbar ist */
   const lastGain = ref<number | null>(null)
   /** Neues Level, wenn die letzte Aktion eins gebracht hat */
@@ -33,6 +35,10 @@ export const useProgressStore = defineStore('progress', () => {
   async function loadBadges(): Promise<Badge[]> {
     badges.value = await gamificationApi.fetchBadges(client)
     return badges.value
+  }
+
+  async function loadCategories(): Promise<void> {
+    categories.value = await gamificationApi.fetchBadgeCategories(client)
   }
 
   /** Pinnt Abzeichen im Profil an; die Liste ersetzt die bisherige Auswahl */
@@ -86,11 +92,13 @@ export const useProgressStore = defineStore('progress', () => {
   return {
     progress,
     badges,
+    categories,
     lastGain,
     levelUp,
     newBadges,
     load,
     loadBadges,
+    loadCategories,
     pinBadges,
     refresh,
     dismiss,

@@ -61,6 +61,284 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/admin/badge-categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Kategorien lesen
+     * @description Auch leere, mit der Anzahl der Meilensteine darin.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoryAdminResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Kategorie anlegen
+     * @description Sie steht am Ende; den Schlüssel vergibt das Backend.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryRequest']
+        }
+      }
+      responses: {
+        /** @description Angelegt */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoryAdminResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Name schon vergeben */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/badge-categories/order': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Kategorien sortieren
+     * @description Erwartet jeden Schlüssel genau einmal.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryOrderRequest']
+        }
+      }
+      responses: {
+        /** @description Schlüssel fehlt, doppelt oder unbekannt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/badge-categories/{key}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Kategorie umbenennen
+     * @description Der Schlüssel bleibt.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryRequest']
+        }
+      }
+      responses: {
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kategorie unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Eine andere heißt schon so */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Kategorie löschen
+     * @description Nur, wenn kein Meilenstein mehr darin ist.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Es sind noch Meilensteine darin */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/admin/cosmetics': {
     parameters: {
       query?: never
@@ -2202,6 +2480,59 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/badges/categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Kategorien der Abzeichen
+     * @description Dazu, wie viele versteckte es insgesamt gibt; deren Namen und Voraussetzungen bleiben geheim, bis man sie erreicht hat.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoriesResponse']
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/badges/pins': {
     parameters: {
       query?: never
@@ -3431,8 +3762,80 @@ export interface components {
       /** Format: int32 */
       xpAwarded?: number
     }
-    /** @enum {string} */
-    BadgeCategory: 'MOVIES' | 'VARIETY' | 'MOMENTS' | 'SOCIAL'
+    /**
+     * @description Kategorien der Abzeichen und Anzahl der versteckten
+     * @example {
+     *       "categories": [
+     *         {
+     *           "key": "SERIES",
+     *           "nameDe": "Filmreihen",
+     *           "nameEn": "Movie series"
+     *         }
+     *       ],
+     *       "hiddenTotal": 17
+     *     }
+     */
+    BadgeCategoriesResponse: {
+      categories?: components['schemas']['BadgeCategoryResponse'][]
+      /** Format: int32 */
+      hiddenTotal?: number
+    }
+    /**
+     * @description Kategorie in der Verwaltung
+     * @example {
+     *       "key": "SERIES",
+     *       "nameDe": "Filmreihen",
+     *       "nameEn": "Movie series",
+     *       "sortOrder": 50,
+     *       "milestones": 12
+     *     }
+     */
+    BadgeCategoryAdminResponse: {
+      key?: string
+      nameDe?: string
+      nameEn?: string
+      /** Format: int32 */
+      sortOrder?: number
+      /** Format: int64 */
+      milestones?: number
+    }
+    /**
+     * @description Neue Reihenfolge der Kategorien
+     * @example {
+     *       "keys": [
+     *         "MOVIES",
+     *         "GENRES",
+     *         "SERIES"
+     *       ]
+     *     }
+     */
+    BadgeCategoryOrderRequest: {
+      keys: string[]
+    }
+    /**
+     * @description Namen einer Kategorie
+     * @example {
+     *       "nameDe": "Klassiker",
+     *       "nameEn": "Classics"
+     *     }
+     */
+    BadgeCategoryRequest: {
+      nameDe: string
+      nameEn: string
+    }
+    /**
+     * @description Kategorie der Abzeichen
+     * @example {
+     *       "key": "SERIES",
+     *       "nameDe": "Filmreihen",
+     *       "nameEn": "Movie series"
+     *     }
+     */
+    BadgeCategoryResponse: {
+      key?: string
+      nameDe?: string
+      nameEn?: string
+    }
     /**
      * @description Angepinnte Abzeichen im Profil
      * @example {
@@ -3472,7 +3875,7 @@ export interface components {
      */
     BadgeResponse: {
       key?: string
-      category?: components['schemas']['BadgeCategory']
+      category?: string
       type?: components['schemas']['MilestoneType']
       nameDe?: string
       nameEn?: string
@@ -3940,7 +4343,8 @@ export interface components {
      *       "hidden": false,
      *       "descriptionDe": "10 Filme gesehen",
      *       "descriptionEn": "10 movies watched",
-     *       "imageUrl": null
+     *       "imageUrl": null,
+     *       "fromSheet": true
      *     }
      */
     MilestoneAdminResponse: {
@@ -3948,7 +4352,7 @@ export interface components {
       type?: components['schemas']['MilestoneType']
       /** Format: int32 */
       target?: number
-      badgeCategory?: components['schemas']['BadgeCategory']
+      badgeCategory?: string
       nameDe?: string
       nameEn?: string
       enabled?: boolean
@@ -3962,6 +4366,7 @@ export interface components {
       descriptionDe?: string
       descriptionEn?: string
       imageUrl?: string
+      fromSheet?: boolean
     }
     /**
      * @description Neuer Meilenstein
@@ -3980,9 +4385,11 @@ export interface components {
       type: components['schemas']['MilestoneType']
       /** Format: int32 */
       target?: number
-      badgeCategory?: components['schemas']['BadgeCategory']
+      badgeCategory?: string
       nameDe?: string
       nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
       enabled?: boolean
     }
     /**
@@ -4048,9 +4455,11 @@ export interface components {
       type: components['schemas']['MilestoneType']
       /** Format: int32 */
       target?: number
-      badgeCategory?: components['schemas']['BadgeCategory']
+      badgeCategory?: string
       nameDe?: string
       nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
       enabled?: boolean
     }
     /** @description Details eines Films */

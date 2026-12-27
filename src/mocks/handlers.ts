@@ -58,6 +58,7 @@ import {
   type MockMilestone,
   rewardsOf,
   sortedCosmetics,
+  sortedCategories,
   sortedMilestones,
   toSummary,
 } from './data'
@@ -1076,6 +1077,17 @@ const gamificationHandlers = [
   http.get(
     '*/api/me/badges',
     authed(({ user }) => HttpResponse.json(badgesOf(user.id))),
+  ),
+  http.get(
+    '*/api/me/badges/categories',
+    authed(() =>
+      HttpResponse.json({
+        categories: sortedCategories().map(({ key, nameDe, nameEn }) => ({ key, nameDe, nameEn })),
+        hiddenTotal: db.milestones.filter(
+          (milestone) => milestone.badgeCategory !== null && milestone.enabled && milestone.hidden,
+        ).length,
+      }),
+    ),
   ),
   http.put(
     '*/api/me/badges/pins',

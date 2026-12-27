@@ -95,7 +95,13 @@ export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
-export type BadgeCategory = Schemas['BadgeCategory']
+/** Kategorie der Abzeichen; die Verwaltung und das Google Sheet benennen sie */
+export type BadgeCategory = Strict<Schemas['BadgeCategoryResponse']>
+/** Kategorien in der Reihenfolge der Anzeige und Anzahl der versteckten Abzeichen */
+export interface BadgeCategories {
+  categories: BadgeCategory[]
+  hiddenTotal: number
+}
 /** Regel eines Meilensteins; mit dem Zielwert ergibt sie z. B. „100 Filme gesehen“ */
 export type MilestoneType = Schemas['MilestoneType']
 /** Abzeichen mit Fortschritt; Namen und hochgeladenes Icon (`imageUrl`) kommen aus der Verwaltung, `pinPosition` ist der Platz im Profil */
@@ -141,6 +147,9 @@ export type AdminMilestone = Nullable<
   Strict<Schemas['MilestoneAdminResponse']>,
   'badgeCategory' | 'nameDe' | 'nameEn' | 'descriptionDe' | 'descriptionEn' | 'imageUrl'
 >
+/** Kategorie in der Verwaltung mit der Anzahl ihrer Meilensteine */
+export type AdminBadgeCategory = Strict<Schemas['BadgeCategoryAdminResponse']>
+export type BadgeCategoryRequest = Schemas['BadgeCategoryRequest']
 export type MilestoneCreateRequest = Schemas['MilestoneCreateRequest']
 export type MilestoneUpdateRequest = Schemas['MilestoneUpdateRequest']
 /** Cosmetic in der Verwaltung, auch ausgeschaltet */
