@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import type { AvatarParts, CosmeticCategory, EyeColor, HairColor, SkinTone } from '@/api/types'
+import type {
+  AvatarParts,
+  CosmeticCategory,
+  CosmeticPlacement,
+  EyeColor,
+  HairColor,
+  SkinTone,
+} from '@/api/types'
 import {
   backgroundPart,
   DEFAULT_EYE_COLOR,
@@ -19,8 +26,11 @@ import {
   CANVAS,
   HEAD_VIEWBOX,
   imageOf,
+  highlightImageOf,
   irisImageOf,
   PART_VIEWBOX,
+  PART_VIEWBOX_BY_KEY,
+  placementOf,
   skinImageOf,
 } from '@/composables/useAvatarImages'
 
@@ -44,6 +54,10 @@ const props = withDefaults(
     crop?: 'full' | 'head'
     /** Nur diese Ebene zeichnen, im Ausschnitt dieser Ebene, z. B. ein Teil allein für den Editor */
     only?: CosmeticCategory | null
+    /** Feinjustierung je Ebene statt der gespeicherten, z. B. für die Vorschau in der Verwaltung */
+    placements?: Partial<Record<CosmeticCategory, CosmeticPlacement>> | null
+    /** Bilder je Teil statt der bekannten, z. B. ein hochgeladenes Bild in der Verwaltung */
+    uploads?: Record<string, string> | null
   }>(),
   {
     skinTone: null,
@@ -53,12 +67,19 @@ const props = withDefaults(
     label: null,
     crop: 'full',
     only: null,
+    placements: null,
+    uploads: null,
   },
 )
 
 const id = useId()
 const clipId = `avatar-clip-${id}`
-const tintIds = { skin: `avatar-skin-${id}`, hair: `avatar-hair-${id}`, eye: `avatar-eye-${id}` }
+const tintIds = {
+  skin: `avatar-skin-${id}`,
+  hair: `avatar-hair-${id}`,
+  eye: `avatar-eye-${id}`,
+  shine: `avatar-shine-${id}`,
+}
 const eyeClipIds = { left: `avatar-eye-left-${id}`, right: `avatar-eye-right-${id}` }
 function shows(layer: CosmeticCategory): boolean {
   return props.only === null || props.only === layer
@@ -66,7 +87,11 @@ function shows(layer: CosmeticCategory): boolean {
 const head = computed(() => props.crop === 'head')
 const viewBox = computed(() => {
   if (props.only !== null) {
-    return PART_VIEWBOX[props.only] ?? `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
+    return (
+      PART_VIEWBOX_BY_KEY[props.parts[props.only] ?? ''] ??
+      PART_VIEWBOX[props.only] ??
+      `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
+    )
   }
   return head.value ? HEAD_VIEWBOX : `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`
 })
@@ -76,6 +101,11 @@ const tints = computed(() => ({
   skin: skinColorVar(props.skinTone ?? DEFAULT_SKIN_TONE),
   hair: hairColorVar(props.hairColor ?? DEFAULT_HAIR_COLOR),
   eye: eyeColorVar(props.eyeColor ?? DEFAULT_EYE_COLOR),
+  /*
+   * Glanzlichter in einem helleren Ton der Haarfarbe statt in Weiß, sonst wirken sie auf dunklen Haaren
+   * grau; Silber-Weiß sieht damit fast aus wie gezeichnet
+   */
+  shine: `color-mix(in srgb, ${hairColorVar(props.hairColor ?? DEFAULT_HAIR_COLOR)} 55%, var(--color-avatar-hair-shine))`,
 }))
 function filterOf(layer: CosmeticCategory): string | undefined {
   const tint = TINTED_LAYERS[layer]
@@ -90,7 +120,7 @@ const status = computed(() => optionalPart(props.parts, 'STATUS'))
 const images = computed(() => {
   const result: Partial<Record<CosmeticCategory, string>> = {}
   for (const [layer, key] of Object.entries(props.parts) as [CosmeticCategory, string][]) {
-    const href = imageOf(key)
+    const href = props.uploads?.[key] ?? imageOf(key)
     if (href) {
       result[layer] = href
     }
@@ -98,18 +128,41 @@ const images = computed(() => {
   return result
 })
 /** Hautfarbene Teile der Augen, z. B. Lider; unter den Linien der Augen gezeichnet */
-const eyeSkin = computed(() => skinImageOf(props.parts.FACE))
+const eyeSkin = computed(() =>
+  props.uploads?.[props.parts.FACE ?? ''] ? null : skinImageOf(props.parts.FACE),
+)
+/**
+ * Hautfarbene Hände der Gegenstände in der Hand, unter deren Linien mit der Hautfarbe gefärbt, damit sie zur
+ * Figur passen
+ */
+const handSkin = computed(() =>
+  props.uploads?.[props.parts.HAND_ITEM ?? ''] ? null : skinImageOf(props.parts.HAND_ITEM),
+)
 /** Iris der Augen, über den Linien mit der Augenfarbe gefärbt */
-const eyeIris = computed(() => irisImageOf(props.parts.FACE))
+const eyeIris = computed(() =>
+  props.uploads?.[props.parts.FACE ?? ''] ? null : irisImageOf(props.parts.FACE),
+)
+/** Glanzlichter der Haare, ungefärbt über Frisur und Haaren hinten */
+const highlights = computed(() => {
+  const result: Partial<Record<CosmeticCategory, string>> = {}
+  for (const layer of ['HAIR_BACK', 'HAIR_FRONT'] as const) {
+    const key = props.parts[layer]
+    const href = key && !props.uploads?.[key] ? highlightImageOf(key) : null
+    if (href) {
+      result[layer] = href
+    }
+  }
+  return result
+})
 /** Bildebenen zwischen Körper und Rahmen in Zeichenreihenfolge; Augen zeichnet die Vorlage eigens */
 const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
 const FRONT: CosmeticCategory[] = [
   'NOSE',
   'MOUTH',
-  'SHOES',
-  'OUTFIT',
-  'HAND_ITEM',
   'HAIR_FRONT',
+  'OUTFIT',
+  'SHOES',
+  'HAND_ITEM',
   'FACE_ACCESSORY',
   'HEADWEAR',
   'PET',
@@ -126,51 +179,114 @@ const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
  */
 const FACE_CENTER_X = CANVAS.width / 2
 const BASELINE = 202
+/**
+ * Schritte der Regler je Stufe; Größen als Faktoren zu Stufe 2. Wo Stufe 2 liegt, legt die Verwaltung je
+ * Teil fest (`placementOf`), die Stufen 1 und 3 wandern mit.
+ */
 const EYE = { y: BASELINE, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
+const BROW = { y: 142, offset: 38, spacingStep: 7, heightStep: 8, sizes: [0.85, 1, 1.15] }
 const NOSE = { y: BASELINE, heightStep: 4, sizes: [0.8, 1, 1.25] }
 const MOUTH = { y: 220, heightStep: 6, sizes: [0.8, 1, 1.2] }
+/** Brillen wachsen um die Mitte der Gläser, damit sie bei jeder Größe vor den Augen bleiben */
+const GLASSES = { y: 178, heightStep: 6, sizes: [0.88, 1, 1.12] }
 
 function scaled(x: number, y: number, size: number, dx: number, dy: number): string {
   const [cx, cy] = [String(x), String(y)]
+  // Gerundet, damit z. B. 0,8 × 0,8 als 0.64 statt 0.6400000000000001 im Attribut steht
+  size = Math.round(size * 1000) / 1000
   return `translate(${String(dx)} ${String(dy)}) translate(${cx} ${cy}) scale(${String(size)}) translate(-${cx} -${cy})`
 }
 const steps = computed(() => props.face ?? DEFAULT_FACE)
-const eyeHalves = computed(() => {
-  const face = steps.value
-  const size = EYE.sizes[face.eyeSize - 1] ?? 1
-  const spread = (face.eyeSpacing - DEFAULT_FACE.eyeSpacing) * EYE.spacingStep
-  const lift = (face.eyeHeight - DEFAULT_FACE.eyeHeight) * EYE.heightStep
+/** Feinjustierung des gewählten Teils einer Ebene */
+function placed(layer: CosmeticCategory): CosmeticPlacement {
+  return props.placements?.[layer] ?? placementOf(props.parts[layer])
+}
+/** Stufe 2 der Regler, auf der die Feinjustierung aus der Verwaltung liegt */
+const STANDARD_LEVEL = 2
+/** Verschiebung durch den Regler: Stufen über oder unter der Standardstufe mal Schritt */
+function offset(level: number, step: number): number {
+  return (level - STANDARD_LEVEL) * step
+}
+/** Zwei Hälften links und rechts der Mitte, jede um ihre eigene Mitte vergrößert */
+function halves(center: { y: number; offset: number }, size: number, spread: number, lift: number) {
   return (['left', 'right'] as const).map((side) => {
     const direction = side === 'left' ? -1 : 1
     return {
       side,
       clip: `url(#${eyeClipIds[side]})`,
       transform: scaled(
-        FACE_CENTER_X + direction * EYE.offset,
-        EYE.y,
+        FACE_CENTER_X + direction * center.offset,
+        center.y,
         size,
         direction * spread,
         -lift,
       ),
     }
   })
+}
+const eyeHalves = computed(() => {
+  const face = steps.value
+  const place = placed('FACE')
+  return halves(
+    EYE,
+    (place.size / 100) * (EYE.sizes[face.eyeSize - 1] ?? 1),
+    place.spacing + offset(face.eyeSpacing, EYE.spacingStep),
+    place.height + offset(face.eyeHeight, EYE.heightStep),
+  )
 })
+/**
+ * Augenbrauen in zwei Hälften wie die Augen, ganz unabhängig von ihnen: Nur die eigenen Regler und die
+ * Feinjustierung der Brauen verschieben und vergrößern sie. Die Schritte sind so groß wie bei den Augen,
+ * damit man Brauen und Augen gleich weit verschieben kann.
+ */
+const browHalves = computed(() => {
+  const face = steps.value
+  const place = placed('EYEBROWS')
+  return halves(
+    BROW,
+    (place.size / 100) * (BROW.sizes[face.browSize - 1] ?? 1),
+    place.spacing + offset(face.browSpacing, BROW.spacingStep),
+    place.height + offset(face.browHeight, BROW.heightStep),
+  )
+})
+/**
+ * Frisuren und Kopfbedeckungen haben keine Regler; die Verwaltung verschiebt und vergrößert sie um die Mitte des
+ * Kopfs
+ */
+const HEAD_CENTER_Y = 160
+function hairTransform(layer: CosmeticCategory): string {
+  const place = placed(layer)
+  return scaled(FACE_CENTER_X, HEAD_CENTER_Y, place.size / 100, 0, -place.height)
+}
 const featureTransforms = computed<Partial<Record<CosmeticCategory, string>>>(() => {
   const face = steps.value
+  const nose = placed('NOSE')
+  const mouth = placed('MOUTH')
+  const glasses = placed('FACE_ACCESSORY')
   return {
+    HAIR_BACK: hairTransform('HAIR_BACK'),
+    HAIR_FRONT: hairTransform('HAIR_FRONT'),
+    HEADWEAR: hairTransform('HEADWEAR'),
     NOSE: scaled(
       FACE_CENTER_X,
       NOSE.y,
-      NOSE.sizes[face.noseSize - 1] ?? 1,
+      (nose.size / 100) * (NOSE.sizes[face.noseSize - 1] ?? 1),
       0,
-      -(face.noseHeight - DEFAULT_FACE.noseHeight) * NOSE.heightStep,
+      -(nose.height + offset(face.noseHeight, NOSE.heightStep)),
     ),
     MOUTH: scaled(
       FACE_CENTER_X,
       MOUTH.y,
-      MOUTH.sizes[face.mouthSize - 1] ?? 1,
+      (mouth.size / 100) * (MOUTH.sizes[face.mouthSize - 1] ?? 1),
       0,
-      -(face.mouthHeight - DEFAULT_FACE.mouthHeight) * MOUTH.heightStep,
+      -(mouth.height + offset(face.mouthHeight, MOUTH.heightStep)),
+    ),
+    FACE_ACCESSORY: scaled(
+      FACE_CENTER_X,
+      GLASSES.y,
+      (glasses.size / 100) * (GLASSES.sizes[face.glassesSize - 1] ?? 1),
+      0,
+      -(glasses.height + offset(face.glassesHeight, GLASSES.heightStep)),
     ),
   }
 })
@@ -402,13 +518,23 @@ const POPCORN = [
 
       <!-- Ebenen 3–14: Bilder auf der Leinwand, Haut und Haare gefärbt -->
       <template v-for="layer in BEHIND" :key="layer">
-        <image
-          v-if="shows(layer) && images[layer]"
-          :data-layer="layer"
-          :href="images[layer]"
-          :filter="filterOf(layer)"
-          v-bind="FULL"
-        />
+        <template v-if="shows(layer) && images[layer]">
+          <image
+            :data-layer="layer"
+            :href="images[layer]"
+            :filter="filterOf(layer)"
+            :transform="featureTransforms[layer]"
+            v-bind="FULL"
+          />
+          <image
+            v-if="highlights[layer]"
+            :href="highlights[layer]"
+            :transform="featureTransforms[layer]"
+            :filter="`url(#${tintIds.shine})`"
+            data-highlight
+            v-bind="FULL"
+          />
+        </template>
       </template>
       <g v-if="shows('FACE') && images.FACE" data-layer="FACE">
         <g v-for="half in eyeHalves" :key="half.side" :transform="half.transform">
@@ -431,15 +557,41 @@ const POPCORN = [
           />
         </g>
       </g>
+      <g v-if="shows('EYEBROWS') && images.EYEBROWS" data-layer="EYEBROWS">
+        <g v-for="half in browHalves" :key="half.side" :transform="half.transform">
+          <image
+            :href="images.EYEBROWS"
+            :clip-path="half.clip"
+            :filter="`url(#${tintIds.hair})`"
+            v-bind="FULL"
+          />
+        </g>
+      </g>
       <template v-for="layer in FRONT" :key="layer">
-        <image
-          v-if="shows(layer) && images[layer]"
-          :data-layer="layer"
-          :href="images[layer]"
-          :filter="filterOf(layer)"
-          :transform="featureTransforms[layer]"
-          v-bind="FULL"
-        />
+        <template v-if="shows(layer) && images[layer]">
+          <image
+            v-if="layer === 'HAND_ITEM' && handSkin"
+            :href="handSkin"
+            :filter="`url(#${tintIds.skin})`"
+            data-skin
+            v-bind="FULL"
+          />
+          <image
+            :data-layer="layer"
+            :href="images[layer]"
+            :filter="filterOf(layer)"
+            :transform="featureTransforms[layer]"
+            v-bind="FULL"
+          />
+          <image
+            v-if="highlights[layer]"
+            :href="highlights[layer]"
+            :transform="featureTransforms[layer]"
+            :filter="`url(#${tintIds.shine})`"
+            data-highlight
+            v-bind="FULL"
+          />
+        </template>
       </template>
     </g>
 
