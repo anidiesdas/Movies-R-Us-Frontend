@@ -89,7 +89,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
   flex: 1;
   width: 100%;
   max-width: var(--layout-max-width);
-  padding: 1.25rem 1rem 2.5rem;
+  padding: 1.25rem var(--layout-gutter) 2.5rem;
   margin: 0 auto;
   outline: none;
 }
@@ -99,9 +99,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
-  max-width: var(--layout-max-width);
-  padding: 1.5rem 1rem;
-  margin: 0 auto;
+  padding: 1.5rem var(--layout-gutter);
   font-size: 0.75rem;
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);
@@ -113,7 +111,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
 
 @media (width >= 48rem) {
   .app-shell__main {
-    padding: 2rem 1.5rem 3rem;
+    padding: 2rem var(--layout-gutter) 3rem;
   }
 
   .app-shell--tabbed .app-shell__footer {

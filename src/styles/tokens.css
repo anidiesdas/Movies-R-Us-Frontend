@@ -121,8 +121,9 @@
   --radius-field: 0.875rem;
   --radius-button: 999px;
 
-  /* Layout */
-  --layout-max-width: 72rem;
+  /* Layout: Seiten nutzen die ganze Breite, der Seitenrand wächst mit dem Bildschirm */
+  --layout-max-width: none;
+  --layout-gutter: clamp(1rem, 3.5vw, 4rem);
   --layout-tab-bar-height: 4.25rem;
 }
 

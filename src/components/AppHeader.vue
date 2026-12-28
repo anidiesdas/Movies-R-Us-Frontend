@@ -62,7 +62,7 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
   align-items: center;
   justify-content: space-between;
   max-width: var(--layout-max-width);
-  padding: 0.5rem 1rem;
+  padding: 0.5rem var(--layout-gutter);
   margin: 0 auto;
 }
 

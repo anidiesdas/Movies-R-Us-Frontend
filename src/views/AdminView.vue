@@ -170,7 +170,7 @@ function logout(): void {
   flex-direction: column;
   gap: 1rem;
   max-width: var(--layout-max-width);
-  padding: 1.25rem;
+  padding: 1.25rem var(--layout-gutter);
   margin: 0 auto;
 }
 
