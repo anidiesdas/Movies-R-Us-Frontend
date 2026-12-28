@@ -14,7 +14,7 @@ async function signIn(page: Page): Promise<void> {
 
 test('Anmelden, Film suchen und Details öffnen', async ({ page }) => {
   await signIn(page)
-  await expect(page.getByAltText('Movies "R" Us mit dem Wolf-Maskottchen')).toBeVisible()
+  await expect(page.getByAltText('Movies "R" Us')).toBeVisible()
 
   await page.getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' }).fill('inter')
   await page
@@ -110,7 +110,9 @@ test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page 
   await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
 })
 
-test('Avatar erstellen: Frisur wählen, speichern, +25 XP und Avatar im Menü', async ({ page }) => {
+test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü', async ({
+  page,
+}) => {
   await signIn(page)
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
@@ -122,9 +124,43 @@ test('Avatar erstellen: Frisur wählen, speichern, +25 XP und Avatar im Menü', 
   )
   expect(overflow).toBe(0)
 
-  await page.locator('label', { hasText: 'Frisur' }).click()
-  await page.locator('label', { hasText: 'Locken' }).click()
-  await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
+  // Eine Figur, die App färbt sie in der gewählten Hautfarbe
+  const figure = page.locator('.avatar-view__figure')
+  await expect(figure.locator('[data-layer="BODY"]')).toHaveAttribute('href', /body-base/)
+  await page.locator('label[for="avatar-skin-SKIN_5"]').click()
+  await expect(figure.locator('feFlood').first()).toHaveAttribute('style', /--color-avatar-skin-5/)
+  // Farbvarianten der Kleidung wählt man über die Farbkreise über der Kachel „Pulli & Jeans“
+  await page.locator('label[for="avatar-category-OUTFIT"]').click()
+  await page.locator('label[for="avatar-part-outfit_sweater_blue_jeans"]').click()
+  await page.locator('label[for="avatar-color-outfit_sweater_black_jeans"]').click()
+  await expect(page.locator('#avatar-part-outfit_sweater_black_jeans')).toBeChecked()
+
+  // Frisuren gibt es nur einmal, die Haarfarbe färbt sie
+  await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
+  await page.locator('label[for="avatar-hair-color-GINGER"]').click()
+  await page.locator('label[for="avatar-part-hair_quiff"]').click()
+  await expect(page.locator('#avatar-part-hair_quiff')).toBeChecked()
+  // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Hinweis
+  await page.locator('label[for="avatar-category-HEADWEAR"]').click()
+  await expect(page.getByRole('radio', { name: 'Basecap' })).toBeDisabled()
+  const hint = 'Wie du dieses Teil freischaltest, ist noch geheim.'
+  const lock = page.getByRole('button', { name: hint }).first()
+  await lock.click()
+  await expect(page.getByRole('tooltip', { name: hint }).first()).toBeVisible()
+
+  // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur; die Augenbrauen haben
+  // im selben Reiter eigene Regler
+  await page.locator('label[for="avatar-category-FACE"]').click()
+  await expect(page.getByRole('slider', { name: 'Brauenhöhe' })).toBeVisible()
+  const eyeHeight = page.getByRole('slider', { name: 'Augenhöhe' })
+  await eyeHeight.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(eyeHeight).toHaveValue('3')
+  await expect(eyeHeight).toHaveAttribute('aria-valuetext', 'Höher')
+  await page.locator('label[for="avatar-category-MOUTH"]').click()
+  await page.locator('label[for="avatar-part-mouth_laugh"]').click()
+  await expect(page.locator('#avatar-part-mouth_laugh')).toBeChecked()
+  await page.getByRole('slider', { name: 'Mundgröße' }).fill('3')
   await page.getByRole('button', { name: 'Avatar speichern' }).click()
 
   await expect(page.getByText('Avatar gespeichert.')).toBeVisible()
@@ -197,4 +233,48 @@ test('Einladungslink führt über die Anmeldung zur Gruppe', async ({ page }) =>
   await page.getByRole('link', { name: 'Gruppe öffnen' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Filmclub Lichtenberg' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Einladung teilen' })).toBeVisible()
+})
+
+test('Profil: Abzeichen anpinnen und wieder lösen', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/profile')
+  const badges = page.getByRole('region', { name: 'Abzeichen' })
+  const pin = badges.getByRole('button', { name: 'Klappe, die Erste! anpinnen' })
+
+  await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()
+  await pin.click()
+
+  await expect(badges.getByText('1 von 3 angepinnt.')).toBeVisible()
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+
+  await pin.click()
+  await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()
+})
+
+test('Abzeichen stehen nach Kategorien, der Tooltip bleibt im Bildschirm', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/progress')
+
+  const movies = page.getByRole('region', { name: 'Filme sammeln' })
+  await expect(movies.getByText('1 von 6 freigeschaltet')).toBeVisible()
+  await expect(movies.getByText('10 Filme gesehen')).toBeHidden()
+  await movies.getByRole('button', { name: 'Kleine Tüte Popcorn' }).hover()
+  await expect(movies.getByText('10 Filme gesehen')).toBeVisible()
+  await expect(movies.getByText('1 von 10', { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(movies.getByText('10 Filme gesehen')).toBeHidden()
+
+  await page.setViewportSize({ width: 360, height: 740 })
+  const hidden = page.getByRole('region', { name: 'Versteckt' })
+  await expect(hidden.getByText('0 von 2 freigeschaltet')).toBeVisible()
+  await hidden.getByRole('button', { name: 'Geheim' }).first().click()
+  const tooltip = page.getByRole('tooltip').filter({ visible: true })
+  await expect(tooltip).toHaveCount(1)
+  const box = await tooltip.boundingBox()
+  expect(box?.x).toBeGreaterThanOrEqual(0)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
 })

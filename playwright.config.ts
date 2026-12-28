@@ -4,6 +4,9 @@ import { defineConfig, devices } from '@playwright/test'
 /** Eigener Port, damit ein laufender `npm run dev` gegen das echte Backend nicht stört */
 const E2E_PORT = 5174
 
+/** Port aus `npm run feedback:preview` */
+const FEEDBACK_PORT = 5175
+
 /**
  * End-to-End-Tests am Desktop und am Smartphone (KONVENTIONEN.md, Abschnitt 8).
  * Die App läuft im Modus `e2e` (`.env.e2e`) mit den MSW-Mocks, also ohne Backend.
@@ -34,9 +37,17 @@ export default defineConfig({
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile-pixel-7', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: {
-    command: `npx vite --mode e2e --port ${String(E2E_PORT)} --strictPort`,
-    port: E2E_PORT,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: `npx vite --mode e2e --port ${String(E2E_PORT)} --strictPort`,
+      port: E2E_PORT,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // Feedback-Modus: gebaut, weil er nur als klassisches Skript läuft
+      command: 'npm run feedback',
+      port: FEEDBACK_PORT,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 })

@@ -148,7 +148,7 @@ export const useEntriesStore = defineStore('entries', () => {
   }
 
   /**
-   * Film nochmal gesehen: zählt `rewatchCount` hoch und bringt 2 XP. Die Version verhindert, dass
+   * Film nochmal gesehen: zählt `rewatchCount` hoch und bringt 3 XP. Die Version verhindert, dass
    * ein doppelter Klick zweimal zählt (dann `409`).
    */
   async function rewatch(entry: Entry, watchedOn?: string): Promise<Entry> {

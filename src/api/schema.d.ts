@@ -4,6 +4,1059 @@
  */
 
 export interface paths {
+  '/api/admin/auth/login': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Zur Verwaltung anmelden
+     * @description Ohne ADMIN_EMAIL und ADMIN_PASSWORD_HASH abgeschaltet. Nach 5 Fehlversuchen 15 Minuten gesperrt; die Meldung ist immer gleich.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AuthLoginRequest']
+        }
+      }
+      responses: {
+        /** @description Angemeldet */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AdminTokenResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description E-Mail oder Passwort falsch */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/badge-categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Kategorien lesen
+     * @description Auch leere, mit der Anzahl der Meilensteine darin.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoryAdminResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Kategorie anlegen
+     * @description Sie steht am Ende; den Schlüssel vergibt das Backend.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryRequest']
+        }
+      }
+      responses: {
+        /** @description Angelegt */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoryAdminResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Name schon vergeben */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/badge-categories/order': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Kategorien sortieren
+     * @description Erwartet jeden Schlüssel genau einmal.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryOrderRequest']
+        }
+      }
+      responses: {
+        /** @description Schlüssel fehlt, doppelt oder unbekannt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/badge-categories/{key}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Kategorie umbenennen
+     * @description Der Schlüssel bleibt.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryRequest']
+        }
+      }
+      responses: {
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kategorie unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Eine andere heißt schon so */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Kategorie löschen
+     * @description Nur, wenn kein Meilenstein mehr darin ist.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Es sind noch Meilensteine darin */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/cosmetics': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Cosmetics verwalten
+     * @description Auch ausgeschaltete Teile.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['CosmeticAdminResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Cosmetic anlegen
+     * @description Landet am Ende seiner Ebene. Bei unlockType MILESTONE ist milestoneKey Pflicht.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CosmeticCreateRequest']
+        }
+      }
+      responses: {
+        /** @description Angelegt */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['CosmeticAdminResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Schlüssel schon vergeben */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/cosmetics/order': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Cosmetics sortieren
+     * @description Erwartet jeden Schlüssel der Ebene genau einmal.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CosmeticOrderRequest']
+        }
+      }
+      responses: {
+        /** @description Schlüssel fehlt, doppelt oder aus einer anderen Ebene */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/cosmetics/{key}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Cosmetic ändern
+     * @description Schlüssel und Ebene bleiben.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CosmeticUpdateRequest']
+        }
+      }
+      responses: {
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Teil unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/cosmetics/{key}/image': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Bild hochladen
+     * @description WebP oder PNG, höchstens 2 MB; das Format wird an den ersten Bytes erkannt.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'image/webp': string
+          'image/png': string
+          'application/octet-stream': string
+        }
+      }
+      responses: {
+        /** @description Zu groß oder kein WebP oder PNG */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Teil unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Bild entfernen
+     * @description Danach zeichnet das Frontend wieder sein eigenes Bild.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Entfernt */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Teil oder Bild unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/milestones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Meilensteine lesen
+     * @description Auch ausgeschaltete, mit Belohnungen und Anzahl.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['MilestoneAdminResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Meilenstein anlegen
+     * @description Mit badgeCategory wird er ein Abzeichen und braucht beide Namen.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['MilestoneCreateRequest']
+        }
+      }
+      responses: {
+        /** @description Angelegt */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['MilestoneAdminResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Schlüssel schon vergeben */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/milestones/order': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Meilensteine sortieren
+     * @description Erwartet jeden Schlüssel genau einmal.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['MilestoneOrderRequest']
+        }
+      }
+      responses: {
+        /** @description Schlüssel fehlt, doppelt oder unbekannt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/milestones/{key}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Meilenstein ändern
+     * @description Der Schlüssel bleibt.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['MilestoneUpdateRequest']
+        }
+      }
+      responses: {
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Meilenstein unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Meilenstein löschen
+     * @description Nur, solange ihn niemand erreicht hat und kein Teil an ihm hängt; sonst ausschalten.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Schon erreicht oder mit Teilen verbunden */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/milestones/{key}/image': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Icon hochladen
+     * @description WebP oder PNG, höchstens 2 MB; das Format wird an den ersten Bytes erkannt.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'image/webp': string
+          'image/png': string
+          'application/octet-stream': string
+        }
+      }
+      responses: {
+        /** @description Zu groß oder kein WebP oder PNG */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Meilenstein unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Icon entfernen
+     * @description Danach zeigt das Frontend wieder sein eigenes Icon.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Entfernt */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Meilenstein oder Icon unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/auth/login': {
     parameters: {
       query?: never
@@ -255,7 +1308,7 @@ export interface paths {
     }
     /**
      * Cosmetics lesen
-     * @description Starter-Set ist immer frei, Level-Belohnungen ab ihrem Level.
+     * @description Nur eingeschaltete Teile, nach Ebene und Reihenfolge der Verwaltung. Starter-Set ist immer frei, die übrigen mit ihrem Meilenstein.
      */
     get: {
       parameters: {
@@ -284,6 +1337,69 @@ export interface paths {
         }
         /** @description Not Allowed */
         403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/cosmetics/{key}/image': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Bild eines Cosmetics
+     * @description WebP oder PNG aus der Verwaltung.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Bild */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'image/webp': unknown
+            'image/png': unknown
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Teil oder Bild unbekannt */
+        404: {
           headers: {
             [name: string]: unknown
           }
@@ -1146,6 +2262,341 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/avatar/looks': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Gespeicherte Outfits lesen
+     * @description Neueste zuerst.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarLookResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Outfit speichern
+     * @description Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe; nur die Kleidung ist Pflicht (ohne Frisur eine Glatze). Nur freigeschaltete Teile. Angezogen wird im Frontend und mit PUT /api/me/avatar gespeichert.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AvatarLookRequest']
+        }
+      }
+      responses: {
+        /** @description Gespeichert */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarLookResponse']
+          }
+        }
+        /** @description Fremde Kategorie, Kleidung fehlt, Teil gesperrt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Höchstzahl gespeicherter Outfits erreicht */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/avatar/looks/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Outfit löschen */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigenes Outfit mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/badges': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Eigene Abzeichen
+     * @description Alle Abzeichen mit Fortschritt; erreichte werden dabei verliehen. Sie bringen 25 XP, versteckte 50 und die für Level keine.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/badges/categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Kategorien der Abzeichen
+     * @description Dazu, wie viele versteckte es insgesamt gibt; deren Namen und Voraussetzungen bleiben geheim, bis man sie erreicht hat.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoriesResponse']
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/badges/pins': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Abzeichen anpinnen
+     * @description Höchstens drei erreichte Abzeichen in der gewünschten Reihenfolge; ersetzt die bisherige Auswahl, eine leere Liste löst alle.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgePinsRequest']
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeResponse'][]
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/entries': {
     parameters: {
       query?: never
@@ -1565,7 +3016,7 @@ export interface paths {
     }
     /**
      * Eigenen Fortschritt lesen
-     * @description Level n gilt ab 50 × n × (n − 1) XP; alle zehn Level beginnt eine neue Welt.
+     * @description Jeder Aufstieg kostet 3 % mehr XP als der vorige; alle zehn Level beginnt eine neue Welt.
      */
     get: {
       parameters: {
@@ -1594,6 +3045,55 @@ export interface paths {
         }
         /** @description Not Allowed */
         403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/milestones/{key}/image': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Icon eines Meilensteins
+     * @description WebP oder PNG aus der Verwaltung.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Icon */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'image/webp': unknown
+            'image/png': unknown
+          }
+        }
+        /** @description Meilenstein oder Icon unbekannt */
+        404: {
           headers: {
             [name: string]: unknown
           }
@@ -2063,6 +3563,17 @@ export type webhooks = Record<string, never>
 export interface components {
   schemas: {
     /**
+     * @description Zugang zur Verwaltung
+     * @example {
+     *       "accessToken": "eyJ…",
+     *       "accessTokenExpiresAt": "2026-12-25T12:00:00Z"
+     *     }
+     */
+    AdminTokenResponse: {
+      accessToken?: string
+      accessTokenExpiresAt?: components['schemas']['Instant']
+    }
+    /**
      * @example {
      *       "email": "ani@example.org",
      *       "password": "popcorn-und-kino"
@@ -2095,15 +3606,112 @@ export interface components {
       user?: components['schemas']['UserResponse']
     }
     /**
+     * @description Augen, Augenbrauen, Nase, Mund und Brille einstellen, je Stufe 1 bis 3
+     * @example {
+     *       "eyeHeight": 2,
+     *       "eyeSpacing": 3,
+     *       "eyeSize": 2,
+     *       "browHeight": 2,
+     *       "browSpacing": 2,
+     *       "browSize": 2,
+     *       "noseHeight": 2,
+     *       "noseSize": 1,
+     *       "mouthHeight": 1,
+     *       "mouthSize": 2,
+     *       "glassesHeight": 2,
+     *       "glassesSize": 3
+     *     }
+     */
+    AvatarFace: {
+      /** Format: int32 */
+      eyeHeight?: number
+      /** Format: int32 */
+      eyeSpacing?: number
+      /** Format: int32 */
+      eyeSize?: number
+      /** Format: int32 */
+      browHeight?: number
+      /** Format: int32 */
+      browSpacing?: number
+      /** Format: int32 */
+      browSize?: number
+      /** Format: int32 */
+      noseHeight?: number
+      /** Format: int32 */
+      noseSize?: number
+      /** Format: int32 */
+      mouthHeight?: number
+      /** Format: int32 */
+      mouthSize?: number
+      /** Format: int32 */
+      glassesHeight?: number
+      /** Format: int32 */
+      glassesSize?: number
+    }
+    /**
+     * @description Outfit speichern
+     * @example {
+     *       "name": "Kinoabend",
+     *       "parts": {
+     *         "HAIR_FRONT": "hair_medium",
+     *         "OUTFIT": "outfit_dress_red",
+     *         "SHOES": "shoes_canvas_black"
+     *       },
+     *       "hairColor": "CHESTNUT"
+     *     }
+     */
+    AvatarLookRequest: {
+      name: string
+      parts: {
+        [key: string]: string
+      }
+      hairColor: components['schemas']['HairColor']
+    }
+    /**
+     * @description Gespeichertes Outfit
+     * @example {
+     *       "id": 7,
+     *       "name": "Kinoabend",
+     *       "parts": {
+     *         "HAIR_FRONT": "hair_medium",
+     *         "OUTFIT": "outfit_dress_red",
+     *         "SHOES": "shoes_canvas_black"
+     *       },
+     *       "hairColor": "CHESTNUT",
+     *       "createdAt": "2026-12-26T18:00:00Z"
+     *     }
+     */
+    AvatarLookResponse: {
+      /** Format: int64 */
+      id?: number
+      name?: string
+      parts?: {
+        [key: string]: string
+      }
+      hairColor?: components['schemas']['HairColor']
+      createdAt?: components['schemas']['Instant']
+    }
+    /**
      * @description Avatar zusammenstellen
      * @example {
      *       "parts": {
-     *         "BASE": "base_round",
-     *         "SKIN_TONE": "skin_3",
-     *         "HAIR": "hair_curly",
-     *         "OUTFIT": "outfit_hoodie",
      *         "BACKGROUND": "background_cinema",
-     *         "FRAME": "frame_simple"
+     *         "BODY": "body_base",
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
+     *       },
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
+     *       "face": {
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       }
      *     }
      */
@@ -2111,17 +3719,32 @@ export interface components {
       parts: {
         [key: string]: string
       }
+      skinTone: components['schemas']['SkinTone']
+      hairColor: components['schemas']['HairColor']
+      eyeColor: components['schemas']['EyeColor']
+      face?: components['schemas']['AvatarFace']
     }
     /**
      * @description Eigener Avatar
      * @example {
      *       "parts": {
-     *         "BASE": "base_round",
-     *         "SKIN_TONE": "skin_3",
-     *         "HAIR": "hair_curly",
-     *         "OUTFIT": "outfit_hoodie",
      *         "BACKGROUND": "background_cinema",
-     *         "FRAME": "frame_simple"
+     *         "BODY": "body_base",
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
+     *       },
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
+     *       "face": {
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       },
      *       "updatedAt": "2026-12-19T15:00:00Z",
      *       "xpAwarded": 25
@@ -2131,9 +3754,148 @@ export interface components {
       parts?: {
         [key: string]: string
       }
+      skinTone?: components['schemas']['SkinTone']
+      hairColor?: components['schemas']['HairColor']
+      eyeColor?: components['schemas']['EyeColor']
+      face?: components['schemas']['AvatarFace']
       updatedAt?: components['schemas']['Instant']
       /** Format: int32 */
       xpAwarded?: number
+    }
+    /**
+     * @description Kategorien der Abzeichen und Anzahl der versteckten
+     * @example {
+     *       "categories": [
+     *         {
+     *           "key": "SERIES",
+     *           "nameDe": "Filmreihen",
+     *           "nameEn": "Movie series"
+     *         }
+     *       ],
+     *       "hiddenTotal": 17
+     *     }
+     */
+    BadgeCategoriesResponse: {
+      categories?: components['schemas']['BadgeCategoryResponse'][]
+      /** Format: int32 */
+      hiddenTotal?: number
+    }
+    /**
+     * @description Kategorie in der Verwaltung
+     * @example {
+     *       "key": "SERIES",
+     *       "nameDe": "Filmreihen",
+     *       "nameEn": "Movie series",
+     *       "sortOrder": 50,
+     *       "milestones": 12
+     *     }
+     */
+    BadgeCategoryAdminResponse: {
+      key?: string
+      nameDe?: string
+      nameEn?: string
+      /** Format: int32 */
+      sortOrder?: number
+      /** Format: int64 */
+      milestones?: number
+    }
+    /**
+     * @description Neue Reihenfolge der Kategorien
+     * @example {
+     *       "keys": [
+     *         "MOVIES",
+     *         "GENRES",
+     *         "SERIES"
+     *       ]
+     *     }
+     */
+    BadgeCategoryOrderRequest: {
+      keys: string[]
+    }
+    /**
+     * @description Namen einer Kategorie
+     * @example {
+     *       "nameDe": "Klassiker",
+     *       "nameEn": "Classics"
+     *     }
+     */
+    BadgeCategoryRequest: {
+      nameDe: string
+      nameEn: string
+    }
+    /**
+     * @description Kategorie der Abzeichen
+     * @example {
+     *       "key": "SERIES",
+     *       "nameDe": "Filmreihen",
+     *       "nameEn": "Movie series"
+     *     }
+     */
+    BadgeCategoryResponse: {
+      key?: string
+      nameDe?: string
+      nameEn?: string
+    }
+    /**
+     * @description Angepinnte Abzeichen im Profil
+     * @example {
+     *       "keys": [
+     *         "MARATHON",
+     *         "FIRST_MOVIE"
+     *       ]
+     *     }
+     */
+    BadgePinsRequest: {
+      keys: string[]
+    }
+    /**
+     * @description Abzeichen mit Fortschritt
+     * @example {
+     *       "key": "MOVIES_10",
+     *       "category": "MOVIES",
+     *       "type": "MOVIES_WATCHED",
+     *       "nameDe": "10 Filme",
+     *       "nameEn": "10 movies",
+     *       "earned": false,
+     *       "earnedAt": null,
+     *       "progress": 7,
+     *       "goal": 10,
+     *       "detail": null,
+     *       "available": true,
+     *       "rewards": [
+     *         "outfit_usher_vest"
+     *       ],
+     *       "hidden": false,
+     *       "descriptionDe": "10 Filme gesehen",
+     *       "descriptionEn": "10 movies watched",
+     *       "imageUrl": null,
+     *       "pinPosition": null,
+     *       "xp": 25
+     *     }
+     */
+    BadgeResponse: {
+      key?: string
+      category?: string
+      type?: components['schemas']['MilestoneType']
+      nameDe?: string
+      nameEn?: string
+      earned?: boolean
+      earnedAt?: components['schemas']['Instant']
+      /** Format: int32 */
+      progress?: number
+      /** Format: int32 */
+      goal?: number
+      detail?: string
+      available?: boolean
+      rewards?: string[]
+      hidden?: boolean
+      descriptionDe?: string
+      descriptionEn?: string
+      imageUrl?: string
+      /** Format: int32 */
+      pinPosition?: number
+      /** Format: int32 */
+      xp?: number
     }
     CollectionRef: {
       /** Format: int64 */
@@ -2150,18 +3912,156 @@ export interface components {
       backdropUrl?: string
       parts?: components['schemas']['MovieSummaryResponse'][]
     }
+    /**
+     * @description Cosmetic in der Verwaltung
+     * @example {
+     *       "key": "hair_popcorn_bun",
+     *       "category": "HAIR_FRONT",
+     *       "rarity": "COMMON",
+     *       "unlockType": "MILESTONE",
+     *       "milestoneKey": "LEVEL_5",
+     *       "nameDe": "Popcorn-Dutt",
+     *       "nameEn": "Popcorn bun",
+     *       "enabled": true,
+     *       "sortOrder": 50,
+     *       "imageUrl": null,
+     *       "blocksHairBack": false,
+     *       "hair": {
+     *         "length": "MEDIUM",
+     *         "texture": "STRAIGHT",
+     *         "shape": "UPDO"
+     *       },
+     *       "placement": {
+     *         "height": 0,
+     *         "size": 100,
+     *         "spacing": 0
+     *       }
+     *     }
+     */
+    CosmeticAdminResponse: {
+      key?: string
+      category?: components['schemas']['CosmeticCategory']
+      rarity?: components['schemas']['Rarity']
+      unlockType?: components['schemas']['UnlockType']
+      milestoneKey?: string
+      nameDe?: string
+      nameEn?: string
+      enabled?: boolean
+      /** Format: int32 */
+      sortOrder?: number
+      imageUrl?: string
+      blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
+    }
     /** @enum {string} */
     CosmeticCategory:
-      'BASE' | 'SKIN_TONE' | 'HAIR' | 'OUTFIT' | 'ACCESSORY' | 'BACKGROUND' | 'FRAME'
+      | 'BACKGROUND'
+      | 'AURA'
+      | 'HAIR_BACK'
+      | 'BODY'
+      | 'FACE'
+      | 'EYEBROWS'
+      | 'NOSE'
+      | 'MOUTH'
+      | 'HAIR_FRONT'
+      | 'OUTFIT'
+      | 'SHOES'
+      | 'HAND_ITEM'
+      | 'FACE_ACCESSORY'
+      | 'HEADWEAR'
+      | 'PET'
+      | 'FRAME'
+      | 'STATUS'
+    /**
+     * @description Neues Cosmetic
+     * @example {
+     *       "key": "headwear_director_cap",
+     *       "category": "HEADWEAR",
+     *       "rarity": "RARE",
+     *       "unlockType": "MILESTONE",
+     *       "milestoneKey": "MOVIES_50",
+     *       "nameDe": "Regie-Kappe",
+     *       "nameEn": "Director's cap",
+     *       "enabled": true,
+     *       "blocksHairBack": false,
+     *       "hair": null,
+     *       "placement": null
+     *     }
+     */
+    CosmeticCreateRequest: {
+      key: string
+      category: components['schemas']['CosmeticCategory']
+      rarity: components['schemas']['Rarity']
+      unlockType: components['schemas']['UnlockType']
+      milestoneKey?: string
+      nameDe: string
+      nameEn: string
+      enabled?: boolean
+      blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
+    }
+    /**
+     * @description Neue Reihenfolge der Teile einer Ebene
+     * @example {
+     *       "category": "SHOES",
+     *       "keys": [
+     *         "shoes_boot_wheat",
+     *         "shoes_trainer_white",
+     *         "shoes_canvas_black"
+     *       ]
+     *     }
+     */
+    CosmeticOrderRequest: {
+      category: components['schemas']['CosmeticCategory']
+      keys: string[]
+    }
+    /**
+     * @description Feinjustierung im Gesicht für die Standardstufe, einer Frisur oder Kopfbedeckung
+     * @example {
+     *       "height": 4,
+     *       "size": 90,
+     *       "spacing": -2
+     *     }
+     */
+    CosmeticPlacement: {
+      /** Format: int32 */
+      height: number
+      /** Format: int32 */
+      size: number
+      /** Format: int32 */
+      spacing: number
+    }
     /**
      * @description Cosmetic mit Freischaltstatus
      * @example {
      *       "key": "hair_popcorn_bun",
-     *       "category": "HAIR",
+     *       "category": "HAIR_FRONT",
      *       "rarity": "COMMON",
-     *       "unlockType": "LEVEL",
-     *       "unlockValue": 5,
-     *       "unlocked": false
+     *       "unlockType": "MILESTONE",
+     *       "milestone": {
+     *         "key": "LEVEL_5",
+     *         "type": "LEVEL_REACHED",
+     *         "target": 5,
+     *         "nameDe": null,
+     *         "nameEn": null
+     *       },
+     *       "nameDe": "Popcorn-Dutt",
+     *       "nameEn": "Popcorn bun",
+     *       "imageUrl": null,
+     *       "unlocked": false,
+     *       "blocksHairBack": false,
+     *       "hair": {
+     *         "length": "MEDIUM",
+     *         "texture": "STRAIGHT",
+     *         "shape": "UPDO"
+     *       },
+     *       "placement": {
+     *         "height": 0,
+     *         "size": 100,
+     *         "spacing": 0
+     *       }
      *     }
      */
     CosmeticResponse: {
@@ -2169,16 +4069,46 @@ export interface components {
       category?: components['schemas']['CosmeticCategory']
       rarity?: components['schemas']['Rarity']
       unlockType?: components['schemas']['UnlockType']
-      /** Format: int32 */
-      unlockValue?: number
+      milestone?: components['schemas']['MilestoneSummaryResponse']
+      nameDe?: string
+      nameEn?: string
+      imageUrl?: string
       unlocked?: boolean
+      blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
+    }
+    /**
+     * @description Geändertes Cosmetic
+     * @example {
+     *       "rarity": "COMMON",
+     *       "unlockType": "MILESTONE",
+     *       "milestoneKey": "LEVEL_5",
+     *       "nameDe": "Popcorn-Dutt",
+     *       "nameEn": "Popcorn bun",
+     *       "enabled": false,
+     *       "blocksHairBack": false,
+     *       "hair": null,
+     *       "placement": null
+     *     }
+     */
+    CosmeticUpdateRequest: {
+      rarity: components['schemas']['Rarity']
+      unlockType: components['schemas']['UnlockType']
+      milestoneKey?: string
+      nameDe: string
+      nameEn: string
+      enabled?: boolean
+      blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /**
      * @description Film eintragen
      * @example {
      *       "tmdbId": 157336,
      *       "status": "WATCHED",
-     *       "rating": 4.5,
+     *       "rating": 8.5,
      *       "watchedOn": "2026-12-17",
      *       "tags": [
      *         "kino",
@@ -2200,7 +4130,7 @@ export interface components {
      *       "id": 1,
      *       "tmdbId": 157336,
      *       "status": "WATCHED",
-     *       "rating": 4.5,
+     *       "rating": 8.5,
      *       "watchedOn": "2026-12-17",
      *       "rewatchCount": 0,
      *       "tags": [
@@ -2257,7 +4187,7 @@ export interface components {
      * @description Eintrag ändern
      * @example {
      *       "status": "WATCHED",
-     *       "rating": 4,
+     *       "rating": 8.5,
      *       "watchedOn": "2026-12-17",
      *       "tags": [
      *         "kino"
@@ -2273,6 +4203,17 @@ export interface components {
       /** Format: int64 */
       version: number
     }
+    /** @enum {string} */
+    EyeColor:
+      | 'BLACK'
+      | 'GREY'
+      | 'LIGHT_BLUE'
+      | 'DARK_BLUE'
+      | 'LIGHT_GREEN'
+      | 'DARK_GREEN'
+      | 'LIGHT_BROWN'
+      | 'DARK_BROWN'
+      | 'RED'
     GenreRef: {
       /** Format: int32 */
       id?: number
@@ -2331,6 +4272,36 @@ export interface components {
     GroupSettingsRequest: {
       scoringMode: components['schemas']['ScoringMode']
     }
+    /** @enum {string} */
+    HairColor:
+      | 'BLACK'
+      | 'DARK_BROWN'
+      | 'CHESTNUT'
+      | 'LIGHT_BROWN'
+      | 'BLOND'
+      | 'GINGER'
+      | 'PINK'
+      | 'TEAL'
+      | 'SILVER'
+    /** @enum {string} */
+    HairLength: 'SHORT' | 'MEDIUM' | 'LONG'
+    /** @enum {string} */
+    HairShape: 'OPEN' | 'UPDO'
+    /** @enum {string} */
+    HairTexture: 'STRAIGHT' | 'WAVY' | 'CURLY'
+    /**
+     * @description Merkmale einer Frisur zum Filtern
+     * @example {
+     *       "length": "SHORT",
+     *       "texture": "CURLY",
+     *       "shape": "OPEN"
+     *     }
+     */
+    HairTraits: {
+      length: components['schemas']['HairLength']
+      texture?: components['schemas']['HairTexture']
+      shape: components['schemas']['HairShape']
+    }
     /**
      * Format: date-time
      * @example 2022-03-10T16:15:50Z
@@ -2352,6 +4323,144 @@ export interface components {
       username?: string
       role?: components['schemas']['GroupRole']
       joinedAt?: components['schemas']['Instant']
+    }
+    /**
+     * @description Meilenstein in der Verwaltung
+     * @example {
+     *       "key": "MOVIES_10",
+     *       "type": "MOVIES_WATCHED",
+     *       "target": 10,
+     *       "badgeCategory": "MOVIES",
+     *       "nameDe": "10 Filme",
+     *       "nameEn": "10 movies",
+     *       "enabled": true,
+     *       "available": true,
+     *       "sortOrder": 20,
+     *       "reachedBy": 3,
+     *       "rewards": [
+     *         "outfit_usher_vest"
+     *       ],
+     *       "hidden": false,
+     *       "descriptionDe": "10 Filme gesehen",
+     *       "descriptionEn": "10 movies watched",
+     *       "imageUrl": null,
+     *       "fromSheet": true
+     *     }
+     */
+    MilestoneAdminResponse: {
+      key?: string
+      type?: components['schemas']['MilestoneType']
+      /** Format: int32 */
+      target?: number
+      badgeCategory?: string
+      nameDe?: string
+      nameEn?: string
+      enabled?: boolean
+      available?: boolean
+      /** Format: int32 */
+      sortOrder?: number
+      /** Format: int64 */
+      reachedBy?: number
+      rewards?: string[]
+      hidden?: boolean
+      descriptionDe?: string
+      descriptionEn?: string
+      imageUrl?: string
+      fromSheet?: boolean
+    }
+    /**
+     * @description Neuer Meilenstein
+     * @example {
+     *       "key": "MOVIES_250",
+     *       "type": "MOVIES_WATCHED",
+     *       "target": 250,
+     *       "badgeCategory": "MOVIES",
+     *       "nameDe": "250 Filme",
+     *       "nameEn": "250 movies",
+     *       "enabled": true
+     *     }
+     */
+    MilestoneCreateRequest: {
+      key: string
+      type: components['schemas']['MilestoneType']
+      /** Format: int32 */
+      target?: number
+      badgeCategory?: string
+      nameDe?: string
+      nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
+      enabled?: boolean
+    }
+    /**
+     * @description Neue Reihenfolge der Meilensteine
+     * @example {
+     *       "keys": [
+     *         "FIRST_MOVIE",
+     *         "MOVIES_10",
+     *         "MARATHON"
+     *       ]
+     *     }
+     */
+    MilestoneOrderRequest: {
+      keys: string[]
+    }
+    /**
+     * @description Meilenstein in Kurzform
+     * @example {
+     *       "key": "MOVIES_10",
+     *       "type": "MOVIES_WATCHED",
+     *       "target": 10,
+     *       "nameDe": "10 Filme",
+     *       "nameEn": "10 movies",
+     *       "descriptionDe": null,
+     *       "descriptionEn": null
+     *     }
+     */
+    MilestoneSummaryResponse: {
+      key?: string
+      type?: components['schemas']['MilestoneType']
+      /** Format: int32 */
+      target?: number
+      nameDe?: string
+      nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
+    }
+    /** @enum {string} */
+    MilestoneType:
+      | 'MOVIES_WATCHED'
+      | 'MOVIES_RATED'
+      | 'DECADES_WATCHED'
+      | 'GENRES_WATCHED'
+      | 'MOVIES_ON_ONE_DAY'
+      | 'COLLECTIONS_COMPLETED'
+      | 'LEVEL_REACHED'
+      | 'ONBOARDING_FINISHED'
+      | 'MOVIE_NIGHTS_JOINED'
+      | 'QUIZZES_WON'
+      | 'SPECIAL'
+    /**
+     * @description Geänderter Meilenstein
+     * @example {
+     *       "type": "MOVIES_WATCHED",
+     *       "target": 25,
+     *       "badgeCategory": "MOVIES",
+     *       "nameDe": "25 Filme",
+     *       "nameEn": "25 movies",
+     *       "enabled": true
+     *     }
+     */
+    MilestoneUpdateRequest: {
+      type: components['schemas']['MilestoneType']
+      /** Format: int32 */
+      target?: number
+      badgeCategory?: string
+      nameDe?: string
+      nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
+      enabled?: boolean
     }
     /** @description Details eines Films */
     MovieDetailResponse: {
@@ -2471,11 +4580,11 @@ export interface components {
     /**
      * @description Erfahrungspunkte, Level und Spielfeld
      * @example {
-     *       "xp": 1240,
+     *       "xp": 240,
      *       "level": 5,
      *       "maxLevel": 100,
-     *       "levelXp": 1000,
-     *       "nextLevelXp": 1500,
+     *       "levelXp": 210,
+     *       "nextLevelXp": 266,
      *       "world": "CINEMA_HALL",
      *       "worldName": "Kinosaal",
      *       "worldNumber": 1,
@@ -2521,13 +4630,15 @@ export interface components {
     Rarity: 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
     /** @enum {string} */
     ScoringMode: 'ALL_MOVIES' | 'GROUP_MOVIES'
+    /** @enum {string} */
+    SkinTone: 'SKIN_1' | 'SKIN_2' | 'SKIN_3' | 'SKIN_4' | 'SKIN_5' | 'SKIN_6'
     StatusResponse: {
       name?: string
       version?: string
       time?: components['schemas']['Instant']
     }
     /** @enum {string} */
-    UnlockType: 'STARTER' | 'LEVEL' | 'BADGE' | 'CHALLENGE'
+    UnlockType: 'STARTER' | 'MILESTONE' | 'CHALLENGE'
     UserDeleteRequest: {
       password: string
     }

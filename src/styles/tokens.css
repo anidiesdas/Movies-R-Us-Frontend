@@ -66,24 +66,32 @@
    * Avatar: Farben der gezeichneten Figur. Sie gehören zur Zeichnung und bleiben im dunklen
    * Design gleich, so wie ein Poster in beiden Designs gleich aussieht.
    */
-  --color-avatar-skin-1: rgb(255 226 200);
-  --color-avatar-skin-2: rgb(243 198 158);
-  --color-avatar-skin-3: rgb(226 174 128);
-  --color-avatar-skin-4: rgb(198 136 94);
-  --color-avatar-skin-5: rgb(146 92 60);
-  --color-avatar-skin-6: rgb(94 58 38);
-  --color-avatar-shade: rgb(0 0 0 / 14%);
-  --color-avatar-blush: rgb(240 110 110 / 30%);
   --color-avatar-ink: rgb(30 30 40);
-  --color-avatar-hair-dark: rgb(42 32 30);
-  --color-avatar-hair-brown: rgb(112 72 42);
-  --color-avatar-hair-blond: rgb(222 182 104);
-  --color-avatar-hair-auburn: rgb(156 64 34);
+  --color-avatar-jeans-blue: rgb(62 90 142);
+  --color-avatar-jeans-light-blue: rgb(134 169 214);
+  --color-avatar-jeans-grey: rgb(140 145 150);
+  --color-avatar-jeans-black: rgb(46 47 51);
+  --color-avatar-dress-red: rgb(222 33 34);
+  --color-avatar-dress-black: rgb(43 43 46);
+  --color-avatar-dress-blue: rgb(47 93 184);
+  --color-avatar-dress-pink: rgb(224 145 242);
+  --color-avatar-suit-navy: rgb(46 62 86);
+  --color-avatar-suit-white: rgb(246 246 244);
+  --color-avatar-suit-black: rgb(43 43 46);
+  --color-avatar-trainer-white: rgb(236 238 242);
+  --color-avatar-canvas-black: rgb(40 40 44);
+  --color-avatar-boot-wheat: rgb(226 162 62);
+  --color-avatar-boot-black: rgb(58 58 62);
+  --color-avatar-loafer-brown: rgb(90 46 14);
+  --color-avatar-loafer-black: rgb(46 44 44);
+  --color-avatar-slip-on-black: rgb(46 47 51);
+  --color-avatar-slip-on-white: rgb(250 250 250);
+  --color-avatar-slip-on-checker-dark: rgb(34 34 36);
+  --color-avatar-slip-on-checker-pink: rgb(246 187 210);
+  --color-avatar-bee-yellow: rgb(250 210 44);
+  --color-avatar-bee-black: rgb(56 50 50);
+  --color-avatar-fluffy-black: rgb(36 36 38);
   --color-avatar-popcorn: rgb(255 248 226);
-  --color-avatar-hoodie: var(--color-primary);
-  --color-avatar-tshirt: var(--color-accent);
-  --color-avatar-cardigan: rgb(112 118 130);
-  --color-avatar-shirt: rgb(248 248 250);
   --color-avatar-usher: rgb(168 30 46);
   --color-avatar-gold: rgb(234 184 62);
   --color-avatar-curtain: rgb(150 26 42);
@@ -94,6 +102,9 @@
   --color-avatar-screen: rgb(232 236 246);
   --color-avatar-ground: rgb(32 32 44);
   --color-avatar-frame: rgb(255 255 255);
+  --color-avatar-aura: rgb(255 229 130 / 40%);
+  --color-avatar-starry: rgb(46 28 84);
+  --color-avatar-laurel: rgb(70 132 72);
 
   /* Schrift */
 
@@ -113,6 +124,41 @@
   /* Layout */
   --layout-max-width: 72rem;
   --layout-tab-bar-height: 4.25rem;
+}
+
+/*
+ * Haut-, Haar- und Augenfarben des Avatars. Sie stehen nicht in @theme, weil die App ihre Namen erst zur
+ * Laufzeit zusammensetzt (`skinColorVar()`, `hairColorVar()`, `eyeColorVar()`) und Tailwind unbenutzte Variablen aus
+ * @theme entfernt. Im dunklen Design bleiben sie gleich, weil sie zur Zeichnung gehören.
+ */
+:root {
+  --color-avatar-skin-1: rgb(250 222 196);
+  --color-avatar-skin-2: rgb(245 204 169);
+  --color-avatar-skin-3: rgb(217 160 115);
+  --color-avatar-skin-4: rgb(181 127 83);
+  --color-avatar-skin-5: rgb(122 76 43);
+  --color-avatar-skin-6: rgb(69 40 24);
+  --color-avatar-hair-black: rgb(35 32 32);
+  --color-avatar-hair-dark-brown: rgb(74 50 34);
+  --color-avatar-hair-chestnut: rgb(120 79 50);
+  --color-avatar-hair-light-brown: rgb(178 129 83);
+  --color-avatar-hair-blond: rgb(217 179 108);
+  --color-avatar-hair-ginger: rgb(192 100 53);
+  --color-avatar-hair-pink: rgb(232 158 184);
+  --color-avatar-hair-teal: rgb(91 168 176);
+  --color-avatar-hair-silver: rgb(213 220 223);
+
+  /* Glanzlichter der Haare: die Haarfarbe zu diesem Anteil mit Weiß gemischt (siehe AvatarFigure) */
+  --color-avatar-hair-shine: rgb(255 255 255);
+  --color-avatar-eye-black: rgb(42 42 44);
+  --color-avatar-eye-grey: rgb(140 148 158);
+  --color-avatar-eye-light-blue: rgb(120 180 230);
+  --color-avatar-eye-dark-blue: rgb(37 76 160);
+  --color-avatar-eye-light-green: rgb(128 196 112);
+  --color-avatar-eye-dark-green: rgb(42 112 62);
+  --color-avatar-eye-light-brown: rgb(184 128 72);
+  --color-avatar-eye-dark-brown: rgb(98 60 34);
+  --color-avatar-eye-red: rgb(211 45 45);
 }
 
 /*

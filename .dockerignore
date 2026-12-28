@@ -1,5 +1,7 @@
 node_modules
 dist
+dist-feedback
+feedback
 coverage
 test-results
 playwright-report

@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
 
     <section v-if="groups.currentStatus === 404" class="group-detail-view__not-found">
       <h1 class="group-detail-view__title">{{ t.group.notFoundTitle }}</h1>
-      <EmptyState :text="t.group.notFoundText">
+      <EmptyState :text="t.group.notFoundText" pose="crying">
         <RouterLink class="button button--primary" :to="{ name: 'groups' }">
           {{ t.group.back }}
         </RouterLink>
@@ -275,7 +275,11 @@ onBeforeUnmount(() => {
           </ul>
         </div>
 
-        <EmptyState v-if="groups.currentMovies.length === 0" :text="t.group.moviesEmpty" />
+        <EmptyState
+          v-if="groups.currentMovies.length === 0"
+          :text="t.group.moviesEmpty"
+          pose="popcorn"
+        />
         <ul v-else class="group-detail-view__grid">
           <li
             v-for="entry in groups.currentMovies"
@@ -368,7 +372,7 @@ onBeforeUnmount(() => {
       :open="memberToRemove !== null"
       :title="t.group.removeDialogTitle"
       :text="t.group.removeDialogText(memberToRemove ? atName(memberToRemove.username) : '')"
-      :confirm-label="t.group.removeDialogTitle"
+      :confirm-label="t.group.removeDialogConfirm"
       danger
       :busy="busy"
       :error="actionErrors.message.value"
