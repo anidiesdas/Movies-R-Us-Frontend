@@ -4,7 +4,6 @@ import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
   Avatar,
-  AvatarLook,
   AvatarParts,
   EyeColor,
   HairColor,
@@ -27,6 +26,7 @@ import type {
   Providers,
   ScoringMode,
   SkinTone,
+  TasteProfile,
   User,
   UserSummary,
   World,
@@ -40,9 +40,8 @@ import {
   EYE_COLORS,
   faceOf,
   HAIR_COLORS,
-  MAX_LOOKS,
+  MAX_AVATARS,
   SKIN_TONES,
-  WEARABLE_CATEGORIES,
 } from '@/composables/useAvatar'
 import { MAX_PINS } from '@/composables/useBadgeOrder'
 import { toDay } from '@/composables/useFormat'
@@ -65,16 +64,28 @@ import {
   toSummary,
 } from './data'
 import { body, problem } from './http'
+import { type PersonalData, personalData, personalDataProblems } from './personalData'
+import {
+  issueRefreshToken,
+  redeemRefreshToken,
+  revokeAllRefreshTokens,
+  revokeRefreshToken,
+} from './sessions'
+import { tasteProfileOf } from './tasteProfile'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
  * Pfade beginnen mit Platzhalter und `/api/`: Sie passen zu jedem Host, fangen aber nie das Laden
  * einer Seite wie `/groups` ab. VITE_API_BASE_URL muss dafür auf `/api` enden (Standard).
- * Tokens haben die Form `mock-access-<userId>` bzw. `mock-refresh-<userId>`.
+ * Zugriffstokens haben die Form `mock-access-<userId>-<gültig bis in ms>` und laufen wie im Backend
+ * nach 60 Minuten ab; Refresh-Tokens werden bei jeder Erneuerung ersetzt (siehe `sessions.ts`).
  */
 
 const ACCESS_PREFIX = 'mock-access-'
-const REFRESH_PREFIX = 'mock-refresh-'
+const ACCESS_TOKEN_PATTERN = /^Bearer mock-access-(\d+)-(\d+)$/
+/** Wie `smallrye.jwt.new-token.lifespan` im Backend */
+const ACCESS_TOKEN_LIFETIME_MS = 3_600_000
+const REFRESH_TOKEN_LIFETIME_MS = 14 * 24 * 3_600_000
 const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
@@ -84,19 +95,23 @@ const notFound = () => problem(404, 'Nicht gefunden.')
 const unauthorized = () => problem(401, 'Bitte melde dich an.')
 
 function tokensFor(user: User): AuthTokens {
-  const inOneHour = new Date(Date.now() + 3_600_000).toISOString()
+  const accessExpiresAt = Date.now() + ACCESS_TOKEN_LIFETIME_MS
   return {
-    accessToken: `${ACCESS_PREFIX}${String(user.id)}`,
-    accessTokenExpiresAt: inOneHour,
-    refreshToken: `${REFRESH_PREFIX}${String(user.id)}`,
-    refreshTokenExpiresAt: inOneHour,
+    accessToken: `${ACCESS_PREFIX}${String(user.id)}-${String(accessExpiresAt)}`,
+    accessTokenExpiresAt: new Date(accessExpiresAt).toISOString(),
+    refreshToken: issueRefreshToken(user.id),
+    refreshTokenExpiresAt: new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS).toISOString(),
     user,
   }
 }
 
+/** Person zum Zugriffstoken; abgelaufene oder unbekannte Tokens zählen wie keine Anmeldung */
 function currentUser(request: Request): User | null {
-  const header = request.headers.get('Authorization') ?? ''
-  const id = Number(header.replace(`Bearer ${ACCESS_PREFIX}`, ''))
+  const match = ACCESS_TOKEN_PATTERN.exec(request.headers.get('Authorization') ?? '')
+  if (!match || Number(match[2]) < Date.now()) {
+    return null
+  }
+  const id = Number(match[1])
   return db.accounts.find((account) => account.user.id === id)?.user ?? null
 }
 
@@ -133,6 +148,7 @@ type GroupMovieParams = { id: string; tmdbId: string }
 type MemberParams = { id: string; userId: string }
 
 const USERNAME_TAKEN = 'Dieser Nutzername ist schon vergeben.'
+const CHECK_INPUT = 'Bitte prüfe deine Eingaben.'
 
 /** Wie im Backend: vergeben ist ein Name auch in anderer Schreibweise, außer für einen selbst */
 function usernameTaken(username: string, ownId?: number): boolean {
@@ -145,14 +161,16 @@ function usernameTaken(username: string, ownId?: number): boolean {
 function usernameError(username: string, ownId?: number) {
   const message = usernameProblem(username)
   if (message) {
-    return problem(400, 'Bitte prüfe deine Eingaben.', [{ field: 'username', message }])
+    return problem(400, CHECK_INPUT, [{ field: 'username', message }])
   }
   return usernameTaken(username, ownId) ? problem(409, USERNAME_TAKEN) : null
 }
 
 const authHandlers = [
   http.post('*/api/auth/register', async ({ request }) => {
-    const input = await body<{ email: string; password: string; username: string }>(request)
+    const input = await body<{ email: string; password: string; username: string } & PersonalData>(
+      request,
+    )
     const email = (input.email ?? '').trim().toLowerCase()
     const username = normalizeUsername(input.username ?? '')
     if (db.accounts.some((account) => account.user.email === email)) {
@@ -161,18 +179,21 @@ const authHandlers = [
       ])
     }
     if ((input.password ?? '').length < 10) {
-      return problem(400, 'Bitte prüfe deine Eingaben.', [
-        { field: 'password', message: 'Mindestens 10 Zeichen.' },
-      ])
+      return problem(400, CHECK_INPUT, [{ field: 'password', message: 'Mindestens 10 Zeichen.' }])
     }
     const invalid = usernameError(username)
     if (invalid) {
       return invalid
     }
+    const personal = personalDataProblems(input)
+    if (personal.length > 0) {
+      return problem(400, CHECK_INPUT, personal)
+    }
     const user: User = {
       id: db.nextId++,
       email,
       username,
+      ...personalData(input),
       country: 'DE',
       streamingServices: [],
       createdAt: new Date().toISOString(),
@@ -193,11 +214,16 @@ const authHandlers = [
   }),
   http.post('*/api/auth/refresh', async ({ request }) => {
     const input = await body<{ refreshToken: string }>(request)
-    const id = Number((input.refreshToken ?? '').replace(REFRESH_PREFIX, ''))
+    const id = redeemRefreshToken(input.refreshToken ?? '')
     const account = db.accounts.find((candidate) => candidate.user.id === id)
     return account ? HttpResponse.json(tokensFor(account.user)) : unauthorized()
   }),
-  http.post('*/api/auth/logout', () => new HttpResponse(null, { status: 204 })),
+  http.post('*/api/auth/logout', async ({ request }) => {
+    const input = await body<{ refreshToken: string }>(request)
+    const allDevices = new URL(request.url).searchParams.get('all') === 'true'
+    revokeRefreshToken(input.refreshToken ?? '', allDevices)
+    return new HttpResponse(null, { status: 204 })
+  }),
 ]
 
 const userHandlers = [
@@ -227,8 +253,13 @@ const userHandlers = [
       if (invalid) {
         return invalid
       }
+      const personal = personalDataProblems(input)
+      if (personal.length > 0) {
+        return problem(400, CHECK_INPUT, personal)
+      }
       Object.assign(user, {
         username,
+        ...personalData(input),
         country: input.country ?? user.country,
         streamingServices: input.streamingServices ?? user.streamingServices,
       })
@@ -246,6 +277,7 @@ const userHandlers = [
         ])
       }
       account.password = input.newPassword ?? ''
+      revokeAllRefreshTokens(user.id)
       return new HttpResponse(null, { status: 204 })
     }),
   ),
@@ -260,6 +292,7 @@ const userHandlers = [
         ])
       }
       db.accounts = db.accounts.filter((candidate) => candidate !== account)
+      revokeAllRefreshTokens(user.id)
       db.entries.delete(user.id)
       db.avatars.delete(user.id)
       db.bonusXp.delete(user.id)
@@ -433,7 +466,7 @@ const groupHandlers = [
       const input = await body<{ name: string }>(request)
       const name = (input.name ?? '').trim()
       if (name.length < 2) {
-        return problem(400, 'Bitte prüfe deine Eingaben.', [
+        return problem(400, CHECK_INPUT, [
           { field: 'name', message: 'Der Name braucht mindestens 2 Zeichen.' },
         ])
       }
@@ -1047,10 +1080,104 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
   return partsProblem(userId, parts)
 }
 
+const AVATAR_NOT_FOUND = 'Diesen Avatar gibt es nicht.'
+
+function avatarsOf(userId: number): Avatar[] {
+  return db.avatars.get(userId) ?? []
+}
+
+/** Der aktive Avatar, also das Profilbild */
+function activeAvatar(userId: number): Avatar | undefined {
+  return avatarsOf(userId).find((avatar) => avatar.active)
+}
+
+type CheckedDraft = Pick<Avatar, 'parts' | 'skinTone' | 'hairColor' | 'eyeColor' | 'face'>
+
+/** Liest und prüft einen Avatar wie `AvatarService` im Backend; liefert sonst die Fehlerantwort */
+async function avatarDraft(request: Request, userId: number): Promise<CheckedDraft | Response> {
+  const sent = await body<{
+    parts: AvatarParts
+    skinTone?: SkinTone
+    hairColor?: HairColor
+    eyeColor?: EyeColor
+    face?: Partial<FaceSettings>
+  }>(request)
+  const parts = sent.parts ?? {}
+  const invalid = avatarProblem(userId, parts)
+  if (invalid) {
+    return problem(400, invalid)
+  }
+  const { skinTone, hairColor, eyeColor } = sent
+  if (!skinTone || !SKIN_TONES.includes(skinTone)) {
+    return problem(400, 'Bitte wähle eine Hautfarbe.')
+  }
+  if (!hairColor || !HAIR_COLORS.includes(hairColor)) {
+    return problem(400, 'Bitte wähle eine Haarfarbe.')
+  }
+  if (!eyeColor || !EYE_COLORS.includes(eyeColor)) {
+    return problem(400, 'Bitte wähle eine Augenfarbe.')
+  }
+  const face = faceOf(sent.face)
+  if (
+    FACE_SETTINGS.some((setting) => face[setting] < FACE_STEP_MIN || face[setting] > FACE_STEP_MAX)
+  ) {
+    return problem(400, 'Bitte wähle eine Stufe von 1 bis 3.')
+  }
+  return { parts, skinTone, hairColor, eyeColor, face }
+}
+
+/**
+ * Speichert einen Avatar (`id`) oder legt einen neuen an (`null`) und macht ihn zum Profilbild;
+ * der allererste bringt einmalig XP
+ */
+function storeAvatar(userId: number, id: number | null, draft: CheckedDraft): Avatar {
+  const avatars = avatarsOf(userId)
+  const first = avatars.length === 0
+  if (first) {
+    db.bonusXp.set(userId, (db.bonusXp.get(userId) ?? 0) + XP.avatar)
+  }
+  const avatar: Avatar = {
+    ...draft,
+    id: id ?? db.nextId++,
+    active: true,
+    updatedAt: new Date().toISOString(),
+    xpAwarded: first ? XP.avatar : 0,
+  }
+  const others = avatars.map((other) => ({ ...other, active: false }))
+  db.avatars.set(
+    userId,
+    id === null ? [...others, avatar] : others.map((other) => (other.id === id ? avatar : other)),
+  )
+  return avatar
+}
+
+/** Löscht alle oder keinen, wie `AvatarService.delete`: leer `400`, fremd `404`, aktiv `409` */
+function deleteAvatars(userId: number, ids: number[]): Response {
+  if (ids.length === 0 || ids.some((id) => !Number.isInteger(id))) {
+    return problem(400, 'Bitte wähle mindestens einen Avatar aus.')
+  }
+  const avatars = avatarsOf(userId)
+  const wanted = avatars.filter((avatar) => ids.includes(avatar.id))
+  if (wanted.length !== new Set(ids).size) {
+    return problem(404, AVATAR_NOT_FOUND)
+  }
+  if (wanted.some((avatar) => avatar.active)) {
+    return problem(
+      409,
+      'Deinen aktiven Avatar kannst du nicht löschen. Wähle vorher einen anderen als Profilbild.',
+    )
+  }
+  db.avatars.set(
+    userId,
+    avatars.filter((avatar) => !ids.includes(avatar.id)),
+  )
+  return new HttpResponse(null, { status: 204 })
+}
+
 /** Prüft Teile wie `AvatarService.checkedParts` im Backend */
 function partsProblem(userId: number, parts: AvatarParts): string | null {
   const available = cosmeticsFor(userId)
-  const worn = db.avatars.get(userId)?.parts ?? {}
+  const worn = activeAvatar(userId)?.parts ?? {}
   for (const [category, key] of Object.entries(parts)) {
     const cosmetic = available.find((candidate) => candidate.key === key)
     if (!cosmetic) {
@@ -1073,6 +1200,14 @@ function partsProblem(userId: number, parts: AvatarParts): string | null {
   }
   return null
 }
+
+/** Geschmacksprofil nur für die Person selbst, gerechnet wie `TasteMath` im Backend */
+const discoveryHandlers = [
+  http.get(
+    '*/api/me/taste-profile',
+    authed(({ user }) => HttpResponse.json<TasteProfile>(tasteProfileOf(user.id))),
+  ),
+]
 
 const gamificationHandlers = [
   http.get(
@@ -1119,7 +1254,7 @@ const gamificationHandlers = [
   http.get(
     '*/api/me/avatar',
     authed(({ user }) => {
-      const avatar = db.avatars.get(user.id)
+      const avatar = activeAvatar(user.id)
       return avatar
         ? HttpResponse.json({ ...avatar, xpAwarded: 0 })
         : problem(404, 'Du hast noch keinen Avatar.')
@@ -1128,113 +1263,71 @@ const gamificationHandlers = [
   http.put(
     '*/api/me/avatar',
     authed(async ({ request, user }) => {
-      const sent = await body<{
-        parts: AvatarParts
-        skinTone?: SkinTone
-        hairColor?: HairColor
-        eyeColor?: EyeColor
-        face?: Partial<FaceSettings>
-      }>(request)
-      const parts = sent.parts ?? {}
-      const invalid = avatarProblem(user.id, parts)
-      if (invalid) {
-        return problem(400, invalid)
+      const draft = await avatarDraft(request, user.id)
+      if (draft instanceof Response) {
+        return draft
       }
-      const { skinTone, hairColor, eyeColor } = sent
-      if (!skinTone || !SKIN_TONES.includes(skinTone)) {
-        return problem(400, 'Bitte wähle eine Hautfarbe.')
-      }
-      if (!hairColor || !HAIR_COLORS.includes(hairColor)) {
-        return problem(400, 'Bitte wähle eine Haarfarbe.')
-      }
-      if (!eyeColor || !EYE_COLORS.includes(eyeColor)) {
-        return problem(400, 'Bitte wähle eine Augenfarbe.')
-      }
-      const face = faceOf(sent.face)
-      if (
-        FACE_SETTINGS.some(
-          (setting) => face[setting] < FACE_STEP_MIN || face[setting] > FACE_STEP_MAX,
-        )
-      ) {
-        return problem(400, 'Bitte wähle eine Stufe von 1 bis 3.')
-      }
-      const first = !db.avatars.has(user.id)
-      if (first) {
-        db.bonusXp.set(user.id, (db.bonusXp.get(user.id) ?? 0) + XP.avatar)
-      }
-      const avatar: Avatar = {
-        parts,
-        skinTone,
-        hairColor,
-        eyeColor,
-        face,
-        updatedAt: new Date().toISOString(),
-        xpAwarded: first ? XP.avatar : 0,
-      }
-      db.avatars.set(user.id, avatar)
-      return HttpResponse.json(avatar)
+      // Wie `AvatarService.save`: ändert den aktiven Avatar, ohne Avatar entsteht der erste
+      const active = activeAvatar(user.id)
+      return HttpResponse.json(storeAvatar(user.id, active?.id ?? null, draft))
     }),
   ),
   http.get(
-    '*/api/me/avatar/looks',
-    authed(({ user }) => HttpResponse.json(db.looks.get(user.id) ?? [])),
+    '*/api/me/avatars',
+    authed(({ user }) =>
+      HttpResponse.json(avatarsOf(user.id).map((avatar) => ({ ...avatar, xpAwarded: 0 }))),
+    ),
   ),
   http.post(
-    '*/api/me/avatar/looks',
+    '*/api/me/avatars',
     authed(async ({ request, user }) => {
-      const sent = await body<{ name?: string; parts?: AvatarParts; hairColor?: HairColor }>(
-        request,
-      )
-      const name = sent.name?.trim() ?? ''
-      if (name.length === 0) {
-        return problem(400, 'Bitte gib dem Outfit einen Namen.')
+      if (avatarsOf(user.id).length >= MAX_AVATARS) {
+        return problem(409, `Du kannst höchstens ${String(MAX_AVATARS)} Avatare speichern.`)
       }
-      if (name.length > 30) {
-        return problem(400, 'Der Name darf höchstens 30 Zeichen lang sein.')
+      const draft = await avatarDraft(request, user.id)
+      if (draft instanceof Response) {
+        return draft
       }
-      const parts = sent.parts ?? {}
-      const categories = Object.keys(parts) as CosmeticCategory[]
-      if (categories.some((category) => !WEARABLE_CATEGORIES.includes(category))) {
-        return problem(400, 'Zu einem Outfit gehören nur Haare, Kleidung, Schuhe und Zubehör.')
+      return HttpResponse.json(storeAvatar(user.id, null, draft), { status: 201 })
+    }),
+  ),
+  http.put<IdParams>(
+    '*/api/me/avatars/:id',
+    authed<IdParams>(async ({ params, request, user }) => {
+      const id = Number(params.id)
+      if (!avatarsOf(user.id).some((avatar) => avatar.id === id)) {
+        return problem(404, AVATAR_NOT_FOUND)
       }
-      if (!parts.OUTFIT) {
-        return problem(400, 'Ein Outfit braucht Kleidung.')
+      const draft = await avatarDraft(request, user.id)
+      if (draft instanceof Response) {
+        return draft
       }
-      if (!sent.hairColor || !HAIR_COLORS.includes(sent.hairColor)) {
-        return problem(400, 'Bitte wähle eine Haarfarbe.')
+      return HttpResponse.json(storeAvatar(user.id, id, draft))
+    }),
+  ),
+  http.post<IdParams>(
+    '*/api/me/avatars/:id/activate',
+    authed<IdParams>(({ params, user }) => {
+      const id = Number(params.id)
+      const avatars = avatarsOf(user.id)
+      if (!avatars.some((avatar) => avatar.id === id)) {
+        return problem(404, AVATAR_NOT_FOUND)
       }
-      const looks = db.looks.get(user.id) ?? []
-      if (looks.length >= MAX_LOOKS) {
-        return problem(409, `Du kannst höchstens ${String(MAX_LOOKS)} Outfits speichern.`)
-      }
-      const invalid = partsProblem(user.id, parts)
-      if (invalid) {
-        return problem(400, invalid)
-      }
-      const look: AvatarLook = {
-        id: db.nextId++,
-        name,
-        parts,
-        hairColor: sent.hairColor,
-        createdAt: new Date().toISOString(),
-      }
-      db.looks.set(user.id, [look, ...looks])
-      return HttpResponse.json(look, { status: 201 })
+      const next = avatars.map((avatar) => ({ ...avatar, active: avatar.id === id }))
+      db.avatars.set(user.id, next)
+      const activated = next.find((avatar) => avatar.id === id) as Avatar
+      return HttpResponse.json({ ...activated, xpAwarded: 0 })
     }),
   ),
   http.delete<IdParams>(
-    '*/api/me/avatar/looks/:id',
-    authed<IdParams>(({ params, user }) => {
-      const looks = db.looks.get(user.id) ?? []
-      const id = Number(params.id)
-      if (!looks.some((look) => look.id === id)) {
-        return problem(404, 'Dieses Outfit gibt es nicht.')
-      }
-      db.looks.set(
-        user.id,
-        looks.filter((look) => look.id !== id),
-      )
-      return new HttpResponse(null, { status: 204 })
+    '*/api/me/avatars/:id',
+    authed<IdParams>(({ params, user }) => deleteAvatars(user.id, [Number(params.id)])),
+  ),
+  http.delete(
+    '*/api/me/avatars',
+    authed(({ request, user }) => {
+      const ids = new URL(request.url).searchParams.getAll('ids').map(Number)
+      return deleteAvatars(user.id, ids)
     }),
   ),
 ]
@@ -1253,5 +1346,6 @@ export const handlers = [
   ...entryHandlers,
   ...groupHandlers,
   ...gamificationHandlers,
+  ...discoveryHandlers,
   ...adminHandlers,
 ]

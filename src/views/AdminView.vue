@@ -162,6 +162,9 @@ function logout(): void {
 }
 
 .admin-view__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-weight: 700;
 }
 
@@ -170,7 +173,7 @@ function logout(): void {
   flex-direction: column;
   gap: 1rem;
   max-width: var(--layout-max-width);
-  padding: 1.25rem;
+  padding: 1.25rem var(--layout-gutter);
   margin: 0 auto;
 }
 
@@ -196,7 +199,7 @@ function logout(): void {
 }
 
 .admin-view__tab:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -207,7 +210,7 @@ function logout(): void {
 }
 
 .admin-view__panel:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 4px;
 }
 

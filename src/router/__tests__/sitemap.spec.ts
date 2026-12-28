@@ -28,8 +28,10 @@ const NOT_LINKED = new Set(['not-found', 'admin-login', 'admin'])
 const MENU = 'menu'
 
 const router = createAppRouter(createMemoryHistory())
+/** Weiterleitungen alter Pfade und die Layouts der Reiter haben keinen Namen */
 const routeNames = router
   .getRoutes()
+  .filter((route) => route.name !== undefined)
   .map((route) => String(route.name))
   .filter((name) => !NOT_LINKED.has(name))
 
@@ -93,12 +95,12 @@ const PLACEHOLDER_PATHS: Record<PlannedPage, string> = {
   onboardingSwipe: '/onboarding/swipe',
   discover: '/discover',
   trailers: '/trailers',
-  thisOrThat: '/this-or-that',
-  tierList: '/tier-list',
+  thisOrThat: '/profile/this-or-that',
+  tierList: '/profile/tier-list',
   scan: '/scan',
-  stats: '/stats',
-  recap: '/recap/2026-11',
-  import: '/import',
+  stats: '/profile/stats',
+  recap: '/profile/recap/2026-11',
+  import: '/profile/import',
   screen: `/screen/${DEMO_ROOM_CODE}`,
   remote: `/join/${DEMO_ROOM_CODE}`,
 }

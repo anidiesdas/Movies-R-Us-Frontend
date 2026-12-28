@@ -1,14 +1,5 @@
 import type { ApiClient } from './client'
-import { ApiError } from './errors'
-import type {
-  Avatar,
-  AvatarLook,
-  AvatarLookRequest,
-  Badge,
-  BadgeCategories,
-  Cosmetic,
-  Progress,
-} from './types'
+import type { Avatar, Badge, BadgeCategories, Cosmetic, Progress } from './types'
 import type { AvatarDraft } from '@/composables/useAvatar'
 
 /** Eigene Erfahrungspunkte, Level und Platz auf dem Spielfeld */
@@ -35,40 +26,44 @@ export async function savePins(client: ApiClient, keys: string[]): Promise<Badge
   return response.data
 }
 
-/** Eigener Avatar; `null`, solange noch keiner gespeichert ist (Backend antwortet `404`) */
-export async function fetchAvatar(client: ApiClient): Promise<Avatar | null> {
-  try {
-    const response = await client.get<Avatar>('/me/avatar')
-    return response.data
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return null
-    }
-    throw error
-  }
-}
-
-/** Avatar speichern: Teile, Haut-, Haar- und Augenfarbe, Gesicht; der erste bringt einmalig XP (`xpAwarded`) */
+/** Aktiven Avatar speichern (ohne Avatar den ersten): Teile, Haut-, Haar- und Augenfarbe, Gesicht; der erste bringt einmalig XP (`xpAwarded`) */
 export async function saveAvatar(client: ApiClient, draft: AvatarDraft): Promise<Avatar> {
   const response = await client.put<Avatar>('/me/avatar', draft)
   return response.data
 }
 
-/** Gespeicherte Outfits, neueste zuerst */
-export async function fetchLooks(client: ApiClient): Promise<AvatarLook[]> {
-  const response = await client.get<AvatarLook[]>('/me/avatar/looks')
+/** Alle eigenen Avatare, ältester zuerst; genau einer ist aktiv (`active`) und das Profilbild */
+export async function fetchAvatars(client: ApiClient): Promise<Avatar[]> {
+  const response = await client.get<Avatar[]>('/me/avatars')
   return response.data
 }
 
-/** Outfit speichern; höchstens 20 je Person (sonst `409`) */
-export async function createLook(client: ApiClient, look: AvatarLookRequest): Promise<AvatarLook> {
-  const response = await client.post<AvatarLook>('/me/avatar/looks', look)
+/** Weiteren Avatar speichern; er wird das Profilbild. Höchstens 20 je Person (sonst `409`) */
+export async function createAvatar(client: ApiClient, draft: AvatarDraft): Promise<Avatar> {
+  const response = await client.post<Avatar>('/me/avatars', draft)
   return response.data
 }
 
-/** Eigenes Outfit löschen */
-export async function deleteLook(client: ApiClient, id: number): Promise<void> {
-  await client.delete(`/me/avatar/looks/${String(id)}`)
+/** Eigenen Avatar ändern; er wird dabei das Profilbild */
+export async function updateAvatar(
+  client: ApiClient,
+  id: number,
+  draft: AvatarDraft,
+): Promise<Avatar> {
+  const response = await client.put<Avatar>(`/me/avatars/${String(id)}`, draft)
+  return response.data
+}
+
+/** Avatar zum Profilbild machen */
+export async function activateAvatar(client: ApiClient, id: number): Promise<Avatar> {
+  const response = await client.post<Avatar>(`/me/avatars/${String(id)}/activate`)
+  return response.data
+}
+
+/** Eigene Avatare löschen, alle oder keiner; der aktive lässt sich nicht löschen (`409`) */
+export async function deleteAvatars(client: ApiClient, ids: readonly number[]): Promise<void> {
+  const query = new URLSearchParams(ids.map((id) => ['ids', String(id)]))
+  await client.delete(`/me/avatars?${query.toString()}`)
 }
 
 /** Alle Teile mit Freischaltstatus für die angemeldete Person */

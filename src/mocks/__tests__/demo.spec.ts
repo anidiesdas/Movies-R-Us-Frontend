@@ -55,9 +55,10 @@ describe('Vorführdaten', () => {
     expect(new Set(shelves.map((shelf) => shelf[0]?.tmdbId)).size).toBeGreaterThan(3)
   })
 
-  it('bringen Avatar, Outfits, Abzeichen und Level mit', () => {
-    expect(db.avatars.has(ANI)).toBe(true)
-    expect(db.looks.get(ANI)).toHaveLength(5)
+  it('bringen Avatare, Abzeichen und Level mit', () => {
+    const avatars = db.avatars.get(ANI) ?? []
+    expect(avatars).toHaveLength(6)
+    expect(avatars.filter((avatar) => avatar.active)).toHaveLength(1)
     expect(db.badges.get(ANI)?.size).toBeGreaterThan(10)
     expect(db.pins.get(ANI)).toHaveLength(3)
     expect(progressOf(ANI).level).toBeGreaterThan(5)

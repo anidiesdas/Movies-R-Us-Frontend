@@ -188,7 +188,7 @@ const uploads = computed(() => (props.image ? { [props.cosmeticKey]: props.image
 }
 
 .admin-cosmetic-placement__input:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus-glow);
   border-color: var(--color-focus);
 }
 

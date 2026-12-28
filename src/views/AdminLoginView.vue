@@ -108,7 +108,10 @@ async function submit(): Promise<void> {
 }
 
 .admin-login__back {
+  display: inline-flex;
+  align-items: center;
   align-self: center;
+  min-height: 2.75rem;
   font-weight: 700;
 }
 </style>

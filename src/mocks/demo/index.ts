@@ -1,6 +1,5 @@
 import type {
   Avatar,
-  AvatarLook,
   AvatarParts,
   Entry,
   EntryStatus,
@@ -284,6 +283,10 @@ function addAccounts(): void {
         id: FIRST_USER_ID + index,
         email: `${username.replace(/[._]/g, '-')}@example.org`,
         username,
+        // Andere Personen zeigt die App nur mit Nutzernamen, Stammdaten haben sie keine
+        firstName: null,
+        lastName: null,
+        birthDate: null,
         country: ['DE', 'AT', 'CH'][index % 3] ?? 'DE',
         streamingServices: [],
         createdAt: daysAgo(300 - index * 20).toISOString(),
@@ -414,7 +417,6 @@ const AVATAR_PARTS: AvatarParts = {
   HAIR_FRONT: 'hair_curls_medium',
   OUTFIT: 'outfit_sweater_light_blue_jeans',
   SHOES: 'shoes_boot_wheat',
-  HAND_ITEM: 'hand_coffee',
   FACE_ACCESSORY: 'glasses_clear_square',
 }
 
@@ -431,7 +433,6 @@ const LOOKS: [string, HairColor, AvatarParts][] = [
       HAIR_FRONT: 'hair_messy',
       OUTFIT: 'outfit_sweater_grey_jeans',
       SHOES: 'shoes_fluffy',
-      HAND_ITEM: 'hand_phone',
     },
   ],
   [
@@ -456,34 +457,37 @@ const LOOKS: [string, HairColor, AvatarParts][] = [
       HAIR_FRONT: 'hair_layered',
       OUTFIT: 'outfit_tshirt_black_jeans',
       SHOES: 'shoes_slip_on_checker_pink',
-      HAND_ITEM: 'hand_skateboard',
       FACE_ACCESSORY: 'glasses_visor',
     },
   ],
 ]
 
+/** Ein aktiver Avatar als Profilbild und fünf weitere, die sich nur in Frisur, Kleidung und Zubehör unterscheiden */
 function addAvatar(): void {
-  const avatar: Avatar = {
-    parts: AVATAR_PARTS,
+  const base = {
     skinTone: 'SKIN_3',
-    hairColor: 'DARK_BROWN',
     eyeColor: 'DARK_GREEN',
     face: faceOf({ eyeSize: 3, browHeight: 3 }),
-    updatedAt: daysAgo(20).toISOString(),
     xpAwarded: 0,
+  } as const
+  const active: Avatar = {
+    ...base,
+    id: 500,
+    active: true,
+    parts: AVATAR_PARTS,
+    hairColor: 'DARK_BROWN',
+    updatedAt: daysAgo(20).toISOString(),
   }
-  db.avatars.set(ANI, avatar)
+  const others = LOOKS.map(([, hairColor, parts], index): Avatar => ({
+    ...base,
+    id: 501 + index,
+    active: false,
+    parts: { ...AVATAR_PARTS, ...parts },
+    hairColor,
+    updatedAt: daysAgo(5 + index * 14).toISOString(),
+  }))
+  db.avatars.set(ANI, [active, ...others])
   db.bonusXp.set(ANI, 25)
-  db.looks.set(
-    ANI,
-    LOOKS.map(([name, hairColor, parts], index): AvatarLook => ({
-      id: 500 + index,
-      name,
-      hairColor,
-      parts,
-      createdAt: daysAgo(5 + index * 14).toISOString(),
-    })),
-  )
 }
 
 /** Stand der eigenen Regeln (`SPECIAL`), soweit er sich aus den Vorführdaten ergibt */

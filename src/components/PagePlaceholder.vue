@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BrandMascot from '@/components/BrandMascot.vue'
+import { useHeadingLevels } from '@/composables/useNestedPage'
 import { t } from '@/i18n'
 import { PAGE_PLANS, type PlannedPage } from '@/router/sitemap'
 
@@ -15,6 +16,7 @@ const props = defineProps<{ page: PlannedPage }>()
 
 const plan = computed(() => PAGE_PLANS[props.page])
 const text = computed(() => t.pages[props.page])
+const heading = useHeadingLevels()
 </script>
 
 <template>
@@ -22,7 +24,7 @@ const text = computed(() => t.pages[props.page])
     <header class="page-placeholder__header">
       <BrandMascot class="page-placeholder__mascot" :pose="plan.pose" />
       <div class="page-placeholder__heading">
-        <h1 class="page-placeholder__title">{{ text.title }}</h1>
+        <component :is="heading.title" class="page-placeholder__title">{{ text.title }}</component>
         <p class="page-placeholder__intro">{{ text.intro }}</p>
       </div>
       <span class="page-placeholder__badge">{{ t.placeholder.badge(plan.milestone) }}</span>
@@ -31,7 +33,9 @@ const text = computed(() => t.pages[props.page])
     <slot />
 
     <section class="card page-placeholder__section" aria-labelledby="placeholder-planned">
-      <h2 id="placeholder-planned" class="section-title">{{ t.placeholder.plannedTitle }}</h2>
+      <component :is="heading.section" id="placeholder-planned" class="section-title">{{
+        t.placeholder.plannedTitle
+      }}</component>
       <ul class="page-placeholder__planned">
         <li v-for="item in text.planned" :key="item" class="page-placeholder__item">
           <AppIcon name="sparkle" :size="16" />
@@ -41,7 +45,9 @@ const text = computed(() => t.pages[props.page])
     </section>
 
     <nav class="page-placeholder__section" :aria-label="t.placeholder.linksTitle">
-      <h2 class="section-title">{{ t.placeholder.linksTitle }}</h2>
+      <component :is="heading.section" class="section-title">{{
+        t.placeholder.linksTitle
+      }}</component>
       <div class="page-placeholder__links">
         <RouterLink
           v-for="link in plan.links"

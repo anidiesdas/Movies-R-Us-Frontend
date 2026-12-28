@@ -6,8 +6,10 @@ import type { MascotPose } from '@/assets/brand/mascot'
 import logoWordmark from '@/assets/brand/logo-wordmark-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
 import BrandMascot from '@/components/BrandMascot.vue'
+import DateField from '@/components/DateField.vue'
 import FormField from '@/components/FormField.vue'
 import UsernameField from '@/components/UsernameField.vue'
+import { latestBirthDate, MIN_AGE } from '@/composables/useBirthDate'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { normalizeUsername } from '@/composables/useUsername'
 import { t } from '@/i18n'
@@ -20,11 +22,34 @@ const route = useRoute()
 const router = useRouter()
 const errors = useFormErrors()
 
-const form = reactive({ email: '', password: '', username: '' })
+const form = reactive({
+  email: '',
+  password: '',
+  username: '',
+  firstName: '',
+  lastName: '',
+  birthDate: '',
+})
+const maxBirthDate = latestBirthDate()
 const busy = ref(false)
 
 const isRegister = computed(() => props.mode === 'register')
 const expired = computed(() => route.query.expired === '1')
+
+/** Leerraum und Steuerzeichen; der URL-Parser entfernt z. B. Tabs, aus `/\t/host` wird `//host` */
+function hasControlOrSpace(path: string): boolean {
+  return /[\s\p{Cc}]/u.test(path)
+}
+
+/** Nur Pfade innerhalb der App; `//host` und `/\host` würden Browser als fremde Adresse lesen */
+function isInternalPath(path: string): boolean {
+  return (
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !path.startsWith('/\\') &&
+    !hasControlOrSpace(path)
+  )
+}
 
 /** Neue werden bejubelt, Bekannte auf dem roten Teppich begrüßt; nach langer Pause wird gegähnt */
 const pose = computed<MascotPose>(() => {
@@ -36,7 +61,7 @@ const pose = computed<MascotPose>(() => {
 
 function redirectTarget(): string {
   const redirect = route.query.redirect
-  if (typeof redirect === 'string' && redirect.startsWith('/')) {
+  if (typeof redirect === 'string' && isInternalPath(redirect)) {
     return redirect
   }
   // Nach der ersten Registrierung kommt die Checkliste, sonst die Startseite
@@ -48,7 +73,12 @@ async function submit(): Promise<void> {
   errors.reset()
   try {
     if (isRegister.value) {
-      await auth.register({ ...form, username: normalizeUsername(form.username) })
+      await auth.register({
+        ...form,
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        username: normalizeUsername(form.username),
+      })
     } else {
       await auth.login({ email: form.email, password: form.password })
     }
@@ -109,11 +139,37 @@ async function submit(): Promise<void> {
           required
           :error="errors.field('email')"
         />
-        <UsernameField
-          v-if="isRegister"
-          v-model="form.username"
-          :error="errors.field('username')"
-        />
+        <template v-if="isRegister">
+          <UsernameField v-model="form.username" :error="errors.field('username')" />
+          <div class="login-view__names">
+            <FormField
+              v-model="form.firstName"
+              :label="t.auth.firstName"
+              autocomplete="given-name"
+              :maxlength="50"
+              required
+              :error="errors.field('firstName')"
+            />
+            <FormField
+              v-model="form.lastName"
+              :label="t.auth.lastName"
+              autocomplete="family-name"
+              :maxlength="50"
+              required
+              :error="errors.field('lastName')"
+            />
+          </div>
+          <DateField
+            v-model="form.birthDate"
+            :label="t.auth.birthDate"
+            :max="maxBirthDate"
+            :max-error="t.auth.tooYoung(MIN_AGE)"
+            :hint="t.auth.birthDateHint(MIN_AGE)"
+            :quick-picks="false"
+            autocomplete="bday"
+            :error="errors.field('birthDate')"
+          />
+        </template>
         <FormField
           v-model="form.password"
           :label="t.auth.password"
@@ -171,7 +227,7 @@ async function submit(): Promise<void> {
   position: absolute;
   background-color: var(--color-accent);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: login-sparkle 3.2s ease-in-out infinite;
+  animation: login-sparkle 3.2s var(--ease-in-out) 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -210,11 +266,13 @@ async function submit(): Promise<void> {
 
 .login-view__home {
   display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   border-radius: var(--radius-card);
 }
 
 .login-view__home:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 4px;
 }
 
@@ -287,6 +345,12 @@ async function submit(): Promise<void> {
   flex-direction: column;
   gap: 1rem;
   margin-top: 0.5rem;
+}
+
+.login-view__names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1rem;
 }
 
 .login-view__submit {

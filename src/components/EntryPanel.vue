@@ -391,7 +391,7 @@ function formatRating(value: number): string {
 }
 
 .entry-panel__input:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus-glow);
   border-color: var(--color-focus);
 }
 

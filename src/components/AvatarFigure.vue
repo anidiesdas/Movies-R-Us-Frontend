@@ -74,6 +74,7 @@ const props = withDefaults(
 
 const id = useId()
 const clipId = `avatar-clip-${id}`
+const shadowId = `avatar-shadow-${id}`
 const tintIds = {
   skin: `avatar-skin-${id}`,
   hair: `avatar-hair-${id}`,
@@ -155,17 +156,29 @@ const highlights = computed(() => {
   return result
 })
 /** Bildebenen zwischen Körper und Rahmen in Zeichenreihenfolge; Augen zeichnet die Vorlage eigens */
-const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY']
+const BEHIND: CosmeticCategory[] = ['HAIR_BACK', 'BODY', 'NOSE']
+const BETWEEN: CosmeticCategory[] = ['MOUTH']
+
+/**
+ * Bodenschatten: Die Figur steht auf jedem Hintergrund auf einem weichen Schatten unter den Füßen.
+ * Haustiere, die auf dem Boden sitzen, bekommen einen eigenen (Mitte x, Boden y, halbe Breite).
+ */
+const FIGURE_SHADOW = { cx: 216, cy: 522, rx: 124, ry: 21 }
+const PET_SHADOWS: Record<string, [number, number, number]> = {
+  pet_yeti_ball: [312, 522, 56],
+  pet_yeti_sitting: [105, 515, 54],
+}
+const petShadow = computed(() => {
+  const shadow = PET_SHADOWS[props.parts.PET ?? '']
+  return shadow ? { cx: shadow[0], cy: shadow[1], rx: shadow[2], ry: shadow[2] * 0.16 } : null
+})
 const FRONT: CosmeticCategory[] = [
-  'NOSE',
-  'MOUTH',
   'HAIR_FRONT',
-  'OUTFIT',
-  'SHOES',
-  'HAND_ITEM',
   'FACE_ACCESSORY',
+  'OUTFIT',
+  'HAND_ITEM',
+  'SHOES',
   'HEADWEAR',
-  'PET',
 ]
 /** Lage eines Bildes auf der Leinwand */
 const FULL = { x: 0, y: 0, ...CANVAS, preserveAspectRatio: 'xMidYMid meet' }
@@ -434,6 +447,12 @@ const POPCORN = [
           k4="0"
         />
       </filter>
+      <radialGradient :id="shadowId">
+        <stop offset="0" class="avatar-figure__shadow-stop" stop-opacity="0.34" />
+        <stop offset="0.35" class="avatar-figure__shadow-stop" stop-opacity="0.26" />
+        <stop offset="0.7" class="avatar-figure__shadow-stop" stop-opacity="0.1" />
+        <stop offset="1" class="avatar-figure__shadow-stop" stop-opacity="0" />
+      </radialGradient>
     </defs>
 
     <g :clip-path="`url(#${clipId})`">
@@ -516,6 +535,13 @@ const POPCORN = [
         />
       </g>
 
+      <ellipse
+        v-if="props.only === null && images.BODY"
+        data-shadow
+        v-bind="FIGURE_SHADOW"
+        :fill="`url(#${shadowId})`"
+      />
+
       <!-- Ebenen 3–14: Bilder auf der Leinwand, Haut und Haare gefärbt -->
       <template v-for="layer in BEHIND" :key="layer">
         <template v-if="shows(layer) && images[layer]">
@@ -557,6 +583,25 @@ const POPCORN = [
           />
         </g>
       </g>
+      <template v-for="layer in BETWEEN" :key="layer">
+        <template v-if="shows(layer) && images[layer]">
+          <image
+            :data-layer="layer"
+            :href="images[layer]"
+            :filter="filterOf(layer)"
+            :transform="featureTransforms[layer]"
+            v-bind="FULL"
+          />
+          <image
+            v-if="highlights[layer]"
+            :href="highlights[layer]"
+            :transform="featureTransforms[layer]"
+            :filter="`url(#${tintIds.shine})`"
+            data-highlight
+            v-bind="FULL"
+          />
+        </template>
+      </template>
       <g v-if="shows('EYEBROWS') && images.EYEBROWS" data-layer="EYEBROWS">
         <g v-for="half in browHalves" :key="half.side" :transform="half.transform">
           <image
@@ -674,6 +719,12 @@ const POPCORN = [
         r="7"
       />
     </g>
+
+    <!-- Oberste Ebene: Haustier, auch über Rahmen und Status-Bubble -->
+    <g v-if="shows('PET') && images.PET" data-layer="PET" :clip-path="`url(#${clipId})`">
+      <ellipse v-if="petShadow" v-bind="petShadow" :fill="`url(#${shadowId})`" data-shadow />
+      <image :href="images.PET" v-bind="FULL" />
+    </g>
   </svg>
 </template>
 
@@ -737,6 +788,10 @@ const POPCORN = [
 
 .avatar-figure__ground {
   fill: var(--color-avatar-ground);
+}
+
+.avatar-figure__shadow-stop {
+  stop-color: var(--color-avatar-shadow);
 }
 
 .avatar-figure__aura {

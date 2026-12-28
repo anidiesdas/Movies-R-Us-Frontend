@@ -121,7 +121,7 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 .search-scope-tabs__tab:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

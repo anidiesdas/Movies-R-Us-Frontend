@@ -6,6 +6,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import BackendStatus from '@/components/BackendStatus.vue'
 import XpToast from '@/components/XpToast.vue'
+import { usePageAnnouncer } from '@/composables/usePageAnnouncer'
 import { locale, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useAvatarStore } from '@/stores/avatar'
@@ -15,6 +16,7 @@ const auth = useAuthStore()
 const route = useRoute()
 const progress = useProgressStore()
 const avatar = useAvatarStore()
+const { message: pageAnnouncement } = usePageAnnouncer()
 
 /**
  * Fortschritt und Avatar laden, sobald jemand angemeldet ist; so kann „+10 XP“ den Unterschied
@@ -44,7 +46,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
   </RouterView>
   <div v-else class="app-shell" :class="{ 'app-shell--tabbed': auth.isAuthenticated }">
     <a class="app-shell__skip" href="#main">{{ t.app.skipToContent }}</a>
-    <AppHeader :user-name="auth.user?.username ?? null" :email="auth.user?.email ?? null" />
+    <AppHeader :user-name="auth.user?.username ?? null" />
     <main id="main" class="app-shell__main" tabindex="-1">
       <RouterView v-slot="{ Component }">
         <component :is="Component" :key="locale" />
@@ -54,13 +56,11 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
       <p>{{ t.footer.tmdb }}</p>
       <BackendStatus />
     </footer>
-    <AppTabBar
-      v-if="auth.isAuthenticated && auth.user"
-      :user-name="auth.user.username"
-      :email="auth.user.email"
-    />
+    <AppTabBar v-if="auth.isAuthenticated && auth.user" :user-name="auth.user.username" />
     <XpToast v-if="auth.isAuthenticated" />
   </div>
+  <!-- Sagt nach jedem Seitenwechsel den Titel der neuen Seite an -->
+  <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ pageAnnouncement }}</p>
 </template>
 
 <style scoped>
@@ -89,7 +89,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
   flex: 1;
   width: 100%;
   max-width: var(--layout-max-width);
-  padding: 1.25rem 1rem 2.5rem;
+  padding: 1.25rem var(--layout-gutter) 2.5rem;
   margin: 0 auto;
   outline: none;
 }
@@ -99,9 +99,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
-  max-width: var(--layout-max-width);
-  padding: 1.5rem 1rem;
-  margin: 0 auto;
+  padding: 1.5rem var(--layout-gutter);
   font-size: 0.75rem;
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);
@@ -113,7 +111,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
 
 @media (width >= 48rem) {
   .app-shell__main {
-    padding: 2rem 1.5rem 3rem;
+    padding: 2rem var(--layout-gutter) 3rem;
   }
 
   .app-shell--tabbed .app-shell__footer {

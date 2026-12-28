@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 
 import type {
-  AvatarLook,
   AvatarParts,
   Cosmetic,
   CosmeticCategory,
@@ -18,13 +17,14 @@ import AppIcon, { type IconName } from '@/components/AppIcon.vue'
 import AvatarFigure from '@/components/AvatarFigure.vue'
 import AvatarPart from '@/components/AvatarPart.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import FormField from '@/components/FormField.vue'
+import RarityBadge from '@/components/RarityBadge.vue'
 import {
   type AvatarDraft,
   DEFAULT_FACE,
   draftOf,
   BROW_SETTINGS,
   EYE_SETTINGS,
+  GLASSES_SETTINGS,
   FACE_STEP_MAX,
   FACE_STEP_MIN,
   EYE_COLORS,
@@ -33,17 +33,14 @@ import {
   hairColorVar,
   type FaceSetting,
   MOUTH_SETTINGS,
-  GLASSES_SETTINGS,
   NOSE_SETTINGS,
   hasArtwork,
-  MAX_LOOKS,
+  MAX_AVATARS,
   randomDraft,
   sameDraft,
   SKIN_TONES,
   skinColorVar,
   variantFamily,
-  wearLook,
-  wearsLook,
   withoutBlockedHairBack,
 } from '@/composables/useAvatar'
 import { localName, requirementText, t } from '@/i18n'
@@ -51,20 +48,21 @@ import { AVATAR_CATEGORIES, OPTIONAL_CATEGORIES, useAvatarStore } from '@/stores
 
 const store = useAvatarStore()
 const route = useRoute()
+const router = useRouter()
 
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 const saving = ref(false)
 const saveError = ref<string | null>(null)
 const status = ref<string | null>(null)
+/** Eigene Navigation (nach dem Speichern, nach „Verwerfen“): ohne Rückfrage beim Verlassen */
+let leaving = false
 
 /** Auswahl im Editor mit Haut- und Haarfarbe und Gesicht; gespeichert wird erst mit dem Knopf */
 const draft = ref<AvatarDraft>(draftOf(null))
 /** Gesperrtes Teil, dessen Hinweis gerade offen ist (Antippen am Handy, Tastatur) */
 const openLock = ref<string | null>(null)
 const category = ref<CosmeticCategory>('BODY')
-/** Statt einer Ebene sind die gespeicherten Outfits offen */
-const showLooks = ref(false)
 
 /** Symbol je Ebene in der Leiste oben, wie in einem Shop */
 const CATEGORY_ICONS: Record<CosmeticCategory, IconName> = {
@@ -89,7 +87,6 @@ const CATEGORY_ICONS: Record<CosmeticCategory, IconName> = {
 
 function openCategory(next: CosmeticCategory): void {
   category.value = next
-  showLooks.value = false
   openLock.value = null
 }
 
@@ -99,11 +96,45 @@ const OWNERSHIPS: Ownership[] = ['all', 'unlocked', 'locked']
 const ownership = ref<Ownership>('all')
 
 const fromOnboarding = computed(() => route.query.from === 'onboarding')
-const isNew = computed(() => store.avatar === null)
-const changed = computed(() => isNew.value || !sameDraft(draft.value, store.draft))
+/** Noch gar kein Avatar: der erste entsteht, wie im Onboarding */
+const isNew = computed(() => store.avatars.length === 0)
+/** Welcher gespeicherte Avatar gerade bearbeitet wird; `null` heißt: ein neuer über „+“ (oder der erste) */
+const editingId = ref<number | null>(null)
+const creating = computed(() => editingId.value === null && !isNew.value)
+/** „Verwerfen“ geht, sobald der Entwurf vom gespeicherten Stand bzw. vom Vorschlag abweicht */
+const canUndo = computed(() => !sameDraft(draft.value, editedDraft()))
+/** Ein gespeicherter, aber nicht aktiver Avatar lässt sich auch ohne Änderung speichern und so aktivieren */
+const notActive = computed(() => editingId.value !== null && editingId.value !== store.activeId)
+const changed = computed(() => isNew.value || creating.value || canUndo.value || notActive.value)
+
+/** Gespeicherter Stand des bearbeiteten Avatars; ein neuer beginnt beim Vorschlag */
+function editedDraft(): AvatarDraft {
+  const saved = store.avatars.find((avatar) => avatar.id === editingId.value)
+  return draftOf(saved ?? null)
+}
+
+/** Welchen Avatar die Seite bearbeitet: `?id=` einen gespeicherten, `?new` einen neuen, sonst den aktiven */
+function openFromQuery(): void {
+  const id = Number(route.query.id)
+  const wanted = store.avatars.find((avatar) => avatar.id === id)
+  const full = store.avatars.length >= MAX_AVATARS
+  if (route.query.new !== undefined && !isNew.value && !full) {
+    editingId.value = null
+  } else {
+    editingId.value = wanted?.id ?? store.activeId
+  }
+  draft.value = cloneDraft(editedDraft())
+}
 
 /** Ebenen, die unter einer anderen mit ausgewählt werden und kein eigenes Symbol haben */
-const NESTED_LAYERS: Partial<Record<CosmeticCategory, CosmeticCategory[]>> = { FACE: ['EYEBROWS'] }
+const NESTED_LAYERS: Partial<Record<CosmeticCategory, CosmeticCategory[]>> = {
+  FACE: ['NOSE', 'MOUTH'],
+  HAIR_FRONT: ['EYEBROWS'],
+}
+/** Name eines Reiters: „Gesicht“ und „Haare“ fassen mehrere Ebenen zusammen */
+function tabName(layer: CosmeticCategory): string {
+  return t.avatar.tabs[layer] ?? t.avatar.categories[layer] ?? layer
+}
 const NESTED = Object.values(NESTED_LAYERS).flat()
 
 /** Teile einer Ebene, die man sehen kann; Teile ohne Grafik erscheinen erst mit ihrem Bild */
@@ -125,6 +156,9 @@ const hairFilter = reactive({
 })
 const hairFiltering = computed(
   () => hairFilter.length.length + hairFilter.texture.length + hairFilter.shape.length > 0,
+)
+const hairFilterCount = computed(
+  () => hairFilter.length.length + hairFilter.texture.length + hairFilter.shape.length,
 )
 /** Die Filter gibt es, sobald eine Frisur Merkmale vom Backend hat */
 const hairFilterable = computed(() =>
@@ -325,24 +359,12 @@ function colorChoice(layer: CosmeticCategory) {
   })
 }
 
-const looksLoadError = ref<string | null>(null)
-
-/** Outfits lädt der Editor getrennt: Fehlen sie, bleibt nur „Meine Outfits“ leer, der Editor geht weiter */
-async function loadLooks(): Promise<void> {
-  looksLoadError.value = null
-  try {
-    await store.loadLooks()
-  } catch {
-    looksLoadError.value = t.avatar.looks.loadError
-  }
-}
-
 async function load(): Promise<void> {
   loading.value = true
   loadError.value = null
   try {
-    const [avatar] = await Promise.all([store.load(), store.loadCosmetics(), loadLooks()])
-    draft.value = draftOf(avatar)
+    await Promise.all([store.load(), store.loadCosmetics()])
+    openFromQuery()
   } catch {
     loadError.value = t.avatar.error
   } finally {
@@ -440,10 +462,18 @@ function toggleLock(key: string): void {
   openLock.value = openLock.value === key ? null : key
 }
 
+/** „Verwerfen“ fragt wie das Verlassen der Seite erst nach */
+const confirmingUndo = ref(false)
+
 function undo(): void {
-  draft.value = { ...store.draft }
+  confirmingUndo.value = false
+  draft.value = cloneDraft(editedDraft())
   openLock.value = null
   status.value = null
+}
+
+function cloneDraft(from: AvatarDraft): AvatarDraft {
+  return JSON.parse(JSON.stringify(from)) as AvatarDraft
 }
 
 async function save(): Promise<void> {
@@ -453,8 +483,23 @@ async function save(): Promise<void> {
   saving.value = true
   saveError.value = null
   try {
-    await store.save(draft.value)
-    status.value = t.avatar.saved
+    if (isNew.value) {
+      await store.save(draft.value)
+      editingId.value = store.activeId
+      status.value = t.avatar.saved
+      return
+    }
+    const created = creating.value
+    editingId.value = await store.saveAs(editingId.value, draft.value)
+    status.value = created ? t.avatar.gallery.savedNew : t.avatar.saved
+    if (created) {
+      // Ab jetzt bearbeitet die Seite den gespeicherten Avatar, auch nach dem Neuladen
+      leaving = true
+      await router.replace({
+        query: { ...route.query, new: undefined, id: String(editingId.value) },
+      })
+      leaving = false
+    }
   } catch (error) {
     saveError.value = error instanceof Error ? error.message : t.common.unknownError
   } finally {
@@ -462,72 +507,40 @@ async function save(): Promise<void> {
   }
 }
 
-const lookName = ref('')
-const lookBusy = ref(false)
-const lookError = ref<string | null>(null)
-const lookToDelete = ref<AvatarLook | null>(null)
-const looksFull = computed(() => store.looks.length >= MAX_LOOKS)
+/** Ungespeicherte Änderungen: vor dem Verlassen nachfragen */
+const pendingLeave = ref<string | null>(null)
 
-/** Speichert Haare, Kleidung, Schuhe und Zubehör der aktuellen Auswahl als Outfit */
-async function saveLook(): Promise<void> {
-  const name = lookName.value.trim()
-  if (lookBusy.value || name === '' || looksFull.value) {
-    return
+onBeforeRouteLeave((to) => {
+  if (leaving || isNew.value || !canUndo.value || saving.value) {
+    return true
   }
-  lookBusy.value = true
-  lookError.value = null
-  try {
-    await store.saveLook(name, draft.value)
-    lookName.value = ''
-    status.value = t.avatar.looks.saved(name)
-  } catch (error) {
-    lookError.value = error instanceof Error ? error.message : t.common.unknownError
-  } finally {
-    lookBusy.value = false
-  }
-}
-
-/** Zieht ein Outfit an; gespeichert wird der Avatar wie immer mit dem Knopf */
-function wear(look: AvatarLook): void {
-  draft.value = wearLook(store.cosmetics, draft.value, look)
-  openLock.value = null
-  status.value = t.avatar.looks.worn(look.name)
-}
-
-/** Vorschau: die eigene Figur mit dem Outfit */
-function lookPreview(look: AvatarLook): AvatarDraft {
-  return wearLook(store.cosmetics, draft.value, look)
-}
-
-async function confirmDeleteLook(): Promise<void> {
-  const look = lookToDelete.value
-  if (!look || lookBusy.value) {
-    return
-  }
-  lookBusy.value = true
-  lookError.value = null
-  try {
-    await store.removeLook(look.id)
-    lookToDelete.value = null
-  } catch (error) {
-    lookError.value = error instanceof Error ? error.message : t.common.unknownError
-  } finally {
-    lookBusy.value = false
-  }
-}
-
-const statusText = computed(() => {
-  if (status.value) {
-    return status.value
-  }
-  return changed.value && !isNew.value ? t.avatar.unsaved : null
+  pendingLeave.value = to.fullPath
+  return false
 })
+
+async function confirmLeave(): Promise<void> {
+  const target = pendingLeave.value
+  pendingLeave.value = null
+  if (target) {
+    leaving = true
+    await router.push(target)
+    leaving = false
+  }
+}
 </script>
 
 <template>
   <div class="avatar-view">
     <header class="avatar-view__header">
-      <h1>{{ t.avatar.title }}</h1>
+      <RouterLink
+        v-if="!isNew && !fromOnboarding"
+        :to="{ name: 'avatars' }"
+        class="avatar-view__back"
+      >
+        <AppIcon name="back" :size="18" />
+        {{ t.avatar.gallery.back }}
+      </RouterLink>
+      <h1>{{ creating ? t.avatar.gallery.newTitle : t.avatar.title }}</h1>
       <p class="avatar-view__intro">{{ t.avatar.intro }}</p>
     </header>
 
@@ -540,221 +553,138 @@ const statusText = computed(() => {
       </button>
     </div>
 
-    <div v-else class="avatar-view__editor">
-      <section class="card avatar-view__stage" :aria-label="t.avatar.previewLabel">
-        <div class="avatar-view__figure">
-          <AvatarFigure
-            :parts="draft.parts"
-            :skin-tone="draft.skinTone"
-            :hair-color="draft.hairColor"
-            :eye-color="draft.eyeColor"
-            :face="draft.face"
-            :label="t.avatar.previewLabel"
-          />
-        </div>
-        <p class="avatar-view__status" role="status">{{ statusText }}</p>
-        <p v-if="saveError" class="notice notice--error" role="alert">{{ saveError }}</p>
-        <div class="avatar-view__actions">
-          <button
-            type="button"
-            class="button button--primary"
-            :disabled="saving || !changed"
-            @click="save"
-          >
-            <AppIcon name="check" :size="18" />
-            {{ saving ? t.avatar.saving : t.avatar.save }}
-          </button>
-          <button
-            v-if="changed && !isNew"
-            type="button"
-            class="button button--ghost"
-            :disabled="saving"
-            @click="undo"
-          >
-            {{ t.avatar.undo }}
-          </button>
-        </div>
-        <RouterLink
-          v-if="fromOnboarding && !isNew"
-          :to="{ name: 'onboarding' }"
-          class="button button--accent avatar-view__next"
-        >
-          {{ t.avatar.toOnboarding }}
-        </RouterLink>
-        <RouterLink v-else-if="!isNew" :to="{ name: 'progress' }" class="avatar-view__link">
-          <AppIcon name="trophy" :size="18" />
-          {{ t.avatar.toProgress }}
-        </RouterLink>
-      </section>
+    <template v-else>
+      <ConfirmDialog
+        :open="pendingLeave !== null"
+        :title="t.avatar.undoTitle"
+        :text="t.avatar.leaveText"
+        :confirm-label="t.avatar.undoConfirm"
+        @cancel="pendingLeave = null"
+        @confirm="confirmLeave"
+      />
+      <ConfirmDialog
+        :open="confirmingUndo"
+        :title="t.avatar.undoTitle"
+        :text="t.avatar.undoText"
+        :confirm-label="t.avatar.undoConfirm"
+        danger
+        @cancel="confirmingUndo = false"
+        @confirm="undo"
+      />
 
-      <section class="card avatar-view__parts" aria-labelledby="avatar-category-title">
-        <div class="avatar-view__tabs" role="radiogroup" :aria-label="t.avatar.categoriesLabel">
-          <label
-            v-for="candidate in categories"
-            :key="candidate"
-            class="avatar-view__tab"
-            :class="{ 'avatar-view__tab--active': !showLooks && category === candidate }"
-            :for="`avatar-category-${candidate}`"
-            :title="t.avatar.categories[candidate]"
-          >
-            <input
-              :id="`avatar-category-${candidate}`"
-              type="radio"
-              class="visually-hidden"
-              name="avatar-category"
-              :value="candidate"
-              :checked="!showLooks && category === candidate"
-              @change="openCategory(candidate)"
+      <div class="avatar-view__editor">
+        <section class="card avatar-view__stage" :aria-label="t.avatar.previewLabel">
+          <div class="avatar-view__figure">
+            <AvatarFigure
+              :parts="draft.parts"
+              :skin-tone="draft.skinTone"
+              :hair-color="draft.hairColor"
+              :eye-color="draft.eyeColor"
+              :face="draft.face"
+              :label="t.avatar.previewLabel"
             />
-            <AppIcon :name="CATEGORY_ICONS[candidate]" :size="26" />
-            <span class="visually-hidden">{{ t.avatar.categories[candidate] }}</span>
-          </label>
-          <label
-            class="avatar-view__tab avatar-view__tab--looks"
-            :class="{ 'avatar-view__tab--active': showLooks }"
-            for="avatar-category-LOOKS"
-            :title="t.avatar.looks.tab"
-          >
-            <input
-              id="avatar-category-LOOKS"
-              type="radio"
-              class="visually-hidden"
-              name="avatar-category"
-              value="LOOKS"
-              :checked="showLooks"
-              @change="showLooks = true"
-            />
-            <AppIcon name="hanger" :size="26" />
-            <span class="visually-hidden">{{ t.avatar.looks.tab }}</span>
-          </label>
-        </div>
-        <div class="avatar-view__toolbar">
-          <h2 id="avatar-category-title" class="avatar-view__category-title">
-            {{ showLooks ? t.avatar.looks.tab : t.avatar.categories[category] }}
-          </h2>
-          <button
-            type="button"
-            class="button button--small"
-            :title="t.avatar.randomLabel"
-            :disabled="saving"
-            @click="shuffle"
-          >
-            <AppIcon name="dice" :size="18" />
-            {{ t.avatar.random }}
-          </button>
-          <button
-            type="button"
-            class="button button--small"
-            :title="t.avatar.resetLabel"
-            :disabled="saving || isDefault"
-            @click="reset"
-          >
-            <AppIcon name="reset" :size="18" />
-            {{ t.avatar.reset }}
-          </button>
-        </div>
-
-        <div v-if="showLooks" class="avatar-view__looks">
-          <form class="avatar-view__look-form" @submit.prevent="saveLook">
-            <FormField
-              v-model="lookName"
-              :label="t.avatar.looks.nameLabel"
-              :placeholder="t.avatar.looks.namePlaceholder"
-              :maxlength="30"
-              :hint="
-                looksFull
-                  ? t.avatar.looks.full(MAX_LOOKS)
-                  : t.avatar.looks.hint(store.looks.length, MAX_LOOKS)
-              "
-              :error="lookError"
-            />
+          </div>
+          <div class="avatar-view__actions">
             <button
-              type="submit"
-              class="button button--primary"
-              :disabled="lookBusy || lookName.trim() === '' || looksFull"
+              type="button"
+              class="button button--ghost"
+              :disabled="saving || !canUndo"
+              @click="confirmingUndo = true"
             >
-              <AppIcon name="plus" :size="18" />
-              {{ t.avatar.looks.save }}
+              {{ t.avatar.undo }}
             </button>
-          </form>
-          <p v-if="looksLoadError" class="notice notice--error" role="alert">
-            {{ looksLoadError }}
-          </p>
-          <p v-else-if="store.looks.length === 0" class="avatar-view__empty">
-            {{ t.avatar.looks.empty }}
-          </p>
-          <ul v-else class="avatar-view__look-list" :aria-label="t.avatar.looks.listLabel">
-            <li
-              v-for="look in store.looks"
-              :key="look.id"
-              class="avatar-view__look"
-              :class="{ 'avatar-view__look--active': wearsLook(draft, look) }"
+            <button
+              type="button"
+              class="button button--primary"
+              :disabled="saving || !changed"
+              @click="save"
             >
-              <button
-                type="button"
-                class="avatar-view__look-wear"
-                :aria-label="t.avatar.looks.wearLabel(look.name)"
-                :aria-pressed="wearsLook(draft, look)"
-                @click="wear(look)"
-              >
-                <span class="avatar-view__look-figure">
-                  <AvatarFigure
-                    :parts="lookPreview(look).parts"
-                    :skin-tone="draft.skinTone"
-                    :hair-color="look.hairColor"
-                    :eye-color="draft.eyeColor"
-                    :face="draft.face"
-                    :label="null"
-                  />
-                </span>
-                <span class="avatar-view__look-name">{{ look.name }}</span>
-              </button>
-              <button
-                type="button"
-                class="avatar-view__look-delete"
-                :aria-label="t.avatar.looks.deleteLabel(look.name)"
-                :title="t.avatar.looks.deleteLabel(look.name)"
-                @click="lookToDelete = look"
-              >
-                <AppIcon name="trash" :size="16" />
-              </button>
-            </li>
-          </ul>
-          <ConfirmDialog
-            :open="lookToDelete !== null"
-            :title="t.avatar.looks.deleteTitle"
-            :text="t.avatar.looks.deleteText(lookToDelete?.name ?? '')"
-            :confirm-label="t.avatar.looks.deleteTitle"
-            danger
-            :busy="lookBusy"
-            :error="lookError"
-            @cancel="lookToDelete = null"
-            @confirm="confirmDeleteLook"
-          />
-        </div>
+              <AppIcon name="check" :size="18" />
+              {{ saving ? t.avatar.saving : t.avatar.save }}
+            </button>
+          </div>
+          <p class="avatar-view__status" role="status">{{ status }}</p>
+          <p v-if="saveError" class="notice notice--error avatar-view__save-error" role="alert">
+            {{ saveError }}
+          </p>
+          <RouterLink
+            v-if="fromOnboarding && !isNew"
+            :to="{ name: 'onboarding' }"
+            class="button button--accent avatar-view__next"
+          >
+            {{ t.avatar.toOnboarding }}
+          </RouterLink>
+        </section>
 
-        <template v-else>
-          <fieldset v-if="filterable" class="avatar-view__filter">
-            <legend class="visually-hidden">{{ t.avatar.filter.label }}</legend>
+        <section class="card avatar-view__parts" aria-labelledby="avatar-category-title">
+          <div class="avatar-view__tabs" role="radiogroup" :aria-label="t.avatar.categoriesLabel">
             <label
-              v-for="filter in OWNERSHIPS"
-              :key="filter"
-              class="avatar-view__filter-option"
-              :class="{ 'avatar-view__filter-option--active': ownership === filter }"
-              :for="`avatar-filter-${filter}`"
+              v-for="candidate in categories"
+              :key="candidate"
+              class="avatar-view__tab"
+              :class="{ 'avatar-view__tab--active': category === candidate }"
+              :for="`avatar-category-${candidate}`"
+              :title="tabName(candidate)"
             >
               <input
-                :id="`avatar-filter-${filter}`"
-                v-model="ownership"
+                :id="`avatar-category-${candidate}`"
                 type="radio"
                 class="visually-hidden"
-                name="avatar-filter"
-                :value="filter"
+                name="avatar-category"
+                :value="candidate"
+                :checked="category === candidate"
+                @change="openCategory(candidate)"
               />
-              {{ t.avatar.filter[filter] }}
-              <span class="avatar-view__filter-count">{{ ownershipCounts[filter] }}</span>
+              <AppIcon :name="CATEGORY_ICONS[candidate]" :size="26" />
+              <span class="visually-hidden">{{ tabName(candidate) }}</span>
             </label>
-          </fieldset>
+          </div>
+          <div class="avatar-view__toolbar">
+            <h2 id="avatar-category-title" class="avatar-view__category-title">
+              {{ tabName(category) }}
+            </h2>
+            <fieldset v-if="filterable" class="avatar-view__filter avatar-view__ownership">
+              <legend class="visually-hidden">{{ t.avatar.filter.label }}</legend>
+              <label
+                v-for="filter in OWNERSHIPS"
+                :key="filter"
+                class="avatar-view__filter-option"
+                :class="{ 'avatar-view__filter-option--active': ownership === filter }"
+                :for="`avatar-filter-${filter}`"
+              >
+                <input
+                  :id="`avatar-filter-${filter}`"
+                  v-model="ownership"
+                  type="radio"
+                  class="visually-hidden"
+                  name="avatar-filter"
+                  :value="filter"
+                />
+                {{ t.avatar.filter[filter] }}
+                <span class="avatar-view__filter-count">{{ ownershipCounts[filter] }}</span>
+              </label>
+            </fieldset>
+            <button
+              type="button"
+              class="button button--small"
+              :title="t.avatar.randomLabel"
+              :disabled="saving"
+              @click="shuffle"
+            >
+              <AppIcon name="dice" :size="18" />
+              <span class="avatar-view__tool-label">{{ t.avatar.random }}</span>
+            </button>
+            <button
+              type="button"
+              class="button button--small"
+              :title="t.avatar.resetLabel"
+              :disabled="saving || isDefault"
+              @click="reset"
+            >
+              <AppIcon name="reset" :size="18" />
+              <span class="avatar-view__tool-label">{{ t.avatar.reset }}</span>
+            </button>
+          </div>
 
           <section
             v-for="layer in sections"
@@ -762,53 +692,10 @@ const statusText = computed(() => {
             class="avatar-view__section"
             :aria-label="sections.length > 1 ? t.avatar.categories[layer] : undefined"
           >
-            <!-- Nur eingebettete Ebenen bekommen eine Überschrift; die erste heißt wie die Ebene oben -->
-            <h3 v-if="layer !== category" class="avatar-view__section-title">
+            <!-- Reiter mit mehreren Ebenen (Gesicht, Haare) bekommen je Ebene eine Überschrift -->
+            <h3 v-if="sections.length > 1" class="avatar-view__section-title">
               {{ t.avatar.categories[layer] }}
             </h3>
-            <fieldset v-if="faceControls(layer)" class="avatar-view__face">
-              <legend class="visually-hidden">{{ faceControls(layer)?.title }}</legend>
-              <label
-                v-for="setting in faceControls(layer)?.settings"
-                :key="setting"
-                class="avatar-view__slider"
-                :for="`avatar-slider-${setting}`"
-              >
-                <span class="avatar-view__slider-label">
-                  {{ t.avatar.face.settings[setting].label }}
-                </span>
-                <span
-                  class="avatar-view__track"
-                  :style="{
-                    '--value':
-                      (draft.face[setting] - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
-                  }"
-                >
-                  <span class="avatar-view__line" aria-hidden="true"></span>
-                  <span
-                    v-for="level in FACE_LEVELS"
-                    :key="level"
-                    class="avatar-view__stop"
-                    :class="{ 'avatar-view__stop--reached': level <= draft.face[setting] }"
-                    :style="{ '--stop': (level - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN) }"
-                    aria-hidden="true"
-                  ></span>
-                  <input
-                    :id="`avatar-slider-${setting}`"
-                    type="range"
-                    class="avatar-view__range"
-                    :min="FACE_STEP_MIN"
-                    :max="FACE_STEP_MAX"
-                    step="1"
-                    :value="draft.face[setting]"
-                    :aria-label="t.avatar.face.settings[setting].name"
-                    :aria-valuetext="levelText(setting)"
-                    @input="setLevel(setting, $event)"
-                  />
-                  <span class="avatar-view__thumb-knob" aria-hidden="true"></span>
-                </span>
-              </label>
-            </fieldset>
 
             <fieldset v-if="showsSkin(layer)" class="avatar-view__colors">
               <legend class="avatar-view__colors-title">{{ t.avatar.skinTone }}</legend>
@@ -864,48 +751,62 @@ const statusText = computed(() => {
               </label>
             </fieldset>
 
-            <div
+            <details
               v-if="showsHair(layer) && hairFilterable"
               class="avatar-view__hair-filter"
-              role="group"
-              :aria-label="t.avatar.hairFilter.label"
+              :open="hairFiltering"
             >
-              <fieldset
-                v-for="group in hairFilterGroups"
-                :key="group.name"
-                class="avatar-view__filter avatar-view__hair-group"
+              <summary class="avatar-view__hair-summary">
+                <AppIcon name="settings" :size="16" />
+                {{ t.avatar.hairFilter.label }}
+                <span v-if="hairFilterCount > 0" class="avatar-view__hair-count">
+                  {{ hairFilterCount }}
+                </span>
+              </summary>
+              <div
+                class="avatar-view__hair-groups"
+                role="group"
+                :aria-label="t.avatar.hairFilter.label"
               >
-                <legend class="avatar-view__colors-title">{{ group.title }}</legend>
-                <label
-                  v-for="option in group.options"
-                  :key="option.value"
-                  class="avatar-view__filter-option"
-                  :class="{ 'avatar-view__filter-option--active': option.checked }"
-                  :for="`avatar-hair-${group.name}-${option.value}`"
+                <fieldset
+                  v-for="group in hairFilterGroups"
+                  :key="group.name"
+                  class="avatar-view__filter avatar-view__hair-group"
                 >
-                  <input
-                    :id="`avatar-hair-${group.name}-${option.value}`"
-                    type="checkbox"
-                    class="visually-hidden"
-                    :checked="option.checked"
-                    @change="option.toggle()"
-                  />
-                  {{ option.label }}
-                </label>
-              </fieldset>
-              <button
-                v-if="hairFiltering"
-                type="button"
-                class="button button--ghost avatar-view__hair-reset"
-                @click="resetHairFilter"
-              >
-                {{ t.avatar.hairFilter.reset }}
-              </button>
-              <!-- Die Live-Region bleibt im DOM, damit Screenreader den Hinweis sicher ansagen -->
-              <p class="avatar-view__empty avatar-view__hair-status" role="status">
-                {{ hairFiltering && tilesFor(layer).length === 0 ? t.avatar.hairFilter.empty : '' }}
-              </p>
-            </div>
+                  <legend class="avatar-view__colors-title">{{ group.title }}</legend>
+                  <label
+                    v-for="option in group.options"
+                    :key="option.value"
+                    class="avatar-view__filter-option"
+                    :class="{ 'avatar-view__filter-option--active': option.checked }"
+                    :for="`avatar-hair-${group.name}-${option.value}`"
+                  >
+                    <input
+                      :id="`avatar-hair-${group.name}-${option.value}`"
+                      type="checkbox"
+                      class="visually-hidden"
+                      :checked="option.checked"
+                      @change="option.toggle()"
+                    />
+                    {{ option.label }}
+                  </label>
+                </fieldset>
+                <button
+                  v-if="hairFiltering"
+                  type="button"
+                  class="button button--ghost avatar-view__hair-reset"
+                  @click="resetHairFilter"
+                >
+                  {{ t.avatar.hairFilter.reset }}
+                </button>
+                <!-- Die Live-Region bleibt im DOM, damit Screenreader den Hinweis sicher ansagen -->
+                <p class="avatar-view__empty avatar-view__hair-status" role="status">
+                  {{
+                    hairFiltering && tilesFor(layer).length === 0 ? t.avatar.hairFilter.empty : ''
+                  }}
+                </p>
+              </div>
+            </details>
 
             <fieldset v-if="showsEyes(layer)" class="avatar-view__colors">
               <legend class="avatar-view__colors-title">{{ t.avatar.eyeColor }}</legend>
@@ -965,6 +866,53 @@ const statusText = computed(() => {
               </label>
             </fieldset>
 
+            <!-- Farben gehen vor: erst Farbkreise, dann Größe und Lage -->
+            <fieldset v-if="faceControls(layer)" class="avatar-view__face">
+              <legend class="visually-hidden">{{ faceControls(layer)?.title }}</legend>
+              <label
+                v-for="setting in faceControls(layer)?.settings"
+                :key="setting"
+                class="avatar-view__slider"
+                :for="`avatar-slider-${setting}`"
+              >
+                <span class="avatar-view__slider-label">
+                  {{ t.avatar.face.settings[setting].label }}
+                </span>
+                <span
+                  class="avatar-view__track"
+                  :style="{
+                    '--value':
+                      (draft.face[setting] - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
+                  }"
+                >
+                  <span class="avatar-view__line" aria-hidden="true"></span>
+                  <span
+                    v-for="level in FACE_LEVELS"
+                    :key="level"
+                    class="avatar-view__stop"
+                    :class="{ 'avatar-view__stop--reached': level <= draft.face[setting] }"
+                    :style="{
+                      '--stop': (level - FACE_STEP_MIN) / (FACE_STEP_MAX - FACE_STEP_MIN),
+                    }"
+                    aria-hidden="true"
+                  ></span>
+                  <input
+                    :id="`avatar-slider-${setting}`"
+                    type="range"
+                    class="avatar-view__range"
+                    :min="FACE_STEP_MIN"
+                    :max="FACE_STEP_MAX"
+                    step="1"
+                    :value="draft.face[setting]"
+                    :aria-label="t.avatar.face.settings[setting].name"
+                    :aria-valuetext="levelText(setting)"
+                    @input="setLevel(setting, $event)"
+                  />
+                  <span class="avatar-view__thumb-knob" aria-hidden="true"></span>
+                </span>
+              </label>
+            </fieldset>
+
             <div
               v-if="hasChoices(layer)"
               class="avatar-view__options"
@@ -989,6 +937,13 @@ const statusText = computed(() => {
                   <AppIcon name="close" :size="28" />
                 </span>
                 <span class="visually-hidden">{{ t.avatar.none }}</span>
+                <span
+                  v-if="draft.parts[layer] === undefined"
+                  class="avatar-view__picked"
+                  aria-hidden="true"
+                >
+                  <AppIcon name="check" :size="14" />
+                </span>
               </label>
               <div
                 v-for="cosmetic in tilesFor(layer)"
@@ -1001,6 +956,8 @@ const statusText = computed(() => {
                   :class="{
                     'avatar-view__option--active': draft.parts[layer] === cosmetic.key,
                     'avatar-view__option--locked': !cosmetic.unlocked,
+                    [`avatar-view__option--${cosmetic.rarity.toLowerCase()}`]:
+                      cosmetic.rarity !== 'COMMON',
                   }"
                   :for="`avatar-part-${cosmetic.key}`"
                 >
@@ -1027,12 +984,17 @@ const statusText = computed(() => {
                     />
                   </span>
                   <span class="visually-hidden">{{ tileName(cosmetic.key) }}</span>
-                  <span
-                    v-if="cosmetic.unlocked && cosmetic.rarity !== 'COMMON'"
+                  <RarityBadge
+                    v-if="cosmetic.rarity !== 'COMMON'"
                     class="avatar-view__rarity"
-                    :class="`avatar-view__rarity--${cosmetic.rarity.toLowerCase()}`"
+                    :rarity="cosmetic.rarity"
+                  />
+                  <span
+                    v-if="draft.parts[layer] === cosmetic.key"
+                    class="avatar-view__picked"
+                    aria-hidden="true"
                   >
-                    {{ t.avatar.rarity[cosmetic.rarity] }}
+                    <AppIcon name="check" :size="14" />
                   </span>
                 </label>
                 <template v-if="!cosmetic.unlocked">
@@ -1065,9 +1027,9 @@ const statusText = computed(() => {
                 : t.avatar.filter.emptyUnlocked
             }}
           </p>
-        </template>
-      </section>
-    </div>
+        </section>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -1102,32 +1064,30 @@ const statusText = computed(() => {
 .avatar-view__stage {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.625rem;
   align-items: center;
   text-align: center;
 }
 
 .avatar-view__figure {
-  width: min(24rem, 82vw);
+  width: min(15rem, 54vw);
 }
 
-.avatar-view__status {
-  min-height: 1.5rem;
+.avatar-view__status:empty {
+  display: none;
 }
 
+/* „Verwerfen“ links, „Avatar speichern“ rechts auf einer Höhe */
 .avatar-view__actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
-.avatar-view__link {
-  display: inline-flex;
-  gap: 0.375rem;
-  align-items: center;
-  font-weight: 600;
-  color: var(--color-link);
+.avatar-view__actions .button {
+  white-space: nowrap;
 }
 
 .avatar-view__parts {
@@ -1138,22 +1098,27 @@ const statusText = computed(() => {
 }
 
 .avatar-view__tabs {
-  display: grid;
+  display: flex;
   grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
-  gap: 0.5rem;
+  gap: 0.375rem;
+  padding-bottom: 0.125rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .avatar-view__tab {
   /* Hält das versteckte Radio in der Kachel, sonst wird die Seite am Handy breiter */
   position: relative;
   display: grid;
+  flex: 0 0 2.75rem;
   place-items: center;
+  width: 2.75rem;
   aspect-ratio: 1;
   color: var(--color-text-muted);
   cursor: pointer;
   background-color: var(--color-surface-muted);
   border: 2px solid transparent;
-  border-radius: var(--radius-card);
+  border-radius: 0.875rem;
   transition:
     color 150ms,
     background-color 150ms;
@@ -1209,12 +1174,13 @@ const statusText = computed(() => {
 }
 
 .avatar-view__hair-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  margin: 0 0 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.875rem;
 }
 
 .avatar-view__hair-group {
+  gap: 0.25rem;
   align-items: center;
 }
 
@@ -1236,102 +1202,16 @@ const statusText = computed(() => {
   clip-path: inset(50%);
 }
 
-.avatar-view__looks {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.avatar-view__look-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: flex-end;
-}
-
-.avatar-view__look-form > :first-child {
-  flex: 1 1 14rem;
-}
-
-.avatar-view__look-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-  gap: 0.75rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.avatar-view__look {
-  position: relative;
-}
-
-.avatar-view__look-wear {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  align-items: center;
-  width: 100%;
-  padding: 0.5rem;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  background: none;
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-card);
-}
-
-.avatar-view__look--active .avatar-view__look-wear {
-  border-color: var(--color-brand-ink);
-  box-shadow: 0 0 0 2px var(--color-brand-ink);
-}
-
-.avatar-view__look-figure {
-  width: 100%;
-  overflow: hidden;
-  border-radius: calc(var(--radius-card) - 0.25rem);
-}
-
-.avatar-view__look-name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.avatar-view__look-delete {
-  position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  color: var(--color-danger);
-  cursor: pointer;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-}
-
-.avatar-view__tab:has(:focus-visible),
-.avatar-view__filter-option:has(:focus-visible),
-.avatar-view__look-wear:focus-visible,
-.avatar-view__look-delete:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 .avatar-view__toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.5rem;
   align-items: center;
 }
 
 .avatar-view__category-title {
-  flex: 1 1 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   font-size: 1.125rem;
 }
@@ -1339,18 +1219,21 @@ const statusText = computed(() => {
 .avatar-view__colors {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.25rem;
   align-items: center;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0 0 0.625rem;
   border: 0;
 }
 
 .avatar-view__colors-title {
-  width: 100%;
+  float: left;
+  flex: 0 0 100%;
+  width: auto;
+  margin: 0;
   margin-block: 0.5rem 0.25rem;
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -1358,8 +1241,8 @@ const statusText = computed(() => {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2rem;
+  height: 2rem;
   cursor: pointer;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -1381,8 +1264,8 @@ const statusText = computed(() => {
 }
 
 .avatar-view__swatch {
-  width: 2rem;
-  height: 2rem;
+  width: 1.625rem;
+  height: 1.625rem;
   border: 1px solid var(--color-border-field);
   border-radius: 50%;
 }
@@ -1447,8 +1330,116 @@ const statusText = computed(() => {
   background: var(--color-avatar-loafer-black);
 }
 
+.avatar-view__swatch--cap-blue {
+  background: var(--color-avatar-cap-blue);
+}
+
+.avatar-view__swatch--cap-red {
+  background: var(--color-avatar-cap-red);
+}
+
+.avatar-view__swatch--cap-black {
+  background: var(--color-avatar-cap-black);
+}
+
+.avatar-view__swatch--cap-green {
+  background: var(--color-avatar-cap-green);
+}
+
+.avatar-view__swatch--cap-pink {
+  background: var(--color-avatar-cap-pink);
+}
+
+.avatar-view__swatch--beanie-orange {
+  background: var(--color-avatar-beanie-orange);
+}
+
+.avatar-view__swatch--beanie-yellow {
+  background: var(--color-avatar-beanie-yellow);
+}
+
+.avatar-view__swatch--beanie-burgundy {
+  background: var(--color-avatar-beanie-burgundy);
+}
+
+.avatar-view__swatch--beanie-teal {
+  background: var(--color-avatar-beanie-teal);
+}
+
+.avatar-view__swatch--beanie-grey {
+  background: var(--color-avatar-beanie-grey);
+}
+
+.avatar-view__swatch--bucket-olive {
+  background: var(--color-avatar-bucket-olive);
+}
+
+.avatar-view__swatch--bucket-beige {
+  background: var(--color-avatar-bucket-beige);
+}
+
+.avatar-view__swatch--bucket-black {
+  background: var(--color-avatar-bucket-black);
+}
+
+.avatar-view__swatch--bucket-lavender {
+  background: var(--color-avatar-bucket-lavender);
+}
+
+.avatar-view__swatch--bucket-denim {
+  background: var(--color-avatar-bucket-denim);
+}
+
+.avatar-view__swatch--phones-black {
+  background: var(--color-avatar-phones-black);
+}
+
+.avatar-view__swatch--phones-white {
+  background: var(--color-avatar-phones-white);
+}
+
+.avatar-view__swatch--phones-red {
+  background: var(--color-avatar-phones-red);
+}
+
+.avatar-view__swatch--phones-pink {
+  background: var(--color-avatar-phones-pink);
+}
+
+.avatar-view__swatch--phones-blue {
+  background: var(--color-avatar-phones-blue);
+}
+
+.avatar-view__swatch--crown-ruby {
+  background: var(--color-avatar-crown-ruby);
+}
+
+.avatar-view__swatch--crown-sapphire {
+  background: var(--color-avatar-crown-sapphire);
+}
+
+.avatar-view__swatch--crown-emerald {
+  background: var(--color-avatar-crown-emerald);
+}
+
+.avatar-view__swatch--crown-amethyst {
+  background: var(--color-avatar-crown-amethyst);
+}
+
+.avatar-view__swatch--crown-diamond {
+  background: var(--color-avatar-crown-diamond);
+}
+
 .avatar-view__swatch--trainer-white {
-  background: var(--color-avatar-trainer-white);
+  background: linear-gradient(
+    135deg,
+    var(--color-avatar-trainer-white) 55%,
+    var(--color-avatar-trainer-grey) 55%
+  );
+}
+
+.avatar-view__swatch--trainer-black {
+  background: var(--color-avatar-trainer-black);
 }
 
 .avatar-view__swatch--canvas-black {
@@ -1487,65 +1478,88 @@ const statusText = computed(() => {
   );
 }
 
+.avatar-view__swatch--tshirt-logo {
+  background:
+    radial-gradient(circle, var(--color-avatar-logo-bat) 0 28%, transparent 30%),
+    var(--color-avatar-slip-on-white);
+}
+
+.avatar-view__swatch--studio-blue {
+  background: var(--color-avatar-studio-blue);
+}
+
+.avatar-view__swatch--studio-mint {
+  background: var(--color-avatar-studio-mint);
+}
+
+.avatar-view__swatch--studio-lavender {
+  background: var(--color-avatar-studio-lavender);
+}
+
+.avatar-view__swatch--studio-rose {
+  background: var(--color-avatar-studio-rose);
+}
+
+.avatar-view__swatch--studio-peach {
+  background: var(--color-avatar-studio-peach);
+}
+
+.avatar-view__swatch--studio-grey {
+  background: var(--color-avatar-studio-grey);
+}
+
 .avatar-view__swatch--fluffy {
   background: var(--color-avatar-fluffy-black);
 }
 
 .avatar-view__options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+  gap: 0.375rem;
 }
 
 .avatar-view__section + .avatar-view__section {
-  padding-top: 1.25rem;
-  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
   border-top: 1px solid var(--color-border);
 }
 
 .avatar-view__section-title {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.5rem;
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 0.9375rem;
 }
 
 .avatar-view__face {
-  display: grid;
-  gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
   padding: 0;
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.75rem;
   border: 0;
 }
 
 .avatar-view__slider {
   display: grid;
-  grid-template-columns: 5rem minmax(8rem, 1fr);
-  gap: 0.75rem;
+  flex: 1 1 0;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  gap: 0.5rem;
   align-items: center;
+  min-width: 0;
+  padding-block: 0.125rem;
 }
 
 .avatar-view__slider-label {
+  font-size: 0.8125rem;
   font-weight: 600;
-}
-
-@media (width >= 40rem) {
-  .avatar-view__category-title {
-    flex-basis: auto;
-  }
-
-  .avatar-view__slider {
-    grid-template-columns: 5rem minmax(8rem, 18rem);
-    justify-content: start;
-  }
 }
 
 .avatar-view__track {
   /* Abstand der äußeren Kreise zum Rand: so groß wie der halbe Schieber */
-  --inset: 0.875rem;
+  --inset: 0.6875rem;
 
   position: relative;
   display: block;
-  min-height: 2.75rem;
+  min-height: 2.25rem;
 }
 
 .avatar-view__line,
@@ -1571,8 +1585,8 @@ const statusText = computed(() => {
 
 .avatar-view__stop {
   left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--stop));
-  width: 1rem;
-  height: 1rem;
+  width: 0.75rem;
+  height: 0.75rem;
   background-color: var(--color-surface);
   border: 2px solid var(--color-border-field);
   border-radius: 50%;
@@ -1619,7 +1633,7 @@ const statusText = computed(() => {
   aspect-ratio: 1;
   color: var(--color-text-muted);
   background-color: var(--color-surface-muted);
-  border-radius: var(--radius-card);
+  border-radius: 0.625rem;
 }
 
 .avatar-view__option {
@@ -1628,12 +1642,12 @@ const statusText = computed(() => {
   flex-direction: column;
   gap: 0.375rem;
   align-items: center;
-  padding: 0.5rem;
+  padding: 0.25rem;
   font-size: 0.875rem;
   text-align: center;
   cursor: pointer;
   border: 2px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border-radius: 0.875rem;
 }
 
 .avatar-view__option:has(:focus-visible) {
@@ -1712,33 +1726,294 @@ const statusText = computed(() => {
   opacity: 100%;
 }
 
+/* Seltenheit wie bei Skins: Edelstein oben links, Rahmen und Schein je Stufe, Legendär mit Lichtstreif */
 .avatar-view__rarity {
-  padding: 0 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: var(--radius-button);
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  z-index: 1;
 }
 
-.avatar-view__rarity--rare,
-.avatar-view__rarity--epic,
-.avatar-view__rarity--legendary {
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
+.avatar-view__option--rare {
+  border-color: var(--color-rarity-rare);
+}
+
+.avatar-view__option--epic {
+  border-color: var(--color-rarity-epic);
+  box-shadow: inset 0 0 1rem color-mix(in sRGB, var(--color-rarity-epic) 35%, transparent);
+}
+
+.avatar-view__option--legendary {
+  overflow: hidden;
+  border-color: var(--color-rarity-legendary);
+  box-shadow:
+    inset 0 0 1.25rem color-mix(in sRGB, var(--color-rarity-legendary) 40%, transparent),
+    0 0 0.75rem color-mix(in sRGB, var(--color-rarity-legendary) 45%, transparent);
+}
+
+.avatar-view__option--legendary::after {
+  position: absolute;
+  inset: -50% auto -50% 0;
+  width: 40%;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in sRGB, var(--color-rarity-legendary-light) 45%, transparent),
+    transparent
+  );
+  transform: translateX(-150%) rotate(12deg);
+  animation: avatar-view-shimmer 3.2s ease-in-out infinite;
+}
+
+@keyframes avatar-view-shimmer {
+  0%,
+  35% {
+    transform: translateX(-150%) rotate(12deg);
+  }
+
+  100% {
+    transform: translateX(350%) rotate(12deg);
+  }
+}
+
+/* Häkchen unten rechts: zeigt die Auswahl auch ohne Farbe, über Rahmen, Schein und Lichtstreif der Seltenheit */
+.avatar-view__picked {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-surface-raised);
+  border-radius: 50%;
+}
+
+/*
+ * Ausgewählt trotz Seltenheit: Der Rahmen bleibt in der Farbe der Seltenheit, außen kommt mit kleinem Abstand
+ * derselbe Auswahlring wie bei normalen Teilen dazu
+ */
+.avatar-view__option--active.avatar-view__option--rare {
+  box-shadow:
+    0 0 0 2px var(--color-surface-raised),
+    0 0 0 5px var(--color-brand-ink);
+}
+
+.avatar-view__option--active.avatar-view__option--epic {
+  box-shadow:
+    inset 0 0 1rem color-mix(in sRGB, var(--color-rarity-epic) 35%, transparent),
+    0 0 0 2px var(--color-surface-raised),
+    0 0 0 5px var(--color-brand-ink);
+}
+
+.avatar-view__option--active.avatar-view__option--legendary {
+  box-shadow:
+    inset 0 0 1.25rem color-mix(in sRGB, var(--color-rarity-legendary) 40%, transparent),
+    0 0 0 2px var(--color-surface-raised),
+    0 0 0 5px var(--color-brand-ink);
+}
+
+/* Kompakt: weniger Scrollen, Regler nebeneinander, Farbkreise mit Name in einer Zeile */
+.avatar-view__header h1 {
+  font-size: 1.5rem;
+}
+
+.avatar-view__ownership {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+
+.avatar-view__ownership .avatar-view__filter-option,
+.avatar-view__hair-groups .avatar-view__filter-option {
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+}
+
+.avatar-view__hair-summary {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avatar-view__hair-summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 0.875rem;
+}
+
+.avatar-view__hair-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: 999px;
+}
+
+.avatar-view__hair-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.avatar-view__hair-group .avatar-view__colors-title {
+  flex: 0 0 auto;
+  margin-right: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.avatar-view__stage,
+.avatar-view__parts {
+  padding: 1rem;
+}
+
+/* Bis zum Desktop bleibt die Vorschau klein, damit die Ebenen früh sichtbar sind; die Knöpfe stehen darunter */
+@media (width < 64rem) {
+  .avatar-view__figure {
+    width: min(13rem, 46vw);
+  }
+
+  .avatar-view__actions .button {
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Auf sehr schmalen Handys dürfen die Knopftexte umbrechen */
+@media (width < 22rem) {
+  .avatar-view__actions .button {
+    white-space: normal;
+  }
+}
+
+/* Am Handy nennen Tooltip und Screenreader „Zufällig“ und „Standard“, sichtbar bleibt das Symbol */
+.avatar-view__tool-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Zwischen den Reglern eine feine Linie: am Handy untereinander, ab Tablet nebeneinander */
+.avatar-view__slider + .avatar-view__slider {
+  border-top: 1px solid var(--color-border);
+}
+
+.avatar-view__back {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+  color: var(--color-link);
+}
+
+@media (width >= 40rem) {
+  .avatar-view__face {
+    flex-direction: row;
+  }
+
+  .avatar-view__slider {
+    padding-inline: 1rem;
+  }
+
+  .avatar-view__slider:first-of-type {
+    padding-left: 0;
+  }
+
+  .avatar-view__slider:last-of-type {
+    padding-right: 0;
+  }
+
+  .avatar-view__slider + .avatar-view__slider {
+    border-top: 0;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .avatar-view__options {
+    grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .avatar-view__color {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .avatar-view__tool-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .avatar-view__category-title {
+    flex-basis: auto;
+  }
+
+  .avatar-view__colors-title {
+    flex: 0 0 6.5rem;
+  }
 }
 
 /* Nebeneinander erst mit Platz für eine große Vorschau; am Handy und Tablet steht sie oben */
 @media (width >= 64rem) {
+  /* Am Desktop passt alles auf einen Bildschirm: die Auswahl scrollt in ihrer Karte */
   .avatar-view__editor {
-    grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
+    /* Die Vorschau wächst auf breiten Bildschirmen mit, damit die ganze Breite genutzt wird */
+    grid-template-columns: minmax(18rem, min(30vw, 34rem)) minmax(0, 1fr);
+    gap: 1rem;
+    height: calc(100dvh - 11.5rem);
+    min-height: 34rem;
   }
 
-  .avatar-view__figure {
-    width: 100%;
+  .avatar-view__parts {
+    gap: 0.75rem;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .avatar-view__tabs {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 
   .avatar-view__stage {
-    position: sticky;
-    top: 5.5rem;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  /* So groß, wie es die Höhe erlaubt: Vorschau, Speichern und Galerie bleiben sichtbar */
+  .avatar-view__figure {
+    width: clamp(10rem, calc((100dvh - 26rem) * 0.75), min(100%, 26rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-view__option--legendary::after {
+    animation: none;
   }
 }
 </style>

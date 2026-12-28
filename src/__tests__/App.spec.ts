@@ -58,6 +58,27 @@ describe('App', () => {
     wrapper.unmount()
   })
 
+  it.each([
+    '//evil.example',
+    '/\\evil.example',
+    'https://evil.example',
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/ /evil.example',
+  ])('führt nach dem Login mit redirect %s zur Startseite statt nach außen', async (redirect) => {
+    const harness = createHarness()
+    const wrapper = harness.mount(App)
+    await visit(harness.router, `/login?redirect=${encodeURIComponent(redirect)}`)
+
+    await wrapper.get('input[type="email"]').setValue(MOCK_EMAIL)
+    await wrapper.get('input[type="password"]').setValue('geheim-genug-123')
+    await wrapper.get('form').trigger('submit')
+    await until(() => harness.router.currentRoute.value.name === 'home')
+
+    expect(harness.router.currentRoute.value.fullPath).toBe('/')
+    wrapper.unmount()
+  })
+
   it('zeigt Feldfehler bei der Registrierung', async () => {
     const harness = createHarness()
     const wrapper = harness.mount(App)
@@ -78,12 +99,16 @@ describe('App', () => {
     const wrapper = harness.mount(App)
     await visit(harness.router, '/register')
 
-    const inputs = wrapper.findAll('input')
-    for (const input of inputs) {
-      const type = input.attributes('type')
-      await input.setValue(
-        type === 'email' ? 'neu@example.org' : type === 'password' ? 'lang-genug-123' : 'neu.ling',
-      )
+    const values: Record<string, string> = {
+      email: 'neu@example.org',
+      'new-password': 'lang-genug-123',
+      username: 'neu.ling',
+      'given-name': 'Neu',
+      'family-name': 'Ling',
+      bday: '04.03.2001',
+    }
+    for (const [autocomplete, value] of Object.entries(values)) {
+      await wrapper.get(`input[autocomplete="${autocomplete}"]`).setValue(value)
     }
     await wrapper.get('form').trigger('submit')
     // Registrieren, Profil, Fortschritt und Avatar laden nacheinander; auf langsamen CI-Rechnern
@@ -91,7 +116,7 @@ describe('App', () => {
     await until(() => harness.router.currentRoute.value.name === 'onboarding')
 
     expect(harness.router.currentRoute.value.name).toBe('onboarding')
-    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('mock-refresh-100')
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toMatch(/^mock-refresh-100-/)
     wrapper.unmount()
   })
 

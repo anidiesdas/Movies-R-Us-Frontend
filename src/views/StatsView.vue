@@ -95,7 +95,8 @@ const category = ref<(typeof CATEGORIES)[number]>('movies')
 }
 
 .stats-view__chip:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .stats-view__hint {

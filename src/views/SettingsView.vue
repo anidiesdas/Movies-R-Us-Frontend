@@ -15,12 +15,12 @@ const THEME_ICONS: Record<ThemePreference, IconName> = {
 <template>
   <div class="settings-view">
     <header class="settings-view__header">
-      <h1 class="settings-view__title">{{ t.settings.title }}</h1>
+      <h2 class="settings-view__title">{{ t.settings.title }}</h2>
       <p class="settings-view__intro">{{ t.settings.intro }}</p>
     </header>
 
     <section class="card settings-view__section">
-      <h2 id="settings-theme-title" class="section-title">{{ t.settings.themeTitle }}</h2>
+      <h3 id="settings-theme-title" class="section-title">{{ t.settings.themeTitle }}</h3>
       <p id="settings-theme-intro" class="settings-view__intro">{{ t.settings.themeIntro }}</p>
       <div
         class="settings-view__themes"
@@ -51,7 +51,7 @@ const THEME_ICONS: Record<ThemePreference, IconName> = {
     </section>
 
     <section class="card settings-view__section">
-      <h2 id="settings-language-title" class="section-title">{{ t.settings.languageTitle }}</h2>
+      <h3 id="settings-language-title" class="section-title">{{ t.settings.languageTitle }}</h3>
       <p id="settings-language-intro" class="settings-view__intro">
         {{ t.settings.languageText }}
       </p>
@@ -85,7 +85,7 @@ const THEME_ICONS: Record<ThemePreference, IconName> = {
     </section>
 
     <section class="card settings-view__section">
-      <h2 class="section-title">{{ t.settings.aboutTitle }}</h2>
+      <h3 class="section-title">{{ t.settings.aboutTitle }}</h3>
       <p class="settings-view__intro">{{ t.settings.aboutText }}</p>
     </section>
   </div>

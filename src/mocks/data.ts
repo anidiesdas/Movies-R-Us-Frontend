@@ -4,7 +4,6 @@ import type {
   AdminCosmetic,
   AdminMilestone,
   Avatar,
-  AvatarLook,
   Collection,
   CosmeticCategory,
   CosmeticPlacement,
@@ -165,6 +164,34 @@ export const MOCK_MOVIES: MovieDetail[] = [
       { id: 18, name: 'Drama' },
     ],
     directors: [{ id: 21684, name: 'Bong Joon-ho', role: 'Regie', profileUrl: null }],
+    cast: [],
+    videos: [],
+    collection: null,
+    fetchedAt: '2026-12-17T10:00:00Z',
+    stale: false,
+  },
+  {
+    // Ein alter Film, damit der Filmstreifen der Jahrzehnte am Handy breiter als der Bildschirm wird
+    tmdbId: 19,
+    title: 'Metropolis',
+    originalTitle: 'Metropolis',
+    year: 1927,
+    releaseDate: '1927-01-10',
+    runtime: 153,
+    tagline: null,
+    overview: 'In einer Stadt der Zukunft arbeiten die Massen unter der Erde für die Reichen.',
+    posterUrl: null,
+    backdropUrl: null,
+    voteAverage: 8.1,
+    voteCount: 2700,
+    ageRating: '6',
+    originalLanguage: 'de',
+    imdbId: 'tt0017136',
+    genres: [
+      { id: 18, name: 'Drama' },
+      { id: 878, name: 'Science-Fiction' },
+    ],
+    directors: [{ id: 68, name: 'Fritz Lang', role: 'Regie', profileUrl: null }],
     cast: [],
     videos: [],
     collection: null,
@@ -471,6 +498,10 @@ const DISABLED_SHOES = [
   'shoes_red_sneaker',
   ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
 ]
+/** Gegenstände in der Hand sind seit V35 ausgeschaltet, bis die Verwaltung sie wieder einschaltet */
+const DISABLED_HAND_ITEMS = ['phone', 'coffee', 'skateboard', 'spray_can'].map(
+  (name) => `hand_${name}`,
+)
 /** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V23, V28) */
 const SHORT_HAIR =
   /^hair_(crew_cut|curls_tight|swept_up|pompadour|quiff|messy|shaggy|curls_short|bun)$/
@@ -530,7 +561,6 @@ const MOUTH_SHAPES = [
   'neutral',
   'surprised',
   'wavy',
-  'dimple',
   'laugh',
   'grimace',
   'sad',
@@ -558,15 +588,13 @@ type CosmeticSeed = [
 ]
 
 /**
- * Cosmetics wie nach den Backend-Migrationen V7 bis V28: Starter-Set und gesperrte Teile. Figur
+ * Cosmetics wie nach den Backend-Migrationen V7 bis V31 und V35: Starter-Set und gesperrte Teile. Figur
  * und Frisuren gibt es nur einmal, Haut und Haare färbt die App.
  */
 const COSMETIC_SEEDS: CosmeticSeed[] = [
-  ['background_cinema', 'BACKGROUND'],
-  ['background_night_sky', 'BACKGROUND'],
   ...[
     'grid_studio',
-    'pastel_stage',
+    ...['mint', 'lavender', 'rose', 'peach', 'grey'].map((color) => `grid_studio_${color}`),
     'graffiti',
     'desert_suns',
     'server_room',
@@ -591,6 +619,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ...BROW_SHAPES.map((shape): CosmeticSeed => [`brows_${shape}`, 'EYEBROWS']),
   ...[
     ...JEANS.map((color) => `outfit_tshirt_${color}_jeans`),
+    'outfit_tshirt_logo_blue_jeans',
     ...['red', 'black', 'blue', 'pink'].map((color) => `outfit_dress_${color}`),
     ...JEANS.map((color) => `outfit_sweater_${color}_jeans`),
     ...['navy', 'white', 'black'].map((color) => `outfit_suit_${color}`),
@@ -599,6 +628,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
   ].map((key): CosmeticSeed => [key, 'OUTFIT']),
   ...[
     'shoes_trainer_white',
+    'shoes_trainer_black',
     'shoes_canvas_black',
     ...['wheat', 'black'].map((color) => `shoes_boot_${color}`),
     ...['brown', 'black'].map((color) => `shoes_loafer_${color}`),
@@ -619,43 +649,64 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'cat_eye',
     'visor',
   ].map((name): CosmeticSeed => [`glasses_${name}`, 'FACE_ACCESSORY']),
-  ...['phone', 'coffee', 'skateboard', 'spray_can'].map((name): CosmeticSeed => [
-    `hand_${name}`,
-    'HAND_ITEM',
-  ]),
-  ['frame_simple', 'FRAME'],
+  ...['bat_goggles', 'yeti_ball', 'yeti_angel', 'yeti_head', 'yeti_sitting'].map(
+    (name): CosmeticSeed => [`pet_${name}`, 'PET'],
+  ),
+  ...DISABLED_HAND_ITEMS.map((key): CosmeticSeed => [key, 'HAND_ITEM']),
   ['hair_popcorn_bun', 'HAIR_FRONT', 'COMMON', 'MILESTONE'],
-  ['frame_gold_reel', 'FRAME', 'RARE', 'MILESTONE'],
-  ['background_drive_in', 'BACKGROUND', 'RARE', 'MILESTONE'],
-  ['aura_sparkle', 'AURA', 'COMMON', 'MILESTONE'],
-  ['headwear_cap', 'HEADWEAR', 'COMMON', 'MILESTONE'],
-  ['headwear_beanie', 'HEADWEAR', 'RARE', 'MILESTONE'],
-  ['headwear_bucket_hat', 'HEADWEAR', 'COMMON', 'MILESTONE'],
-  ['headwear_headphones', 'HEADWEAR', 'RARE', 'MILESTONE'],
-  ['headwear_crown', 'HEADWEAR', 'LEGENDARY', 'MILESTONE'],
+  ['headwear_cap', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_red', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_black', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_green', 'HEADWEAR', 'COMMON'],
+  ['headwear_cap_pink', 'HEADWEAR', 'COMMON'],
+  ['headwear_beanie', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_yellow', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_burgundy', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_teal', 'HEADWEAR', 'RARE'],
+  ['headwear_beanie_grey', 'HEADWEAR', 'RARE'],
+  ['headwear_bucket_hat', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_beige', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_black', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_lavender', 'HEADWEAR', 'COMMON'],
+  ['headwear_bucket_hat_denim', 'HEADWEAR', 'COMMON'],
+  ['headwear_headphones', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_white', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_red', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_pink', 'HEADWEAR', 'RARE'],
+  ['headwear_headphones_blue', 'HEADWEAR', 'RARE'],
+  ['headwear_crown', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_sapphire', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_emerald', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_amethyst', 'HEADWEAR', 'LEGENDARY'],
+  ['headwear_crown_diamond', 'HEADWEAR', 'LEGENDARY'],
   ['pet_cat', 'PET', 'COMMON', 'MILESTONE'],
-  ['status_popcorn', 'STATUS', 'RARE', 'MILESTONE'],
   ['hand_ticket_stub', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
   ['outfit_usher_vest', 'OUTFIT', 'COMMON', 'MILESTONE'],
-  ['frame_film_strip', 'FRAME', 'RARE', 'MILESTONE'],
-  ['glasses_3d', 'FACE_ACCESSORY', 'RARE', 'MILESTONE'],
-  ['frame_golden_star', 'FRAME', 'LEGENDARY', 'MILESTONE'],
-  ['background_retro_cinema', 'BACKGROUND', 'RARE', 'MILESTONE'],
+  ['glasses_3d', 'FACE_ACCESSORY', 'RARE'],
   ['outfit_patchwork_jacket', 'OUTFIT', 'RARE', 'MILESTONE'],
   ['hand_popcorn_bucket', 'HAND_ITEM', 'COMMON', 'MILESTONE'],
   ['hand_clapperboard', 'HAND_ITEM', 'EPIC', 'MILESTONE'],
-  ['background_starry_night', 'BACKGROUND', 'COMMON', 'MILESTONE'],
   ['outfit_cozy_hoodie', 'OUTFIT', 'COMMON', 'MILESTONE'],
-  ['frame_quiz_laurel', 'FRAME', 'EPIC', 'MILESTONE'],
 ]
 
-/** Feinjustierung wie in V22, V24 und V27: fröhliche Augen eine Stufe höher, Nasen auf 65 %, Basecap höher */
+/** Feinjustierung wie in V22, V24, V27 und V35: fröhliche Augen höher, Nasen auf 65 %, Basecap höher */
 function initialPlacement(key: string, category: CosmeticCategory): CosmeticPlacement {
   if (key === 'eyes_happy') {
     return { height: 8, size: 100, spacing: 0 }
   }
-  if (key === 'headwear_cap') {
+  // Haken eine Stufe größer (65 % × 1,25), U-Form eine Stufe tiefer als gezeichnet
+  if (key === 'nose_hook') {
+    return { height: 0, size: 81, spacing: 0 }
+  }
+  if (key === 'nose_u') {
+    return { height: -4, size: 65, spacing: 0 }
+  }
+  if (key.startsWith('headwear_cap')) {
     return { height: 25, size: 100, spacing: 0 }
+  }
+  // Die neue Krone sitzt etwas tiefer auf dem Kopf, der neue Fischerhut bleibt wie gezeichnet
+  if (key.startsWith('headwear_crown')) {
+    return { height: -15, size: 100, spacing: 0 }
   }
   return category === 'NOSE'
     ? { height: 0, size: 65, spacing: 0 }
@@ -682,6 +733,7 @@ function initialCosmetics(): MockCosmetic[] {
         ...DISABLED_HAIR_BACK,
         ...DISABLED_OUTFITS,
         ...DISABLED_SHOES,
+        ...DISABLED_HAND_ITEMS,
       ].includes(key),
       sortOrder: position * 10,
       imageUrl: null,
@@ -706,10 +758,11 @@ export interface MockDb {
   entries: Map<number, Entry[]>
   /** Erfahrungspunkte, die nicht aus der Filmliste kommen (z. B. erster Avatar) */
   bonusXp: Map<number, number>
-  /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
-  avatars: Map<number, Avatar>
-  /** Gespeicherte Outfits je Person, neueste zuerst */
-  looks: Map<number, AvatarLook[]>
+  /**
+   * Gespeicherte Avatare je Person, ältester zuerst; genau einer ist aktiv (das Profilbild).
+   * Ohne Avatar antwortet `GET /api/me/avatar` mit `404`
+   */
+  avatars: Map<number, Avatar[]>
   /** Erreichte Meilensteine je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
   badges: Map<number, Map<string, string>>
   /** Stand eigener Regeln (`SPECIAL`) je Person, soweit ihn nicht die Filmliste ergibt */
@@ -735,6 +788,9 @@ function initialDb(): MockDb {
     id: 1,
     email: 'ani@example.org',
     username: 'ani',
+    firstName: 'Ani',
+    lastName: 'Kino',
+    birthDate: '2002-05-17',
     country: 'DE',
     streamingServices: [8],
     createdAt: '2026-10-01T10:00:00Z',
@@ -796,6 +852,10 @@ function initialDb(): MockDb {
           id: 4 + index,
           email: `${username.replace(/[._]/g, '-')}@example.org`,
           username,
+          // Konten von vor den Stammdaten haben noch keine Namen
+          firstName: null,
+          lastName: null,
+          birthDate: null,
           country: 'DE',
           streamingServices: [],
           createdAt: '2026-11-01T12:00:00Z',
@@ -808,7 +868,6 @@ function initialDb(): MockDb {
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
     avatars: new Map(),
-    looks: new Map(),
     badges: new Map(),
     special: new Map(),
     movieLists: {},

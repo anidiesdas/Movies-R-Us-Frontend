@@ -6,7 +6,7 @@ import ProfileMenu from '@/components/ProfileMenu.vue'
 import { t } from '@/i18n'
 import { MAIN_AREAS } from '@/router/areas'
 
-const props = defineProps<{ userName: string; email: string }>()
+const props = defineProps<{ userName: string }>()
 </script>
 
 <template>
@@ -24,7 +24,7 @@ const props = defineProps<{ userName: string; email: string }>()
       <AppIcon :name="tab.icon" :size="26" />
     </RouterLink>
     <div class="app-tab-bar__profile">
-      <ProfileMenu :user-name="props.userName" :email="props.email" placement="up" />
+      <ProfileMenu :user-name="props.userName" placement="up" />
     </div>
   </nav>
 </template>
@@ -58,8 +58,8 @@ const props = defineProps<{ userName: string; email: string }>()
   color: var(--color-text-muted);
   border-radius: var(--radius-button);
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .app-tab-bar__tab:hover {
@@ -72,7 +72,7 @@ const props = defineProps<{ userName: string; email: string }>()
 }
 
 .app-tab-bar__tab:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

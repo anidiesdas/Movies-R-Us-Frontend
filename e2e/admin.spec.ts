@@ -69,13 +69,13 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
     'hair_curls_tight',
   )
 
-  // Die Mütze als Belohnung mit dem Meilenstein verbinden
-  await page.getByLabel('Ebene').selectOption('HEADWEAR')
-  const beanie = page.locator('[data-key="headwear_beanie"]')
-  await beanie.getByRole('button', { name: 'Bearbeiten' }).click()
-  await beanie.locator('select[id$="-milestone"]').selectOption('MOVIES_10')
-  await beanie.getByRole('button', { name: 'Speichern' }).click()
-  await expect(beanie.locator('form')).toHaveCount(0)
+  // Die Katze als Belohnung mit dem Meilenstein verbinden; Kopfbedeckungen sind seit V35 frei
+  await page.getByLabel('Ebene').selectOption('PET')
+  const cat = page.locator('[data-key="pet_cat"]')
+  await cat.getByRole('button', { name: 'Bearbeiten' }).click()
+  await cat.locator('select[id$="-milestone"]').selectOption('MOVIES_10')
+  await cat.getByRole('button', { name: 'Speichern' }).click()
+  await expect(cat.locator('form')).toHaveCount(0)
 
   // Ohne Neuladen weiter, damit die Mocks den Stand behalten
   await page.getByRole('link', { name: 'Zur App' }).click()
@@ -83,10 +83,10 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!', { exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
-  await page.getByRole('menuitem', { name: 'Fortschritt und Abzeichen' }).click()
+  await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).first().click()
+  await page.getByRole('link', { name: 'Fortschritt und Abzeichen' }).click()
   const corner = page.getByRole('region', { name: 'Popcorn-Ecke' })
   await expect(corner.getByText('0 von 1 freigeschaltet')).toBeVisible()
   const card = page.locator('.badge-tile', { hasText: 'Kleine Tüte Popcorn' })
@@ -96,12 +96,12 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await card.getByRole('button').click()
   const tooltip = card.getByRole('tooltip')
   await expect(tooltip).toContainText('Schaltet frei')
-  await expect(tooltip).toContainText('Mütze')
+  await expect(tooltip).toContainText('Katze')
   await expect(tooltip.locator('.badge-tile__part')).toHaveCSS('filter', 'grayscale(1)')
   await page.keyboard.press('Escape')
 
-  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
-  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await page.getByRole('link', { name: 'Avatar ändern' }).click()
+  await page.getByRole('link', { name: 'Neuen Avatar erstellen' }).click()
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
   await page.locator('label[for="avatar-part-hair_curls_tight"]').click()
   const hair = page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')

@@ -8,20 +8,21 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Profil und Einstellungen öffnet ein Menü am Avatar, am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
+Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Mein Profil** (`/profile`, mit dem Reiter „Filme“: eigene Zahlen, Gesehen, Unbewertet, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). „Mein Profil“ hat einen festen Kopf mit Avatar, `@nutzername`, Datum der Registrierung, Level und angepinnten Abzeichen; darunter wechselt eine Reiterleiste wie bei tracker.gg den Inhalt: Filme (Zahlen, Gesehen, Watchlist), Statistik, Fortschritt und Abzeichen, Rückblick, Import und Export, Dies oder das, Tierlist. Das Menü am Avatar (am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste) ist kompakt: Profil bearbeiten, Teilen, Design (Hell, Dunkel, wie das System) und Sprache als je eine Umschaltleiste, Abmelden. „Profil bearbeiten“ (`/profile/edit`) hat die Reiter Stammdaten (E-Mail, Vor- und Nachname, Geburtsdatum, Nutzername, Land, Streamingdienste, Passwort), Privatsphäre und App-Einstellungen.
 
 ### Start und eigene Filme
 
 - **Deutsch und Englisch:** die ganze Oberfläche in beiden Sprachen, Datum als `17.12.2026` bzw. `17/12/2026`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
-- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
+- **Registrierung und Login** (JWT) mit Vor- und Nachname und Geburtsdatum (mindestens 16 Jahre); Stammdaten, Land und eigene Streamingdienste unter „Profil bearbeiten“; „Mein Profil“ zeigt das Datum der Registrierung und seit wie vielen Tagen man dabei ist, die E-Mail nur „Profil bearbeiten“
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
-- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend
+- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend; schon jetzt entsteht es aus der Filmliste
 - **Minispiele:** „Dies oder das“ (zwei zufällige gesehene Filme, einen wählen, daraus entsteht eine persönliche Rangliste) und Tierlist
+- **„Dein Geschmack“** (Reiter „Geschmack“ in „Mein Profil“, `/profile/taste`): das eigene Geschmacksprofil in fünf Kapiteln zum Durchklicken: ein Satz mit Genre-Scheinwerfer, Genres als Waage oder Netz, Jahrzehnte als Filmstreifen mit Zeitreise-Regler, Stichwörter als Wortwolke und Regie und Hauptrollen als Abspann. Berechnet wird es aus der Filmliste: Bewertungen mit 0 bis 10 Punkten (5 Punkte sind neutral, 10 zählen voll positiv, 0 voll negativ), gesehene Filme ohne Bewertung und die Watchlist
 - **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
-- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde
+- **Persönlicher Tracker:** Filme mit Status, Bewertung, Datum des Sehens und Tags; die Watchlist zeigt, wann ein Film gespeichert wurde; gesehene Filme ohne Bewertung sammelt der Reiter „Unbewertet“, dort bewertet man sie mit einem Tipp auf eine Punkteleiste von 0 bis 10
 - **Import und Export:** Letterboxd, IMDb, Netflix (CSV) übernehmen; Export als CSV
 - **Regal- und Plakat-Scan:** Regal oder Plakat fotografieren, erkannte Filme mit einem Tipp eintragen
 
@@ -55,6 +56,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
 - **Verwaltung** (`/admin`, eigener Zugang des Teams statt eines Kontos): Meilensteine als Regel mit Zielwert anlegen und zu Abzeichen machen, sie und ihre Kategorien umbenennen und neue Kategorien anlegen, Cosmetics anlegen, mit einem Meilenstein verbinden, an- und ausschalten, in ihrer Reihenfolge verschieben und Bilder hochladen
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
+- **Bewegung:** Seiten blenden beim Wechsel über (View Transitions), Listen erscheinen gestaffelt, Knöpfe geben beim Drücken nach; bei „Bewegung reduzieren“ bleibt nur eine kurze Überblendung. Screenreader hören nach jedem Seitenwechsel den Titel der neuen Seite
 
 ### Optional
 
@@ -71,7 +73,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`
 | Styling und CI | Tailwind CSS (mobile-first), eigene Klassen nach BEM, Farben als `rgb()` |
 | Diagramme | Chart.js |
 | Geschmackslandkarte und Spielfeld | PixiJS (2D-Grafik mit WebGL), Howler.js (Klänge) |
-| Avatar | 17 Ebenen in einem SVG: Figur und Teile als Bilder (WebP) auf einer gemeinsamen Leinwand, Haut und Haare per SVG-Filter gefärbt; Hintergrund, Aura, Rahmen und Status-Bubble als SVG |
+| Avatar | 17 Ebenen in einem SVG: Figur und Teile als Bilder (WebP) auf einer gemeinsamen Leinwand, Haut und Haare per SVG-Filter gefärbt; Haustiere ganz vorne mit eigenem Schatten |
 | Swipe-Gesten | `@vueuse/gesture` bzw. Pointer Events |
 | Texterkennung beim Scan | Tesseract.js (läuft im Browser) |
 | Posterfarben | node-vibrant |
@@ -126,7 +128,7 @@ Die App läuft danach unter `http://localhost:5173`. Anfragen an `/api` leitet d
 VITE_USE_MOCKS=true npm run dev
 ```
 
-Alle Endpunkte antworten dann aus Mock Service Worker (`src/mocks/`) mit Beispieldaten für eine volle App (`src/mocks/demo/`). Anmelden mit `ani@example.org` und `geheim-genug-123` oder ein neues Konto registrieren; die Daten liegen nur im Speicher des Browsers und sind nach dem Neuladen zurückgesetzt.
+Alle Endpunkte antworten dann aus Mock Service Worker (`src/mocks/`) mit Beispieldaten für eine volle App (`src/mocks/demo/`). Anmelden mit `ani@example.org` und `geheim-genug-123` oder ein neues Konto registrieren; die Daten liegen nur im Speicher des Browsers und sind nach dem Neuladen zurückgesetzt. Nur die Refresh-Tokens der Mocks liegen im `localStorage` (`moviesrus.mock.refreshTokens`), damit zwei Tabs dieselben Sitzungen sehen; sie werden wie im Backend bei jeder Erneuerung ersetzt, und Zugriffstokens laufen nach 60 Minuten ab.
 
 Für den Großbild-Modus im lokalen Netz (Handy und Laptop im selben WLAN) den Server mit `npm run dev -- --host` starten und `VITE_PUBLIC_APP_URL` auf die IP-Adresse des Laptops setzen, damit der QR-Code auf dem Handy funktioniert. Kamera (Scan) und PWA brauchen auf dem Handy HTTPS; dafür eignet sich z. B. `@vitejs/plugin-basic-ssl`.
 
@@ -172,19 +174,23 @@ src/
 │   ├── TrailerFeedView.vue
 │   ├── ThisOrThatView.vue      Minispiel „Dies oder das“
 │   ├── TierListView.vue        Minispiel Tierlist
-│   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Watchlist; später Import und Export
+│   ├── MyProfileView.vue       „Mein Profil“: fester Kopf, Reiter für die Seiten darunter
+│   ├── TrackerView.vue         Reiter „Filme“: Zahlen, Gesehen, Unbewertet, Watchlist
 │   ├── ScanView.vue
 │   ├── MovieDetailView.vue
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
 │   ├── RecapView.vue
 │   ├── ProgressView.vue        Spielfeld mit Level, Abzeichen und Timeline
-│   ├── AvatarView.vue          Avatar ändern (Profilmenü, Stift in „Meine Filme“)
+│   ├── AvatarsView.vue         Meine Avatare (Stift am Avatar in „Mein Profil“)
+│   ├── AvatarView.vue          Editor eines Avatars (aus „Meine Avatare“)
 │   ├── ImportView.vue          Import und Export
 │   ├── GroupsView.vue
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
 │   ├── RemoteView.vue          Handy als Fernbedienung
-│   ├── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden
+│   ├── ProfileEditView.vue     „Profil bearbeiten“ mit Reitern
+│   ├── ProfileDetailsView.vue  Reiter Stammdaten: E-Mail, Name, Geburtsdatum, Land, Dienste, Passwort
+│   ├── TasteProfileView.vue    Reiter „Geschmack“: Geschmacksprofil in fünf Kapiteln
 │   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
 │   ├── PrivacyView.vue         Daten, Sitzungen, Konto löschen
 │   ├── AdminLoginView.vue      Anmeldung der Verwaltung
@@ -203,15 +209,23 @@ src/
 │   ├── SearchScopeTabs.vue     Reiter der Suche mit Trefferzahl (WAI-ARIA „Tabs“)
 │   ├── PersonCard.vue          Treffer der Personensuche mit bekannten Filmen
 │   ├── ProviderList.vue        mit Länderauswahl und JustWatch-Hinweis
-│   ├── ProfileMenu.vue         Menü am Avatar (Profil, Teilen, Privatsphäre, Einstellungen, Design)
+│   ├── ProfileMenu.vue         Menü am Avatar (Profil bearbeiten, Teilen, Design, Sprache)
+│   ├── SectionTabs.vue         Reiterleiste mit Unterstrich (Mein Profil, Profil bearbeiten)
 │   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum
+│   ├── PointsRating.vue        Punkteleiste 0 bis 10 zum schnellen Bewerten
 │   ├── TasteMap.vue            PixiJS-Karte mit Klängen
+│   ├── TasteSpotlight.vue      Genre-Scheinwerfer: ein Strahl je Genre
+│   ├── TasteBalance.vue        Genres als Waage oder Netz
+│   ├── TasteTimeline.vue       Jahrzehnte als Filmstreifen mit Regler
+│   ├── TasteCloud.vue          Stichwörter als Wortwolke
+│   ├── TasteCredits.vue        Regie und Hauptrollen als Abspann
+│   ├── TastePosterStack.vue    die drei Filme, die den Geschmack prägen, als Posterstapel
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
 │   ├── BadgeCollection.vue     Abzeichen einer Kategorie mit „3 von 11 freigeschaltet“
 │   ├── BadgeTile.vue           ein Abzeichen; Voraussetzung, Fortschritt und Belohnung im Tooltip
-│   ├── BadgeGrid.vue           erreichte Abzeichen im Profil, bis zu drei angepinnt
+│   ├── BadgeGrid.vue           erreichte Abzeichen, bis zu drei für den Profilkopf angepinnt
 │   ├── AvatarFigure.vue        zeichnet einen Avatar in 17 Ebenen, ganz oder als Kopf-Ausschnitt
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
@@ -220,10 +234,10 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar; später useSwipe, useEventSource, useCamera
-├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, stats, discovery, gamification, progress, events, rooms
+├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar, useReveal, usePageAnnouncer, useTaste; später useSwipe, useEventSource, useCamera
+├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, taste, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
-├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche
+├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche, Seitenübergänge
 ├── i18n/               Texte der Oberfläche (de.ts, en.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo und Maskottchen
@@ -237,7 +251,7 @@ feedback/               Feedback-Modus: Vorschau der App, in der man Elemente ma
 docs/                   Designkonzept
 ```
 
-Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search` und `settings`.
+Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `MyProfileView`, `TrackerView`, `ProfileEditView`, `ProfileDetailsView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search` und `settings`.
 
 ## Seitenplan
 
@@ -330,12 +344,13 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - **Poster-Quiz:** `QuizBoard` zeigt ein unscharfes Poster, das langsam schärfer wird; wer zuerst richtig rät, bekommt die meisten Punkte.
 - **Gruppen-Challenges:** `ChallengeProgress` zeigt den gemeinsamen Fortschritt.
-- **Abzeichen im Profil:** `BadgeGrid` zeigt die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat. Bis zu drei lassen sich anpinnen und stehen dann ganz vorne.
+- **Abzeichen im Profil:** `BadgeGrid` im Reiter „Fortschritt und Abzeichen“ zeigt die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat. Bis zu drei lassen sich anpinnen; sie stehen dann ganz vorne und im Kopf von „Mein Profil“.
 - **Rückblicke:** `RecapCard` erzeugt eine Karte im Hochformat, die sich als Bild speichern oder über die Teilen-Funktion des Handys verschicken lässt.
 
 ### Level, Avatar und Spielfeld
 
-- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar in 17 Ebenen zusammen: eine Figur im 2D-Stil mit Schatten an Hals, Ohren, Armen, Bauch und Beinen, Augenbrauen in der Haarfarbe, Augen, Nase, Mund, zwanzig Frisuren im Urban-Stil mit Glanzlichtern und Schatten (nach Länge sortiert, kurze zuerst, mit Filtern nach Länge, Struktur und Form), Kleidung über der Frisur, Schuhe über der Kleidung (weiße Sneaker, High-Tops, Canvas-Sneaker, Boots, Lederschuhe, Slip-ons, Plüschschuhe zum Bienenkostüm), Brillen (Größe und Höhe einstellbar), Gegenstände in der Hand über der Kleidung mit Händen in der gewählten Hautfarbe (Handy, Kaffeebecher, Skateboard, Spraydose), Kopfbedeckungen (Basecap, Mütze, Fischerhut, Kopfhörer, Krone), Zubehör, Hintergrund, Rahmen und mehr. Unter „Körper“ und „Nase“ wählt man eine von sechs Hautfarben, unter „Frisur“ eine von neun Haarfarben, die auch die Augenbrauen färbt, und unter „Augen“ eine von neun Augenfarben; die App färbt Figur, Nase, Haare und Iris damit ein. Augen und Augenbrauen (je Größe, Höhe, Abstand, unabhängig voneinander), Nase und Mund (je Größe, Höhe) stellt man mit Schiebereglern in drei Stufen ein; die Augenbrauen wählt man im Reiter „Augen“. Ohne Frisur hat der Avatar eine Glatze. Outfits (T-Shirt & Jeans-Shorts, Kleid, Pulli & Jeans, Anzug, Bienenkostüm) gehören als Ganzes zusammen, Schuhe wählt man getrennt; die Farben von Outfits und Schuhen sind eine Kachel mit Farbkreisen darüber, und jede Farbe lässt sich einzeln freischalten. Welche Ebene man ändert, wählt man wie in einem Shop über eine Leiste mit Symbolen; ein Filter zeigt in Reitern mit gesperrten Teilen alle, nur freigeschaltete oder nur gesperrte, und unter „Meine Outfits“ lassen sich Haare, Kleidung, Schuhe und Zubehör unter einem Namen speichern und wieder anziehen. Jede Auswahl zeigt nur das Teil selbst, ohne Figur; „Zufällig“ würfelt alles neu (Teile, freiwillige Ebenen, Farben und Regler), „Standard“ setzt auf den Vorschlag zurück. Die Vorschau ist groß und steht am Handy über der Auswahl; die Kacheln zeigen nur das Teil, ohne Namen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (Titel und Voraussetzung des Meilensteins, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“). Solange das Team Teile und Meilensteine noch nicht verbunden hat, etwa bei den Kopfbedeckungen, steht dort „Wie du dieses Teil freischaltest, ist noch geheim.“ Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar aus Bildern und SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert. Alle Avatar-Bilder unter `src/assets/avatar/` (Figur, Gesicht, Frisuren, Kleidung, Schuhe, Brillen, Gegenstände in der Hand, Kopfbedeckungen und Hintergründe) hat das Team eigens für dieses Projekt gezeichnet; sie gehören zum Projekt und sind keine Platzhalter.
+- **Mehrere Avatare:** Der Stift am Avatar im Kopf von „Mein Profil“ öffnet zuerst `AvatarsView` (`/avatars`) mit allen gespeicherten Avataren, höchstens 20. Der aktive ist das Profilbild überall in der App und trägt „Aktiv“. Antippen öffnet den Editor (`/avatar?id=…`), „+“ beginnt einen neuen beim Vorschlag (`/avatar?new`). Wer einen Avatar speichert, macht ihn zum Profilbild. Einzelne Avatare löscht man mit dem X, mehrere über „Auswählen“; der aktive lässt sich nicht löschen, und jedes Löschen fragt nach. Erfahrungspunkte und Fortschritt gehören zum Konto, nicht zu einem Avatar. Jeder Avatar hat eine ID, damit spätere Funktionen wie Duelle einen davon wählen können.
+- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar in 17 Ebenen zusammen: eine Figur im 2D-Stil mit Schatten an Hals, Ohren, Armen, Bauch und Beinen, Augenbrauen in der Haarfarbe, Augen, Nase, Mund, zwanzig Frisuren im Urban-Stil mit Glanzlichtern und Schatten (nach Länge sortiert, kurze zuerst, mit Filtern nach Länge, Struktur und Form), Kleidung über der Frisur, Schuhe über der Kleidung (weiße Sneaker, High-Tops, Canvas-Sneaker, Boots, Lederschuhe, Slip-ons, Plüschschuhe zum Bienenkostüm), Brillen (Größe und Höhe einstellbar), Gegenstände in der Hand über der Kleidung mit Händen in der gewählten Hautfarbe (Handy, Kaffeebecher, Skateboard, Spraydose), Kopfbedeckungen (Basecap, Mütze, Fischerhut, Kopfhörer, Krone), Zubehör, Hintergrund, Rahmen und mehr. Unter „Körper“ und „Nase“ wählt man eine von sechs Hautfarben, unter „Frisur“ eine von neun Haarfarben, die auch die Augenbrauen färbt, und unter „Augen“ eine von neun Augenfarben; die App färbt Figur, Nase, Haare und Iris damit ein. Augen und Augenbrauen (je Größe, Höhe, Abstand, unabhängig voneinander), Nase und Mund (je Größe, Höhe) stellt man mit Schiebereglern in drei Stufen ein; die Augenbrauen wählt man im Reiter „Augen“. Ohne Frisur hat der Avatar eine Glatze. Outfits (T-Shirt & Jeans-Shorts, Kleid, Pulli & Jeans, Anzug, Bienenkostüm) gehören als Ganzes zusammen, Schuhe wählt man getrennt; die Farben von Outfits und Schuhen sind eine Kachel mit Farbkreisen darüber, und jede Farbe lässt sich einzeln freischalten. Welche Ebene man ändert, wählt man wie in einem Shop über eine Leiste mit Symbolen; ein Filter zeigt in Reitern mit gesperrten Teilen alle, nur freigeschaltete oder nur gesperrte, und unter „Meine Outfits“ lassen sich Haare, Kleidung, Schuhe und Zubehör unter einem Namen speichern und wieder anziehen. Jede Auswahl zeigt nur das Teil selbst, ohne Figur; „Zufällig“ würfelt alles neu (Teile, freiwillige Ebenen, Farben und Regler), „Standard“ setzt auf den Vorschlag zurück. Die Vorschau ist groß und steht am Handy über der Auswahl; die Kacheln zeigen nur das Teil, ohne Namen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (Titel und Voraussetzung des Meilensteins, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“). Solange das Team Teile und Meilensteine noch nicht verbunden hat, etwa bei den Kopfbedeckungen, steht dort „Wie du dieses Teil freischaltest, ist noch geheim.“ Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar aus Bildern und SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste und im Kopf von „Mein Profil“. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert. Alle Avatar-Bilder unter `src/assets/avatar/` (Figur, Gesicht, Frisuren, Kleidung, Schuhe, Brillen, Gegenstände in der Hand, Kopfbedeckungen und Hintergründe) hat das Team eigens für dieses Projekt gezeichnet; sie gehören zum Projekt und sind keine Platzhalter.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.
@@ -358,7 +373,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 - API-Module wie `src/api/status.ts` bekommen den Client als Parameter, z. B. `fetchStatus(client)`. So lassen sie sich ohne Backend testen.
 - Wie die Anfrage beim Backend ankommt: im Dev-Server über den Vite-Proxy (`VITE_API_PROXY_TARGET`), im Container über nginx (`BACKEND_URL`). Beide leiten `/api` weiter, deshalb braucht es im Normalfall kein CORS.
 - Ob die Verbindung steht, zeigt die Fußzeile der App (`BackendStatus`, ruft `GET /api/status`).
-- Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an. Das Zugriffstoken liegt nur im Speicher, das Refresh-Token in `localStorage`; beim Start stellt der Router-Guard die Sitzung damit wieder her.
+- Ein **Request-Interceptor** hängt das JWT als `Authorization: Bearer <token>` an. Das Zugriffstoken liegt nur im Speicher, das Refresh-Token in `localStorage`; beim Start stellt der Router-Guard die Sitzung damit wieder her. Alle Tabs teilen sich dieses eine Refresh-Token, das das Backend bei jeder Erneuerung ersetzt: Der Auth-Store liest es erst direkt vor dem Senden, Tabs erneuern über eine Web Lock (`moviesrus.refresh`) nacheinander, und ein `401` löscht nie ein Token, das ein anderer Tab inzwischen gespeichert hat. So hält das Backend einen zweiten Tab nie für einen Dieb und beendet keine Sitzungen. Meldet ein Tab ab, melden sich die anderen über das `storage`-Ereignis sofort mit ab; gehört ein erneuertes Token einer anderen Person, übernimmt der Tab es nicht still.
 - Ein **Response-Interceptor** behandelt Fehler zentral: Bei `401` erneuert er die Sitzung **einmal** für alle gleichzeitigen Anfragen und wiederholt sie. Klappt das nicht, geht es zum Login mit dem Hinweis „Sitzung abgelaufen“. Alle Fehler kommen als `ApiError` mit deutscher Meldung und Feldfehlern an; `useFormErrors` zeigt sie am Formular.
 - **Typen:** `src/api/schema.d.ts` ist aus der OpenAPI-Spezifikation erzeugt. `src/api/types.ts` leitet daraus wenige, lesbare Typen ab (`User`, `MovieSummary`, `MovieDetail`, `Group` …), passend zu den wiederverwendbaren DTOs des Backends.
 - **Live-Updates** (Gruppen-Match, Quiz, Großbild-Modus, optional Benachrichtigungen) kommen über Server-Sent Events. `useEventSource` baut die Verbindung auf und verbindet sich nach Abbrüchen neu.
@@ -372,7 +387,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 | Grau | `rgb(149 156 168)` | `--color-neutral` | Rahmen, Sekundärtext, inaktive Elemente |
 | Gelb | `rgb(255 229 130)` | `--color-accent` | Hervorhebungen, XP, Abzeichen, Level-Aufstieg |
 
-- Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
+- Farben, Schriften, Abstände, Radien sowie Dauer und Kurve aller Bewegungen (`--duration-*`, `--ease-*`, `--stagger`) stehen zentral in `src/styles/tokens.css`. Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
 - Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug, Original) und `logo-wordmark-tight.webp` (zugeschnitten, für die App). Das Maskottchen ist eine Fledermaus mit 19 Posen in `mascot/` (Originale in `mascot/original/`); Komponenten zeigen sie mit `<BrandMascot pose="popcorn" />`. Logo und Maskottchen stehen immer direkt auf dem Hintergrund, ohne eigene Fläche dahinter. Die Übersicht der Posen steht im [Designkonzept](docs/designkonzept.md#maskottchen).
 - Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
 - **Dunkles Design:** `tokens.css` setzt die dunklen Werte unter `:root[data-theme='dark']`. Der Store `settings` setzt `data-theme` nach der Wahl im Profilmenü (Hell, Dunkel, wie das System) und merkt sie sich im `localStorage`; ein kleines Skript in `index.html` setzt es schon vor dem ersten Zeichnen.
@@ -387,7 +402,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - **Unit- und Komponententests:** Vitest und Vue Test Utils prüfen Komponenten, Stores und Composables. `src/__tests__/harness.ts` baut den App-Kontext wie `main.ts` auf: echter HTTP-Client, Pinia und Router, die Antworten kommen aus den Mock-Handlern. So testen die Ansichten den ganzen Weg von der Oberfläche bis zur Anfrage.
 - **Mock Service Worker:** simuliert die REST-API und die SSE-Streams, sodass Tests und Entwicklung ohne laufendes Backend möglich sind.
-- **End-to-End:** Playwright testet komplette Abläufe am Desktop und auf dem Pixel 7, bisher Stöbern ohne Konto, Anmeldung, Suche, Filmdetails und Gruppe gründen. Die App läuft dafür im Modus `e2e` (`.env.e2e`) mit Mocks, die CI braucht also kein Backend. Später kommen Onboarding-Swipe, Film eintragen, CSV-Import und Filmabend dazu; den Großbild-Modus testen zwei Browser-Kontexte (Bildschirm und Handy).
+- **End-to-End:** Playwright testet komplette Abläufe am Desktop und auf dem Pixel 7, bisher Stöbern ohne Konto, Anmeldung, Suche, Filmdetails, Gruppe gründen und zwei Tabs mit einer Sitzung (`e2e/session.spec.ts`, mit vorgestellter Uhr in einem Tab). Die App läuft dafür im Modus `e2e` (`.env.e2e`) mit Mocks, die CI braucht also kein Backend. Später kommen Onboarding-Swipe, Film eintragen, CSV-Import und Filmabend dazu; den Großbild-Modus testen zwei Browser-Kontexte (Bildschirm und Handy).
 
 ## Code-Qualität
 
@@ -425,6 +440,16 @@ Alle Regeln zu Benennung (BEM), Farben, Code-Stil, Tests und Git stehen in **[KO
 - Commits und Pull-Request-Titel im Format Conventional Commits, z. B. `feat(discovery): Swipe-Gesten`
 - Änderungen nur per Pull Request mit mindestens einem Review und grüner CI
 - Umsetzungsreihenfolge und Standardwerte: [CLAUDE.md](CLAUDE.md)
+
+### Arbeiten mit dem Claude-Code-Team
+
+In `.claude/agents/` liegen Rollen für Claude Code, die in beiden Repositories gleich sind. Gestartet wird mit dem Projektkoordinator als einziger Ansprechperson:
+
+```bash
+claude --agent projektkoordinator
+```
+
+Er verteilt die Arbeit an Software-Architekt, UI/UX-Experte, Backend- und Frontend-Entwicklung, Qualitätssicherung, Code-Review, Sicherheit und Datenschutz, DevOps und CI sowie technische Redaktion und meldet sich bei laufender Arbeit alle 5 Minuten mit einem Bericht. Jedes Feature wird in fünf Arten getestet: UI/UX, Stabilität, Qualität, Logik und Technik.
 
 ## Team
 

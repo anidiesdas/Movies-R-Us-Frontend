@@ -12,7 +12,7 @@ async function openProfile() {
   const harness = createHarness()
   await harness.signIn()
   const wrapper = harness.mount(App)
-  await visit(harness.router, '/profile')
+  await visit(harness.router, '/profile/edit')
   return { harness, wrapper }
 }
 
@@ -24,7 +24,7 @@ function buttonByText(wrapper: Awaited<ReturnType<typeof openProfile>>['wrapper'
   return button
 }
 
-describe('ProfileView', () => {
+describe('ProfileDetailsView', () => {
   it('speichert Nutzername, Land und Streamingdienste', async () => {
     const { wrapper } = await openProfile()
 
@@ -65,6 +65,9 @@ describe('ProfileView', () => {
         id: 2,
         email: 'mika@example.org',
         username: 'mika.k',
+        firstName: null,
+        lastName: null,
+        birthDate: null,
         country: 'DE',
         streamingServices: [],
         createdAt: '2026-10-05T18:00:00Z',
@@ -103,13 +106,64 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
-  it('zeigt Registrierung mit Datum, Uhrzeit und Dauer', async () => {
+  it('zeigt die E-Mail nur zum Lesen und keine Abzeichen', async () => {
     const { wrapper } = await openProfile()
 
-    const time = wrapper.get('time')
-    expect(time.attributes('datetime')).toBe('2026-10-01T10:00:00Z')
-    expect(time.text()).toMatch(/Dabei seit 01\.10\.2026 um \d{2}:\d{2} Uhr/)
-    expect(wrapper.text()).toMatch(/Seit (heute|1 Tag|\d+ Tagen) dabei/)
+    expect(wrapper.get('.profile-view__readonly').text()).toBe('ani@example.org')
+    expect(wrapper.find('input[type="email"]').exists()).toBe(false)
+    expect(wrapper.find('.badge-grid').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('speichert Vor- und Nachname und Geburtsdatum', async () => {
+    const { wrapper } = await openProfile()
+
+    await wrapper.get('input[autocomplete="given-name"]').setValue('  Zoë ')
+    await wrapper.get('input[autocomplete="family-name"]').setValue("O'Neill-Müller")
+    await wrapper.get('input[autocomplete="bday"]').setValue('03.04.1999')
+    await wrapper.findAll('form')[0]?.trigger('submit')
+    await settle()
+
+    expect(db.accounts[0]?.user).toMatchObject({
+      firstName: 'Zoë',
+      lastName: "O'Neill-Müller",
+      birthDate: '1999-04-03',
+    })
+    wrapper.unmount()
+  })
+
+  it('meldet ein zu junges Geburtsdatum schon im Feld', async () => {
+    const { wrapper } = await openProfile()
+    const nextYear = new Date().getFullYear() - 10
+
+    const input = wrapper.get('input[autocomplete="bday"]')
+    await input.setValue(`01.01.${String(nextYear)}`)
+    await input.trigger('blur')
+
+    expect(wrapper.text()).toContain(de.auth.tooYoung(16))
+    wrapper.unmount()
+  })
+
+  it('meldet Fehler des Servers am Feld', async () => {
+    const { wrapper } = await openProfile()
+
+    await wrapper.get('input[autocomplete="given-name"]').setValue('Ani2')
+    await wrapper.findAll('form')[0]?.trigger('submit')
+    await settle()
+
+    expect(wrapper.text()).toContain('Der Name darf nur Buchstaben')
+    expect(db.accounts[0]?.user.firstName).toBe('Ani')
+    wrapper.unmount()
+  })
+
+  it('bittet ältere Konten, die Stammdaten nachzutragen', async () => {
+    const account = db.accounts[0]
+    if (account) {
+      Object.assign(account.user, { firstName: null, lastName: null, birthDate: null })
+    }
+    const { wrapper } = await openProfile()
+
+    expect(wrapper.text()).toContain(de.profile.namesMissing)
     wrapper.unmount()
   })
 })

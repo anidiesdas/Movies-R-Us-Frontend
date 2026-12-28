@@ -2169,8 +2169,8 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Eigenen Avatar lesen
-     * @description 404, solange noch kein Avatar gespeichert ist.
+     * Aktiven Avatar lesen
+     * @description Das Profilbild; 404, solange noch kein Avatar gespeichert ist.
      */
     get: {
       parameters: {
@@ -2207,8 +2207,8 @@ export interface paths {
       }
     }
     /**
-     * Avatar zusammenstellen
-     * @description Ein Teil je Kategorie, Zubehör freiwillig. Nur freigeschaltete Teile; der erste Avatar bringt einmalig 25 XP (xpAwarded).
+     * Aktiven Avatar zusammenstellen
+     * @description Ändert das Profilbild, ohne Avatar entsteht der erste. Ein Teil je Kategorie, Zubehör freiwillig. Nur freigeschaltete Teile; der erste Avatar bringt einmalig 25 XP (xpAwarded).
      */
     put: {
       parameters: {
@@ -2262,7 +2262,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/me/avatar/looks': {
+  '/api/me/avatars': {
     parameters: {
       query?: never
       header?: never
@@ -2270,8 +2270,8 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Gespeicherte Outfits lesen
-     * @description Neueste zuerst.
+     * Eigene Avatare lesen
+     * @description In der Reihenfolge, in der sie entstanden sind; genau einer ist aktiv (active) und das Profilbild. Leer, solange es keinen gibt.
      */
     get: {
       parameters: {
@@ -2288,7 +2288,7 @@ export interface paths {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['AvatarLookResponse'][]
+            'application/json': components['schemas']['AvatarResponse'][]
           }
         }
         /** @description Not Authorized */
@@ -2309,8 +2309,8 @@ export interface paths {
     }
     put?: never
     /**
-     * Outfit speichern
-     * @description Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe; nur die Kleidung ist Pflicht (ohne Frisur eine Glatze). Nur freigeschaltete Teile. Angezogen wird im Frontend und mit PUT /api/me/avatar gespeichert.
+     * Weiteren Avatar speichern
+     * @description Wie PUT /api/me/avatar, nur als neuer Avatar; er wird das Profilbild. Höchstens 20.
      */
     post: {
       parameters: {
@@ -2321,20 +2321,20 @@ export interface paths {
       }
       requestBody: {
         content: {
-          'application/json': components['schemas']['AvatarLookRequest']
+          'application/json': components['schemas']['AvatarRequest']
         }
       }
       responses: {
-        /** @description Gespeichert */
+        /** @description Gespeichert und aktiv */
         201: {
           headers: {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['AvatarLookResponse']
+            'application/json': components['schemas']['AvatarResponse']
           }
         }
-        /** @description Fremde Kategorie, Kleidung fehlt, Teil gesperrt */
+        /** @description Teil fehlt, ist unbekannt oder gesperrt */
         400: {
           headers: {
             [name: string]: unknown
@@ -2355,7 +2355,7 @@ export interface paths {
           }
           content?: never
         }
-        /** @description Höchstzahl gespeicherter Outfits erreicht */
+        /** @description Höchstzahl gespeicherter Avatare erreicht */
         409: {
           headers: {
             [name: string]: unknown
@@ -2364,13 +2364,72 @@ export interface paths {
         }
       }
     }
-    delete?: never
+    /**
+     * Mehrere Avatare löschen
+     * @description Alle oder keiner: Ist ein fremder, unbekannter oder der aktive Avatar dabei, bleibt alles.
+     */
+    delete: {
+      parameters: {
+        query?: {
+          /** @description IDs der Avatare, z. B. ?ids=3&ids=5 */
+          ids?: number[]
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Keine ID angegeben */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Ein Avatar ist unbekannt oder gehört jemand anderem */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Der aktive Avatar ist dabei */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/me/avatar/looks/{id}': {
+  '/api/me/avatars/{id}': {
     parameters: {
       query?: never
       header?: never
@@ -2378,9 +2437,57 @@ export interface paths {
       cookie?: never
     }
     get?: never
-    put?: never
+    /**
+     * Eigenen Avatar ändern
+     * @description Wer speichert, macht den Avatar zum Profilbild.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AvatarRequest']
+        }
+      }
+      responses: {
+        /** @description Teil fehlt, ist unbekannt oder gesperrt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigener Avatar mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
     post?: never
-    /** Outfit löschen */
+    /** Avatar löschen */
     delete: {
       parameters: {
         query?: never
@@ -2413,7 +2520,66 @@ export interface paths {
           }
           content?: never
         }
-        /** @description Kein eigenes Outfit mit dieser ID */
+        /** @description Kein eigener Avatar mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Der aktive Avatar lässt sich nicht löschen */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/avatars/{id}/activate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Avatar als Profilbild wählen
+     * @description Der bisher aktive Avatar bleibt gespeichert.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigener Avatar mit dieser ID */
         404: {
           headers: {
             [name: string]: unknown
@@ -2422,6 +2588,7 @@ export interface paths {
         }
       }
     }
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -3060,6 +3227,59 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/taste-profile': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Eigenes Geschmacksprofil
+     * @description Aus Bewertungen, gesehenen Filmen und Watchlist; abgebrochene Filme zählen nicht. Nur für die Person selbst. Eine Bewertung zählt (Punkte − 5) / 5; ältere Einträge zählen weniger (Halbwertszeit 180 Tage).
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Profil neu berechnet und gespeichert */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['TasteProfileResponse']
+          }
+        }
+        /** @description Nicht angemeldet */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/milestones/{key}/image': {
     parameters: {
       query?: never
@@ -3590,13 +3810,19 @@ export interface components {
      * @example {
      *       "email": "ani@example.org",
      *       "password": "popcorn-und-kino",
-     *       "username": "ani.kino"
+     *       "username": "ani.kino",
+     *       "firstName": "Ani",
+     *       "lastName": "Kino",
+     *       "birthDate": "2002-05-17"
      *     }
      */
     AuthRegisterRequest: {
       email: string
       password: string
       username: string
+      firstName: string
+      lastName: string
+      birthDate: components['schemas']['LocalDate']
     }
     AuthTokenResponse: {
       accessToken?: string
@@ -3649,53 +3875,10 @@ export interface components {
       glassesSize?: number
     }
     /**
-     * @description Outfit speichern
-     * @example {
-     *       "name": "Kinoabend",
-     *       "parts": {
-     *         "HAIR_FRONT": "hair_medium",
-     *         "OUTFIT": "outfit_dress_red",
-     *         "SHOES": "shoes_canvas_black"
-     *       },
-     *       "hairColor": "CHESTNUT"
-     *     }
-     */
-    AvatarLookRequest: {
-      name: string
-      parts: {
-        [key: string]: string
-      }
-      hairColor: components['schemas']['HairColor']
-    }
-    /**
-     * @description Gespeichertes Outfit
-     * @example {
-     *       "id": 7,
-     *       "name": "Kinoabend",
-     *       "parts": {
-     *         "HAIR_FRONT": "hair_medium",
-     *         "OUTFIT": "outfit_dress_red",
-     *         "SHOES": "shoes_canvas_black"
-     *       },
-     *       "hairColor": "CHESTNUT",
-     *       "createdAt": "2026-12-26T18:00:00Z"
-     *     }
-     */
-    AvatarLookResponse: {
-      /** Format: int64 */
-      id?: number
-      name?: string
-      parts?: {
-        [key: string]: string
-      }
-      hairColor?: components['schemas']['HairColor']
-      createdAt?: components['schemas']['Instant']
-    }
-    /**
      * @description Avatar zusammenstellen
      * @example {
      *       "parts": {
-     *         "BACKGROUND": "background_cinema",
+     *         "BACKGROUND": "background_grid_studio",
      *         "BODY": "body_base",
      *         "FACE": "eyes_annoyed",
      *         "EYEBROWS": "brows_soft",
@@ -3727,8 +3910,10 @@ export interface components {
     /**
      * @description Eigener Avatar
      * @example {
+     *       "id": 7,
+     *       "active": true,
      *       "parts": {
-     *         "BACKGROUND": "background_cinema",
+     *         "BACKGROUND": "background_grid_studio",
      *         "BODY": "body_base",
      *         "FACE": "eyes_annoyed",
      *         "EYEBROWS": "brows_soft",
@@ -3751,6 +3936,9 @@ export interface components {
      *     }
      */
     AvatarResponse: {
+      /** Format: int64 */
+      id?: number
+      active?: boolean
       parts?: {
         [key: string]: string
       }
@@ -3897,6 +4085,14 @@ export interface components {
       /** Format: int32 */
       xp?: number
     }
+    Basis: {
+      /** Format: int32 */
+      rated?: number
+      /** Format: int32 */
+      unrated?: number
+      /** Format: int32 */
+      watchlist?: number
+    }
     CollectionRef: {
       /** Format: int64 */
       id?: number
@@ -3960,15 +4156,15 @@ export interface components {
       | 'AURA'
       | 'HAIR_BACK'
       | 'BODY'
-      | 'FACE'
-      | 'EYEBROWS'
       | 'NOSE'
+      | 'FACE'
       | 'MOUTH'
+      | 'EYEBROWS'
       | 'HAIR_FRONT'
-      | 'OUTFIT'
-      | 'SHOES'
-      | 'HAND_ITEM'
       | 'FACE_ACCESSORY'
+      | 'OUTFIT'
+      | 'HAND_ITEM'
+      | 'SHOES'
       | 'HEADWEAR'
       | 'PET'
       | 'FRAME'
@@ -4637,6 +4833,89 @@ export interface components {
       version?: string
       time?: components['schemas']['Instant']
     }
+    /**
+     * @description Merkmal des Geschmacksprofils
+     * @example {
+     *       "key": "878",
+     *       "name": "Science Fiction",
+     *       "weight": 2.4,
+     *       "affinity": 1
+     *     }
+     */
+    TasteItem: {
+      key?: string
+      name?: string
+      /** Format: double */
+      weight?: number
+      /** Format: double */
+      affinity?: number
+    }
+    /**
+     * @description Eigenes Geschmacksprofil, nur für die Person selbst
+     * @example {
+     *       "updatedAt": "2026-12-26T18:00:00Z",
+     *       "basedOn": {
+     *         "rated": 12,
+     *         "unrated": 3,
+     *         "watchlist": 5
+     *       },
+     *       "genres": [
+     *         {
+     *           "key": "878",
+     *           "name": "Science Fiction",
+     *           "weight": 2.4,
+     *           "affinity": 1
+     *         },
+     *         {
+     *           "key": "27",
+     *           "name": "Horror",
+     *           "weight": -0.8,
+     *           "affinity": -0.33
+     *         }
+     *       ],
+     *       "decades": [
+     *         {
+     *           "key": "2010",
+     *           "name": "2010",
+     *           "weight": 3.1,
+     *           "affinity": 1
+     *         }
+     *       ],
+     *       "keywords": [
+     *         {
+     *           "key": "9882",
+     *           "name": "space",
+     *           "weight": 1.2,
+     *           "affinity": 1
+     *         }
+     *       ],
+     *       "directors": [
+     *         {
+     *           "key": "525",
+     *           "name": "Christopher Nolan",
+     *           "weight": 1.8,
+     *           "affinity": 1
+     *         }
+     *       ],
+     *       "actors": [
+     *         {
+     *           "key": "10297",
+     *           "name": "Matthew McConaughey",
+     *           "weight": 1.1,
+     *           "affinity": 1
+     *         }
+     *       ]
+     *     }
+     */
+    TasteProfileResponse: {
+      updatedAt?: components['schemas']['Instant']
+      basedOn?: components['schemas']['Basis']
+      genres?: components['schemas']['TasteItem'][]
+      decades?: components['schemas']['TasteItem'][]
+      keywords?: components['schemas']['TasteItem'][]
+      directors?: components['schemas']['TasteItem'][]
+      actors?: components['schemas']['TasteItem'][]
+    }
     /** @enum {string} */
     UnlockType: 'STARTER' | 'MILESTONE' | 'CHALLENGE'
     UserDeleteRequest: {
@@ -4657,7 +4936,10 @@ export interface components {
      *         8,
      *         337
      *       ],
-     *       "createdAt": "2026-12-17T10:00:00Z"
+     *       "createdAt": "2026-12-17T10:00:00Z",
+     *       "firstName": "Ani",
+     *       "lastName": "Kino",
+     *       "birthDate": "2002-05-17"
      *     }
      */
     UserResponse: {
@@ -4668,6 +4950,9 @@ export interface components {
       country?: string
       streamingServices?: number[]
       createdAt?: components['schemas']['Instant']
+      firstName?: string
+      lastName?: string
+      birthDate?: components['schemas']['LocalDate']
     }
     /**
      * @description Öffentliche Kurzform einer Person
@@ -4685,6 +4970,9 @@ export interface components {
       username: string
       country: string
       streamingServices: number[]
+      firstName: string
+      lastName: string
+      birthDate: components['schemas']['LocalDate']
     }
     /**
      * @description Ob ein Nutzername frei ist

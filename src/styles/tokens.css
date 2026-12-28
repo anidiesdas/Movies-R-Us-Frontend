@@ -38,6 +38,9 @@
   --color-focus: var(--color-primary);
   --color-focus-ring: var(--color-primary-100);
 
+  /* Schein um fokussierte Eingabefelder; folgt `--color-focus`, also auch dem dunklen Design */
+  --color-focus-glow: color-mix(in sRGB, var(--color-focus) 35%, transparent);
+
   /* Markenblau als Schmuck und Auszeichnung (Play-Dreieck, aktive Tabs, Rollen); im Dunkeln heller */
   --color-brand-ink: var(--color-primary);
 
@@ -51,8 +54,8 @@
   --color-scrim-soft: rgb(12 18 36 / 0%);
   --color-glass: rgb(255 255 255 / 14%);
 
-  /* Zustände */
-  --color-success: rgb(31 138 76);
+  /* Zustände; Erfolgstext mit mindestens 4,5:1 auf Weiß und auf --color-surface-muted */
+  --color-success: rgb(25 120 66);
   --color-danger: rgb(196 43 43);
   --color-danger-soft: rgb(196 43 43 / 10%);
   --color-danger-text: var(--color-danger);
@@ -78,7 +81,34 @@
   --color-avatar-suit-navy: rgb(46 62 86);
   --color-avatar-suit-white: rgb(246 246 244);
   --color-avatar-suit-black: rgb(43 43 46);
-  --color-avatar-trainer-white: rgb(236 238 242);
+  --color-avatar-cap-blue: rgb(37 84 170);
+  --color-avatar-cap-red: rgb(206 40 52);
+  --color-avatar-cap-black: rgb(58 60 66);
+  --color-avatar-cap-green: rgb(48 150 82);
+  --color-avatar-cap-pink: rgb(238 140 190);
+  --color-avatar-beanie-orange: rgb(222 110 40);
+  --color-avatar-beanie-yellow: rgb(236 200 60);
+  --color-avatar-beanie-burgundy: rgb(128 32 52);
+  --color-avatar-beanie-teal: rgb(40 150 150);
+  --color-avatar-beanie-grey: rgb(150 152 158);
+  --color-avatar-bucket-olive: rgb(120 128 88);
+  --color-avatar-bucket-beige: rgb(214 196 150);
+  --color-avatar-bucket-black: rgb(58 60 66);
+  --color-avatar-bucket-lavender: rgb(186 164 220);
+  --color-avatar-bucket-denim: rgb(84 118 166);
+  --color-avatar-phones-black: rgb(52 54 60);
+  --color-avatar-phones-white: rgb(226 228 234);
+  --color-avatar-phones-red: rgb(186 40 50);
+  --color-avatar-phones-pink: rgb(232 150 196);
+  --color-avatar-phones-blue: rgb(44 90 166);
+  --color-avatar-crown-ruby: rgb(206 40 60);
+  --color-avatar-crown-sapphire: rgb(40 80 200);
+  --color-avatar-crown-emerald: rgb(30 170 90);
+  --color-avatar-crown-amethyst: rgb(150 70 200);
+  --color-avatar-crown-diamond: rgb(210 236 246);
+  --color-avatar-trainer-white: rgb(246 247 250);
+  --color-avatar-trainer-grey: rgb(96 98 104);
+  --color-avatar-trainer-black: rgb(48 49 53);
   --color-avatar-canvas-black: rgb(40 40 44);
   --color-avatar-boot-wheat: rgb(226 162 62);
   --color-avatar-boot-black: rgb(58 58 62);
@@ -90,7 +120,15 @@
   --color-avatar-slip-on-checker-pink: rgb(246 187 210);
   --color-avatar-bee-yellow: rgb(250 210 44);
   --color-avatar-bee-black: rgb(56 50 50);
-  --color-avatar-fluffy-black: rgb(36 36 38);
+  --color-avatar-fluffy-black: rgb(250 210 44);
+  --color-avatar-logo-bat: rgb(124 92 170);
+  --color-avatar-studio-blue: rgb(170 203 222);
+  --color-avatar-studio-mint: rgb(164 216 196);
+  --color-avatar-studio-lavender: rgb(196 178 222);
+  --color-avatar-studio-rose: rgb(230 176 196);
+  --color-avatar-studio-peach: rgb(236 190 160);
+  --color-avatar-studio-grey: rgb(196 198 202);
+  --color-avatar-shadow: rgb(20 16 28);
   --color-avatar-popcorn: rgb(255 248 226);
   --color-avatar-usher: rgb(168 30 46);
   --color-avatar-gold: rgb(234 184 62);
@@ -121,8 +159,9 @@
   --radius-field: 0.875rem;
   --radius-button: 999px;
 
-  /* Layout */
-  --layout-max-width: 72rem;
+  /* Layout: Seiten nutzen die ganze Breite, der Seitenrand wächst mit dem Bildschirm */
+  --layout-max-width: none;
+  --layout-gutter: clamp(1rem, 3.5vw, 4rem);
   --layout-tab-bar-height: 4.25rem;
 }
 
@@ -132,6 +171,15 @@
  * @theme entfernt. Im dunklen Design bleiben sie gleich, weil sie zur Zeichnung gehören.
  */
 :root {
+  /* Seltenheit der Avatar-Teile: Rahmen und Edelstein-Kennzeichen, in beiden Designs gleich */
+  --color-rarity-rare: rgb(56 152 255);
+  --color-rarity-epic: rgb(178 104 255);
+  --color-rarity-legendary: rgb(255 190 50);
+  --color-rarity-legendary-light: rgb(255 240 180);
+  --color-rarity-plate: rgb(18 20 28 / 78%);
+  --color-rarity-facet: rgb(0 0 0 / 22%);
+  --color-rarity-shine: rgb(255 255 255 / 55%);
+  --color-rarity-edge: rgb(255 255 255 / 35%);
   --color-avatar-skin-1: rgb(250 222 196);
   --color-avatar-skin-2: rgb(245 204 169);
   --color-avatar-skin-3: rgb(217 160 115);
@@ -159,6 +207,41 @@
   --color-avatar-eye-light-brown: rgb(184 128 72);
   --color-avatar-eye-dark-brown: rgb(98 60 34);
   --color-avatar-eye-red: rgb(211 45 45);
+
+  /*
+   * Bewegung: Dauer und Kurve aller Übergänge und Animationen (Design-Paket A). Sie stehen hier
+   * statt in @theme, weil Tailwind unbenutzte Variablen aus @theme entfernt und die Regel für
+   * weniger Bewegung unten sie überschreibt. `--ease-out` und `--ease-in-out` ersetzen damit auch
+   * die Kurven der gleichnamigen Tailwind-Klassen.
+   */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* Ankommen, sicher abbremsen */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* Wechsel zwischen zwei Zuständen */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* Verlassen, schneller als Ankommen */
+  --duration-instant: 120ms; /* Druck, Fokus */
+  --duration-fast: 180ms; /* Hover, kleine Zustände */
+  --duration-base: 260ms; /* Panels, Menüs, Toast */
+  --duration-slow: 420ms; /* Seitenwechsel, gemeinsame Elemente */
+  --duration-hero: 640ms; /* einmaliger Auftritt eines Blickfangs */
+  --stagger: 40ms; /* je Listenelement, höchstens 8 Schritte = 320 ms */
+
+  /* Druck-Rückmeldung bei weniger Bewegung: Hintergrund 10 % dunkler statt kleiner */
+  --color-press-overlay: rgb(0 0 0 / 10%);
+}
+
+/*
+ * Weniger Bewegung: Jede Dauer wird zur kurzen Überblendung (120 ms), gestaffelt wird nicht.
+ * Räumliche Bewegung (Verschieben, Skalieren, Neigen) schalten die Klassen selbst ab; Opazität
+ * und Farbe bleiben als Rückmeldung erhalten.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 120ms;
+    --duration-fast: 120ms;
+    --duration-base: 120ms;
+    --duration-slow: 120ms;
+    --duration-hero: 120ms;
+    --stagger: 0ms;
+  }
 }
 
 /*
@@ -183,6 +266,9 @@
   --color-success: rgb(88 200 130);
   --color-danger-text: rgb(255 140 140);
   --color-danger-soft: rgb(240 110 110 / 16%);
+
+  /* Auf dunklen Flächen ist dunkler kaum zu sehen; gedrückt wird es dort 10 % heller */
+  --color-press-overlay: rgb(255 255 255 / 10%);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 40%), 0 18px 40px rgb(0 0 0 / 45%);
 }

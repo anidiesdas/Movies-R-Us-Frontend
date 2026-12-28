@@ -8,8 +8,7 @@ import { setPlacements, setUploadedImages } from '@/composables/useAvatarImages'
 import AvatarFigure from '../AvatarFigure.vue'
 
 const PARTS = {
-  BACKGROUND: 'background_drive_in',
-  AURA: 'aura_sparkle',
+  BACKGROUND: 'background_grid_studio',
   HAIR_BACK: 'hair_back_long',
   BODY: 'body_base',
   FACE: 'eyes_wide',
@@ -19,8 +18,7 @@ const PARTS = {
   SHOES: 'shoes_trainer_white',
   OUTFIT: 'outfit_sweater_blue_jeans',
   HAIR_FRONT: 'hair_medium',
-  FRAME: 'frame_gold_reel',
-  STATUS: 'status_popcorn',
+  PET: 'pet_yeti_sitting',
 }
 
 /** Hochgeladene Bilder für einige Teile: Haare hinten haben kein Bild der App, die übrigen ersetzen ihres */
@@ -49,24 +47,25 @@ describe('AvatarFigure', () => {
     const order = layers(wrapper)
     expect(order).toEqual([
       'BACKGROUND',
-      'AURA',
       'HAIR_BACK',
       'BODY',
-      'FACE',
-      'EYEBROWS',
       'NOSE',
+      'FACE',
       'MOUTH',
+      'EYEBROWS',
       'HAIR_FRONT',
       'OUTFIT',
       'SHOES',
-      'FRAME',
-      'STATUS',
+      'PET',
     ])
     expect(order).toEqual(LAYERS.filter((layer) => order.includes(layer)))
-    expect(wrapper.find('.avatar-figure__screen').exists()).toBe(true)
+    expect(wrapper.get('image[data-layer="BACKGROUND"]').attributes('href')).toContain(
+      'background-grid-studio',
+    )
     expect(wrapper.get('[data-layer="BODY"]').attributes('href')).toContain('body-base')
-    expect(wrapper.find('.avatar-figure__frame--gold-reel').exists()).toBe(true)
-    expect(wrapper.findAll('.avatar-figure__popcorn')).toHaveLength(5)
+    // Schatten unter der Figur und unter dem sitzenden Yeti, das Haustier ganz vorne
+    expect(wrapper.findAll('[data-shadow]')).toHaveLength(2)
+    expect(wrapper.get('[data-layer="PET"] image').attributes('href')).toContain('pet-yeti-sitting')
   })
 
   it('färbt Körper und Nase mit der Hautfarbe, Haare mit der Haarfarbe', () => {
@@ -137,8 +136,8 @@ describe('AvatarFigure', () => {
     const styles = wrapper.findAll('feFlood').map((flood) => flood.attributes('style'))
 
     expect(styles.join()).toContain('var(--color-avatar-skin-2)')
-    expect(styles.join()).toContain('var(--color-avatar-hair-dark-brown)')
-    expect(styles.join()).toContain('var(--color-avatar-eye-dark-brown)')
+    expect(styles.join()).toContain('var(--color-avatar-hair-black)')
+    expect(styles.join()).toContain('var(--color-avatar-eye-dark-green)')
   })
 
   it('ist ohne Beschriftung für Screenreader ausgeblendet, mit Beschriftung ein Bild', () => {
@@ -183,11 +182,11 @@ describe('AvatarFigure', () => {
     expect(eyes('eyes_sleepy').find('[data-skin]').exists()).toBe(false)
   })
 
-  it('zeigt im Kopf-Ausschnitt nur den Kopf mit rundem Rahmen', () => {
+  it('zeigt im Kopf-Ausschnitt nur den Kopf, ohne Rahmen', () => {
     const wrapper = mount(AvatarFigure, { props: { parts: PARTS, crop: 'head' } })
 
     expect(wrapper.attributes('viewBox')).toBe('96 40 240 240')
-    expect(wrapper.find('circle.avatar-figure__frame').exists()).toBe(true)
+    expect(wrapper.find('circle.avatar-figure__frame').exists()).toBe(false)
   })
 
   it('zeichnet die Augen als zwei Hälften und verschiebt sie je Stufe', () => {
@@ -294,7 +293,7 @@ describe('AvatarFigure', () => {
     expect(highlight.attributes('href')).toContain('hair-bob-highlight')
     const id = /url\(#(.+)\)/.exec(highlight.attributes('filter') ?? '')?.[1]
     expect(wrapper.get(`filter[id="${id ?? ''}"] feFlood`).attributes('style')).toContain(
-      'color-mix(in srgb, var(--color-avatar-hair-dark-brown) 55%, var(--color-avatar-hair-shine))',
+      'color-mix(in srgb, var(--color-avatar-hair-black) 55%, var(--color-avatar-hair-shine))',
     )
     expect(highlight.attributes('transform')).toBe(hair.attributes('transform'))
     expect(hair.element.nextElementSibling).toBe(highlight.element)
@@ -328,11 +327,11 @@ describe('AvatarFigure', () => {
   })
 
   it('zeichnet mit `only` nur eine Ebene im Ausschnitt dieser Ebene', () => {
-    const frame = mount(AvatarFigure, { props: { parts: PARTS, only: 'FRAME' } })
+    const pet = mount(AvatarFigure, { props: { parts: PARTS, only: 'PET' } })
     const body = mount(AvatarFigure, { props: { parts: PARTS, only: 'BODY' } })
 
-    expect(layers(frame)).toEqual(['FRAME'])
-    expect(frame.attributes('viewBox')).toBe('0 0 432 576')
+    expect(layers(pet)).toEqual(['PET'])
+    expect(pet.attributes('viewBox')).toBe('41 397 128 128')
     expect(layers(body)).toEqual(['BODY'])
     expect(body.attributes('viewBox')).toBe('-20 50 472 472')
   })

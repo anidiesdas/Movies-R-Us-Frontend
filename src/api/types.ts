@@ -21,7 +21,8 @@ type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null }
 export type GroupRole = Schemas['GroupRole']
 export type ScoringMode = Schemas['ScoringMode']
 
-export type User = Strict<Schemas['UserResponse']>
+/** Konten von vor den Stammdaten haben noch keine Namen und kein Geburtsdatum */
+export type User = Nullable<Strict<Schemas['UserResponse']>, 'firstName' | 'lastName' | 'birthDate'>
 export type AuthTokens = Omit<Strict<Schemas['AuthTokenResponse']>, 'user'> & { user: User }
 export type RegisterRequest = Schemas['AuthRegisterRequest']
 export type LoginRequest = Schemas['AuthLoginRequest']
@@ -173,14 +174,14 @@ export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> &
   parts: AvatarParts
   face: Strict<Schemas['AvatarFace']>
 }
-/** Gespeichertes Outfit: Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe */
-export type AvatarLook = Omit<Strict<Schemas['AvatarLookResponse']>, 'parts'> & {
-  parts: AvatarParts
-}
-export type AvatarLookRequest = Omit<Schemas['AvatarLookRequest'], 'parts'> & {
-  parts: AvatarParts
-}
 
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */
 export const MOVIE_LISTS = ['trending', 'now-playing', 'upcoming', 'top-rated', 'popular'] as const
 export type MovieListType = (typeof MOVIE_LISTS)[number]
+
+/** Merkmal des Geschmacksprofils: Genre, Jahrzehnt, Stichwort oder Person mit Gewicht und Anteil */
+export type TasteItem = Strict<Schemas['TasteItem']>
+/** Wie viele Einträge welcher Art in das Geschmacksprofil eingeflossen sind */
+export type TasteBasis = Strict<Schemas['Basis']>
+/** Eigenes Geschmacksprofil (`GET /api/me/taste-profile`), nur für die Person selbst */
+export type TasteProfile = Strict<Schemas['TasteProfileResponse']>

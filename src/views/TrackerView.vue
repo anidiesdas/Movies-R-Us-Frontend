@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import type { Entry, EntryStatus } from '@/api/types'
@@ -7,49 +7,51 @@ import type { MascotPose } from '@/assets/brand/mascot'
 import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import UserAvatar from '@/components/UserAvatar.vue'
-import { useAvatarStore } from '@/stores/avatar'
+import PointsRating from '@/components/PointsRating.vue'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
 import { t } from '@/i18n'
-import { lastMonth, type PageTarget } from '@/router/sitemap'
-import { useAuthStore } from '@/stores/auth'
 import { useEntriesStore } from '@/stores/entries'
-import { useProgressStore } from '@/stores/progress'
+import { RATING_XP } from '@/stores/progress'
 
 const entries = useEntriesStore()
-const auth = useAuthStore()
-const avatar = useAvatarStore()
-const progress = useProgressStore()
-
-/** Weitere Seiten rund um die eigenen Filme (Gerüst, siehe Seitenplan) */
-const TOOLS: PageTarget[] = [
-  { name: 'stats', icon: 'chart' },
-  { name: 'progress', icon: 'trophy' },
-  { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
-  { name: 'import', icon: 'upload' },
-  { name: 'this-or-that', icon: 'star' },
-  { name: 'tier-list', icon: 'chart' },
-]
 const route = useRoute()
 const router = useRouter()
 const images = useBrokenImages()
 
-const TABS: EntryStatus[] = ['WATCHED', 'WATCHLIST']
+/** Reiter der Liste: die Status des Backends und „Unbewertet“ (gesehen, aber ohne Punkte) */
+type TrackerTab = EntryStatus | 'UNRATED'
+const TABS: TrackerTab[] = ['WATCHED', 'UNRATED', 'WATCHLIST']
+/** Dieser Reiter erscheint erst, wenn es dort etwas gibt (oder man gerade dort ist) */
+const ON_DEMAND: TrackerTab[] = ['UNRATED']
 
-const EMPTY_POSES: Record<EntryStatus, MascotPose> = {
+const EMPTY_POSES: Record<TrackerTab, MascotPose> = {
   WATCHED: 'clapperboard',
+  UNRATED: 'cheering',
   WATCHLIST: 'snacks',
 }
 const year = new Date().getFullYear()
 
 /** Der Reiter steht in der Adresse (`?tab=WATCHLIST`), damit Zurück und Teilen funktionieren */
-const active = computed<EntryStatus>(() => {
+const active = computed<TrackerTab>(() => {
   const tab = route.query.tab
-  return TABS.includes(tab as EntryStatus) ? (tab as EntryStatus) : 'WATCHED'
+  return TABS.includes(tab as TrackerTab) ? (tab as TrackerTab) : 'WATCHED'
 })
-const listOf: Record<EntryStatus, () => Entry[]> = {
+const visibleTabs = computed(() =>
+  TABS.filter(
+    (tab) => !ON_DEMAND.includes(tab) || listOf[tab]().length > 0 || active.value === tab,
+  ),
+)
+/** So lange bleibt ein eben bewerteter Film in „Unbewertet“ stehen, damit man die „+4 XP“ sieht */
+const LINGER_MS = 700
+/** Eben bewertete Einträge, die noch kurz stehen bleiben */
+const lingering = reactive(new Set<number>())
+const lingerTimers: ReturnType<typeof setTimeout>[] = []
+
+const listOf: Record<TrackerTab, () => Entry[]> = {
   WATCHED: () => entries.watched,
+  UNRATED: () =>
+    entries.watched.filter((entry) => entry.rating === null || lingering.has(entry.id)),
   WATCHLIST: () => entries.watchlist,
 }
 const shown = computed(() => listOf[active.value]())
@@ -63,7 +65,11 @@ onMounted(() => {
   }
 })
 
-function select(tab: EntryStatus): void {
+onBeforeUnmount(() => {
+  lingerTimers.forEach(clearTimeout)
+})
+
+function select(tab: TrackerTab): void {
   void router.replace({ query: { ...route.query, tab } })
 }
 
@@ -74,8 +80,8 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
     return
   }
   event.preventDefault()
-  const next = (index + step + TABS.length) % TABS.length
-  const tab = TABS[next]
+  const next = (index + step + visibleTabs.value.length) % visibleTabs.value.length
+  const tab = visibleTabs.value[next]
   if (tab) {
     select(tab)
     tabButtons.value?.[next]?.focus()
@@ -105,6 +111,31 @@ function markWatched(entry: Entry): void {
   void run(entry, () => entries.update(entry, { status: 'WATCHED', watchedOn: toDay(new Date()) }))
 }
 
+/** Zuletzt vergebene Bewertung, für Screenreader angesagt, weil der Film danach aus der Liste geht */
+const ratedMessage = ref('')
+
+/**
+ * Speichert die Bewertung sofort. Der Film bleibt danach noch kurz stehen, damit die Leiste ihre
+ * Rückmeldung zeigen kann, und gleitet dann aus der Liste.
+ */
+function rate(entry: Entry, rating: number): void {
+  if (busyId.value !== null) {
+    return
+  }
+  // Schon vor dem Speichern merken, sonst verschwindet der Film, bevor die Leiste reagiert
+  lingering.add(entry.id)
+  void run(entry, async () => {
+    try {
+      await entries.update(entry, { status: 'WATCHED', rating })
+    } catch (error) {
+      lingering.delete(entry.id)
+      throw error
+    }
+    ratedMessage.value = t.tracker.rated(titleOf(entry), t.tracker.points(rating))
+    lingerTimers.push(setTimeout(() => lingering.delete(entry.id), LINGER_MS))
+  })
+}
+
 function rewatch(entry: Entry): void {
   void run(entry, () => entries.rewatch(entry))
 }
@@ -130,52 +161,6 @@ function formatRating(value: number): string {
 
 <template>
   <div class="tracker-view">
-    <header class="tracker-view__header">
-      <div v-if="auth.user" class="tracker-view__me">
-        <UserAvatar
-          :name="auth.user.username"
-          :parts="avatar.parts"
-          :skin-tone="avatar.skinTone"
-          :hair-color="avatar.hairColor"
-          :eye-color="avatar.eyeColor"
-          :face="avatar.face"
-          size="large"
-        />
-        <RouterLink
-          :to="{ name: 'avatar' }"
-          class="tracker-view__edit-avatar"
-          :aria-label="t.tracker.editAvatar"
-          :title="t.tracker.editAvatar"
-        >
-          <AppIcon name="edit" :size="18" />
-        </RouterLink>
-      </div>
-      <div class="tracker-view__heading">
-        <h1 class="tracker-view__page-title">{{ t.tracker.title }}</h1>
-        <p class="tracker-view__intro">{{ t.tracker.intro }}</p>
-        <RouterLink :to="{ name: 'progress' }" class="tracker-view__level">
-          <AppIcon name="trophy" :size="16" />
-          {{
-            progress.progress
-              ? t.xp.badge(progress.progress.level, progress.progress.xp)
-              : t.tracker.level
-          }}
-        </RouterLink>
-      </div>
-    </header>
-
-    <nav class="tracker-view__tools" :aria-label="t.tracker.toolsLabel">
-      <RouterLink
-        v-for="tool in TOOLS"
-        :key="tool.name"
-        :to="{ name: tool.name, params: tool.params }"
-        class="button tracker-view__tool"
-      >
-        <AppIcon :name="tool.icon" :size="18" />
-        {{ t.pageLinks[tool.name] }}
-      </RouterLink>
-    </nav>
-
     <section class="tracker-view__stats" :aria-label="t.tracker.stats.label">
       <dl class="tracker-view__stat">
         <dt>{{ t.tracker.stats.watched }}</dt>
@@ -203,7 +188,7 @@ function formatRating(value: number): string {
 
     <div class="tracker-view__tabs" role="tablist" :aria-label="t.tracker.tabsLabel">
       <button
-        v-for="(tab, index) in TABS"
+        v-for="(tab, index) in visibleTabs"
         :id="`tracker-tab-${tab}`"
         ref="tabButtons"
         :key="tab"
@@ -235,6 +220,10 @@ function formatRating(value: number): string {
         </button>
       </p>
       <p v-if="actionError" class="notice notice--error" role="alert">{{ actionError }}</p>
+      <p class="visually-hidden" role="status">{{ ratedMessage }}</p>
+      <p v-if="active === 'UNRATED' && shown.length > 0" class="tracker-view__hint">
+        {{ t.tracker.unratedIntro(RATING_XP) }}
+      </p>
 
       <ul v-if="entries.loading && !entries.loaded" class="tracker-view__list" aria-busy="true">
         <li v-for="index in 3" :key="index" class="tracker-view__item skeleton">
@@ -253,7 +242,7 @@ function formatRating(value: number): string {
         </RouterLink>
       </EmptyState>
 
-      <ul v-else class="tracker-view__list">
+      <TransitionGroup v-else tag="ul" name="tracker-view-item" class="tracker-view__list">
         <li v-for="entry in shown" :key="entry.id" class="card tracker-view__item">
           <RouterLink
             :to="{ name: 'movie', params: { tmdbId: entry.tmdbId } }"
@@ -336,8 +325,16 @@ function formatRating(value: number): string {
               <AppIcon name="trash" :size="16" />
             </button>
           </div>
+          <PointsRating
+            v-if="active === 'UNRATED'"
+            class="tracker-view__points"
+            :label="t.tracker.rate(titleOf(entry))"
+            :xp="RATING_XP"
+            :disabled="busyId !== null || entry.rating !== null"
+            @rate="rate(entry, $event)"
+          />
         </li>
-      </ul>
+      </TransitionGroup>
     </section>
 
     <ConfirmDialog
@@ -361,68 +358,38 @@ function formatRating(value: number): string {
   gap: 1.5rem;
 }
 
-.tracker-view__header {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.tracker-view__heading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.tracker-view__me {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.tracker-view__edit-avatar {
-  position: absolute;
-  right: -0.25rem;
-  bottom: -0.25rem;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  color: var(--color-on-primary);
-  background-color: var(--color-primary);
-  border: 2px solid var(--color-surface);
-  border-radius: 50%;
-}
-
-.tracker-view__level {
-  display: inline-flex;
-  gap: 0.375rem;
-  align-items: center;
-  align-self: flex-start;
-  font-weight: 700;
-  color: var(--color-link);
-}
-
-.tracker-view__edit-avatar:focus-visible,
-.tracker-view__level:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-.tracker-view__tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tracker-view__tool {
-  text-decoration: none;
-}
-
-.tracker-view__page-title {
-  font-size: 2rem;
-}
-
-.tracker-view__intro {
+.tracker-view__hint {
+  margin-block-end: 0.75rem;
   color: var(--color-text-muted);
+}
+
+.tracker-view__points {
+  grid-column: 1 / -1;
+  margin-block-start: 0.25rem;
+}
+
+/* Bewertete Filme verlassen „Unbewertet“ mit einem kurzen Schwung nach rechts */
+.tracker-view-item-leave-active {
+  transition:
+    opacity 280ms ease,
+    transform 280ms ease;
+}
+
+.tracker-view-item-leave-to {
+  opacity: 0%;
+  transform: translateX(2rem);
+}
+
+.tracker-view-item-move {
+  transition: transform 280ms ease;
+}
+
+/* Weniger Bewegung: ein bewerteter Film verschwindet ohne Gleiten, die übrigen rücken direkt nach */
+@media (prefers-reduced-motion: reduce) {
+  .tracker-view-item-leave-active,
+  .tracker-view-item-move {
+    transition: none;
+  }
 }
 
 .tracker-view__stats {

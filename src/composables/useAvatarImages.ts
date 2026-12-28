@@ -134,12 +134,17 @@ export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
   HEADWEAR: '76 -10 280 280',
 }
 /**
- * Ausschnitte einzelner Teile, deren Ebene keinen gemeinsamen hat: Gegenstände in der Hand liegen je nach Hand
- * links oder rechts und sind verschieden groß
+ * Ausschnitte einzelner Teile, deren Ebene keinen gemeinsamen hat: Gegenstände in der Hand und Haustiere liegen
+ * an verschiedenen Stellen und sind verschieden groß
  */
 export const PART_VIEWBOX_BY_KEY: Record<string, string> = {
   hand_phone: '71 308 134 134',
   hand_coffee: '60 305 139 139',
   hand_skateboard: '6 282 258 258',
   hand_spray_can: '50 299 153 153',
+  pet_bat_goggles: '282 43 140 140',
+  pet_yeti_ball: '250 408 124 124',
+  pet_yeti_angel: '32 221 121 121',
+  pet_yeti_head: '163 4 105 105',
+  pet_yeti_sitting: '41 397 128 128',
 }
