@@ -2654,7 +2654,7 @@ export interface paths {
     put?: never
     /**
      * Film eintragen
-     * @description Als gesehen, auf die Watchlist oder abgebrochen. Ohne watchedOn gilt bei gesehenen Filmen der Tag des Speicherns.
+     * @description Als gesehen oder auf die Watchlist. Ohne watchedOn gilt bei gesehenen Filmen der Tag des Speicherns.
      */
     post: {
       parameters: {
@@ -4188,7 +4188,7 @@ export interface components {
       version: number
     }
     /** @enum {string} */
-    EntryStatus: 'WATCHED' | 'WATCHLIST' | 'DROPPED'
+    EntryStatus: 'WATCHED' | 'WATCHLIST'
     /**
      * @description Eintrag ändern
      * @example {

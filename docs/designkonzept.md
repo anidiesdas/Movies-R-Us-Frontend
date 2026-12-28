@@ -31,7 +31,7 @@ Die Fledermaus gibt es in 19 Posen (`src/assets/brand/mascot/`). `BrandMascot` z
 | `snacks`       | trägt einen Berg Snacks   | leere Watchlist, Import                                             |
 | `red-carpet`   | Fliege, roter Teppich     | Anmelden, Rückblick                                                 |
 | `sleepy`       | gähnt mit Schlafmaske     | Sitzung abgelaufen                                                  |
-| `hero`         | Umhang, Faust oben        | Fortschritt, keine abgebrochenen Filme                              |
+| `hero`         | Umhang, Faust oben        | Fortschritt                                                         |
 | `amazed`       | Sterne in den Augen       | Entdecken                                                           |
 | `in-love`      | Herzen in den Augen       | Onboarding-Swipe; später Stimmung „romantisch“                      |
 | `action`       | Stirnband, Sonnenbrille   | „Dies oder das“; später Stimmung „spannend“                         |
