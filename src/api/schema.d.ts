@@ -2169,8 +2169,8 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Eigenen Avatar lesen
-     * @description 404, solange noch kein Avatar gespeichert ist.
+     * Aktiven Avatar lesen
+     * @description Das Profilbild; 404, solange noch kein Avatar gespeichert ist.
      */
     get: {
       parameters: {
@@ -2207,8 +2207,8 @@ export interface paths {
       }
     }
     /**
-     * Avatar zusammenstellen
-     * @description Ein Teil je Kategorie, Zubehör freiwillig. Nur freigeschaltete Teile; der erste Avatar bringt einmalig 25 XP (xpAwarded).
+     * Aktiven Avatar zusammenstellen
+     * @description Ändert das Profilbild, ohne Avatar entsteht der erste. Ein Teil je Kategorie, Zubehör freiwillig. Nur freigeschaltete Teile; der erste Avatar bringt einmalig 25 XP (xpAwarded).
      */
     put: {
       parameters: {
@@ -2262,7 +2262,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/me/avatar/looks': {
+  '/api/me/avatars': {
     parameters: {
       query?: never
       header?: never
@@ -2270,8 +2270,8 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Gespeicherte Outfits lesen
-     * @description Neueste zuerst.
+     * Eigene Avatare lesen
+     * @description In der Reihenfolge, in der sie entstanden sind; genau einer ist aktiv (active) und das Profilbild. Leer, solange es keinen gibt.
      */
     get: {
       parameters: {
@@ -2288,7 +2288,7 @@ export interface paths {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['AvatarLookResponse'][]
+            'application/json': components['schemas']['AvatarResponse'][]
           }
         }
         /** @description Not Authorized */
@@ -2309,8 +2309,8 @@ export interface paths {
     }
     put?: never
     /**
-     * Outfit speichern
-     * @description Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe; nur die Kleidung ist Pflicht (ohne Frisur eine Glatze). Nur freigeschaltete Teile. Angezogen wird im Frontend und mit PUT /api/me/avatar gespeichert.
+     * Weiteren Avatar speichern
+     * @description Wie PUT /api/me/avatar, nur als neuer Avatar; er wird das Profilbild. Höchstens 20.
      */
     post: {
       parameters: {
@@ -2321,20 +2321,20 @@ export interface paths {
       }
       requestBody: {
         content: {
-          'application/json': components['schemas']['AvatarLookRequest']
+          'application/json': components['schemas']['AvatarRequest']
         }
       }
       responses: {
-        /** @description Gespeichert */
+        /** @description Gespeichert und aktiv */
         201: {
           headers: {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['AvatarLookResponse']
+            'application/json': components['schemas']['AvatarResponse']
           }
         }
-        /** @description Fremde Kategorie, Kleidung fehlt, Teil gesperrt */
+        /** @description Teil fehlt, ist unbekannt oder gesperrt */
         400: {
           headers: {
             [name: string]: unknown
@@ -2355,7 +2355,7 @@ export interface paths {
           }
           content?: never
         }
-        /** @description Höchstzahl gespeicherter Outfits erreicht */
+        /** @description Höchstzahl gespeicherter Avatare erreicht */
         409: {
           headers: {
             [name: string]: unknown
@@ -2364,13 +2364,72 @@ export interface paths {
         }
       }
     }
-    delete?: never
+    /**
+     * Mehrere Avatare löschen
+     * @description Alle oder keiner: Ist ein fremder, unbekannter oder der aktive Avatar dabei, bleibt alles.
+     */
+    delete: {
+      parameters: {
+        query?: {
+          /** @description IDs der Avatare, z. B. ?ids=3&ids=5 */
+          ids?: number[]
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Keine ID angegeben */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Ein Avatar ist unbekannt oder gehört jemand anderem */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Der aktive Avatar ist dabei */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/me/avatar/looks/{id}': {
+  '/api/me/avatars/{id}': {
     parameters: {
       query?: never
       header?: never
@@ -2378,9 +2437,57 @@ export interface paths {
       cookie?: never
     }
     get?: never
-    put?: never
+    /**
+     * Eigenen Avatar ändern
+     * @description Wer speichert, macht den Avatar zum Profilbild.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AvatarRequest']
+        }
+      }
+      responses: {
+        /** @description Teil fehlt, ist unbekannt oder gesperrt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigener Avatar mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
     post?: never
-    /** Outfit löschen */
+    /** Avatar löschen */
     delete: {
       parameters: {
         query?: never
@@ -2413,7 +2520,66 @@ export interface paths {
           }
           content?: never
         }
-        /** @description Kein eigenes Outfit mit dieser ID */
+        /** @description Kein eigener Avatar mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Der aktive Avatar lässt sich nicht löschen */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/avatars/{id}/activate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Avatar als Profilbild wählen
+     * @description Der bisher aktive Avatar bleibt gespeichert.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigener Avatar mit dieser ID */
         404: {
           headers: {
             [name: string]: unknown
@@ -2422,6 +2588,7 @@ export interface paths {
         }
       }
     }
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -3649,53 +3816,10 @@ export interface components {
       glassesSize?: number
     }
     /**
-     * @description Outfit speichern
-     * @example {
-     *       "name": "Kinoabend",
-     *       "parts": {
-     *         "HAIR_FRONT": "hair_medium",
-     *         "OUTFIT": "outfit_dress_red",
-     *         "SHOES": "shoes_canvas_black"
-     *       },
-     *       "hairColor": "CHESTNUT"
-     *     }
-     */
-    AvatarLookRequest: {
-      name: string
-      parts: {
-        [key: string]: string
-      }
-      hairColor: components['schemas']['HairColor']
-    }
-    /**
-     * @description Gespeichertes Outfit
-     * @example {
-     *       "id": 7,
-     *       "name": "Kinoabend",
-     *       "parts": {
-     *         "HAIR_FRONT": "hair_medium",
-     *         "OUTFIT": "outfit_dress_red",
-     *         "SHOES": "shoes_canvas_black"
-     *       },
-     *       "hairColor": "CHESTNUT",
-     *       "createdAt": "2026-12-26T18:00:00Z"
-     *     }
-     */
-    AvatarLookResponse: {
-      /** Format: int64 */
-      id?: number
-      name?: string
-      parts?: {
-        [key: string]: string
-      }
-      hairColor?: components['schemas']['HairColor']
-      createdAt?: components['schemas']['Instant']
-    }
-    /**
      * @description Avatar zusammenstellen
      * @example {
      *       "parts": {
-     *         "BACKGROUND": "background_cinema",
+     *         "BACKGROUND": "background_grid_studio",
      *         "BODY": "body_base",
      *         "FACE": "eyes_annoyed",
      *         "EYEBROWS": "brows_soft",
@@ -3727,8 +3851,10 @@ export interface components {
     /**
      * @description Eigener Avatar
      * @example {
+     *       "id": 7,
+     *       "active": true,
      *       "parts": {
-     *         "BACKGROUND": "background_cinema",
+     *         "BACKGROUND": "background_grid_studio",
      *         "BODY": "body_base",
      *         "FACE": "eyes_annoyed",
      *         "EYEBROWS": "brows_soft",
@@ -3751,6 +3877,9 @@ export interface components {
      *     }
      */
     AvatarResponse: {
+      /** Format: int64 */
+      id?: number
+      active?: boolean
       parts?: {
         [key: string]: string
       }
@@ -3960,15 +4089,15 @@ export interface components {
       | 'AURA'
       | 'HAIR_BACK'
       | 'BODY'
-      | 'FACE'
-      | 'EYEBROWS'
       | 'NOSE'
+      | 'FACE'
       | 'MOUTH'
+      | 'EYEBROWS'
       | 'HAIR_FRONT'
-      | 'OUTFIT'
-      | 'SHOES'
-      | 'HAND_ITEM'
       | 'FACE_ACCESSORY'
+      | 'OUTFIT'
+      | 'HAND_ITEM'
+      | 'SHOES'
       | 'HEADWEAR'
       | 'PET'
       | 'FRAME'

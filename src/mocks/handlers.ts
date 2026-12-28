@@ -4,7 +4,6 @@ import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
   Avatar,
-  AvatarLook,
   AvatarParts,
   EyeColor,
   HairColor,
@@ -40,9 +39,8 @@ import {
   EYE_COLORS,
   faceOf,
   HAIR_COLORS,
-  MAX_LOOKS,
+  MAX_AVATARS,
   SKIN_TONES,
-  WEARABLE_CATEGORIES,
 } from '@/composables/useAvatar'
 import { MAX_PINS } from '@/composables/useBadgeOrder'
 import { toDay } from '@/composables/useFormat'
@@ -1042,10 +1040,104 @@ function avatarProblem(userId: number, parts: AvatarParts): string | null {
   return partsProblem(userId, parts)
 }
 
+const AVATAR_NOT_FOUND = 'Diesen Avatar gibt es nicht.'
+
+function avatarsOf(userId: number): Avatar[] {
+  return db.avatars.get(userId) ?? []
+}
+
+/** Der aktive Avatar, also das Profilbild */
+function activeAvatar(userId: number): Avatar | undefined {
+  return avatarsOf(userId).find((avatar) => avatar.active)
+}
+
+type CheckedDraft = Pick<Avatar, 'parts' | 'skinTone' | 'hairColor' | 'eyeColor' | 'face'>
+
+/** Liest und prüft einen Avatar wie `AvatarService` im Backend; liefert sonst die Fehlerantwort */
+async function avatarDraft(request: Request, userId: number): Promise<CheckedDraft | Response> {
+  const sent = await body<{
+    parts: AvatarParts
+    skinTone?: SkinTone
+    hairColor?: HairColor
+    eyeColor?: EyeColor
+    face?: Partial<FaceSettings>
+  }>(request)
+  const parts = sent.parts ?? {}
+  const invalid = avatarProblem(userId, parts)
+  if (invalid) {
+    return problem(400, invalid)
+  }
+  const { skinTone, hairColor, eyeColor } = sent
+  if (!skinTone || !SKIN_TONES.includes(skinTone)) {
+    return problem(400, 'Bitte wähle eine Hautfarbe.')
+  }
+  if (!hairColor || !HAIR_COLORS.includes(hairColor)) {
+    return problem(400, 'Bitte wähle eine Haarfarbe.')
+  }
+  if (!eyeColor || !EYE_COLORS.includes(eyeColor)) {
+    return problem(400, 'Bitte wähle eine Augenfarbe.')
+  }
+  const face = faceOf(sent.face)
+  if (
+    FACE_SETTINGS.some((setting) => face[setting] < FACE_STEP_MIN || face[setting] > FACE_STEP_MAX)
+  ) {
+    return problem(400, 'Bitte wähle eine Stufe von 1 bis 3.')
+  }
+  return { parts, skinTone, hairColor, eyeColor, face }
+}
+
+/**
+ * Speichert einen Avatar (`id`) oder legt einen neuen an (`null`) und macht ihn zum Profilbild;
+ * der allererste bringt einmalig XP
+ */
+function storeAvatar(userId: number, id: number | null, draft: CheckedDraft): Avatar {
+  const avatars = avatarsOf(userId)
+  const first = avatars.length === 0
+  if (first) {
+    db.bonusXp.set(userId, (db.bonusXp.get(userId) ?? 0) + XP.avatar)
+  }
+  const avatar: Avatar = {
+    ...draft,
+    id: id ?? db.nextId++,
+    active: true,
+    updatedAt: new Date().toISOString(),
+    xpAwarded: first ? XP.avatar : 0,
+  }
+  const others = avatars.map((other) => ({ ...other, active: false }))
+  db.avatars.set(
+    userId,
+    id === null ? [...others, avatar] : others.map((other) => (other.id === id ? avatar : other)),
+  )
+  return avatar
+}
+
+/** Löscht alle oder keinen, wie `AvatarService.delete`: leer `400`, fremd `404`, aktiv `409` */
+function deleteAvatars(userId: number, ids: number[]): Response {
+  if (ids.length === 0 || ids.some((id) => !Number.isInteger(id))) {
+    return problem(400, 'Bitte wähle mindestens einen Avatar aus.')
+  }
+  const avatars = avatarsOf(userId)
+  const wanted = avatars.filter((avatar) => ids.includes(avatar.id))
+  if (wanted.length !== new Set(ids).size) {
+    return problem(404, AVATAR_NOT_FOUND)
+  }
+  if (wanted.some((avatar) => avatar.active)) {
+    return problem(
+      409,
+      'Deinen aktiven Avatar kannst du nicht löschen. Wähle vorher einen anderen als Profilbild.',
+    )
+  }
+  db.avatars.set(
+    userId,
+    avatars.filter((avatar) => !ids.includes(avatar.id)),
+  )
+  return new HttpResponse(null, { status: 204 })
+}
+
 /** Prüft Teile wie `AvatarService.checkedParts` im Backend */
 function partsProblem(userId: number, parts: AvatarParts): string | null {
   const available = cosmeticsFor(userId)
-  const worn = db.avatars.get(userId)?.parts ?? {}
+  const worn = activeAvatar(userId)?.parts ?? {}
   for (const [category, key] of Object.entries(parts)) {
     const cosmetic = available.find((candidate) => candidate.key === key)
     if (!cosmetic) {
@@ -1114,7 +1206,7 @@ const gamificationHandlers = [
   http.get(
     '*/api/me/avatar',
     authed(({ user }) => {
-      const avatar = db.avatars.get(user.id)
+      const avatar = activeAvatar(user.id)
       return avatar
         ? HttpResponse.json({ ...avatar, xpAwarded: 0 })
         : problem(404, 'Du hast noch keinen Avatar.')
@@ -1123,113 +1215,71 @@ const gamificationHandlers = [
   http.put(
     '*/api/me/avatar',
     authed(async ({ request, user }) => {
-      const sent = await body<{
-        parts: AvatarParts
-        skinTone?: SkinTone
-        hairColor?: HairColor
-        eyeColor?: EyeColor
-        face?: Partial<FaceSettings>
-      }>(request)
-      const parts = sent.parts ?? {}
-      const invalid = avatarProblem(user.id, parts)
-      if (invalid) {
-        return problem(400, invalid)
+      const draft = await avatarDraft(request, user.id)
+      if (draft instanceof Response) {
+        return draft
       }
-      const { skinTone, hairColor, eyeColor } = sent
-      if (!skinTone || !SKIN_TONES.includes(skinTone)) {
-        return problem(400, 'Bitte wähle eine Hautfarbe.')
-      }
-      if (!hairColor || !HAIR_COLORS.includes(hairColor)) {
-        return problem(400, 'Bitte wähle eine Haarfarbe.')
-      }
-      if (!eyeColor || !EYE_COLORS.includes(eyeColor)) {
-        return problem(400, 'Bitte wähle eine Augenfarbe.')
-      }
-      const face = faceOf(sent.face)
-      if (
-        FACE_SETTINGS.some(
-          (setting) => face[setting] < FACE_STEP_MIN || face[setting] > FACE_STEP_MAX,
-        )
-      ) {
-        return problem(400, 'Bitte wähle eine Stufe von 1 bis 3.')
-      }
-      const first = !db.avatars.has(user.id)
-      if (first) {
-        db.bonusXp.set(user.id, (db.bonusXp.get(user.id) ?? 0) + XP.avatar)
-      }
-      const avatar: Avatar = {
-        parts,
-        skinTone,
-        hairColor,
-        eyeColor,
-        face,
-        updatedAt: new Date().toISOString(),
-        xpAwarded: first ? XP.avatar : 0,
-      }
-      db.avatars.set(user.id, avatar)
-      return HttpResponse.json(avatar)
+      // Wie `AvatarService.save`: ändert den aktiven Avatar, ohne Avatar entsteht der erste
+      const active = activeAvatar(user.id)
+      return HttpResponse.json(storeAvatar(user.id, active?.id ?? null, draft))
     }),
   ),
   http.get(
-    '*/api/me/avatar/looks',
-    authed(({ user }) => HttpResponse.json(db.looks.get(user.id) ?? [])),
+    '*/api/me/avatars',
+    authed(({ user }) =>
+      HttpResponse.json(avatarsOf(user.id).map((avatar) => ({ ...avatar, xpAwarded: 0 }))),
+    ),
   ),
   http.post(
-    '*/api/me/avatar/looks',
+    '*/api/me/avatars',
     authed(async ({ request, user }) => {
-      const sent = await body<{ name?: string; parts?: AvatarParts; hairColor?: HairColor }>(
-        request,
-      )
-      const name = sent.name?.trim() ?? ''
-      if (name.length === 0) {
-        return problem(400, 'Bitte gib dem Outfit einen Namen.')
+      if (avatarsOf(user.id).length >= MAX_AVATARS) {
+        return problem(409, `Du kannst höchstens ${String(MAX_AVATARS)} Avatare speichern.`)
       }
-      if (name.length > 30) {
-        return problem(400, 'Der Name darf höchstens 30 Zeichen lang sein.')
+      const draft = await avatarDraft(request, user.id)
+      if (draft instanceof Response) {
+        return draft
       }
-      const parts = sent.parts ?? {}
-      const categories = Object.keys(parts) as CosmeticCategory[]
-      if (categories.some((category) => !WEARABLE_CATEGORIES.includes(category))) {
-        return problem(400, 'Zu einem Outfit gehören nur Haare, Kleidung, Schuhe und Zubehör.')
+      return HttpResponse.json(storeAvatar(user.id, null, draft), { status: 201 })
+    }),
+  ),
+  http.put<IdParams>(
+    '*/api/me/avatars/:id',
+    authed<IdParams>(async ({ params, request, user }) => {
+      const id = Number(params.id)
+      if (!avatarsOf(user.id).some((avatar) => avatar.id === id)) {
+        return problem(404, AVATAR_NOT_FOUND)
       }
-      if (!parts.OUTFIT) {
-        return problem(400, 'Ein Outfit braucht Kleidung.')
+      const draft = await avatarDraft(request, user.id)
+      if (draft instanceof Response) {
+        return draft
       }
-      if (!sent.hairColor || !HAIR_COLORS.includes(sent.hairColor)) {
-        return problem(400, 'Bitte wähle eine Haarfarbe.')
+      return HttpResponse.json(storeAvatar(user.id, id, draft))
+    }),
+  ),
+  http.post<IdParams>(
+    '*/api/me/avatars/:id/activate',
+    authed<IdParams>(({ params, user }) => {
+      const id = Number(params.id)
+      const avatars = avatarsOf(user.id)
+      if (!avatars.some((avatar) => avatar.id === id)) {
+        return problem(404, AVATAR_NOT_FOUND)
       }
-      const looks = db.looks.get(user.id) ?? []
-      if (looks.length >= MAX_LOOKS) {
-        return problem(409, `Du kannst höchstens ${String(MAX_LOOKS)} Outfits speichern.`)
-      }
-      const invalid = partsProblem(user.id, parts)
-      if (invalid) {
-        return problem(400, invalid)
-      }
-      const look: AvatarLook = {
-        id: db.nextId++,
-        name,
-        parts,
-        hairColor: sent.hairColor,
-        createdAt: new Date().toISOString(),
-      }
-      db.looks.set(user.id, [look, ...looks])
-      return HttpResponse.json(look, { status: 201 })
+      const next = avatars.map((avatar) => ({ ...avatar, active: avatar.id === id }))
+      db.avatars.set(user.id, next)
+      const activated = next.find((avatar) => avatar.id === id) as Avatar
+      return HttpResponse.json({ ...activated, xpAwarded: 0 })
     }),
   ),
   http.delete<IdParams>(
-    '*/api/me/avatar/looks/:id',
-    authed<IdParams>(({ params, user }) => {
-      const looks = db.looks.get(user.id) ?? []
-      const id = Number(params.id)
-      if (!looks.some((look) => look.id === id)) {
-        return problem(404, 'Dieses Outfit gibt es nicht.')
-      }
-      db.looks.set(
-        user.id,
-        looks.filter((look) => look.id !== id),
-      )
-      return new HttpResponse(null, { status: 204 })
+    '*/api/me/avatars/:id',
+    authed<IdParams>(({ params, user }) => deleteAvatars(user.id, [Number(params.id)])),
+  ),
+  http.delete(
+    '*/api/me/avatars',
+    authed(({ request, user }) => {
+      const ids = new URL(request.url).searchParams.getAll('ids').map(Number)
+      return deleteAvatars(user.id, ids)
     }),
   ),
 ]

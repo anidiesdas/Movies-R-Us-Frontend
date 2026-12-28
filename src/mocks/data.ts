@@ -4,7 +4,6 @@ import type {
   AdminCosmetic,
   AdminMilestone,
   Avatar,
-  AvatarLook,
   Collection,
   CosmeticCategory,
   CosmeticPlacement,
@@ -701,10 +700,11 @@ export interface MockDb {
   entries: Map<number, Entry[]>
   /** Erfahrungspunkte, die nicht aus der Filmliste kommen (z. B. erster Avatar) */
   bonusXp: Map<number, number>
-  /** Gespeicherte Avatare je Person; fehlt einer, antwortet `GET /api/me/avatar` mit `404` */
-  avatars: Map<number, Avatar>
-  /** Gespeicherte Outfits je Person, neueste zuerst */
-  looks: Map<number, AvatarLook[]>
+  /**
+   * Gespeicherte Avatare je Person, ältester zuerst; genau einer ist aktiv (das Profilbild).
+   * Ohne Avatar antwortet `GET /api/me/avatar` mit `404`
+   */
+  avatars: Map<number, Avatar[]>
   /** Erreichte Meilensteine je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
   badges: Map<number, Map<string, string>>
   /** Im Profil angepinnte Abzeichen je Person in der Reihenfolge ihrer Plätze */
@@ -798,9 +798,7 @@ function initialDb(): MockDb {
     groupMovies: new Map([[group.id, shelf]]),
     entries: new Map([[ani.id, entries]]),
     bonusXp: new Map(),
-    // Ani hat schon den Standard-Avatar, damit das Profilbild ihn zeigt
     avatars: new Map(),
-    looks: new Map(),
     badges: new Map(),
     pins: new Map(),
     categories: initialCategories(),

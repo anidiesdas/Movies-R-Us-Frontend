@@ -1,6 +1,5 @@
 import type {
   Avatar,
-  AvatarLook,
   AvatarParts,
   Cosmetic,
   CosmeticCategory,
@@ -44,22 +43,8 @@ export const REQUIRED_CATEGORIES: CosmeticCategory[] = [
   'OUTFIT',
 ]
 
-/**
- * Was zu einem gespeicherten Outfit gehört: Haare, Kleidung, Schuhe und Zubehör. Figur, Gesicht und alles um
- * die Figur herum bleiben beim Anziehen, wie sie sind (wie `CosmeticCategory.wearable()` im Backend).
- */
-export const WEARABLE_CATEGORIES: CosmeticCategory[] = [
-  'HAIR_BACK',
-  'HAIR_FRONT',
-  'OUTFIT',
-  'SHOES',
-  'HAND_ITEM',
-  'FACE_ACCESSORY',
-  'HEADWEAR',
-]
-
-/** Höchstzahl gespeicherter Outfits wie `moviesrus.avatar.max-looks` im Backend */
-export const MAX_LOOKS = 20
+/** Höchstzahl gespeicherter Avatare wie `moviesrus.avatar.max-avatars` im Backend */
+export const MAX_AVATARS = 20
 
 /** Hautfarben von hell nach dunkel; die Farbwerte stehen als `--color-avatar-skin-1` usw. in den Tokens */
 export const SKIN_TONES: SkinTone[] = ['SKIN_1', 'SKIN_2', 'SKIN_3', 'SKIN_4', 'SKIN_5', 'SKIN_6']
@@ -408,51 +393,6 @@ export function withoutBlockedHairBack(cosmetics: Cosmetic[], parts: AvatarParts
   }
   const { HAIR_BACK: _removed, ...rest } = parts
   return rest
-}
-
-/**
- * Zieht ein gespeichertes Outfit an: Haare, Kleidung, Schuhe und Zubehör kommen aus dem Outfit, freiwillige
- * Ebenen ohne Teil im Outfit werden „Ohne“, die Haarfarbe wechselt mit. Teile, die es nicht mehr gibt oder die
- * gesperrt sind, fallen weg; nur bei der Kleidung (Pflicht) bleibt dann die bisherige Wahl. Eine fehlende
- * Frisur macht den Avatar kahl, weil die Frisur seit der Glatze freiwillig ist.
- */
-export function wearLook(
-  cosmetics: Cosmetic[],
-  current: AvatarDraft,
-  look: AvatarLook,
-): AvatarDraft {
-  const usable = (category: CosmeticCategory, key: string | undefined): key is string =>
-    key !== undefined &&
-    (current.parts[category] === key ||
-      cosmetics.some((item) => item.key === key && item.category === category && item.unlocked))
-  const parts = Object.fromEntries(
-    LAYERS.flatMap((category) => {
-      if (!WEARABLE_CATEGORIES.includes(category)) {
-        const kept = current.parts[category]
-        return kept ? [[category, kept]] : []
-      }
-      const key = look.parts[category]
-      if (usable(category, key)) {
-        return [[category, key]]
-      }
-      // Pflichtebenen (im Outfit nur die Kleidung): Fehlt das Teil, bleibt die bisherige Wahl
-      const fallback = REQUIRED_CATEGORIES.includes(category) ? current.parts[category] : undefined
-      return fallback ? [[category, fallback]] : []
-    }),
-  ) as AvatarParts
-  return {
-    ...current,
-    parts: withoutBlockedHairBack(cosmetics, parts),
-    hairColor: look.hairColor,
-  }
-}
-
-/** Ob der Entwurf genau dieses Outfit trägt */
-export function wearsLook(draft: AvatarDraft, look: AvatarLook): boolean {
-  return (
-    draft.hairColor === look.hairColor &&
-    WEARABLE_CATEGORIES.every((category) => draft.parts[category] === look.parts[category])
-  )
 }
 
 /**

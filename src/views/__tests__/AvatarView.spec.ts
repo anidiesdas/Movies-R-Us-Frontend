@@ -1,8 +1,8 @@
 import { http } from 'msw'
 import { describe, expect, it } from 'vitest'
 
-import type { AvatarLook, CosmeticCategory } from '@/api/types'
-import { MAX_LOOKS } from '@/composables/useAvatar'
+import type { Avatar, CosmeticCategory } from '@/api/types'
+import { draftOf } from '@/composables/useAvatar'
 import { de } from '@/i18n/de'
 import { problem } from '@/mocks/http'
 import { server } from '@/mocks/node'
@@ -86,36 +86,14 @@ function preview(wrapper: Wrapper) {
   return wrapper.get(`[role="img"][aria-label="${de.avatar.previewLabel}"]`)
 }
 
-/** Feld „Name des Outfits“ und sein Formular */
-function lookForm(wrapper: Wrapper) {
-  const field = wrapper
-    .findAll('label')
-    .find((label) => label.text().includes(de.avatar.looks.nameLabel))
-  if (!field) {
-    throw new Error('Feld „Name des Outfits“ fehlt')
-  }
-  const saveLook = wrapper.findAll('button').find((b) => b.text() === de.avatar.looks.save)
-  return {
-    input: field.get('input'),
-    saveLook,
-    submit: async () => {
-      field.element.closest('form')?.dispatchEvent(new Event('submit'))
-      await settle()
-    },
-  }
+/** Der aktive Avatar der Beispielperson in den Mocks */
+function activeAvatar() {
+  return db.avatars.get(1)?.find((avatar) => avatar.active)
 }
 
-/** Gespeicherte Outfits der Beispielperson in den Mocks */
-function storeLooks(count: number) {
-  const looks: AvatarLook[] = Array.from({ length: count }, (_, index) => ({
-    id: 900 + index,
-    name: `Outfit ${String(index + 1)}`,
-    parts: { OUTFIT: 'outfit_bee' },
-    hairColor: 'DARK_BROWN',
-    createdAt: '2026-12-01T10:00:00Z',
-  }))
-  db.looks.set(1, looks)
-  return looks
+/** Ein gespeicherter Avatar der Beispielperson in den Mocks */
+function storedAvatar(id: number, active: boolean, avatar: Omit<Avatar, 'id' | 'active'>): Avatar {
+  return { ...avatar, id, active }
 }
 
 /** Verbindet ein Teil mit einem Meilenstein wie später das Team in der Verwaltung */
@@ -183,7 +161,7 @@ describe('AvatarView', () => {
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)).toMatchObject({
+    expect(activeAvatar()).toMatchObject({
       parts: { HAIR_FRONT: 'hair_wavy', BODY: 'body_base' },
       skinTone: 'SKIN_5',
       hairColor: 'GINGER',
@@ -256,8 +234,8 @@ describe('AvatarView', () => {
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)?.parts.HAIR_FRONT).toBeUndefined()
-    expect(db.avatars.get(1)?.hairColor).toBe('BLOND')
+    expect(activeAvatar()?.parts.HAIR_FRONT).toBeUndefined()
+    expect(activeAvatar()?.hairColor).toBe('BLOND')
     wrapper.unmount()
   })
 
@@ -321,7 +299,7 @@ describe('AvatarView', () => {
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)).toMatchObject({
+    expect(activeAvatar()).toMatchObject({
       parts: { FACE: 'eyes_sparkle', NOSE: 'nose_hook', MOUTH: 'mouth_laugh' },
       face: {
         eyeHeight: 3,
@@ -351,7 +329,7 @@ describe('AvatarView', () => {
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)?.parts.NOSE).toBeUndefined()
+    expect(activeAvatar()?.parts.NOSE).toBeUndefined()
     wrapper.unmount()
   })
 
@@ -416,7 +394,7 @@ describe('AvatarView', () => {
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)).toMatchObject({
+    expect(activeAvatar()).toMatchObject({
       parts: { FACE_ACCESSORY: 'glasses_aviator' },
       face: { glassesSize: 3, glassesHeight: 1, noseSize: 2 },
     })
@@ -427,15 +405,15 @@ describe('AvatarView', () => {
     const { wrapper } = await open()
     const button = (text: string) => wrapper.findAll('button').find((b) => b.text() === text)
 
-    // Jede Ebene mit Teilen ist ein Symbol in der Leiste, dazu „Meine Outfits“
+    // Jede Ebene mit Teilen ist ein Symbol in der Leiste; „Meine Outfits“ gibt es nicht mehr
     const tabs = wrapper
       .get(`[role="radiogroup"][aria-label="${de.avatar.categoriesLabel}"]`)
       .findAll('input[type="radio"]')
-    expect(tabs.length).toBeGreaterThanOrEqual(10)
+    expect(tabs.length).toBeGreaterThanOrEqual(9)
     expect(wrapper.get('label[for="avatar-category-SHOES"]').attributes('title')).toBe(
       de.avatar.categories.SHOES,
     )
-    expect(wrapper.find('#avatar-category-LOOKS').exists()).toBe(true)
+    expect(wrapper.find('#avatar-category-LOOKS').exists()).toBe(false)
 
     await pick(wrapper, 'avatar-category-SHOES')
     expect(wrapper.get('#avatar-category-title').text()).toBe(de.avatar.categories.SHOES)
@@ -487,124 +465,6 @@ describe('AvatarView', () => {
     wrapper.unmount()
   })
 
-  it('speichert ein Outfit, zieht es wieder an und löscht es', async () => {
-    const { wrapper } = await open()
-    await pick(wrapper, 'avatar-category-OUTFIT')
-    await pick(wrapper, 'avatar-part-outfit_bee')
-    await pick(wrapper, 'avatar-category-LOOKS')
-    expect(wrapper.text()).toContain(de.avatar.looks.empty)
-
-    const nameField = wrapper
-      .findAll('label')
-      .find((label) => label.text().includes(de.avatar.looks.nameLabel))
-    await nameField?.get('input').setValue('  Biene  ')
-    nameField?.element.closest('form')?.dispatchEvent(new Event('submit'))
-    await settle()
-    expect(db.looks.get(1)?.[0]).toMatchObject({ name: 'Biene', parts: { OUTFIT: 'outfit_bee' } })
-    expect(db.looks.get(1)?.[0]?.parts.BODY).toBeUndefined()
-    const wearButton = () =>
-      wrapper.get(`button[aria-label="${de.avatar.looks.wearLabel('Biene')}"]`)
-    expect(wearButton().text()).toBe('Biene')
-
-    await pick(wrapper, 'avatar-category-OUTFIT')
-    await pick(wrapper, 'avatar-part-outfit_dress_red')
-    await pick(wrapper, 'avatar-category-LOOKS')
-    expect(wearButton().attributes('aria-pressed')).toBe('false')
-    await wearButton().trigger('click')
-    await settle()
-    expect(wearButton().attributes('aria-pressed')).toBe('true')
-    expect(wrapper.text()).toContain(de.avatar.looks.worn('Biene'))
-
-    await wrapper
-      .get(`button[aria-label="${de.avatar.looks.deleteLabel('Biene')}"]`)
-      .trigger('click')
-    await settle()
-    const confirm = document.body.querySelectorAll('dialog button')
-    const remove = [...confirm].find((b) => b.textContent.includes(de.avatar.looks.deleteTitle))
-    ;(remove as HTMLButtonElement | undefined)?.click()
-    await settle()
-    expect(db.looks.get(1)).toEqual([])
-    wrapper.unmount()
-  })
-
-  it('sperrt das Speichern bei 20 Outfits und zeigt die Meldung des Backends', async () => {
-    storeLooks(MAX_LOOKS)
-    const { wrapper } = await open()
-    await pick(wrapper, 'avatar-category-LOOKS')
-    const form = lookForm(wrapper)
-
-    await form.input.setValue('Noch eins')
-    expect(wrapper.text()).toContain(de.avatar.looks.full(MAX_LOOKS))
-    expect(form.saveLook?.attributes('disabled')).toBeDefined()
-    wrapper.unmount()
-
-    // Ein anderes Gerät hat inzwischen das 20. Outfit gespeichert: das Backend antwortet mit 409
-    const looks = storeLooks(MAX_LOOKS - 1)
-    const second = (await open()).wrapper
-    await pick(second, 'avatar-category-LOOKS')
-    db.looks.set(1, [...looks.slice(0, 1).map((look) => ({ ...look, id: 999 })), ...looks])
-    const other = lookForm(second)
-    await other.input.setValue('Noch eins')
-    await other.submit()
-
-    expect(second.text()).toContain(`Du kannst höchstens ${String(MAX_LOOKS)} Outfits speichern.`)
-    expect(other.input.element.value).toBe('Noch eins')
-    second.unmount()
-  })
-
-  it('zeigt ungültige Namen als Fehler am Feld', async () => {
-    const { wrapper } = await open()
-    await pick(wrapper, 'avatar-category-LOOKS')
-    const form = lookForm(wrapper)
-
-    await form.input.setValue('x'.repeat(31))
-    await form.submit()
-
-    expect(wrapper.text()).toContain('Der Name darf höchstens 30 Zeichen lang sein.')
-    expect(form.input.attributes('aria-invalid')).toBe('true')
-    expect(db.looks.get(1) ?? []).toEqual([])
-    wrapper.unmount()
-  })
-
-  it('behält ein Outfit, wenn das Löschen scheitert', async () => {
-    storeLooks(1)
-    server.use(
-      http.delete('*/api/me/avatar/looks/:id', () => problem(503, 'Gerade nicht erreichbar.')),
-    )
-    const { wrapper } = await open()
-    await pick(wrapper, 'avatar-category-LOOKS')
-
-    await wrapper
-      .get(`button[aria-label="${de.avatar.looks.deleteLabel('Outfit 1')}"]`)
-      .trigger('click')
-    await settle()
-    const remove = [...document.body.querySelectorAll('dialog button')].find((b) =>
-      b.textContent.includes(de.avatar.looks.deleteTitle),
-    )
-    ;(remove as HTMLButtonElement | undefined)?.click()
-    await settle()
-
-    const dialogs = [...document.body.querySelectorAll('dialog')].map((d) => d.textContent)
-    expect(dialogs.join()).toContain('Gerade nicht erreichbar.')
-    expect(db.looks.get(1)).toHaveLength(1)
-    expect(
-      wrapper.find(`button[aria-label="${de.avatar.looks.wearLabel('Outfit 1')}"]`).exists(),
-    ).toBe(true)
-    wrapper.unmount()
-  })
-
-  it('bleibt bedienbar, wenn die Outfits nicht laden', async () => {
-    server.use(http.get('*/api/me/avatar/looks', () => problem(503, 'Gerade nicht erreichbar.')))
-    const { wrapper } = await open()
-
-    expect(wrapper.text()).not.toContain(de.avatar.error)
-    expect(wrapper.get<HTMLInputElement>('#avatar-part-body_base').element.checked).toBe(true)
-    await pick(wrapper, 'avatar-category-LOOKS')
-    expect(wrapper.get('[role="alert"]').text()).toBe(de.avatar.looks.loadError)
-    expect(wrapper.text()).not.toContain(de.avatar.looks.empty)
-    wrapper.unmount()
-  })
-
   it('zeigt Farbvarianten als ein Teil mit Farbkreisen', async () => {
     const { wrapper } = await open()
 
@@ -639,7 +499,7 @@ describe('AvatarView', () => {
     await saveButton(wrapper).trigger('click')
     await settle()
 
-    expect(db.avatars.get(1)?.parts).toMatchObject({
+    expect(activeAvatar()?.parts).toMatchObject({
       OUTFIT: 'outfit_sweater_black_jeans',
       SHOES: 'shoes_slip_on_checker_black',
     })
@@ -647,36 +507,38 @@ describe('AvatarView', () => {
   })
 
   it('gibt beim zweiten Speichern keine XP und kann Änderungen verwerfen', async () => {
-    db.avatars.set(1, {
-      parts: {
-        BACKGROUND: 'background_night_sky',
-        BODY: 'body_base',
-        FACE: 'eyes_wide',
-        MOUTH: 'mouth_smile',
-        OUTFIT: 'outfit_usher',
-        HAIR_FRONT: 'hair_short',
-        FRAME: 'frame_simple',
-      },
-      skinTone: 'SKIN_2',
-      hairColor: 'BLOND',
-      eyeColor: 'GREY',
-      face: {
-        eyeHeight: 2,
-        eyeSpacing: 2,
-        eyeSize: 2,
-        browHeight: 2,
-        browSpacing: 2,
-        browSize: 2,
-        noseHeight: 2,
-        noseSize: 2,
-        mouthHeight: 2,
-        mouthSize: 2,
-        glassesHeight: 2,
-        glassesSize: 2,
-      },
-      updatedAt: '2026-12-19T15:00:00Z',
-      xpAwarded: 0,
-    })
+    db.avatars.set(1, [
+      storedAvatar(7, true, {
+        parts: {
+          BACKGROUND: 'background_night_sky',
+          BODY: 'body_base',
+          FACE: 'eyes_wide',
+          MOUTH: 'mouth_smile',
+          OUTFIT: 'outfit_usher',
+          HAIR_FRONT: 'hair_short',
+          FRAME: 'frame_simple',
+        },
+        skinTone: 'SKIN_2',
+        hairColor: 'BLOND',
+        eyeColor: 'GREY',
+        face: {
+          eyeHeight: 2,
+          eyeSpacing: 2,
+          eyeSize: 2,
+          browHeight: 2,
+          browSpacing: 2,
+          browSize: 2,
+          noseHeight: 2,
+          noseSize: 2,
+          mouthHeight: 2,
+          mouthSize: 2,
+          glassesHeight: 2,
+          glassesSize: 2,
+        },
+        updatedAt: '2026-12-19T15:00:00Z',
+        xpAwarded: 0,
+      }),
+    ])
     const { harness, wrapper } = await open()
 
     expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_2').element.checked).toBe(true)
@@ -696,7 +558,7 @@ describe('AvatarView', () => {
     await saveButton(wrapper).trigger('click')
     await settle()
     // Die Frisur ist ausgeschaltet, darf aber bleiben, weil sie schon getragen wird
-    expect(db.avatars.get(1)).toMatchObject({
+    expect(activeAvatar()).toMatchObject({
       skinTone: 'SKIN_4',
       hairColor: 'BLOND',
       parts: { HAIR_FRONT: 'hair_short' },
@@ -798,43 +660,45 @@ describe('AvatarView', () => {
 
   it('zeigt Fehler vom Server, z. B. für ein wieder gesperrtes Teil', async () => {
     // Popcorn-Dutt gab es ab Level 5; nach gelöschten Einträgen ist die Person wieder Level 1
-    db.avatars.set(1, {
-      parts: {
-        BACKGROUND: 'background_cinema',
-        BODY: 'body_base',
-        FACE: 'eyes_wide',
-        MOUTH: 'mouth_smile',
-        OUTFIT: 'outfit_hoodie',
-        HAIR_FRONT: 'hair_popcorn_bun',
-        FRAME: 'frame_simple',
-      },
-      skinTone: 'SKIN_3',
-      hairColor: 'BLACK',
-      eyeColor: 'DARK_BROWN',
-      face: {
-        eyeHeight: 2,
-        eyeSpacing: 2,
-        eyeSize: 2,
-        browHeight: 2,
-        browSpacing: 2,
-        browSize: 2,
-        noseHeight: 2,
-        noseSize: 2,
-        mouthHeight: 2,
-        mouthSize: 2,
-        glassesHeight: 2,
-        glassesSize: 2,
-      },
-      updatedAt: '2026-12-19T15:00:00Z',
-      xpAwarded: 0,
-    })
+    db.avatars.set(1, [
+      storedAvatar(7, true, {
+        parts: {
+          BACKGROUND: 'background_cinema',
+          BODY: 'body_base',
+          FACE: 'eyes_wide',
+          MOUTH: 'mouth_smile',
+          OUTFIT: 'outfit_hoodie',
+          HAIR_FRONT: 'hair_popcorn_bun',
+          FRAME: 'frame_simple',
+        },
+        skinTone: 'SKIN_3',
+        hairColor: 'BLACK',
+        eyeColor: 'DARK_BROWN',
+        face: {
+          eyeHeight: 2,
+          eyeSpacing: 2,
+          eyeSize: 2,
+          browHeight: 2,
+          browSpacing: 2,
+          browSize: 2,
+          noseHeight: 2,
+          noseSize: 2,
+          mouthHeight: 2,
+          mouthSize: 2,
+          glassesHeight: 2,
+          glassesSize: 2,
+        },
+        updatedAt: '2026-12-19T15:00:00Z',
+        xpAwarded: 0,
+      }),
+    ])
     const { wrapper } = await open()
 
     await pick(wrapper, 'avatar-skin-SKIN_1')
     await saveButton(wrapper).trigger('click')
     await settle()
     expect(wrapper.get('[role="alert"]').text()).toBe('Dieses Teil ist noch nicht freigeschaltet.')
-    expect(db.avatars.get(1)?.skinTone).toBe('SKIN_3')
+    expect(activeAvatar()?.skinTone).toBe('SKIN_3')
     wrapper.unmount()
   })
 
@@ -860,5 +724,85 @@ describe('AvatarView', () => {
     await settle()
     expect(trigger().find('svg.avatar-figure').exists()).toBe(true)
     wrapper.unmount()
+  })
+
+  describe('mehrere Avatare', () => {
+    /** Zwei gespeicherte Avatare: 7 ist das Profilbild, 8 hat Hautfarbe 5 */
+    function storeTwo() {
+      const base = { ...draftOf(null), updatedAt: '2026-12-19T15:00:00Z', xpAwarded: 0 }
+      db.avatars.set(1, [
+        storedAvatar(7, true, base),
+        storedAvatar(8, false, { ...base, skinTone: 'SKIN_5' }),
+      ])
+    }
+
+    it('bearbeitet einen gespeicherten Avatar und macht ihn beim Speichern zum Profilbild', async () => {
+      storeTwo()
+      const { wrapper } = await open('/avatar?id=8')
+
+      expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_5').element.checked).toBe(true)
+      expect(wrapper.get('h1').text()).toBe(de.avatar.title)
+      const back = wrapper.findAll('a').find((link) => link.text() === de.avatar.gallery.back)
+      expect(back?.attributes('href')).toBe('/avatars')
+      // Auch ohne Änderung speicherbar, weil er so das Profilbild wird
+      expect(saveButton(wrapper).attributes('disabled')).toBeUndefined()
+
+      await saveButton(wrapper).trigger('click')
+      await settle()
+      expect(db.avatars.get(1)?.map(({ id, active }) => ({ id, active }))).toEqual([
+        { id: 7, active: false },
+        { id: 8, active: true },
+      ])
+      expect(saveButton(wrapper).attributes('disabled')).toBeDefined()
+      wrapper.unmount()
+    })
+
+    it('öffnet ohne Angabe den aktiven Avatar und bei unbekannter ID ebenfalls', async () => {
+      storeTwo()
+      const { wrapper } = await open('/avatar?id=999')
+
+      expect(wrapper.get<HTMLInputElement>('#avatar-skin-SKIN_5').element.checked).toBe(false)
+      expect(saveButton(wrapper).attributes('disabled')).toBeDefined()
+      wrapper.unmount()
+    })
+
+    it('legt mit „+“ einen neuen Avatar an, ohne den alten zu ändern', async () => {
+      storeTwo()
+      const { harness, wrapper } = await open('/avatar?new=1')
+
+      expect(wrapper.get('h1').text()).toBe(de.avatar.gallery.newTitle)
+      await pick(wrapper, 'avatar-skin-SKIN_3')
+      await saveButton(wrapper).trigger('click')
+      await settle()
+
+      const avatars = db.avatars.get(1) ?? []
+      expect(avatars).toHaveLength(3)
+      expect(avatars.filter((avatar) => avatar.active)).toEqual([
+        expect.objectContaining({ skinTone: 'SKIN_3' }),
+      ])
+      expect(avatars.find((avatar) => avatar.id === 8)?.skinTone).toBe('SKIN_5')
+      // Kein zweites Mal XP; die Seite bearbeitet jetzt den neuen Avatar
+      expect(db.bonusXp.get(1)).toBeUndefined()
+      expect(wrapper.text()).toContain(de.avatar.gallery.savedNew)
+      expect(harness.router.currentRoute.value.query.id).toBe(String(activeAvatar()?.id))
+      expect(wrapper.get('h1').text()).toBe(de.avatar.title)
+      wrapper.unmount()
+    })
+
+    it('zeigt die Meldung des Backends, wenn schon 20 Avatare gespeichert sind', async () => {
+      storeTwo()
+      server.use(
+        http.post('*/api/me/avatars', () =>
+          problem(409, 'Du kannst höchstens 20 Avatare speichern.'),
+        ),
+      )
+      const { wrapper } = await open('/avatar?new=1')
+
+      await saveButton(wrapper).trigger('click')
+      await settle()
+      expect(wrapper.get('[role="alert"]').text()).toBe('Du kannst höchstens 20 Avatare speichern.')
+      expect(db.avatars.get(1)).toHaveLength(2)
+      wrapper.unmount()
+    })
   })
 })

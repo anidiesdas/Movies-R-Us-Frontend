@@ -92,6 +92,7 @@ export const routes: RouteRecordRaw[] = [
     props: true,
   },
   { path: '/progress', name: 'progress', component: () => import('@/views/ProgressView.vue') },
+  { path: '/avatars', name: 'avatars', component: () => import('@/views/AvatarsView.vue') },
   { path: '/avatar', name: 'avatar', component: () => import('@/views/AvatarView.vue') },
   { path: '/import', name: 'import', component: () => import('@/views/ImportView.vue') },
   {

@@ -102,6 +102,7 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await page.getByRole('link', { name: 'Neuen Avatar erstellen' }).click()
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
   await page.locator('label[for="avatar-part-hair_curls_tight"]').click()
   const hair = page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')

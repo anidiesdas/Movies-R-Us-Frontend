@@ -174,7 +174,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
         </li>
       </ul>
       <p class="progress-view__later">{{ t.progress.later }}</p>
-      <RouterLink :to="{ name: 'avatar' }" class="button">
+      <RouterLink :to="{ name: 'avatars' }" class="button">
         <AppIcon name="user" :size="18" />
         {{ t.tracker.editAvatar }}
       </RouterLink>

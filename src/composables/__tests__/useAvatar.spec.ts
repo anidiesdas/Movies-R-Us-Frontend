@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import type { Avatar, AvatarLook, Cosmetic } from '@/api/types'
+import type { Avatar, Cosmetic } from '@/api/types'
 import { setLocale } from '@/i18n'
 
 import { imageOf, setUploadedImages } from '../useAvatarImages'
@@ -25,8 +25,6 @@ import {
   skinColorVar,
   VARIANT_FAMILIES,
   variantFamily,
-  wearLook,
-  wearsLook,
   withoutBlockedHairBack,
 } from '../useAvatar'
 
@@ -113,6 +111,8 @@ describe('useAvatar', () => {
     // Der Vorschlag steht bei allen Reglern in der Mitte
     expect(SUGGESTED_FACE).toEqual(DEFAULT_FACE)
     const avatar: Avatar = {
+      id: 7,
+      active: true,
       parts: { BODY: 'body_base' },
       skinTone: 'SKIN_5',
       hairColor: 'PINK',
@@ -206,98 +206,5 @@ describe('useAvatar', () => {
   it('vergleicht Auswahlen unabhängig von der Reihenfolge', () => {
     expect(sameParts({ BODY: 'a', FACE: 'b' }, { FACE: 'b', BODY: 'a' })).toBe(true)
     expect(sameParts({ BODY: 'a' }, { BODY: 'a', PET: 'c' })).toBe(false)
-  })
-
-  describe('Outfits anziehen', () => {
-    const COSMETICS = [
-      cosmetic('body_base', 'BODY'),
-      cosmetic('hair_bob', 'HAIR_FRONT'),
-      cosmetic('hair_shaggy', 'HAIR_FRONT'),
-      cosmetic('hair_locked', 'HAIR_FRONT', false),
-      cosmetic('outfit_dress_red', 'OUTFIT'),
-      cosmetic('outfit_suit_navy', 'OUTFIT'),
-      cosmetic('outfit_locked', 'OUTFIT', false),
-      cosmetic('shoes_trainer_white', 'SHOES'),
-      cosmetic('glasses_round', 'FACE_ACCESSORY'),
-      cosmetic('headwear_cap', 'HEADWEAR', false),
-    ]
-    const current = {
-      ...draftOf(null),
-      parts: {
-        BODY: 'body_base',
-        HAIR_FRONT: 'hair_shaggy',
-        OUTFIT: 'outfit_suit_navy',
-        SHOES: 'shoes_trainer_white',
-        FACE_ACCESSORY: 'glasses_round',
-      },
-      hairColor: 'BLACK' as const,
-    }
-    const look = (parts: AvatarLook['parts'], hairColor: AvatarLook['hairColor'] = 'BLOND') => ({
-      id: 1,
-      name: 'Kinoabend',
-      parts,
-      hairColor,
-      createdAt: '2026-12-27T10:00:00Z',
-    })
-
-    it('übernimmt Haare, Kleidung und Haarfarbe; freiwillige Ebenen ohne Teil werden „Ohne“', () => {
-      const worn = wearLook(
-        COSMETICS,
-        current,
-        look({ HAIR_FRONT: 'hair_bob', OUTFIT: 'outfit_dress_red' }),
-      )
-
-      expect(worn.parts).toEqual({
-        BODY: 'body_base',
-        HAIR_FRONT: 'hair_bob',
-        OUTFIT: 'outfit_dress_red',
-      })
-      expect(worn.hairColor).toBe('BLOND')
-      expect(worn.skinTone).toBe(current.skinTone)
-    })
-
-    it('behält bei gesperrter oder unbekannter Kleidung die bisherige, eine gesperrte Frisur macht kahl', () => {
-      const worn = wearLook(
-        COSMETICS,
-        current,
-        look({ HAIR_FRONT: 'hair_locked', OUTFIT: 'outfit_gone', HEADWEAR: 'headwear_cap' }),
-      )
-
-      expect(worn.parts.OUTFIT).toBe('outfit_suit_navy')
-      expect(worn.parts.HAIR_FRONT).toBeUndefined()
-      expect(worn.parts.HEADWEAR).toBeUndefined()
-      expect(wearLook(COSMETICS, current, look({ OUTFIT: 'outfit_locked' })).parts.OUTFIT).toBe(
-        'outfit_suit_navy',
-      )
-    })
-
-    it('erlaubt ein gesperrtes Teil, das man schon trägt', () => {
-      const wearing = { ...current, parts: { ...current.parts, HEADWEAR: 'headwear_cap' } }
-
-      expect(
-        wearLook(COSMETICS, wearing, look({ OUTFIT: 'outfit_dress_red', HEADWEAR: 'headwear_cap' }))
-          .parts.HEADWEAR,
-      ).toBe('headwear_cap')
-    })
-
-    it('erkennt, ob der Entwurf genau das Outfit trägt', () => {
-      const outfit = look(
-        {
-          HAIR_FRONT: 'hair_shaggy',
-          OUTFIT: 'outfit_suit_navy',
-          SHOES: 'shoes_trainer_white',
-          FACE_ACCESSORY: 'glasses_round',
-        },
-        'BLACK',
-      )
-
-      expect(wearsLook(current, outfit)).toBe(true)
-      expect(wearsLook({ ...current, hairColor: 'BLOND' }, outfit)).toBe(false)
-      expect(
-        wearsLook({ ...current, parts: { ...current.parts, HEADWEAR: 'headwear_cap' } }, outfit),
-      ).toBe(false)
-      // Haut und Gesicht gehören nicht zum Outfit
-      expect(wearsLook({ ...current, skinTone: 'SKIN_6' }, outfit)).toBe(true)
-    })
   })
 })

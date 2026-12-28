@@ -148,7 +148,7 @@ function formatRating(value: number): string {
           size="large"
         />
         <RouterLink
-          :to="{ name: 'avatar' }"
+          :to="{ name: 'avatars' }"
           class="tracker-view__edit-avatar"
           :aria-label="t.tracker.editAvatar"
           :title="t.tracker.editAvatar"

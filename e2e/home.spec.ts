@@ -117,6 +117,9 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  // Zuerst die Übersicht; ohne Avatar steht dort nur „+“
+  await expect(page.getByRole('heading', { level: 1, name: 'Meine Avatare' })).toBeVisible()
+  await page.getByRole('link', { name: 'Neuen Avatar erstellen' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
   // Die scrollbare Kategorie-Leiste darf die Seite am Handy nicht breiter machen
   const overflow = await page.evaluate(
@@ -175,6 +178,8 @@ test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async 
 
   await page.goto('/list')
   await page.getByRole('link', { name: 'Avatar bearbeiten' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Meine Avatare' })).toBeVisible()
+  await page.getByRole('link', { name: 'Neuen Avatar erstellen' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Avatar speichern' })).toBeVisible()
 
@@ -187,7 +192,7 @@ test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async 
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
-  await expect(page).toHaveURL(/\/avatar$/)
+  await expect(page).toHaveURL(/\/avatars$/)
 })
 
 test('Suche: Filme, Personen und Nutzer über Reiter', async ({ page }) => {
@@ -277,4 +282,48 @@ test('Abzeichen stehen nach Kategorien, der Tooltip bleibt im Bildschirm', async
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('Mehrere Avatare: zweiten anlegen, Profilbild wechseln, mehrere löschen', async ({ page }) => {
+  await signIn(page)
+  const save = page.getByRole('button', { name: 'Avatar speichern' })
+
+  // Drei Avatare anlegen, jeder in einer anderen Hautfarbe
+  await page.goto('/avatars')
+  for (const tone of ['SKIN_1', 'SKIN_3', 'SKIN_5']) {
+    await page.getByRole('link', { name: 'Neuen Avatar erstellen' }).click()
+    await page.locator(`label[for="avatar-skin-${tone}"]`).click()
+    await save.click()
+    await expect(save).toBeDisabled()
+    await page.getByRole('link', { name: 'Alle Avatare' }).click()
+  }
+  await expect(page.getByText('3 von 20')).toBeVisible()
+  // Der zuletzt gespeicherte ist das Profilbild
+  await expect(
+    page.getByRole('link', { name: 'Avatar 3 bearbeiten, aktiv als Profilbild' }),
+  ).toBeVisible()
+
+  // Den ersten öffnen und speichern: Er wird wieder das Profilbild
+  await page.getByRole('link', { name: 'Avatar 1 bearbeiten', exact: true }).click()
+  await expect(page.locator('#avatar-skin-SKIN_1')).toBeChecked()
+  await save.click()
+  await expect(save).toBeDisabled()
+  await page.getByRole('link', { name: 'Alle Avatare' }).click()
+  await expect(
+    page.getByRole('link', { name: 'Avatar 1 bearbeiten, aktiv als Profilbild' }),
+  ).toBeVisible()
+
+  // Auswählen, alle wählen (der aktive ist gesperrt) und nach Rückfrage löschen
+  await page.getByRole('button', { name: 'Auswählen' }).click()
+  await page.getByRole('button', { name: 'Alle auswählen' }).click()
+  await expect(page.getByText('2 Avatare ausgewählt')).toBeVisible()
+  await page.getByRole('button', { name: 'Löschen (2)' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Löschen (2)' }).click()
+  await expect(page.getByText('2 Avatare gelöscht.')).toBeVisible()
+  await expect(page.getByText('1 von 20')).toBeVisible()
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBe(0)
 })

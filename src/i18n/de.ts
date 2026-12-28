@@ -707,25 +707,44 @@ export const de = {
       emptyUnlocked: 'Hier hast du noch nichts freigeschaltet.',
       emptyLocked: 'Hier hast du schon alles freigeschaltet.',
     },
-    looks: {
-      tab: 'Meine Outfits',
-      nameLabel: 'Name des Outfits',
-      namePlaceholder: 'z. B. Kinoabend',
-      save: 'Outfit speichern',
-      hint: (count: number, max: number) =>
-        `Speichert Frisur, Haarfarbe, Kleidung, Schuhe und Zubehör deiner Auswahl. ${String(count)} von ${String(max)} gespeichert.`,
+    gallery: {
+      loadError: 'Deine Avatare konnten nicht geladen werden.',
       full: (max: number) =>
-        `Du hast schon ${String(max)} Outfits gespeichert. Lösche eines, um ein neues zu speichern.`,
-      empty: 'Noch keine Outfits gespeichert. Stell eins zusammen und gib ihm einen Namen.',
-      loadError:
-        'Deine Outfits konnten nicht geladen werden. Der Avatar lässt sich trotzdem ändern.',
-      listLabel: 'Gespeicherte Outfits',
-      saved: (name: string) => `Outfit „${name}“ gespeichert.`,
-      worn: (name: string) => `„${name}“ angezogen. Speichere den Avatar, damit es bleibt.`,
-      wearLabel: (name: string) => `Outfit „${name}“ anziehen`,
-      deleteLabel: (name: string) => `Outfit „${name}“ löschen`,
-      deleteTitle: 'Outfit löschen',
-      deleteText: (name: string) => `„${name}“ wird gelöscht. Dein Avatar bleibt, wie er ist.`,
+        `Du hast schon ${String(max)} Avatare. Lösche einen, um einen neuen zu erstellen.`,
+      title: 'Meine Avatare',
+      intro: 'Tippe einen Avatar an, um ihn zu bearbeiten, oder erstelle mit „+“ einen neuen.',
+      back: 'Alle Avatare',
+      newTitle: 'Neuer Avatar',
+      edit: 'Bearbeiten',
+      editLabel: (n: number, active: boolean) =>
+        active
+          ? `Avatar ${String(n)} bearbeiten, aktiv als Profilbild`
+          : `Avatar ${String(n)} bearbeiten`,
+      count: (count: number, max: number) => `${String(count)} von ${String(max)}`,
+      active: 'Aktiv',
+      add: 'Neuen Avatar erstellen',
+      savedNew: 'Neuer Avatar gespeichert und aktiviert.',
+      deleteLabel: (n: number) => `Avatar ${String(n)} löschen`,
+      deleteTitle: 'Avatar löschen?',
+      deleteText: 'Der Avatar verschwindet aus deiner Sammlung. Dein aktiver Avatar bleibt.',
+      deleteConfirm: 'Löschen',
+      select: 'Auswählen',
+      selectDone: 'Fertig',
+      selectAll: 'Alle auswählen',
+      selectNone: 'Auswahl aufheben',
+      selectHint:
+        'Tippe die Avatare an, die du löschen möchtest. Deinen aktiven Avatar kannst du nicht löschen.',
+      selected: (count: number) =>
+        count === 1 ? '1 Avatar ausgewählt' : `${String(count)} Avatare ausgewählt`,
+      selectLabel: (n: number) => `Avatar ${String(n)} auswählen`,
+      activeLocked: 'Aktiv, kann nicht gelöscht werden',
+      deleteSelected: (count: number) => `Löschen (${String(count)})`,
+      deleteManyTitle: (count: number) =>
+        count === 1 ? 'Avatar löschen?' : `${String(count)} Avatare löschen?`,
+      deleteManyText:
+        'Die ausgewählten Avatare verschwinden aus deiner Sammlung. Das lässt sich nicht rückgängig machen. Dein aktiver Avatar bleibt.',
+      deletedMany: (count: number) =>
+        count === 1 ? '1 Avatar gelöscht.' : `${String(count)} Avatare gelöscht.`,
     },
     randomLabel: 'Alles zufällig würfeln: Teile, Farben und Regler',
     reset: 'Standard',

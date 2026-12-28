@@ -135,14 +135,15 @@ export const NAVIGATION: Record<string, string[]> = {
   ],
   login: ['register', 'home'],
   register: ['login', 'home', 'onboarding'],
-  menu: ['profile', 'avatar', 'progress', 'privacy', 'settings'],
-  list: ['movie', 'avatar', 'progress', 'stats', 'import', 'this-or-that', 'tier-list', 'recap'],
+  menu: ['profile', 'avatars', 'progress', 'privacy', 'settings'],
+  list: ['movie', 'avatars', 'progress', 'stats', 'import', 'this-or-that', 'tier-list', 'recap'],
   groups: ['group'],
   group: ['movie', 'screen'],
   movie: ['list', 'home'],
-  profile: ['avatar', 'privacy', 'progress'],
-  progress: ['avatar', 'list'],
-  avatar: ['onboarding', 'progress'],
+  profile: ['avatars', 'privacy', 'progress'],
+  progress: ['avatars', 'list'],
+  avatars: ['avatar'],
+  avatar: ['avatars', 'onboarding'],
 }
 
 /** Kopfzeile und Profilmenü sind auf allen Seiten erreichbar */
