@@ -81,7 +81,7 @@ describe('Verwaltung', () => {
     }
     expect(icon()).toContain('first-movie')
     expect(row().text()).toContain(de.admin.cosmetics.appImage)
-    expect(wrapper.get('[data-key="LEVEL_5"]').text()).toContain(de.admin.milestones.noIcon)
+    expect(wrapper.get('[data-key="LEVEL_11"]').text()).toContain(de.admin.milestones.noIcon)
 
     await pick(new File(['x'], 'icon.jpg', { type: 'image/jpeg' }))
     expect(wrapper.get('[role="alert"]').text()).toBe(de.admin.cosmetics.wrongType)
@@ -136,6 +136,91 @@ describe('Verwaltung', () => {
     wrapper.unmount()
   })
 
+  it('schreibt Titel und Voraussetzung um und verschiebt in eine andere Kategorie', async () => {
+    const { wrapper } = await openAdmin()
+    const edit = async () => {
+      await wrapper
+        .get('[data-key="FIRST_REWATCH"]')
+        .findAll('button')
+        .find((button) => button.text().includes(de.admin.edit))
+        ?.trigger('click')
+      return wrapper.get('[data-key="FIRST_REWATCH"] form')
+    }
+
+    const form = await edit()
+    expect(form.text()).toContain(de.admin.milestones.sheetHint)
+    expect(form.findAll('option').map((option) => option.text())).toContain('Besondere Momente')
+    await form.get('select[id$="-category"]').setValue('MOMENTS')
+    await form.get('input[lang="de"]').setValue('Nochmal, bitte')
+    await form.get('textarea[lang="de"]').setValue('Einen Film doppelt sehen')
+    await form.trigger('submit')
+    await settle()
+
+    const row = wrapper.get('[data-key="FIRST_REWATCH"]')
+    expect(row.text()).toContain('Nochmal, bitte')
+    expect(row.text()).toContain('Einen Film doppelt sehen')
+    expect(row.text()).toContain('Besondere Momente')
+
+    const again = await edit()
+    await again.get('textarea[lang="de"]').setValue(' ')
+    await again.trigger('submit')
+    await settle()
+    expect(again.get('[role="alert"]').text()).toBe(
+      'Dieser Meilenstein braucht eine Voraussetzung auf Deutsch und Englisch.',
+    )
+    wrapper.unmount()
+  })
+
+  it('legt Kategorien an, benennt sie um, verschiebt und löscht leere', async () => {
+    const { harness, wrapper } = await openAdmin()
+    await visit(harness.router, '/admin?tab=categories')
+    const keys = () =>
+      wrapper.findAll('.admin-list__item').map((item) => item.attributes('data-key'))
+    const click = async (within: string, text: string) => {
+      await wrapper
+        .get(within)
+        .findAll('button')
+        .find((button) => button.text().includes(text))
+        ?.trigger('click')
+      await settle()
+    }
+
+    await wrapper.get('.admin-list__add').trigger('click')
+    const form = wrapper.get('form')
+    await form.get('input[lang="de"]').setValue('Genres')
+    await form.trigger('submit')
+    await settle()
+    expect(form.text()).toContain('Bitte einen englischen Namen angeben.')
+    await form.get('input[lang="en"]').setValue('Cult classics')
+    await form.trigger('submit')
+    await settle()
+    expect(form.get('[role="alert"]').text()).toBe('Diese Kategorie gibt es schon.')
+    await form.get('input[lang="de"]').setValue('Kultklassiker')
+    await form.trigger('submit')
+    await settle()
+    expect(keys().at(-1)).toBe('CULT_CLASSICS')
+    expect(wrapper.get('[role="status"]').text()).toBe(de.admin.saved)
+
+    await wrapper.get(`[aria-label="${de.admin.moveUp('Kultklassiker')}"]`).trigger('click')
+    await settle()
+    expect(keys().at(-2)).toBe('CULT_CLASSICS')
+
+    await click('[data-key="SERIES"]', de.admin.categories.rename)
+    const rename = wrapper.get('[data-key="SERIES"] form')
+    await rename.get('input[lang="de"]').setValue('Sagas')
+    await rename.trigger('submit')
+    await settle()
+    expect(wrapper.get('[data-key="SERIES"]').text()).toContain('Sagas')
+
+    // Löschen gibt es nur für leere Kategorien
+    expect(wrapper.get('[data-key="SERIES"]').text()).toContain(de.admin.categories.count(1))
+    expect(wrapper.get('[data-key="SERIES"]').text()).not.toContain(de.admin.milestones.delete)
+    await click('[data-key="CULT_CLASSICS"]', de.admin.milestones.delete)
+    await click('dialog', de.admin.milestones.delete)
+    expect(keys()).not.toContain('CULT_CLASSICS')
+    wrapper.unmount()
+  })
+
   it('legt einen Meilenstein an, ausgeschaltet bis er fertig ist', async () => {
     const { wrapper } = await openAdmin()
 
@@ -159,7 +244,7 @@ describe('Verwaltung', () => {
   it('wechselt per Pfeiltaste zu den Cosmetics und verschiebt ein Teil', async () => {
     const { harness, wrapper } = await openAdmin()
 
-    await wrapper.get('#admin-tab-milestones').trigger('keydown', { key: 'ArrowRight' })
+    await wrapper.get('#admin-tab-milestones').trigger('keydown', { key: 'ArrowLeft' })
     await until(() => wrapper.find('[data-key="body_base"]').exists())
     expect(harness.router.currentRoute.value.query.tab).toBe('cosmetics')
     expect(wrapper.get('#admin-tab-cosmetics').attributes('aria-selected')).toBe('true')
@@ -213,15 +298,58 @@ describe('Verwaltung', () => {
     expect(row('body_base').find('[id$="-blocks-hair-back"]').exists()).toBe(false)
 
     await wrapper.get('select[id$="-layer"]').setValue('HAIR_FRONT')
-    await until(() => wrapper.find('[data-key="hair_parted"]').exists())
+    await until(() => wrapper.find('[data-key="hair_medium"]').exists())
 
     expect(row('hair_shaggy').text()).toContain(de.admin.cosmetics.blocksHairBackShort)
-    expect(row('hair_parted').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
+    expect(row('hair_medium').text()).not.toContain(de.admin.cosmetics.blocksHairBackShort)
 
-    await edit('hair_parted')
-    await row('hair_parted').get('[id$="-blocks-hair-back"]').setValue(true)
-    await row('hair_parted').get('form').trigger('submit')
-    await until(() => row('hair_parted').text().includes(de.admin.cosmetics.blocksHairBackShort))
+    await edit('hair_medium')
+    await row('hair_medium').get('[id$="-blocks-hair-back"]').setValue(true)
+    await row('hair_medium').get('form').trigger('submit')
+    await until(() => row('hair_medium').text().includes(de.admin.cosmetics.blocksHairBackShort))
+    wrapper.unmount()
+  })
+
+  it('justiert Teile im Gesicht für die Standardstufe fein, mit Vorschau aller drei Stufen', async () => {
+    const { harness, wrapper } = await openAdmin()
+    const row = (key: string) => wrapper.get(`[data-key="${key}"]`)
+    await visit(harness.router, '/admin?tab=cosmetics')
+    await until(() => wrapper.find('select[id$="-layer"]').exists())
+    await wrapper.get('select[id$="-layer"]').setValue('EYEBROWS')
+    await until(() => wrapper.find('[data-key="brows_soft"]').exists())
+    await row('brows_soft')
+      .findAll('button')
+      .find((candidate) => candidate.text() === de.admin.edit)
+      ?.trigger('click')
+    await settle()
+
+    const placement = row('brows_soft')
+      .findAll('fieldset')
+      .find((group) => group.get('legend').text() === de.admin.cosmetics.placement.title)
+    if (!placement) {
+      throw new Error('Feinjustierung fehlt')
+    }
+    expect(placement.findAll('[role="img"]')).toHaveLength(3)
+    expect(placement.findAll('input[type="number"]')).toHaveLength(3)
+    const [height, size] = placement.findAll('input[type="number"]')
+    await height?.setValue('-12')
+    await height?.trigger('change')
+    await size?.setValue('500')
+    await size?.trigger('change')
+    // Stufe 1 liegt einen Schritt unter, enger und kleiner als die neue Standardstufe; über 200 % wird begrenzt
+    expect(placement.findAll('[data-layer="EYEBROWS"] > g')[0]?.attributes('transform')).toContain(
+      'translate(7 20) translate(178 142) scale(1.7)',
+    )
+    await row('brows_soft').get('form').trigger('submit')
+    await until(() => !row('brows_soft').find('form').exists())
+
+    expect(
+      useAdminStore().cosmetics.find((cosmetic) => cosmetic.key === 'brows_soft')?.placement,
+    ).toEqual({
+      height: -12,
+      size: 200,
+      spacing: 0,
+    })
     wrapper.unmount()
   })
 
