@@ -95,7 +95,13 @@ export type EntryRewatchRequest = Schemas['EntryRewatchRequest']
 export type World = Schemas['World']
 /** Erfahrungspunkte, Level und Spielfeld; beim höchsten Level gibt es kein nächstes */
 export type Progress = Nullable<Strict<Schemas['ProgressResponse']>, 'nextLevelXp'>
-export type BadgeCategory = Schemas['BadgeCategory']
+/** Kategorie der Abzeichen; die Verwaltung und das Google Sheet benennen sie */
+export type BadgeCategory = Strict<Schemas['BadgeCategoryResponse']>
+/** Kategorien in der Reihenfolge der Anzeige und Anzahl der versteckten Abzeichen */
+export interface BadgeCategories {
+  categories: BadgeCategory[]
+  hiddenTotal: number
+}
 /** Regel eines Meilensteins; mit dem Zielwert ergibt sie z. B. „100 Filme gesehen“ */
 export type MilestoneType = Schemas['MilestoneType']
 /** Abzeichen mit Fortschritt; Namen und hochgeladenes Icon (`imageUrl`) kommen aus der Verwaltung, `pinPosition` ist der Platz im Profil */
@@ -118,10 +124,21 @@ export type UnlockType = Schemas['UnlockType']
  */
 export type Cosmetic = Omit<
   Nullable<Strict<Schemas['CosmeticResponse']>, 'imageUrl'>,
-  'milestone'
+  'milestone' | 'hair'
 > & {
   milestone: MilestoneSummary | null
+  hair: HairTraits | null
 }
+export type HairLength = Schemas['HairLength']
+export type HairTexture = Schemas['HairTexture']
+export type HairShape = Schemas['HairShape']
+/** Merkmale einer Frisur zum Filtern; `texture` ist `null`, wenn keine Struktur passt (Dreadlocks) */
+export type HairTraits = Nullable<Strict<Schemas['HairTraits']>, 'texture'>
+/**
+ * Feinjustierung eines Teils im Gesicht für Stufe 2 der Regler, in Bildpunkten der Zeichenfläche:
+ * Höhe (positiv höher), Größe in Prozent und Abstand der Hälften (nur Augen und Augenbrauen)
+ */
+export type CosmeticPlacement = Schemas['CosmeticPlacement']
 
 /** Zugang zur Verwaltung; ohne Refresh-Token */
 export type AdminToken = Strict<Schemas['AdminTokenResponse']>
@@ -130,13 +147,18 @@ export type AdminMilestone = Nullable<
   Strict<Schemas['MilestoneAdminResponse']>,
   'badgeCategory' | 'nameDe' | 'nameEn' | 'descriptionDe' | 'descriptionEn' | 'imageUrl'
 >
+/** Kategorie in der Verwaltung mit der Anzahl ihrer Meilensteine */
+export type AdminBadgeCategory = Strict<Schemas['BadgeCategoryAdminResponse']>
+export type BadgeCategoryRequest = Schemas['BadgeCategoryRequest']
 export type MilestoneCreateRequest = Schemas['MilestoneCreateRequest']
 export type MilestoneUpdateRequest = Schemas['MilestoneUpdateRequest']
 /** Cosmetic in der Verwaltung, auch ausgeschaltet */
-export type AdminCosmetic = Nullable<
-  Strict<Schemas['CosmeticAdminResponse']>,
-  'milestoneKey' | 'imageUrl'
->
+export type AdminCosmetic = Omit<
+  Nullable<Strict<Schemas['CosmeticAdminResponse']>, 'milestoneKey' | 'imageUrl'>,
+  'hair'
+> & {
+  hair: HairTraits | null
+}
 export type CosmeticCreateRequest = Schemas['CosmeticCreateRequest']
 export type CosmeticUpdateRequest = Schemas['CosmeticUpdateRequest']
 /** Ein Teil je Kategorie, Zubehör freiwillig */
@@ -150,6 +172,13 @@ export type EyeColor = Schemas['EyeColor']
 export type Avatar = Omit<Strict<Schemas['AvatarResponse']>, 'parts' | 'face'> & {
   parts: AvatarParts
   face: Strict<Schemas['AvatarFace']>
+}
+/** Gespeichertes Outfit: Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe */
+export type AvatarLook = Omit<Strict<Schemas['AvatarLookResponse']>, 'parts'> & {
+  parts: AvatarParts
+}
+export type AvatarLookRequest = Omit<Schemas['AvatarLookRequest'], 'parts'> & {
+  parts: AvatarParts
 }
 
 /** Feste Listen der Startseite, wie im Pfad `/movies/lists/{list}` */

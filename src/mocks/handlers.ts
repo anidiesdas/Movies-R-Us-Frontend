@@ -4,6 +4,7 @@ import type { ServerStatus } from '@/api/status'
 import type {
   AuthTokens,
   Avatar,
+  AvatarLook,
   AvatarParts,
   EyeColor,
   HairColor,
@@ -18,8 +19,8 @@ import type {
   Group,
   GroupMovie,
   MilestoneSummary,
-  MilestoneType,
   MovieDetail,
+  MovieListType,
   Page,
   PersonSummary,
   Progress,
@@ -40,7 +41,9 @@ import {
   EYE_COLORS,
   faceOf,
   HAIR_COLORS,
+  MAX_LOOKS,
   SKIN_TONES,
+  WEARABLE_CATEGORIES,
 } from '@/composables/useAvatar'
 import { MAX_PINS } from '@/composables/useBadgeOrder'
 import { toDay } from '@/composables/useFormat'
@@ -49,13 +52,16 @@ import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 import { adminHandlers } from './adminHandlers'
 import {
   db,
+  isAvailable,
   MOCK_COLLECTION,
+  MOCK_COLLECTIONS,
   MOCK_MOVIES,
   MOCK_PROVIDERS,
   type MockCosmetic,
   type MockMilestone,
   rewardsOf,
   sortedCosmetics,
+  sortedCategories,
   sortedMilestones,
   toSummary,
 } from './data'
@@ -352,7 +358,11 @@ const catalogHandlers = [
       total: hits.length,
     } satisfies Page<(typeof hits)[number]>)
   }),
-  http.get('*/api/movies/lists/:list', () => HttpResponse.json(MOCK_MOVIES.map(toSummary))),
+  http.get<{ list: MovieListType }>('*/api/movies/lists/:list', ({ params }) => {
+    const ids = db.movieLists[params.list]
+    const movies = ids ? ids.flatMap((id) => findMovie(id) ?? []) : MOCK_MOVIES
+    return HttpResponse.json(movies.map(toSummary))
+  }),
   http.get<{ tmdbId: string }>('*/api/movies/:tmdbId/providers', ({ params, request }) => {
     const movie = findMovie(Number(params.tmdbId))
     if (!movie) {
@@ -379,9 +389,10 @@ const catalogHandlers = [
     const movie = findMovie(Number(params.tmdbId))
     return movie ? HttpResponse.json(movie) : notFound()
   }),
-  http.get<IdParams>('*/api/collections/:id', ({ params }) =>
-    Number(params.id) === MOCK_COLLECTION.id ? HttpResponse.json(MOCK_COLLECTION) : notFound(),
-  ),
+  http.get<IdParams>('*/api/collections/:id', ({ params }) => {
+    const collection = MOCK_COLLECTIONS.find(({ id }) => id === Number(params.id))
+    return collection ? HttpResponse.json(collection) : notFound()
+  }),
   http.get('*/api/providers', () => HttpResponse.json(MOCK_PROVIDERS)),
 ]
 
@@ -740,10 +751,7 @@ const WORLDS: { world: World; name: string }[] = [
 ]
 const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
-const XP = { watched: 10, rated: 4, rewatch: 3, avatar: 25 }
-
-/** Regeln, die sich schon verdienen lassen (`MilestoneType.available()` im Backend) */
-const UNAVAILABLE: MilestoneType[] = ['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON']
+const XP = { watched: 10, rated: 4, rewatch: 3, avatar: 25, milestone: 25, hiddenMilestone: 50 }
 
 /** Zahlen, aus denen die Meilensteine ihren Fortschritt lesen (`MilestoneRules.Stats`) */
 interface MilestoneStats {
@@ -794,6 +802,7 @@ function statsOf(userId: number, level: number): MilestoneStats {
     collectionParts: parts.length,
     level,
     special: {
+      ...db.special.get(userId),
       FIRST_REWATCH: watched.filter((entry) => entry.rewatchCount > 0).length,
       ZERO_POINTS: watched.filter((entry) => entry.rating === 0).length,
     },
@@ -862,23 +871,43 @@ function baseXp(userId: number): number {
   )
 }
 
+/** XP für einen Meilenstein: nur für Abzeichen und nie für erreichte Level */
+function milestoneXp(milestone: (typeof db.milestones)[number]): number {
+  if (milestone.badgeCategory === null || milestone.type === 'LEVEL_REACHED') {
+    return 0
+  }
+  return milestone.hidden ? XP.hiddenMilestone : XP.milestone
+}
+
+/** XP einer Person mit den Punkten für ihre erreichten Meilensteine */
+function totalXp(userId: number, earned: Map<string, string>): number {
+  return db.milestones
+    .filter((milestone) => earned.has(milestone.key))
+    .reduce((sum, milestone) => sum + milestoneXp(milestone), baseXp(userId))
+}
+
 /**
  * Verleiht erreichte Meilensteine (eingeschaltet und schon verfügbar) und gibt alle erreichten
  * mit Zeitpunkt zurück; wie im Backend auch die, die kein Abzeichen sind
  */
 function syncBadges(userId: number): Map<string, string> {
   const earned = db.badges.get(userId) ?? new Map<string, string>()
-  const stats = statsOf(userId, levelFor(baseXp(userId)))
-  for (const milestone of db.milestones) {
-    if (
-      milestone.enabled &&
-      !UNAVAILABLE.includes(milestone.type) &&
-      !earned.has(milestone.key) &&
-      reached(milestoneProgress(milestone, stats))
-    ) {
-      earned.set(milestone.key, new Date().toISOString())
+  let before: number
+  // Punkte für Meilensteine können das Level heben, deshalb prüfen, bis nichts Neues dazukommt
+  do {
+    before = earned.size
+    const stats = statsOf(userId, levelFor(totalXp(userId, earned)))
+    for (const milestone of db.milestones) {
+      if (
+        milestone.enabled &&
+        isAvailable(milestone) &&
+        !earned.has(milestone.key) &&
+        reached(milestoneProgress(milestone, stats))
+      ) {
+        earned.set(milestone.key, new Date().toISOString())
+      }
     }
-  }
+  } while (earned.size > before)
   db.badges.set(userId, earned)
   return earned
 }
@@ -905,13 +934,14 @@ function badgesOf(userId: number): Badge[] {
         progress: earnedAt === null ? value.progress : value.goal,
         goal: value.goal,
         detail: value.detail,
-        available: !UNAVAILABLE.includes(milestone.type),
+        available: isAvailable(milestone),
         rewards: rewardsOf(milestone.key),
         hidden: milestone.hidden,
         descriptionDe: milestone.descriptionDe,
         descriptionEn: milestone.descriptionEn,
         imageUrl: milestone.imageUrl,
         pinPosition: pins.includes(milestone.key) ? pins.indexOf(milestone.key) + 1 : null,
+        xp: milestoneXp(milestone),
       }
     })
 }
@@ -935,9 +965,7 @@ function levelFor(xp: number): number {
 
 /** Fortschritt aus der Filmliste und den übrigen Gutschriften (z. B. Avatar) berechnet */
 export function progressOf(userId: number): Progress {
-  // Wie im Backend werden erreichte Abzeichen gleich verliehen; XP bringen sie nicht
-  syncBadges(userId)
-  const xp = baseXp(userId)
+  const xp = totalXp(userId, syncBadges(userId))
   const level = levelFor(xp)
   const worldIndex = Math.floor((level - 1) / LEVELS_PER_WORLD)
   const world = WORLDS[worldIndex] ?? WORLDS[0]
@@ -1005,16 +1033,24 @@ function cosmeticsFor(userId: number): Cosmetic[] {
       imageUrl: cosmetic.imageUrl,
       unlocked: isUnlocked(cosmetic, level, earned),
       blocksHairBack: cosmetic.blocksHairBack,
+      hair: cosmetic.hair,
+      placement: cosmetic.placement,
     }))
 }
 
-const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'OUTFIT', 'HAIR_FRONT'] as const
+/** Pflicht wie im Backend; die Frisur ist freiwillig (Glatze) */
+const REQUIRED_CATEGORIES = ['BACKGROUND', 'BODY', 'FACE', 'MOUTH', 'OUTFIT'] as const
 
 /** Prüft die Auswahl wie `AvatarService`; liefert die Fehlermeldung oder `null` */
 function avatarProblem(userId: number, parts: AvatarParts): string | null {
   if (REQUIRED_CATEGORIES.some((category) => !parts[category])) {
     return 'Bitte wähle für jede Kategorie ein Teil.'
   }
+  return partsProblem(userId, parts)
+}
+
+/** Prüft Teile wie `AvatarService.checkedParts` im Backend */
+function partsProblem(userId: number, parts: AvatarParts): string | null {
   const available = cosmeticsFor(userId)
   const worn = db.avatars.get(userId)?.parts ?? {}
   for (const [category, key] of Object.entries(parts)) {
@@ -1056,6 +1092,17 @@ const gamificationHandlers = [
   http.get(
     '*/api/me/badges',
     authed(({ user }) => HttpResponse.json(badgesOf(user.id))),
+  ),
+  http.get(
+    '*/api/me/badges/categories',
+    authed(() =>
+      HttpResponse.json({
+        categories: sortedCategories().map(({ key, nameDe, nameEn }) => ({ key, nameDe, nameEn })),
+        hiddenTotal: db.milestones.filter(
+          (milestone) => milestone.badgeCategory !== null && milestone.enabled && milestone.hidden,
+        ).length,
+      }),
+    ),
   ),
   http.put(
     '*/api/me/badges/pins',
@@ -1136,6 +1183,68 @@ const gamificationHandlers = [
       }
       db.avatars.set(user.id, avatar)
       return HttpResponse.json(avatar)
+    }),
+  ),
+  http.get(
+    '*/api/me/avatar/looks',
+    authed(({ user }) => HttpResponse.json(db.looks.get(user.id) ?? [])),
+  ),
+  http.post(
+    '*/api/me/avatar/looks',
+    authed(async ({ request, user }) => {
+      const sent = await body<{ name?: string; parts?: AvatarParts; hairColor?: HairColor }>(
+        request,
+      )
+      const name = sent.name?.trim() ?? ''
+      if (name.length === 0) {
+        return problem(400, 'Bitte gib dem Outfit einen Namen.')
+      }
+      if (name.length > 30) {
+        return problem(400, 'Der Name darf höchstens 30 Zeichen lang sein.')
+      }
+      const parts = sent.parts ?? {}
+      const categories = Object.keys(parts) as CosmeticCategory[]
+      if (categories.some((category) => !WEARABLE_CATEGORIES.includes(category))) {
+        return problem(400, 'Zu einem Outfit gehören nur Haare, Kleidung, Schuhe und Zubehör.')
+      }
+      if (!parts.OUTFIT) {
+        return problem(400, 'Ein Outfit braucht Kleidung.')
+      }
+      if (!sent.hairColor || !HAIR_COLORS.includes(sent.hairColor)) {
+        return problem(400, 'Bitte wähle eine Haarfarbe.')
+      }
+      const looks = db.looks.get(user.id) ?? []
+      if (looks.length >= MAX_LOOKS) {
+        return problem(409, `Du kannst höchstens ${String(MAX_LOOKS)} Outfits speichern.`)
+      }
+      const invalid = partsProblem(user.id, parts)
+      if (invalid) {
+        return problem(400, invalid)
+      }
+      const look: AvatarLook = {
+        id: db.nextId++,
+        name,
+        parts,
+        hairColor: sent.hairColor,
+        createdAt: new Date().toISOString(),
+      }
+      db.looks.set(user.id, [look, ...looks])
+      return HttpResponse.json(look, { status: 201 })
+    }),
+  ),
+  http.delete<IdParams>(
+    '*/api/me/avatar/looks/:id',
+    authed<IdParams>(({ params, user }) => {
+      const looks = db.looks.get(user.id) ?? []
+      const id = Number(params.id)
+      if (!looks.some((look) => look.id === id)) {
+        return problem(404, 'Dieses Outfit gibt es nicht.')
+      }
+      db.looks.set(
+        user.id,
+        looks.filter((look) => look.id !== id),
+      )
+      return new HttpResponse(null, { status: 204 })
     }),
   ),
 ]

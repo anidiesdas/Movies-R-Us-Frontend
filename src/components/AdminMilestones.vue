@@ -35,6 +35,10 @@ function title(milestone: AdminMilestone): string {
   return milestone.badgeCategory ? localName(milestone) || rule : rule
 }
 
+const categoryNames = computed(
+  () => new Map(admin.categories.map((category) => [category.key, localName(category)])),
+)
+
 function rewards(milestone: AdminMilestone): string {
   return milestone.rewards.map((key) => cosmeticNames.value.get(key) ?? key).join(', ')
 }
@@ -65,6 +69,8 @@ function toggle(milestone: AdminMilestone): Promise<void> {
       badgeCategory: milestone.badgeCategory ?? undefined,
       nameDe: milestone.nameDe ?? undefined,
       nameEn: milestone.nameEn ?? undefined,
+      descriptionDe: milestone.descriptionDe ?? undefined,
+      descriptionEn: milestone.descriptionEn ?? undefined,
       enabled: !milestone.enabled,
     }),
   )
@@ -169,7 +175,7 @@ async function confirmDelete(): Promise<void> {
               <span>{{ requirementText(milestone) }}</span>
               <span v-if="milestone.badgeCategory" class="chip">
                 {{ t.admin.milestones.badgeLabel }} ·
-                {{ t.badges.categories[milestone.badgeCategory] }}
+                {{ categoryNames.get(milestone.badgeCategory) ?? milestone.badgeCategory }}
               </span>
               <span v-if="milestone.hidden" class="chip">{{ t.admin.milestones.hidden }}</span>
               <span v-if="!milestone.available" class="chip">

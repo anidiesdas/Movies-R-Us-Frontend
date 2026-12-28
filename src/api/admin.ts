@@ -1,8 +1,10 @@
 import type { ApiClient } from './client'
 import type {
+  AdminBadgeCategory,
   AdminCosmetic,
   AdminMilestone,
   AdminToken,
+  BadgeCategoryRequest,
   CosmeticCategory,
   CosmeticCreateRequest,
   CosmeticUpdateRequest,
@@ -104,6 +106,61 @@ export async function deleteMilestoneImage(
   key: string,
 ): Promise<void> {
   await client.delete(`/admin/milestones/${encodeURIComponent(key)}/image`, auth(token))
+}
+
+/** Kategorien der Abzeichen in der Reihenfolge der Anzeige, auch leere */
+export async function fetchCategories(
+  client: ApiClient,
+  token: string,
+): Promise<AdminBadgeCategory[]> {
+  const response = await client.get<AdminBadgeCategory[]>('/admin/badge-categories', auth(token))
+  return response.data
+}
+
+export async function createCategory(
+  client: ApiClient,
+  token: string,
+  request: BadgeCategoryRequest,
+): Promise<AdminBadgeCategory> {
+  const response = await client.post<AdminBadgeCategory>(
+    '/admin/badge-categories',
+    request,
+    auth(token),
+  )
+  return response.data
+}
+
+export async function updateCategory(
+  client: ApiClient,
+  token: string,
+  key: string,
+  request: BadgeCategoryRequest,
+): Promise<AdminBadgeCategory> {
+  const response = await client.put<AdminBadgeCategory>(
+    `/admin/badge-categories/${encodeURIComponent(key)}`,
+    request,
+    auth(token),
+  )
+  return response.data
+}
+
+/** Nur für Kategorien ohne Meilensteine (sonst `409`) */
+export async function deleteCategory(client: ApiClient, token: string, key: string): Promise<void> {
+  await client.delete(`/admin/badge-categories/${encodeURIComponent(key)}`, auth(token))
+}
+
+/** Neue Reihenfolge mit allen Schlüsseln */
+export async function reorderCategories(
+  client: ApiClient,
+  token: string,
+  keys: string[],
+): Promise<AdminBadgeCategory[]> {
+  const response = await client.put<AdminBadgeCategory[]>(
+    '/admin/badge-categories/order',
+    { keys },
+    auth(token),
+  )
+  return response.data
 }
 
 export async function fetchCosmetics(client: ApiClient, token: string): Promise<AdminCosmetic[]> {
