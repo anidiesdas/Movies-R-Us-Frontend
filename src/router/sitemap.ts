@@ -139,7 +139,7 @@ export const NAVIGATION: Record<string, string[]> = {
   // Mein Profil: Kopf (Avatar, Level, Profil bearbeiten) und Reiter
   list: [
     'movie',
-    'avatar',
+    'avatars',
     'profile-edit',
     'progress',
     'stats',
@@ -152,8 +152,9 @@ export const NAVIGATION: Record<string, string[]> = {
   group: ['movie', 'screen'],
   movie: ['list', 'home'],
   'profile-edit': ['list', 'privacy', 'settings'],
-  progress: ['avatar', 'list'],
-  avatar: ['onboarding', 'progress'],
+  progress: ['avatars', 'list'],
+  avatars: ['avatar'],
+  avatar: ['avatars', 'onboarding'],
 }
 
 /** Kopfzeile und Profilmenü sind auf allen Seiten erreichbar */

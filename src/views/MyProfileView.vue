@@ -62,7 +62,7 @@ onMounted(() => {
           size="large"
         />
         <RouterLink
-          :to="{ name: 'avatar' }"
+          :to="{ name: 'avatars' }"
           class="my-profile__edit-avatar"
           :aria-label="t.menu.avatar"
           :title="t.menu.avatar"

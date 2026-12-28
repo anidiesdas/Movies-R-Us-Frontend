@@ -78,7 +78,34 @@
   --color-avatar-suit-navy: rgb(46 62 86);
   --color-avatar-suit-white: rgb(246 246 244);
   --color-avatar-suit-black: rgb(43 43 46);
-  --color-avatar-trainer-white: rgb(236 238 242);
+  --color-avatar-cap-blue: rgb(37 84 170);
+  --color-avatar-cap-red: rgb(206 40 52);
+  --color-avatar-cap-black: rgb(58 60 66);
+  --color-avatar-cap-green: rgb(48 150 82);
+  --color-avatar-cap-pink: rgb(238 140 190);
+  --color-avatar-beanie-orange: rgb(222 110 40);
+  --color-avatar-beanie-yellow: rgb(236 200 60);
+  --color-avatar-beanie-burgundy: rgb(128 32 52);
+  --color-avatar-beanie-teal: rgb(40 150 150);
+  --color-avatar-beanie-grey: rgb(150 152 158);
+  --color-avatar-bucket-olive: rgb(120 128 88);
+  --color-avatar-bucket-beige: rgb(214 196 150);
+  --color-avatar-bucket-black: rgb(58 60 66);
+  --color-avatar-bucket-lavender: rgb(186 164 220);
+  --color-avatar-bucket-denim: rgb(84 118 166);
+  --color-avatar-phones-black: rgb(52 54 60);
+  --color-avatar-phones-white: rgb(226 228 234);
+  --color-avatar-phones-red: rgb(186 40 50);
+  --color-avatar-phones-pink: rgb(232 150 196);
+  --color-avatar-phones-blue: rgb(44 90 166);
+  --color-avatar-crown-ruby: rgb(206 40 60);
+  --color-avatar-crown-sapphire: rgb(40 80 200);
+  --color-avatar-crown-emerald: rgb(30 170 90);
+  --color-avatar-crown-amethyst: rgb(150 70 200);
+  --color-avatar-crown-diamond: rgb(210 236 246);
+  --color-avatar-trainer-white: rgb(246 247 250);
+  --color-avatar-trainer-grey: rgb(96 98 104);
+  --color-avatar-trainer-black: rgb(48 49 53);
   --color-avatar-canvas-black: rgb(40 40 44);
   --color-avatar-boot-wheat: rgb(226 162 62);
   --color-avatar-boot-black: rgb(58 58 62);
@@ -90,7 +117,15 @@
   --color-avatar-slip-on-checker-pink: rgb(246 187 210);
   --color-avatar-bee-yellow: rgb(250 210 44);
   --color-avatar-bee-black: rgb(56 50 50);
-  --color-avatar-fluffy-black: rgb(36 36 38);
+  --color-avatar-fluffy-black: rgb(250 210 44);
+  --color-avatar-logo-bat: rgb(124 92 170);
+  --color-avatar-studio-blue: rgb(170 203 222);
+  --color-avatar-studio-mint: rgb(164 216 196);
+  --color-avatar-studio-lavender: rgb(196 178 222);
+  --color-avatar-studio-rose: rgb(230 176 196);
+  --color-avatar-studio-peach: rgb(236 190 160);
+  --color-avatar-studio-grey: rgb(196 198 202);
+  --color-avatar-shadow: rgb(20 16 28);
   --color-avatar-popcorn: rgb(255 248 226);
   --color-avatar-usher: rgb(168 30 46);
   --color-avatar-gold: rgb(234 184 62);
@@ -132,6 +167,15 @@
  * @theme entfernt. Im dunklen Design bleiben sie gleich, weil sie zur Zeichnung gehören.
  */
 :root {
+  /* Seltenheit der Avatar-Teile: Rahmen und Edelstein-Kennzeichen, in beiden Designs gleich */
+  --color-rarity-rare: rgb(56 152 255);
+  --color-rarity-epic: rgb(178 104 255);
+  --color-rarity-legendary: rgb(255 190 50);
+  --color-rarity-legendary-light: rgb(255 240 180);
+  --color-rarity-plate: rgb(18 20 28 / 78%);
+  --color-rarity-facet: rgb(0 0 0 / 22%);
+  --color-rarity-shine: rgb(255 255 255 / 55%);
+  --color-rarity-edge: rgb(255 255 255 / 35%);
   --color-avatar-skin-1: rgb(250 222 196);
   --color-avatar-skin-2: rgb(245 204 169);
   --color-avatar-skin-3: rgb(217 160 115);

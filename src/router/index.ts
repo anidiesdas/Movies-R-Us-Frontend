@@ -134,6 +134,7 @@ export const routes: RouteRecordRaw[] = [
   { path: '/discover', name: 'discover', component: () => import('@/views/DiscoverView.vue') },
   { path: '/trailers', name: 'trailers', component: () => import('@/views/TrailerFeedView.vue') },
   { path: '/scan', name: 'scan', component: () => import('@/views/ScanView.vue') },
+  { path: '/avatars', name: 'avatars', component: () => import('@/views/AvatarsView.vue') },
   { path: '/avatar', name: 'avatar', component: () => import('@/views/AvatarView.vue') },
   {
     path: '/screen/:code',

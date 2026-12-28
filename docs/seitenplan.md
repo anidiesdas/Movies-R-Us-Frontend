@@ -34,7 +34,8 @@ flowchart LR
 
   subgraph mine [Mein Profil: fester Kopf, Reiter darunter]
     list[/profile/] --> movie
-    list -->|Stift am Avatar| avatar[/avatar/]
+    list -->|Stift am Avatar| avatars[/avatars/]
+    avatars -->|Avatar antippen oder +| avatar[/avatar/]
     list -->|Reiter| stats[/profile/stats/]
     list -->|Reiter, Level| progress[/profile/progress/]
     list -->|Reiter| recap[/profile/recap/:period/]
@@ -76,7 +77,8 @@ flowchart LR
 | Reiter „Import und Export“             | `/profile/import`                                                 | Mein Profil, Onboarding                           | Mein Profil                                            | Platzhalter (M4)                                                                    |
 | Reiter „Dies oder das“                 | `/profile/this-or-that`                                           | Mein Profil, Startseite                           | Tierlist                                               | Platzhalter (M6)                                                                    |
 | Reiter „Tierlist“                      | `/profile/tier-list`                                              | Mein Profil, Dies oder das                        | Dies oder das                                          | Platzhalter (M6)                                                                    |
-| Avatar ändern                          | `/avatar`                                                         | Stift am Avatar in Mein Profil, Onboarding        | Fortschritt, zurück zum Onboarding                     | fertig                                                                              |
+| Meine Avatare                          | `/avatars`                                                        | Stift am Avatar in Mein Profil, Fortschritt       | Editor eines Avatars, neuer Avatar („+“)               | fertig: höchstens 20, der aktive ist das Profilbild                                 |
+| Avatar ändern                          | `/avatar`                                                         | Meine Avatare (`?id=`, `?new`), Onboarding        | Alle Avatare, zurück zum Onboarding                    | fertig                                                                              |
 | Profil bearbeiten, Reiter „Stammdaten“ | `/profile/edit`                                                   | Profilmenü, Knopf in Mein Profil                  | Privatsphäre, App-Einstellungen, zurück zu Mein Profil | fertig: E-Mail (nur lesen), Name, Geburtsdatum, Nutzername, Land, Dienste, Passwort |
 | Reiter „Privatsphäre“                  | `/profile/edit/privacy`                                           | Profil bearbeiten                                 | –                                                      | fertig                                                                              |
 | Reiter „App-Einstellungen“             | `/profile/edit/app`                                               | Profil bearbeiten                                 | –                                                      | fertig                                                                              |
