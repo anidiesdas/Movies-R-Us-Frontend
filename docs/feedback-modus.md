@@ -2,9 +2,11 @@
 
 Vorschau der App mit Beispieldaten, in der man einzelne Elemente der Oberfläche markiert und Kommentare dazu schreibt. Sie läuft als Artifact auf claude.ai oder lokal mit `npm run feedback` (Port 5175). Der Code liegt unter `feedback/` und ist nicht Teil der App.
 
+Die Vorschau zeigt eine volle App wie nach Monaten im Betrieb: 40 gesehene Filme mit Bewertungen, 15 auf der Watchlist, je 20 Filme in den Reihen der Startseite, fünf Gruppen, einen Avatar mit Outfits und alle Meilensteine aus dem Google Sheet. Diese Vorführdaten liegen in `src/mocks/demo/`; `npm run dev` mit `VITE_USE_MOCKS=true` nutzt sie auch. Poster und Fotos sind gezeichnet, Zahlen und Termine erfunden. Tests laufen weiter mit den wenigen festen Daten aus `src/mocks/data.ts`.
+
 ## Kommentieren
 
-1. **Seite, Gerät und Design wählen:** oben in der Leiste. Am Desktop ist die Vorschau 1280 Pixel breit, als Handy 390.
+1. **Seite, Gerät und Design wählen:** oben in der Leiste. Die Formate sind fest, siehe „Geräte“.
 2. **„Kommentieren“ einschalten** (oder Alt + K) und ein Element anklicken. Ein blauer Rahmen zeigt, was gemeint ist; „Größeren Bereich wählen“ nimmt das umgebende Element.
 3. **Kommentar schreiben**, Art wählen (Ändern, Fehler, Idee, Gefällt mir) und speichern. An dem Element steht dann eine Nadel mit Nummer.
 4. **Sammeln:** Gespeicherte Kommentare bleiben blau, bis man sie sendet. Man kann sie jederzeit löschen.
@@ -13,6 +15,27 @@ Vorschau der App mit Beispieldaten, in der man einzelne Elemente der Oberfläche
 „Als JSON speichern“ lädt alle Kommentare als Datei herunter.
 
 Ohne Kommentar-Modus lässt sich die App normal bedienen, z. B. um ein Menü zu öffnen und es danach zu kommentieren. Zu jedem Kommentar gehören Komponente, Datei, CSS-Pfad, Seite, Größe und Stile des Elements, damit man die Stelle im Code wiederfindet.
+
+## Geräte
+
+| Gerät       | Format in CSS-Pixeln                  |
+| ----------- | ------------------------------------- |
+| Monitor 24″ | 1920 × 1080                           |
+| Monitor 28″ | 2560 × 1440 (4K bei 150 % Skalierung) |
+| Fernseher   | 1920 × 1080                           |
+| iPhone      | 402 × 874                             |
+
+Das Format bleibt gleich, egal wie groß das Browserfenster ist. Passt es nicht hinein, wird nur die Darstellung verkleinert. Monitor 24″ und Fernseher haben dieselben Pixel; getrennt wählbar sind sie, damit am Kommentar steht, was gemeint ist. Weitere Formate kommen in `feedback/devices.ts` dazu.
+
+## Zum Element springen
+
+Ein Klick auf einen Kommentar öffnet seine Seite in der Ansicht, in der er geschrieben wurde (Gerät, hell oder dunkel), scrollt zum Element und umrahmt es. Ist es nicht zu sehen, sagt das die Leiste unten.
+
+## Neue Fassung holen
+
+Die Seite ist eine Momentaufnahme; unten steht, aus welchem Stand von `main` sie gebaut ist. „Seite aktualisieren“ schickt Claude den Auftrag, sie aus dem aktuellen `main` neu zu bauen. Selbst kann sie das nicht, weil sie weder GitHub erreicht noch bauen kann. Der Link bleibt gleich, und offene Seiten laden sich neu, sobald die neue Fassung da ist.
+
+Gibt es offene Kommentare, fragt die Seite vorher: „Mitnehmen“ lässt sie stehen, „Verwerfen“ löscht alle offenen, auch die von anderen. Gelöscht wird erst, wenn der Auftrag angekommen ist. Den Knopf sieht nur, wer an Claude senden darf.
 
 ## Ampel
 

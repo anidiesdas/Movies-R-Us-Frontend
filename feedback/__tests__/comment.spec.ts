@@ -48,7 +48,7 @@ describe('Kommentare', () => {
   it('nennt Claude Text, Stelle und Komponente', () => {
     const message = toMessage([comment(3)])
     expect(message).toContain('#3 [Ändern] Mehr Abstand')
-    expect(message).toContain('/progress, BadgeTile < ProgressView, 390 px, dark')
+    expect(message).toContain('/progress, BadgeTile < ProgressView, iPhone 390 px, dark')
     expect(message).toContain('.badge-tile')
   })
 

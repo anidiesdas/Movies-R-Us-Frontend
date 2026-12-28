@@ -20,6 +20,8 @@ export interface FeedbackTarget {
   styles: Record<string, string>
   route: string
   viewport: { width: number; height: number }
+  /** Gewähltes Format der Vorschau (`devices.ts`); trägt die Hülle ein */
+  device?: string
   theme: string
   locale: string
 }
@@ -54,6 +56,8 @@ export type ShellMessage =
   | { type: 'pins'; pins: FeedbackPin[] }
   | { type: 'open'; route: string; selector?: string }
   | { type: 'theme'; theme: ThemeName }
+  /** Gleicht die Verkleinerung der Vorschau aus, damit Nadeln lesbar bleiben */
+  | { type: 'zoom'; factor: number }
   | { type: 'widen' }
   | { type: 'clear' }
 
@@ -63,3 +67,5 @@ export type AppMessage =
   | { type: 'picked'; target: FeedbackTarget }
   | { type: 'mode'; on: boolean }
   | { type: 'pin'; id: string }
+  /** Antwort auf `open` mit `selector`: ob das Element zu sehen ist */
+  | { type: 'found'; ok: boolean }

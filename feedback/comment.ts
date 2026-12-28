@@ -1,3 +1,4 @@
+import { deviceOf, DEVICES } from './devices'
 import type { FeedbackLight, FeedbackTarget } from './protocol'
 import { texts } from './texts'
 
@@ -55,7 +56,7 @@ export function toText({ number, kind, text, target }: FeedbackComment): string 
   const place = [
     target.route,
     target.components.join(' < '),
-    `${String(target.viewport.width)} px`,
+    `${DEVICES[deviceOf(target)].name} ${String(target.viewport.width)} px`,
     target.theme,
   ].filter(Boolean)
   return `#${String(number)} [${texts.kinds[kind]}] ${text}\n   ${target.label} (${place.join(', ')})\n   ${target.selector}`

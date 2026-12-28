@@ -32,9 +32,8 @@ export function useFeedback() {
   let db: ClaudeDb | null = null
   let user: ClaudeUser | null = null
 
-  const unsent = computed(() =>
-    comments.value.filter((comment) => comment.status === 'open' && comment.sentAt === null),
-  )
+  const open = computed(() => comments.value.filter((comment) => comment.status === 'open'))
+  const unsent = computed(() => open.value.filter((comment) => comment.sentAt === null))
 
   function saveLocal(next: FeedbackComment[]): void {
     comments.value = next
@@ -129,24 +128,53 @@ export function useFeedback() {
     }
   }
 
-  /** Weckt Claude im Chat mit allen neuen Kommentaren; `false`, wenn das gerade nicht geht */
-  async function sendToClaude(anchor: Element): Promise<boolean> {
-    const sending = unsent.value
+  /** Weckt Claude im Chat mit einer Nachricht; `false`, wenn das gerade nicht geht */
+  async function wake(anchor: Element, text: string): Promise<boolean> {
     try {
       const claude = await window.claude?.use?.('comments')
       if (!claude || (await claude.canSendToClaude()) !== 'available') {
         return false
       }
-      await claude.sendToClaude({
-        anchor: await claude.anchorFor(anchor),
-        text: toMessage(sending),
-      })
+      await claude.sendToClaude({ anchor: await claude.anchorFor(anchor), text })
+      return true
     } catch {
+      return false
+    }
+  }
+
+  /** Schickt alle neuen Kommentare gesammelt an Claude */
+  async function sendToClaude(anchor: Element): Promise<boolean> {
+    const sending = unsent.value
+    if (!(await wake(anchor, toMessage(sending)))) {
       return false
     }
     const sentAt = new Date().toISOString()
     await Promise.allSettled(sending.map((comment) => change(comment.id, { sentAt, light: 'red' })))
     return true
+  }
+
+  /**
+   * Bittet Claude, die Seite aus dem aktuellen `main` neu zu bauen; selbst kann sie das nicht.
+   * Verworfen wird erst, wenn der Auftrag angekommen ist.
+   */
+  async function requestUpdate(
+    anchor: Element,
+    commit: string,
+    discard: boolean,
+  ): Promise<'done' | 'failed' | 'partly'> {
+    const affected = open.value
+    let note: string = texts.updateNone
+    if (affected.length > 0) {
+      note = (discard ? texts.updateDiscarded : texts.updateKept)(affected.length)
+    }
+    if (!(await wake(anchor, texts.updateMessage(commit, note)))) {
+      return 'failed'
+    }
+    if (!discard) {
+      return 'done'
+    }
+    const results = await Promise.allSettled(affected.map((comment) => remove(comment.id)))
+    return results.every((result) => result.status === 'fulfilled') ? 'done' : 'partly'
   }
 
   /** Speichert alle Kommentare als Datei, ersatzweise in der Zwischenablage */
@@ -178,7 +206,9 @@ export function useFeedback() {
     mayWrite,
     maySend,
     authorOf,
+    open,
     unsent,
+    requestUpdate,
     start,
     add,
     change,

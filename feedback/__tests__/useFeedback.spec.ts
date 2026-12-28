@@ -110,6 +110,34 @@ describe('useFeedback', () => {
     expect(feedback.comments.value.map((entry) => entry.light)).toEqual(['red', 'red'])
   })
 
+  it('bittet um eine neue Fassung und verwirft offene Kommentare nur auf Wunsch', async () => {
+    const sendToClaude = vi.fn<ClaudeComments['sendToClaude']>().mockResolvedValue({})
+    const available = vi.fn<ClaudeComments['canSendToClaude']>().mockResolvedValue('available')
+    fakeClaude({
+      canSendToClaude: available,
+      anchorFor: () => Promise.resolve({}),
+      sendToClaude,
+    })
+    const feedback = useFeedback()
+    await feedback.start()
+    await feedback.add(draft)
+    await feedback.add({ ...draft, number: 2, status: 'done' })
+    await flushPromises()
+
+    expect(await feedback.requestUpdate(document.body, 'abc1234', false)).toBe('done')
+    expect(sendToClaude.mock.calls[0]?.[0].text).toContain('main abc1234')
+    expect(sendToClaude.mock.calls[0]?.[0].text).toContain('1, bleiben erhalten')
+    expect(feedback.comments.value).toHaveLength(2)
+
+    // Kommt der Auftrag nicht an, bleibt alles, wie es ist
+    available.mockResolvedValueOnce('unavailable')
+    expect(await feedback.requestUpdate(document.body, 'abc1234', true)).toBe('failed')
+    expect(feedback.comments.value).toHaveLength(2)
+
+    expect(await feedback.requestUpdate(document.body, 'abc1234', true)).toBe('done')
+    expect(feedback.comments.value.map((entry) => entry.status)).toEqual(['done'])
+  })
+
   it('behält Kommentare als neu, wenn Claude nicht erreichbar ist', async () => {
     const save = fakeClaude(null)
     const feedback = useFeedback()

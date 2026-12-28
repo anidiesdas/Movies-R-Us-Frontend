@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 
 import type { FeedbackComment } from './comment'
+import { deviceOf, DEVICES } from './devices'
 import { texts } from './texts'
 
 const props = defineProps<{
@@ -30,7 +31,7 @@ function remove(): void {
     class="feedback-entry"
     :class="{ 'feedback-entry--active': props.active }"
   >
-    <button type="button" class="feedback-entry__show" @click="emit('show')">
+    <button type="button" class="feedback-entry__show" :title="texts.jump" @click="emit('show')">
       <span
         class="feedback-entry__number"
         :class="props.comment.light && `feedback-entry__number--${props.comment.light}`"
@@ -39,7 +40,7 @@ function remove(): void {
       <span class="feedback-entry__label">{{ props.comment.target.label }}</span>
       <span class="feedback-entry__meta">
         {{ props.author }} · {{ texts.kinds[props.comment.kind] }} ·
-        {{ props.comment.target.route }} · {{ props.comment.target.viewport.width }} px
+        {{ props.comment.target.route }} · {{ DEVICES[deviceOf(props.comment.target)].name }}
       </span>
     </button>
     <p class="feedback-entry__text">{{ props.comment.text }}</p>
@@ -64,6 +65,7 @@ function remove(): void {
 
 <style scoped>
 .feedback-entry {
+  position: relative;
   padding: 0.75rem;
   background-color: var(--color-surface-raised);
   border: 1px solid var(--color-border);
@@ -86,6 +88,17 @@ function remove(): void {
   color: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+/* Die ganze Karte springt zum Element, nicht nur der Titel */
+.feedback-entry__show::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.feedback-entry:hover {
+  border-color: var(--color-link);
 }
 
 .feedback-entry__number {
@@ -138,8 +151,11 @@ function remove(): void {
 }
 
 .feedback-entry__actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
+  width: fit-content;
   margin-inline: -0.875rem;
 }
 </style>

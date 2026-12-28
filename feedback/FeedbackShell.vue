@@ -2,19 +2,25 @@
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { type FeedbackComment, type FeedbackKind, nextNumber } from './comment'
+import { type Device, deviceOf, DEVICES, isDevice } from './devices'
 import FeedbackEntry from './FeedbackEntry.vue'
+import FeedbackUpdate from './FeedbackUpdate.vue'
 import { loadPreview } from './loader'
 import type { AppMessage, FeedbackTarget, ShellMessage, ThemeName } from './protocol'
 import { PAGES, texts } from './texts'
 import { useFeedback } from './useFeedback'
 
-const DEVICES = {
-  desktop: { width: 1280, height: 800 },
-  phone: { width: 390, height: 800 },
-} as const
 /** Selbst eingetragener Name, nur auf diesem Gerät */
 const NAME_KEY = 'moviesrus.feedback.name'
-type Device = keyof typeof DEVICES
+/** Zuletzt gewähltes Format, nur auf diesem Gerät */
+const DEVICE_KEY = 'moviesrus.feedback.device'
+/** So lange braucht die Vorschau, um sich an eine neue Breite anzupassen */
+const RESIZE_MS = 200
+const BUILD_COMMIT = __FEEDBACK_BUILD__.commit
+const BUILD_DATE = new Date(__FEEDBACK_BUILD__.date).toLocaleString('de-DE', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+})
 type Filter = keyof typeof texts.filters
 
 const {
@@ -24,7 +30,9 @@ const {
   mayWrite,
   maySend,
   authorOf,
+  open,
   unsent,
+  requestUpdate,
   start,
   add,
   change,
@@ -38,7 +46,7 @@ const stage = useTemplateRef('stage')
 const header = useTemplateRef('header')
 const field = useTemplateRef('field')
 
-const device = ref<Device>(window.innerWidth < 900 ? 'phone' : 'desktop')
+const device = ref<Device>(window.innerWidth < 900 ? 'iphone' : 'monitor24')
 const theme = ref<ThemeName>('light')
 const route = ref('/')
 const picking = ref(false)
@@ -51,11 +59,14 @@ const active = ref<string | null>(null)
 const preview = ref<'loading' | 'ready' | 'failed'>('loading')
 const notice = ref('')
 const busy = ref(false)
+const asking = ref(false)
 const room = ref({ width: 800, height: 600 })
 
-/** Vorschau in echter Breite, verkleinert auf den freien Platz */
-const scale = computed(() => Math.min(1, room.value.width / DEVICES[device.value].width))
-const frameHeight = computed(() => Math.round(room.value.height / scale.value))
+/** Das Format bleibt fest; nur die Darstellung wird verkleinert, bis sie ganz ins Fenster passt */
+const scale = computed(() => {
+  const { width, height } = DEVICES[device.value]
+  return Math.min(1, room.value.width / width, room.value.height / height)
+})
 
 const pages = computed(() =>
   PAGES.some((page) => page.route === route.value)
@@ -73,15 +84,13 @@ const shown = computed(() =>
 )
 
 const pins = computed(() =>
-  comments.value
-    .filter((comment) => comment.status === 'open')
-    .map(({ id, number, light, target: { selector, route: page } }) => ({
-      id,
-      number,
-      light,
-      selector,
-      route: page,
-    })),
+  open.value.map(({ id, number, light, target: { selector, route: page } }) => ({
+    id,
+    number,
+    light,
+    selector,
+    route: page,
+  })),
 )
 
 const status = computed(() => {
@@ -147,7 +156,7 @@ async function save(): Promise<void> {
       light: null,
       authorId: me.value.id,
       authorName: me.value.name ? '' : ownName.value.trim(),
-      target: target.value,
+      target: { ...target.value, device: device.value },
     })
     cancel()
   } catch {
@@ -167,8 +176,19 @@ async function attempt(action: Promise<void>): Promise<void> {
   }
 }
 
-function show(comment: FeedbackComment): void {
+/** Springt zum kommentierten Element, in der Ansicht, in der es kommentiert wurde */
+async function show(comment: FeedbackComment): Promise<void> {
   active.value = comment.id
+  notice.value = ''
+  const { theme: look } = comment.target
+  const wanted = deviceOf(comment.target)
+  if (look !== theme.value && (look === 'light' || look === 'dark')) {
+    setTheme(look)
+  }
+  if (wanted !== device.value) {
+    device.value = wanted
+    await new Promise((resolve) => setTimeout(resolve, RESIZE_MS))
+  }
   send({ type: 'open', route: comment.target.route, selector: comment.target.selector })
 }
 
@@ -179,6 +199,27 @@ async function submit(): Promise<void> {
   busy.value = true
   notice.value = texts.sending
   notice.value = (await sendToClaude(header.value)) ? texts.sendDone : texts.sendFailed
+  busy.value = false
+}
+
+/** Mit offenen Kommentaren erst fragen, was mit ihnen passieren soll */
+async function update(discard?: boolean): Promise<void> {
+  if (discard === undefined && open.value.length > 0) {
+    asking.value = true
+    return
+  }
+  asking.value = false
+  if (!header.value || busy.value) {
+    return
+  }
+  busy.value = true
+  notice.value = texts.sending
+  const result = await requestUpdate(header.value, BUILD_COMMIT, discard ?? false)
+  notice.value = {
+    done: texts.updateDone,
+    failed: texts.updateFailed,
+    partly: texts.discardFailed,
+  }[result]
   busy.value = false
 }
 
@@ -212,6 +253,7 @@ async function receive(event: MessageEvent<AppMessage>): Promise<void> {
       theme.value = message.theme
       send({ type: 'pins', pins: pins.value })
       send({ type: 'mode', on: picking.value })
+      send({ type: 'zoom', factor: 1 / scale.value })
       break
     case 'route':
       route.value = message.route
@@ -225,6 +267,9 @@ async function receive(event: MessageEvent<AppMessage>): Promise<void> {
       await nextTick()
       field.value?.focus()
       break
+    case 'found':
+      notice.value = message.ok ? '' : texts.missing
+      break
     case 'pin':
       await selectPin(message.id)
       break
@@ -233,6 +278,14 @@ async function receive(event: MessageEvent<AppMessage>): Promise<void> {
 
 watch(ownName, (name) => {
   localStorage.setItem(NAME_KEY, name)
+})
+
+watch(device, (next) => {
+  localStorage.setItem(DEVICE_KEY, next)
+})
+
+watch(scale, (next) => {
+  send({ type: 'zoom', factor: 1 / next })
 })
 
 watch(pins, (next) => {
@@ -259,6 +312,10 @@ onMounted(() => {
   text.value = draft?.text ?? ''
   // `storage.ts` stellt sicher, dass es den Speicher gibt
   ownName.value = localStorage.getItem(NAME_KEY) ?? ''
+  const saved = localStorage.getItem(DEVICE_KEY)
+  if (isDevice(saved)) {
+    device.value = saved
+  }
   window.claude?.hot?.snapshot?.(() => ({ text: text.value }))
   void start()
 })
@@ -287,19 +344,14 @@ onMounted(() => {
           </option>
         </select>
       </label>
-      <div class="feedback-shell__switch" role="group" :aria-label="texts.device">
-        <button
-          v-for="(_, name) in DEVICES"
-          :key="name"
-          type="button"
-          class="feedback-shell__option"
-          :class="{ 'feedback-shell__option--active': device === name }"
-          :aria-pressed="device === name"
-          @click="device = name"
-        >
-          {{ texts[name] }}
-        </button>
-      </div>
+      <label class="feedback-shell__page" for="feedback-device">
+        <span class="visually-hidden">{{ texts.device }}</span>
+        <select id="feedback-device" v-model="device" class="feedback-shell__select">
+          <option v-for="(format, name) in DEVICES" :key="name" :value="name">
+            {{ format.name }} · {{ format.width }} × {{ format.height }}
+          </option>
+        </select>
+      </label>
       <div class="feedback-shell__switch" role="group" :aria-label="texts.themeLabel">
         <button
           v-for="(label, name) in texts.theme"
@@ -324,8 +376,8 @@ onMounted(() => {
         :title="texts.preview"
         :style="{
           width: `${DEVICES[device].width}px`,
-          height: `${frameHeight}px`,
-          transform: `translateX(-50%) scale(${scale})`,
+          height: `${DEVICES[device].height}px`,
+          transform: `translate(-50%, -50%) scale(${scale})`,
         }"
         @load="startPreview"
       />
@@ -457,9 +509,26 @@ onMounted(() => {
           >
             {{ texts.exportJson }}
           </button>
+          <button
+            v-if="maySend"
+            type="button"
+            class="button button--small"
+            :disabled="busy"
+            @click="update()"
+          >
+            {{ texts.update }}
+          </button>
         </div>
+        <p class="feedback-shell__build">{{ texts.build(BUILD_COMMIT, BUILD_DATE) }}</p>
       </footer>
     </aside>
+    <FeedbackUpdate
+      v-if="asking"
+      :count="open.length"
+      @keep="update(false)"
+      @discard="update(true)"
+      @cancel="asking = false"
+    />
   </div>
 </template>
 
@@ -525,13 +594,18 @@ onMounted(() => {
 
 .feedback-shell__frame {
   position: absolute;
-  top: 0;
+  top: 50%;
   left: 50%;
   max-width: none;
   background-color: var(--color-surface);
   border: 0;
   box-shadow: var(--shadow-card);
-  transform-origin: top center;
+}
+
+.feedback-shell__build {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
 }
 
 .feedback-shell__loading {

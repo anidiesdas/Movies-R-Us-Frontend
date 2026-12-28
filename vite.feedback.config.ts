@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -37,6 +38,20 @@ function previewApp(): Plugin {
         .replace('createWebHistory,', 'createMemoryHistory,')
     },
   }
+}
+
+/** Letzter Commit aus `main`, der in diesem Stand steckt; ohne `origin/main` der aktuelle */
+function mainCommit(): { commit: string; date: string } {
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  let base = 'HEAD'
+  try {
+    base = git('merge-base', 'HEAD', 'origin/main')
+  } catch {
+    // z. B. in der CI, die nur einen Commit holt
+  }
+  const [commit = '', date = ''] = git('log', '-1', '--format=%h %cI', base).split(' ')
+  return { commit, date }
 }
 
 // Vite übernimmt VITE_-Variablen aus der Umgebung in import.meta.env
@@ -93,6 +108,7 @@ export default defineConfig(({ mode }) => {
     root: path('./feedback'),
     base: './',
     publicDir: false,
+    define: { __FEEDBACK_BUILD__: JSON.stringify(mainCommit()) },
     plugins: [
       previewApp(),
       // Namen und Dateien der Komponenten bleiben im Build, damit Kommentare sie nennen können

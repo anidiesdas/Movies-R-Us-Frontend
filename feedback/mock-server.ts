@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { getResponse } from 'msw'
 
+import { loadDemoData } from '@/mocks/demo'
 import { handlers } from '@/mocks/handlers'
 
 const IMAGE_HOST = 'https://image.tmdb.org/'
@@ -60,6 +61,7 @@ async function answer(input: RequestInfo | URL, init?: RequestInit): Promise<Res
  */
 export const worker = {
   start(): Promise<void> {
+    loadDemoData()
     window.fetch = answer
     axios.defaults.adapter = 'fetch'
     return Promise.resolve()

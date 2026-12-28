@@ -1,3 +1,6 @@
+/** Stand von `main`, aus dem gebaut wurde (`vite.feedback.config.ts`) */
+declare const __FEEDBACK_BUILD__: { commit: string; date: string }
+
 /** Ausschnitt der Schnittstelle, die claude.ai einer veröffentlichten Seite bereitstellt */
 
 interface ClaudeSnapshot {

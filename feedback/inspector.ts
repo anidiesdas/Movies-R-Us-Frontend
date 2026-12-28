@@ -27,6 +27,12 @@ function find(selector: string): Element | null {
   }
 }
 
+/** Ausgeblendete Elemente (z. B. die Tab-Leiste am Desktop) haben keine Fläche */
+function findVisible(selector: string): Element | null {
+  const element = find(selector)
+  return element && element.getClientRects().length > 0 ? element : null
+}
+
 /**
  * Kommentar-Modus in der Vorschau: Er umrahmt das Element unter dem Zeiger wie der Inspektor des
  * Browsers, fängt den Klick ab und meldet das Element an die Hülle. Die App selbst weiß davon nichts.
@@ -97,7 +103,9 @@ export function startInspector(router: Router, setTheme: (theme: ThemeName) => v
       const position = stacked.get(target) ?? 0
       stacked.set(target, position + 1)
       const area = target.getBoundingClientRect()
-      const left = Math.min(area.right - 14, window.innerWidth - 32) - position * 24
+      // In der verkleinerten Vorschau sind die Nadeln entsprechend größer gezeichnet
+      const zoom = Number(overlay.style.getPropertyValue('--feedback-zoom')) || 1
+      const left = Math.min(area.right - 14, window.innerWidth - 32 * zoom) - position * 24 * zoom
       marker.dataset.id = pin.id
       marker.className = `feedback-overlay__pin${pin.light ? ` feedback-overlay__pin--${pin.light}` : ''}`
       marker.textContent = String(pin.number)
@@ -148,11 +156,12 @@ export function startInspector(router: Router, setTheme: (theme: ThemeName) => v
       return
     }
     const start = performance.now()
-    let element = find(selector)
+    let element = findVisible(selector)
     while (!element && performance.now() - start < FIND_TIMEOUT_MS) {
       await new Promise((resolve) => setTimeout(resolve, 100))
-      element = find(selector)
+      element = findVisible(selector)
     }
+    send({ type: 'found', ok: element !== null })
     if (element) {
       element.scrollIntoView({ block: 'center' })
       locked = true
@@ -247,6 +256,9 @@ export function startInspector(router: Router, setTheme: (theme: ThemeName) => v
         break
       case 'theme':
         setTheme(message.theme)
+        break
+      case 'zoom':
+        overlay.style.setProperty('--feedback-zoom', String(message.factor))
         break
       case 'widen':
         if (current?.parentElement && current.parentElement !== document.body) {
