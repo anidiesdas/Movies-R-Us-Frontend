@@ -608,7 +608,7 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'cat_eye',
     'visor',
   ].map((name): CosmeticSeed => [`glasses_${name}`, 'FACE_ACCESSORY']),
-  ...['phone', 'boombox', 'bubble_tea', 'skateboard', 'spray_can'].map((name): CosmeticSeed => [
+  ...['phone', 'coffee', 'skateboard', 'spray_can'].map((name): CosmeticSeed => [
     `hand_${name}`,
     'HAND_ITEM',
   ]),
