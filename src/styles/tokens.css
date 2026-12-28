@@ -38,6 +38,9 @@
   --color-focus: var(--color-primary);
   --color-focus-ring: var(--color-primary-100);
 
+  /* Schein um fokussierte Eingabefelder; folgt `--color-focus`, also auch dem dunklen Design */
+  --color-focus-glow: color-mix(in sRGB, var(--color-focus) 35%, transparent);
+
   /* Markenblau als Schmuck und Auszeichnung (Play-Dreieck, aktive Tabs, Rollen); im Dunkeln heller */
   --color-brand-ink: var(--color-primary);
 
@@ -204,6 +207,41 @@
   --color-avatar-eye-light-brown: rgb(184 128 72);
   --color-avatar-eye-dark-brown: rgb(98 60 34);
   --color-avatar-eye-red: rgb(211 45 45);
+
+  /*
+   * Bewegung: Dauer und Kurve aller Übergänge und Animationen (Design-Paket A). Sie stehen hier
+   * statt in @theme, weil Tailwind unbenutzte Variablen aus @theme entfernt und die Regel für
+   * weniger Bewegung unten sie überschreibt. `--ease-out` und `--ease-in-out` ersetzen damit auch
+   * die Kurven der gleichnamigen Tailwind-Klassen.
+   */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* Ankommen, sicher abbremsen */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* Wechsel zwischen zwei Zuständen */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* Verlassen, schneller als Ankommen */
+  --duration-instant: 120ms; /* Druck, Fokus */
+  --duration-fast: 180ms; /* Hover, kleine Zustände */
+  --duration-base: 260ms; /* Panels, Menüs, Toast */
+  --duration-slow: 420ms; /* Seitenwechsel, gemeinsame Elemente */
+  --duration-hero: 640ms; /* einmaliger Auftritt eines Blickfangs */
+  --stagger: 40ms; /* je Listenelement, höchstens 8 Schritte = 320 ms */
+
+  /* Druck-Rückmeldung bei weniger Bewegung: Hintergrund 10 % dunkler statt kleiner */
+  --color-press-overlay: rgb(0 0 0 / 10%);
+}
+
+/*
+ * Weniger Bewegung: Jede Dauer wird zur kurzen Überblendung (120 ms), gestaffelt wird nicht.
+ * Räumliche Bewegung (Verschieben, Skalieren, Neigen) schalten die Klassen selbst ab; Opazität
+ * und Farbe bleiben als Rückmeldung erhalten.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 120ms;
+    --duration-fast: 120ms;
+    --duration-base: 120ms;
+    --duration-slow: 120ms;
+    --duration-hero: 120ms;
+    --stagger: 0ms;
+  }
 }
 
 /*
@@ -228,6 +266,9 @@
   --color-success: rgb(88 200 130);
   --color-danger-text: rgb(255 140 140);
   --color-danger-soft: rgb(240 110 110 / 16%);
+
+  /* Auf dunklen Flächen ist dunkler kaum zu sehen; gedrückt wird es dort 10 % heller */
+  --color-press-overlay: rgb(255 255 255 / 10%);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 40%), 0 18px 40px rgb(0 0 0 / 45%);
 }

@@ -55,6 +55,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Mein Profil** (`
 - **Rechte:** nur eigene Einträge ändern; Admins verwalten Mitglieder
 - **Verwaltung** (`/admin`, eigener Zugang des Teams statt eines Kontos): Meilensteine als Regel mit Zielwert anlegen und zu Abzeichen machen, sie und ihre Kategorien umbenennen und neue Kategorien anlegen, Cosmetics anlegen, mit einem Meilenstein verbinden, an- und ausschalten, in ihrer Reihenfolge verschieben und Bilder hochladen
 - **Responsiv und mobil:** Desktop, Tablet, Smartphone; als App installierbar (PWA)
+- **Bewegung:** Seiten blenden beim Wechsel über (View Transitions), Listen erscheinen gestaffelt, Knöpfe geben beim Drücken nach; bei „Bewegung reduzieren“ bleibt nur eine kurze Überblendung. Screenreader hören nach jedem Seitenwechsel den Titel der neuen Seite
 
 ### Optional
 
@@ -225,10 +226,10 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar; später useSwipe, useEventSource, useCamera
+├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar, useReveal, usePageAnnouncer; später useSwipe, useEventSource, useCamera
 ├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
-├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche
+├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche, Seitenübergänge
 ├── i18n/               Texte der Oberfläche (de.ts, en.ts)
 ├── mocks/              Mock-Service-Worker-Handler und Beispieldaten für alle Endpunkte
 ├── assets/brand/       Logo und Maskottchen
@@ -378,7 +379,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 | Grau | `rgb(149 156 168)` | `--color-neutral` | Rahmen, Sekundärtext, inaktive Elemente |
 | Gelb | `rgb(255 229 130)` | `--color-accent` | Hervorhebungen, XP, Abzeichen, Level-Aufstieg |
 
-- Farben, Schriften, Abstände und Radien stehen zentral in `src/styles/tokens.css` (Tailwind `@theme`). Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
+- Farben, Schriften, Abstände, Radien sowie Dauer und Kurve aller Bewegungen (`--duration-*`, `--ease-*`, `--stagger`) stehen zentral in `src/styles/tokens.css`. Komponenten verwenden nur diese Tokens; Farben werden immer als `rgb()` geschrieben, nie als Hex-Wert. Stylelint prüft das.
 - Logos liegen in `src/assets/brand/`: `logo-wordmark.webp` (Schriftzug, Original) und `logo-wordmark-tight.webp` (zugeschnitten, für die App). Das Maskottchen ist eine Fledermaus mit 19 Posen in `mascot/` (Originale in `mascot/original/`); Komponenten zeigen sie mit `<BrandMascot pose="popcorn" />`. Logo und Maskottchen stehen immer direkt auf dem Hintergrund, ohne eigene Fläche dahinter. Die Übersicht der Posen steht im [Designkonzept](docs/designkonzept.md#maskottchen).
 - Schriften: **Rubik** für Text, **Special Gothic Expanded One** für Überschriften (beide selbst gehostet über Fontsource, funktionieren offline) und **Toys R Us** nur für den Namen der App. Alle drei sind selbst gehostet.
 - **Dunkles Design:** `tokens.css` setzt die dunklen Werte unter `:root[data-theme='dark']`. Der Store `settings` setzt `data-theme` nach der Wahl im Profilmenü (Hell, Dunkel, wie das System) und merkt sie sich im `localStorage`; ein kleines Skript in `index.html` setzt es schon vor dem ersten Zeichnen.

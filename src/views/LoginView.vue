@@ -227,7 +227,7 @@ async function submit(): Promise<void> {
   position: absolute;
   background-color: var(--color-accent);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: login-sparkle 3.2s ease-in-out infinite;
+  animation: login-sparkle 3.2s var(--ease-in-out) 3;
 }
 
 @media (prefers-reduced-motion: reduce) {

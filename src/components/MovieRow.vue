@@ -3,6 +3,7 @@ import { useId } from 'vue'
 
 import type { MovieSummary } from '@/api/types'
 import MovieCard from '@/components/MovieCard.vue'
+import { useReveal } from '@/composables/useReveal'
 import { t } from '@/i18n'
 
 const props = defineProps<{
@@ -15,6 +16,7 @@ const props = defineProps<{
 const emit = defineEmits<{ retry: [] }>()
 
 const headingId = useId()
+const { vReveal } = useReveal()
 const PLACEHOLDERS = 6
 </script>
 
@@ -38,7 +40,7 @@ const PLACEHOLDERS = 6
     </ul>
     <p v-else-if="props.movies.length === 0" class="notice">{{ t.home.listEmpty }}</p>
     <ul v-else class="movie-row__track">
-      <li v-for="movie in props.movies" :key="movie.tmdbId" class="movie-row__item">
+      <li v-for="movie in props.movies" :key="movie.tmdbId" v-reveal class="movie-row__item">
         <MovieCard :movie="movie" />
       </li>
     </ul>

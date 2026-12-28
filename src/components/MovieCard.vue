@@ -71,14 +71,22 @@ watch(
   border-radius: var(--radius-poster);
   box-shadow: var(--shadow-card);
   transition:
-    transform 200ms ease,
-    box-shadow 200ms ease;
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .movie-card:hover .movie-card__frame,
 .movie-card:focus-visible .movie-card__frame {
   box-shadow: var(--shadow-lift);
   transform: translateY(-4px) rotate(-1deg);
+}
+
+/* Weniger Bewegung: der Schatten zeigt den Fokus, das Poster bleibt liegen */
+@media (prefers-reduced-motion: reduce) {
+  .movie-card:hover .movie-card__frame,
+  .movie-card:focus-visible .movie-card__frame {
+    transform: none;
+  }
 }
 
 .movie-card__poster {

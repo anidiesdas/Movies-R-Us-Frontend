@@ -7,6 +7,7 @@ import BadgeCollection from '@/components/BadgeCollection.vue'
 import BadgeGrid from '@/components/BadgeGrid.vue'
 import BrandMascot from '@/components/BrandMascot.vue'
 import { badgeCollections } from '@/composables/useBadgeCollections'
+import { useReveal } from '@/composables/useReveal'
 import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -15,6 +16,7 @@ const FIELDS_PER_WORLD = 10
 const REWARD_EVERY = 5
 
 const progress = useProgressStore()
+const { vReveal } = useReveal()
 const route = useRoute()
 const error = ref<string | null>(null)
 const badgesError = ref<string | null>(null)
@@ -163,6 +165,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
         <BadgeCollection
           v-for="group in collections"
           :key="group.category?.key ?? 'HIDDEN'"
+          v-reveal
           :group="group"
         />
       </template>

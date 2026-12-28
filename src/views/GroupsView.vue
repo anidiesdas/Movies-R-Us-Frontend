@@ -7,10 +7,12 @@ import EmptyState from '@/components/EmptyState.vue'
 import FormField from '@/components/FormField.vue'
 import GroupTicket from '@/components/GroupTicket.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { useReveal } from '@/composables/useReveal'
 import { t } from '@/i18n'
 import { useGroupsStore } from '@/stores/groups'
 
 const groups = useGroupsStore()
+const { vReveal } = useReveal()
 const router = useRouter()
 const route = useRoute()
 
@@ -84,7 +86,7 @@ async function join(): Promise<void> {
     </div>
     <EmptyState v-else-if="groups.groups.length === 0" :text="t.groups.empty" pose="hello" />
     <ul v-else class="groups-view__list">
-      <li v-for="group in groups.groups" :key="group.id">
+      <li v-for="group in groups.groups" :key="group.id" v-reveal>
         <GroupTicket :group="group" />
       </li>
     </ul>

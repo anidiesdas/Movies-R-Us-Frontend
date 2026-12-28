@@ -346,11 +346,18 @@ async function logout(): Promise<void> {
 }
 
 .profile-menu__chevron {
-  transition: transform 150ms ease;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .profile-menu__trigger[aria-expanded='true'] .profile-menu__chevron {
   transform: rotate(180deg);
+}
+
+/* Weniger Bewegung: der Pfeil zeigt den Zustand sofort, ohne sich zu drehen */
+@media (prefers-reduced-motion: reduce) {
+  .profile-menu__chevron {
+    transition: none;
+  }
 }
 
 .profile-menu__panel {

@@ -12,6 +12,8 @@ export const en: Messages = {
     logoAlt: 'Movies "R" Us',
     skipToContent: 'Skip to content',
     homeLink: 'Movies "R" Us – go to the start page',
+    pageAnnouncement: (title: string) => `${title} – page opened`,
+    pageLoaded: 'New page opened',
   },
   nav: {
     label: 'Main navigation',

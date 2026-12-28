@@ -73,7 +73,7 @@ const id = useId()
 
 /* Sichtbarer Fokus mit genug Kontrast; Gelb allein wäre auf Weiß kaum zu sehen */
 .search-field__input:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus-glow);
   outline-offset: 0;
   border-color: var(--color-focus);
 }

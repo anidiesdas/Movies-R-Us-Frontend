@@ -22,11 +22,30 @@ describe('BackendStatus', () => {
     expect(wrapper.text()).toContain('1.0.0')
   })
 
+  it('zeigt im Normalfall nur den Punkt; der Text steht für Screenreader und als Tooltip da', async () => {
+    const wrapper = mountWith(() =>
+      Promise.resolve({ data: { name: 'x', version: '1.0.0', time: '' } }),
+    )
+
+    await flushPromises()
+
+    expect(wrapper.get('[role="status"]').attributes('title')).toBe(
+      'Mit dem Server verbunden (1.0.0)',
+    )
+    expect(wrapper.get('[role="status"] > span:not([aria-hidden])').classes()).toContain(
+      'visually-hidden',
+    )
+  })
+
   it('meldet, wenn der Server nicht erreichbar ist', async () => {
     const wrapper = mountWith(() => Promise.reject(new Error('down')))
 
     await flushPromises()
 
     expect(wrapper.text()).toContain('Server nicht erreichbar')
+    // Eine Störung steht sichtbar da
+    expect(wrapper.get('[role="status"] > span:not([aria-hidden])').classes()).not.toContain(
+      'visually-hidden',
+    )
   })
 })

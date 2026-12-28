@@ -10,6 +10,9 @@ export const de = {
     logoAlt: 'Movies "R" Us',
     skipToContent: 'Zum Inhalt springen',
     homeLink: 'Movies "R" Us – zur Startseite',
+    /** Ansage für Screenreader nach einem Seitenwechsel */
+    pageAnnouncement: (title: string) => `${title} – Seite geöffnet`,
+    pageLoaded: 'Neue Seite geöffnet',
   },
   nav: {
     label: 'Hauptnavigation',

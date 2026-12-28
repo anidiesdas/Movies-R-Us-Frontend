@@ -147,11 +147,17 @@ async function play(key?: string): Promise<void> {
   border-radius: 50%;
   box-shadow: var(--shadow-poster);
   transform: translate(-50%, -50%);
-  transition: transform 150ms ease;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .trailer-player__poster:hover .trailer-player__play {
   transform: translate(-50%, -50%) scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trailer-player__poster:hover .trailer-player__play {
+    transform: translate(-50%, -50%);
+  }
 }
 
 .trailer-player__consent {
