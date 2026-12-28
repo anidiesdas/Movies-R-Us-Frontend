@@ -35,7 +35,7 @@ function sortTime(entry: Entry): number {
   return new Date(entry.watchedOn ?? entry.createdAt).getTime()
 }
 
-/** Eigene Filmliste: gesehen, Watchlist und abgebrochen, jeweils mit Zeitpunkt */
+/** Eigene Filmliste: gesehen und Watchlist, jeweils mit Zeitpunkt */
 export const useEntriesStore = defineStore('entries', () => {
   const client = useApiClient()
   const progress = useProgressStore()
@@ -50,7 +50,6 @@ export const useEntriesStore = defineStore('entries', () => {
   )
   const watched = computed(() => sorted.value.filter((entry) => entry.status === 'WATCHED'))
   const watchlist = computed(() => sorted.value.filter((entry) => entry.status === 'WATCHLIST'))
-  const dropped = computed(() => sorted.value.filter((entry) => entry.status === 'DROPPED'))
 
   const stats = computed<EntryStats>(() => {
     const year = new Date().getFullYear()
@@ -181,7 +180,6 @@ export const useEntriesStore = defineStore('entries', () => {
     error,
     watched,
     watchlist,
-    dropped,
     stats,
     byMovie,
     loadAll,

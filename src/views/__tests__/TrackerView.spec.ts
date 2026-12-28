@@ -38,6 +38,20 @@ describe('TrackerView', () => {
     wrapper.unmount()
   })
 
+  it('hat nur die Reiter „Gesehen“ und „Watchlist“, keinen für abgebrochene Filme', async () => {
+    const { wrapper } = await openList('/list?tab=DROPPED')
+
+    const tabs = wrapper.findAll('[role="tab"]').map((tab) => tab.text())
+    expect(tabs).toHaveLength(2)
+    expect(tabs[0]).toContain(de.tracker.tabs.WATCHED)
+    expect(tabs[1]).toContain(de.tracker.tabs.WATCHLIST)
+    // Eine alte Adresse mit ?tab=DROPPED landet bei „Gesehen“
+    expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toContain(
+      de.tracker.tabs.WATCHED,
+    )
+    wrapper.unmount()
+  })
+
   it('wechselt den Reiter per Pfeiltaste', async () => {
     const { harness, wrapper } = await openList()
 
