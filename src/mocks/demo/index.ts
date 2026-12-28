@@ -91,7 +91,7 @@ const PROVIDERS: [number, string][] = [
   [10, 'Amazon Video'],
 ]
 
-type Mark = 'W' | 'L' | 'D' | 'N' | 'U'
+type Mark = 'W' | 'L' | 'N' | 'U'
 
 interface DemoMovie {
   mark: Mark
@@ -167,7 +167,7 @@ function parseMovie(line: string, index: number): DemoMovie {
   }
 }
 
-const STATUS: Partial<Record<Mark, EntryStatus>> = { W: 'WATCHED', L: 'WATCHLIST', D: 'DROPPED' }
+const STATUS: Partial<Record<Mark, EntryStatus>> = { W: 'WATCHED', L: 'WATCHLIST' }
 
 function entryOf({ mark, rating, tags, movie }: DemoMovie, index: number, days: number): Entry {
   const watched = mark === 'W'
@@ -414,7 +414,7 @@ const AVATAR_PARTS: AvatarParts = {
   HAIR_FRONT: 'hair_curls_medium',
   OUTFIT: 'outfit_sweater_light_blue_jeans',
   SHOES: 'shoes_boot_wheat',
-  HAND_ITEM: 'hand_bubble_tea',
+  HAND_ITEM: 'hand_coffee',
   FACE_ACCESSORY: 'glasses_clear_square',
 }
 
