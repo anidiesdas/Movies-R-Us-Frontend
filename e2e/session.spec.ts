@@ -16,7 +16,7 @@ test('Erneuert ein zweiter Tab die Sitzung, bleibt der erste angemeldet', async 
   await pageA.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await pageA.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await pageA.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(pageA.getByText('Hallo, @ani!').first()).toBeVisible()
+  await expect(pageA.getByText('Hallo, @ani!', { exact: true }).first()).toBeVisible()
 
   // Tab B öffnet sich, stellt die Sitzung wieder her und ersetzt dabei das Refresh-Token
   const pageB = await context.newPage()
@@ -45,7 +45,7 @@ test('Meldet ein Tab ab, meldet sich der andere sofort mit ab', async ({ context
   await pageA.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await pageA.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await pageA.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(pageA.getByText('Hallo, @ani!').first()).toBeVisible()
+  await expect(pageA.getByText('Hallo, @ani!', { exact: true }).first()).toBeVisible()
 
   const pageB = await context.newPage()
   await pageB.goto('/profile')

@@ -9,7 +9,7 @@ test('Gesehenen Film ohne Punkte später unter „Unbewertet“ bewerten', async
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!', { exact: true })).toBeVisible()
 
   // Die Mocks halten ihre Daten nur bis zum Neuladen, deshalb ab hier nur Links in der App
   await page.getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' }).fill('Inter')
