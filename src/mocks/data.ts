@@ -471,7 +471,7 @@ const DISABLED_SHOES = [
   ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
 ]
 /** Gegenstände in der Hand sind seit V35 ausgeschaltet, bis die Verwaltung sie wieder einschaltet */
-const DISABLED_HAND_ITEMS = ['phone', 'boombox', 'bubble_tea', 'skateboard', 'spray_can'].map(
+const DISABLED_HAND_ITEMS = ['phone', 'coffee', 'skateboard', 'spray_can'].map(
   (name) => `hand_${name}`,
 )
 /** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V23, V28) */
@@ -571,6 +571,17 @@ const COSMETIC_SEEDS: CosmeticSeed[] = [
     'desert_suns',
     'server_room',
     'town_square_storm',
+    'jungle_gate',
+    'city_rooftop',
+    'city_corner',
+    'classroom',
+    'park',
+    'beach',
+    'space_station',
+    'enchanted_forest',
+    'candy_land',
+    'neon_alley',
+    'underwater',
   ].map((name): CosmeticSeed => [`background_${name}`, 'BACKGROUND']),
   ...DISABLED_HAIR_BACK.map((key): CosmeticSeed => [key, 'HAIR_BACK']),
   ['body_base', 'BODY'],

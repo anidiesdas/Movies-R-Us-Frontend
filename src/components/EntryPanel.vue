@@ -17,7 +17,7 @@ const entries = useEntriesStore()
 
 /** 0 bis 10 Punkte in halben Schritten wie im Backend, die beste Bewertung zuerst */
 const RATINGS = Array.from({ length: 21 }, (_, index) => 10 - index / 2)
-const STATUSES: EntryStatus[] = ['WATCHED', 'WATCHLIST', 'DROPPED']
+const STATUSES: EntryStatus[] = ['WATCHED', 'WATCHLIST']
 /** Grenzen für Tags wie im Backend */
 const MAX_TAGS = 10
 const MAX_TAG_LENGTH = 30
@@ -39,7 +39,6 @@ const confirmOpen = ref(false)
 const statusLabel: Record<EntryStatus, string> = {
   WATCHED: t.entry.watched,
   WATCHLIST: t.entry.onWatchlist,
-  DROPPED: t.entry.dropped,
 }
 
 watch(

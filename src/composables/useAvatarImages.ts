@@ -138,11 +138,10 @@ export const PART_VIEWBOX: Partial<Record<CosmeticCategory, string>> = {
  * an verschiedenen Stellen und sind verschieden groß
  */
 export const PART_VIEWBOX_BY_KEY: Record<string, string> = {
-  hand_phone: '234 289 161 161',
-  hand_boombox: '61 297 165 165',
-  hand_bubble_tea: '236 288 118 118',
-  hand_skateboard: '38 289 251 251',
-  hand_spray_can: '244 293 137 137',
+  hand_phone: '71 308 134 134',
+  hand_coffee: '60 305 139 139',
+  hand_skateboard: '6 282 258 258',
+  hand_spray_can: '50 299 153 153',
   pet_bat_goggles: '282 43 140 140',
   pet_yeti_ball: '250 408 124 124',
   pet_yeti_angel: '32 221 121 121',

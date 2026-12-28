@@ -35,12 +35,11 @@ const route = useRoute()
 const router = useRouter()
 const images = useBrokenImages()
 
-const TABS: EntryStatus[] = ['WATCHED', 'WATCHLIST', 'DROPPED']
+const TABS: EntryStatus[] = ['WATCHED', 'WATCHLIST']
 
 const EMPTY_POSES: Record<EntryStatus, MascotPose> = {
   WATCHED: 'clapperboard',
   WATCHLIST: 'snacks',
-  DROPPED: 'hero',
 }
 const year = new Date().getFullYear()
 
@@ -49,14 +48,9 @@ const active = computed<EntryStatus>(() => {
   const tab = route.query.tab
   return TABS.includes(tab as EntryStatus) ? (tab as EntryStatus) : 'WATCHED'
 })
-/** „Abgebrochen“ erscheint erst, wenn es dort etwas gibt */
-const visibleTabs = computed(() =>
-  TABS.filter((tab) => tab !== 'DROPPED' || entries.dropped.length > 0 || active.value === tab),
-)
 const listOf: Record<EntryStatus, () => Entry[]> = {
   WATCHED: () => entries.watched,
   WATCHLIST: () => entries.watchlist,
-  DROPPED: () => entries.dropped,
 }
 const shown = computed(() => listOf[active.value]())
 const busyId = ref<number | null>(null)
@@ -80,8 +74,8 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
     return
   }
   event.preventDefault()
-  const next = (index + step + visibleTabs.value.length) % visibleTabs.value.length
-  const tab = visibleTabs.value[next]
+  const next = (index + step + TABS.length) % TABS.length
+  const tab = TABS[next]
   if (tab) {
     select(tab)
     tabButtons.value?.[next]?.focus()
@@ -209,7 +203,7 @@ function formatRating(value: number): string {
 
     <div class="tracker-view__tabs" role="tablist" :aria-label="t.tracker.tabsLabel">
       <button
-        v-for="(tab, index) in visibleTabs"
+        v-for="(tab, index) in TABS"
         :id="`tracker-tab-${tab}`"
         ref="tabButtons"
         :key="tab"
