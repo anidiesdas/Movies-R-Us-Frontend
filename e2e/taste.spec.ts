@@ -11,7 +11,7 @@ test('Geschmacksprofil im Reiter „Geschmack“ von „Mein Profil“ öffnen u
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!', { exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).first().click()
   await page
@@ -21,6 +21,16 @@ test('Geschmacksprofil im Reiter „Geschmack“ von „Mein Profil“ öffnen u
 
   await expect(page.getByRole('heading', { level: 2, name: 'Dein Geschmack' })).toBeVisible()
   await expect(page.locator('main mark').first()).toHaveText('Familie')
+
+  // Am breiten Bildschirm stehen die Kapitel links neben dem Inhalt, am Handy darüber
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024
+  const chapters = page.getByRole('tablist', { name: 'Bereiche deines Geschmacksprofils' })
+  await expect(chapters).toHaveAttribute('aria-orientation', wide ? 'vertical' : 'horizontal')
+  const chaptersBox = await chapters.boundingBox()
+  const stageBox = await page.getByRole('tabpanel').boundingBox()
+  const axis = wide ? 'x' : 'y'
+  const size = wide ? 'width' : 'height'
+  expect(stageBox?.[axis]).toBeGreaterThan((chaptersBox?.[axis] ?? 0) + (chaptersBox?.[size] ?? 0))
 
   await page.getByRole('link', { name: 'Weiter: Genres' }).click()
   await expect(page).toHaveURL(/chapter=genres/)
@@ -52,7 +62,7 @@ test('Viele Jahrzehnte: der Filmstreifen scrollt für sich, die Seite bleibt so 
   await page.getByLabel('E-Mail-Adresse').fill(EMAIL)
   await page.getByLabel('Passwort', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(page.getByText('Hallo, @ani!')).toBeVisible()
+  await expect(page.getByText('Hallo, @ani!', { exact: true })).toBeVisible()
 
   // Metropolis (1927) streckt den Streifen von den 1920ern bis in die 2010er: zehn Bilder.
   // Die Mocks vergessen beim Neuladen alles, deshalb nur Links in der App

@@ -8,7 +8,7 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Mein Profil** (`/profile`, mit dem Reiter „Filme“: eigene Zahlen, Gesehen, Unbewertet, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). „Mein Profil“ hat einen festen Kopf mit Avatar, `@nutzername`, Datum der Registrierung, Level und angepinnten Abzeichen; darunter wechselt eine Reiterleiste wie bei tracker.gg den Inhalt: Filme (Zahlen, Gesehen, Watchlist), Statistik, Fortschritt und Abzeichen, Rückblick, Import und Export, Dies oder das, Tierlist. Das Menü am Avatar (am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste) ist kompakt: Profil bearbeiten, Teilen, Design (Hell, Dunkel, wie das System) und Sprache als je eine Umschaltleiste, Abmelden. „Profil bearbeiten“ (`/profile/edit`) hat die Reiter Stammdaten (E-Mail, Vor- und Nachname, Geburtsdatum, Nutzername, Land, Streamingdienste, Passwort), Privatsphäre und App-Einstellungen.
+Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Mein Profil** (`/profile`, mit dem Reiter „Filme“: eigene Zahlen, Gesehen, Unbewertet, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). „Mein Profil“ hat einen festen Kopf mit Avatar, `@nutzername`, Datum der Registrierung, Level und angepinnten Abzeichen; darunter wechselt eine Reiterleiste wie bei tracker.gg den Inhalt: Filme (Zahlen, Gesehen, Watchlist), Statistik, Achievements, Rückblick, Import und Export, Dies oder das, Tierlist. Das Menü am Avatar (am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste) ist kompakt: Profil bearbeiten, Teilen, Design (Hell, Dunkel, wie das System) und Sprache als je eine Umschaltleiste, Abmelden. „Profil bearbeiten“ (`/profile/edit`) hat die Reiter Stammdaten (E-Mail, Vor- und Nachname, Geburtsdatum, Nutzername, Land, Streamingdienste, Passwort), Privatsphäre und App-Einstellungen.
 
 ### Start und eigene Filme
 
@@ -18,7 +18,7 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Mein Profil** (`
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
 - **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend; schon jetzt entsteht es aus der Filmliste
 - **Minispiele:** „Dies oder das“ (zwei zufällige gesehene Filme, einen wählen, daraus entsteht eine persönliche Rangliste) und Tierlist
-- **„Dein Geschmack“** (Reiter „Geschmack“ in „Mein Profil“, `/profile/taste`): das eigene Geschmacksprofil in fünf Kapiteln zum Durchklicken: ein Satz mit Genre-Scheinwerfer, Genres als Waage oder Netz, Jahrzehnte als Filmstreifen mit Zeitreise-Regler, Stichwörter als Wortwolke und Regie und Hauptrollen als Abspann. Berechnet wird es aus der Filmliste: Bewertungen mit 0 bis 10 Punkten (5 Punkte sind neutral, 10 zählen voll positiv, 0 voll negativ), gesehene Filme ohne Bewertung und die Watchlist
+- **„Dein Geschmack“** (Reiter „Geschmack“ in „Mein Profil“, `/profile/taste`): das eigene Geschmacksprofil in fünf Kapiteln zum Durchklicken (am breiten Bildschirm links untereinander): ein Satz mit Genre-Scheinwerfer, Genres als Waage oder Netz, Jahrzehnte als Filmstreifen mit Zeitreise-Regler, Stichwörter als Wortwolke und Regie und Hauptrollen als Abspann. Berechnet wird es aus der Filmliste: Bewertungen mit 0 bis 10 Punkten (5 Punkte sind neutral, 10 zählen voll positiv, 0 voll negativ), gesehene Filme ohne Bewertung und die Watchlist
 - **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
@@ -344,7 +344,7 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - **Poster-Quiz:** `QuizBoard` zeigt ein unscharfes Poster, das langsam schärfer wird; wer zuerst richtig rät, bekommt die meisten Punkte.
 - **Gruppen-Challenges:** `ChallengeProgress` zeigt den gemeinsamen Fortschritt.
-- **Abzeichen im Profil:** `BadgeGrid` im Reiter „Fortschritt und Abzeichen“ zeigt die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat. Bis zu drei lassen sich anpinnen; sie stehen dann ganz vorne und im Kopf von „Mein Profil“.
+- **Abzeichen im Profil:** `BadgeGrid` im Reiter „Achievements“ zeigt die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat. Bis zu drei lassen sich anpinnen; sie stehen dann ganz vorne und im Kopf von „Mein Profil“.
 - **Rückblicke:** `RecapCard` erzeugt eine Karte im Hochformat, die sich als Bild speichern oder über die Teilen-Funktion des Handys verschicken lässt.
 
 ### Level, Avatar und Spielfeld

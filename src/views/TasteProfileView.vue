@@ -17,6 +17,7 @@ import {
   TASTE_CHAPTERS,
   type TasteChapter,
 } from '@/composables/useTaste'
+import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useHeadingLevels } from '@/composables/useNestedPage'
 import { t } from '@/i18n'
 import { useEntriesStore } from '@/stores/entries'
@@ -32,6 +33,8 @@ const entries = useEntriesStore()
 const route = useRoute()
 const router = useRouter()
 const id = useId()
+/** Ab dieser Breite stehen die Kapitel links untereinander, wie im Stil unten */
+const stacked = useMediaQuery('(width >= 64rem)')
 
 const loading = ref(true)
 const error = ref(false)
@@ -176,6 +179,8 @@ function onKeydown(event: KeyboardEvent): void {
     ArrowLeft: index.value - 1,
     Home: 0,
     End: TASTE_CHAPTERS.length - 1,
+    // Nur untereinander: am Handy sollen Pfeil hoch und runter weiter die Seite scrollen
+    ...(stacked.value ? { ArrowDown: index.value + 1, ArrowUp: index.value - 1 } : {}),
   }
   const target = targets[event.key]
   if (target !== undefined) {
@@ -234,8 +239,13 @@ function selectGenre(key: string): void {
       </div>
     </EmptyState>
 
-    <template v-else-if="profile">
-      <div class="taste-profile__chapters" role="tablist" :aria-label="t.taste.chaptersLabel">
+    <div v-else-if="profile" class="taste-profile__body">
+      <div
+        class="taste-profile__chapters"
+        role="tablist"
+        :aria-label="t.taste.chaptersLabel"
+        :aria-orientation="stacked ? 'vertical' : 'horizontal'"
+      >
         <button
           v-for="(item, position) in TASTE_CHAPTERS"
           :id="tabId(item)"
@@ -368,7 +378,7 @@ function selectGenre(key: string): void {
           <AppIcon name="back" :size="16" class="taste-profile__forward" />
         </RouterLink>
       </nav>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -376,8 +386,11 @@ function selectGenre(key: string): void {
 .taste-profile {
   display: grid;
   gap: 1.25rem;
-  max-inline-size: 56rem;
-  margin-inline: auto;
+}
+
+.taste-profile__body {
+  display: grid;
+  gap: 1.25rem;
 }
 
 .taste-profile__head {
@@ -392,6 +405,11 @@ function selectGenre(key: string): void {
   padding-block: 0.5rem 0.75rem;
 }
 
+.taste-profile__posters {
+  grid-area: posters;
+  margin-inline: 1.25rem;
+}
+
 /* Ab Tablet-Breite steht der Stapel neben Überschrift und Text */
 @media (width >= 40rem) {
   .taste-profile__head {
@@ -399,6 +417,11 @@ function selectGenre(key: string): void {
       'title posters'
       'text posters';
     align-items: end;
+  }
+
+  /* Die gedrehten Poster ragen seitlich heraus und sollen trotzdem im Seitenrand bleiben */
+  .taste-profile__posters {
+    margin-inline-end: 2.5rem;
   }
 }
 
@@ -424,11 +447,6 @@ function selectGenre(key: string): void {
   grid-area: text;
   gap: 0.375rem;
   align-self: start;
-}
-
-.taste-profile__posters {
-  grid-area: posters;
-  margin-inline: 1.25rem;
 }
 
 .taste-profile__title {
@@ -564,6 +582,42 @@ function selectGenre(key: string): void {
     position: relative;
     min-inline-size: 2.75rem;
     padding-inline: 0.5rem;
+  }
+}
+
+/* Am breiten Bildschirm stehen die Kapitel links untereinander, der Inhalt füllt den Rest */
+@media (width >= 64rem) {
+  .taste-profile__body {
+    grid-template-areas:
+      'chapters stage'
+      '. pager';
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .taste-profile__chapters {
+    grid-area: chapters;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    align-self: start;
+  }
+
+  .taste-profile__chapter {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    place-items: center start;
+    padding: 0.5rem 1rem;
+  }
+
+  .taste-profile__chapter-name {
+    font-size: 1rem;
+  }
+
+  .taste-profile__stage {
+    grid-area: stage;
+  }
+
+  .taste-profile__pager {
+    grid-area: pager;
   }
 }
 

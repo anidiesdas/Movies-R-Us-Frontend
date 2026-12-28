@@ -89,7 +89,7 @@ export const PAGES: { route: string; name: string }[] = [
   { route: '/list', name: 'Meine Filme' },
   { route: '/groups', name: 'Gruppen' },
   { route: '/groups/3', name: 'Eine Gruppe' },
-  { route: '/progress', name: 'Fortschritt und Abzeichen' },
+  { route: '/progress', name: 'Achievements' },
   { route: '/avatar', name: 'Avatar' },
   { route: '/profile', name: 'Profil' },
   { route: '/settings', name: 'App-Einstellungen' },

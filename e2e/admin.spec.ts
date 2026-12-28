@@ -86,7 +86,7 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await expect(page.getByText('Hallo, @ani!', { exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).first().click()
-  await page.getByRole('link', { name: 'Fortschritt und Abzeichen' }).click()
+  await page.getByRole('link', { name: 'Achievements' }).click()
   const corner = page.getByRole('region', { name: 'Popcorn-Ecke' })
   await expect(corner.getByText('0 von 1 freigeschaltet')).toBeVisible()
   const card = page.locator('.badge-tile', { hasText: 'Kleine Tüte Popcorn' })

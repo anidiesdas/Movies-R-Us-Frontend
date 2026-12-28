@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { de } from '@/i18n/de'
 import { server } from '@/mocks/node'
@@ -53,6 +53,10 @@ function announced(wrapper: Wrapper): string {
 }
 
 describe('TasteProfileView', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('fasst den Geschmack in einem Satz zusammen und nennt die Grundlage', async () => {
     const { wrapper } = await openTaste()
     const text = wrapper.get('main').text()
@@ -118,6 +122,34 @@ describe('TasteProfileView', () => {
     await settle()
     expect(harness.router.currentRoute.value.query.chapter).toBe('people')
     wrapper.unmount()
+  })
+
+  it('stellt die Kapitel am breiten Bildschirm untereinander, dann gehen Pfeil hoch und runter', async () => {
+    const press = async (wrapper: Wrapper, key: string) => {
+      await wrapper.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key })
+      await settle()
+    }
+    const setWide = (wide: boolean) =>
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: wide && query.includes('64rem'),
+        addEventListener: vi.fn<() => void>(),
+        removeEventListener: vi.fn<() => void>(),
+      }))
+    setWide(false)
+    const narrow = await openTaste()
+    expect(narrow.wrapper.get('[role="tablist"]').attributes('aria-orientation')).toBe('horizontal')
+    await press(narrow.wrapper, 'ArrowDown')
+    expect(narrow.harness.router.currentRoute.value.query.chapter).toBeUndefined()
+    narrow.wrapper.unmount()
+
+    setWide(true)
+    const wide = await openTaste()
+    expect(wide.wrapper.get('[role="tablist"]').attributes('aria-orientation')).toBe('vertical')
+    await press(wide.wrapper, 'ArrowDown')
+    expect(wide.harness.router.currentRoute.value.query.chapter).toBe('genres')
+    await press(wide.wrapper, 'ArrowUp')
+    expect(wide.harness.router.currentRoute.value.query.chapter).toBeUndefined()
+    wide.wrapper.unmount()
   })
 
   it('zeigt Genres als Waage und als Netz, ein Klick nennt Einschätzung und Gewicht', async () => {
