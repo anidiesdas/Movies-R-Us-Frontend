@@ -17,6 +17,7 @@ export default defineConfigWithVueTs(
 
   globalIgnores([
     '**/dist/**',
+    'dist-feedback/**',
     '**/dist-ssr/**',
     '**/coverage/**',
     'public/mockServiceWorker.js',
@@ -82,7 +83,8 @@ export default defineConfigWithVueTs(
 
   {
     name: 'app/api-layer',
-    files: ['src/api/**/*.ts'],
+    // feedback/mock-server.ts stellt Axios für die Vorschau auf die Mocks um
+    files: ['src/api/**/*.ts', 'feedback/mock-server.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
 
@@ -93,7 +95,7 @@ export default defineConfigWithVueTs(
 
   {
     ...pluginVitest.configs.recommended,
-    files: ['src/**/__tests__/*'],
+    files: ['{src,feedback}/**/__tests__/*'],
   },
 
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
