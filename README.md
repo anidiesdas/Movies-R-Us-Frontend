@@ -126,7 +126,7 @@ Die App läuft danach unter `http://localhost:5173`. Anfragen an `/api` leitet d
 VITE_USE_MOCKS=true npm run dev
 ```
 
-Alle Endpunkte antworten dann aus Mock Service Worker (`src/mocks/`) mit Beispieldaten. Anmelden mit `ani@example.org` und `geheim-genug-123` oder ein neues Konto registrieren; die Daten liegen nur im Speicher des Browsers und sind nach dem Neuladen zurückgesetzt.
+Alle Endpunkte antworten dann aus Mock Service Worker (`src/mocks/`) mit Beispieldaten für eine volle App (`src/mocks/demo/`). Anmelden mit `ani@example.org` und `geheim-genug-123` oder ein neues Konto registrieren; die Daten liegen nur im Speicher des Browsers und sind nach dem Neuladen zurückgesetzt.
 
 Für den Großbild-Modus im lokalen Netz (Handy und Laptop im selben WLAN) den Server mit `npm run dev -- --host` starten und `VITE_PUBLIC_APP_URL` auf die IP-Adresse des Laptops setzen, damit der QR-Code auf dem Handy funktioniert. Kamera (Scan) und PWA brauchen auf dem Handy HTTPS; dafür eignet sich z. B. `@vitejs/plugin-basic-ssl`.
 

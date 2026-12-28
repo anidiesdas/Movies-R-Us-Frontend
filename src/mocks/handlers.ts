@@ -19,8 +19,8 @@ import type {
   Group,
   GroupMovie,
   MilestoneSummary,
-  MilestoneType,
   MovieDetail,
+  MovieListType,
   Page,
   PersonSummary,
   Progress,
@@ -51,7 +51,9 @@ import { normalizeUsername, usernameProblem } from '@/composables/useUsername'
 import { adminHandlers } from './adminHandlers'
 import {
   db,
+  isAvailable,
   MOCK_COLLECTION,
+  MOCK_COLLECTIONS,
   MOCK_MOVIES,
   MOCK_PROVIDERS,
   type MockCosmetic,
@@ -354,7 +356,11 @@ const catalogHandlers = [
       total: hits.length,
     } satisfies Page<(typeof hits)[number]>)
   }),
-  http.get('*/api/movies/lists/:list', () => HttpResponse.json(MOCK_MOVIES.map(toSummary))),
+  http.get<{ list: MovieListType }>('*/api/movies/lists/:list', ({ params }) => {
+    const ids = db.movieLists[params.list]
+    const movies = ids ? ids.flatMap((id) => findMovie(id) ?? []) : MOCK_MOVIES
+    return HttpResponse.json(movies.map(toSummary))
+  }),
   http.get<{ tmdbId: string }>('*/api/movies/:tmdbId/providers', ({ params, request }) => {
     const movie = findMovie(Number(params.tmdbId))
     if (!movie) {
@@ -381,9 +387,10 @@ const catalogHandlers = [
     const movie = findMovie(Number(params.tmdbId))
     return movie ? HttpResponse.json(movie) : notFound()
   }),
-  http.get<IdParams>('*/api/collections/:id', ({ params }) =>
-    Number(params.id) === MOCK_COLLECTION.id ? HttpResponse.json(MOCK_COLLECTION) : notFound(),
-  ),
+  http.get<IdParams>('*/api/collections/:id', ({ params }) => {
+    const collection = MOCK_COLLECTIONS.find(({ id }) => id === Number(params.id))
+    return collection ? HttpResponse.json(collection) : notFound()
+  }),
   http.get('*/api/providers', () => HttpResponse.json(MOCK_PROVIDERS)),
 ]
 
@@ -744,9 +751,6 @@ const MAX_LEVEL = 100
 const LEVELS_PER_WORLD = 10
 const XP = { watched: 10, rated: 4, rewatch: 3, avatar: 25, milestone: 25, hiddenMilestone: 50 }
 
-/** Regeln, die sich schon verdienen lassen (`MilestoneType.available()` im Backend) */
-const UNAVAILABLE: MilestoneType[] = ['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON']
-
 /** Zahlen, aus denen die Meilensteine ihren Fortschritt lesen (`MilestoneRules.Stats`) */
 interface MilestoneStats {
   watched: number
@@ -796,6 +800,7 @@ function statsOf(userId: number, level: number): MilestoneStats {
     collectionParts: parts.length,
     level,
     special: {
+      ...db.special.get(userId),
       FIRST_REWATCH: watched.filter((entry) => entry.rewatchCount > 0).length,
       ZERO_POINTS: watched.filter((entry) => entry.rating === 0).length,
     },
@@ -893,7 +898,7 @@ function syncBadges(userId: number): Map<string, string> {
     for (const milestone of db.milestones) {
       if (
         milestone.enabled &&
-        !UNAVAILABLE.includes(milestone.type) &&
+        isAvailable(milestone) &&
         !earned.has(milestone.key) &&
         reached(milestoneProgress(milestone, stats))
       ) {
@@ -927,7 +932,7 @@ function badgesOf(userId: number): Badge[] {
         progress: earnedAt === null ? value.progress : value.goal,
         goal: value.goal,
         detail: value.detail,
-        available: !UNAVAILABLE.includes(milestone.type),
+        available: isAvailable(milestone),
         rewards: rewardsOf(milestone.key),
         hidden: milestone.hidden,
         descriptionDe: milestone.descriptionDe,

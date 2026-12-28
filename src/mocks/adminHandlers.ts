@@ -27,6 +27,7 @@ import {
   sortedCategories,
   sortedCosmetics,
   sortedMilestones,
+  isAvailable,
 } from './data'
 import { body, problem } from './http'
 
@@ -42,7 +43,6 @@ const PLACEMENT_SHIFT_MAX = 60
 const PLACEMENT_SIZE_MIN = 40
 const PLACEMENT_SIZE_MAX = 200
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
-const UNAVAILABLE = new Set(['ONBOARDING_FINISHED', 'MOVIE_NIGHTS_JOINED', 'QUIZZES_WON'])
 const INVALID = 'Bitte prüfe deine Eingaben.'
 
 /** Nur mit dem Token der Verwaltung; ohne Token `401`, mit Nutzer-Token `403` wie im Backend */
@@ -64,7 +64,7 @@ function milestoneResponse(milestone: MockMilestone): AdminMilestone {
   const reachedBy = [...db.badges.values()].filter((earned) => earned.has(milestone.key)).length
   return {
     ...milestone,
-    available: !UNAVAILABLE.has(milestone.type),
+    available: isAvailable(milestone),
     reachedBy,
     rewards: rewardsOf(milestone.key, false),
   }
