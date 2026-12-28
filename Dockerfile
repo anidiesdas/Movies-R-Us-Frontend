@@ -11,6 +11,7 @@ RUN npm run build-only
 FROM nginx:1.31-alpine
 # nginx ersetzt ${BACKEND_URL} beim Start (envsubst aus dem offiziellen Image)
 COPY nginx.conf /etc/nginx/templates/default.conf.template
+COPY nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
 ENV BACKEND_URL=http://backend:8080
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import type { Avatar, Cosmetic } from '@/api/types'
+import type { Avatar, AvatarLook, Cosmetic } from '@/api/types'
 import { setLocale } from '@/i18n'
 
 import { imageOf, setUploadedImages } from '../useAvatarImages'
@@ -12,6 +12,7 @@ import {
   DEFAULT_HAIR_COLOR,
   DEFAULT_PARTS,
   DEFAULT_SKIN_TONE,
+  SUGGESTED_FACE,
   draftOf,
   eyeColorVar,
   hairColorVar,
@@ -21,6 +22,10 @@ import {
   sameDraft,
   sameParts,
   skinColorVar,
+  VARIANT_FAMILIES,
+  variantFamily,
+  wearLook,
+  wearsLook,
   withoutBlockedHairBack,
 } from '../useAvatar'
 
@@ -45,6 +50,8 @@ const cosmetic = (key: string, category: Cosmetic['category'], unlocked = true):
   imageUrl: null,
   unlocked,
   blocksHairBack: false,
+  hair: null,
+  placement: { height: 0, size: 100, spacing: 0 },
 })
 
 afterEach(() => {
@@ -63,17 +70,18 @@ describe('useAvatar', () => {
     expect(optionalPart({ BODY: 'body_base' }, 'BODY')).toBe('body_base')
     expect(optionalPart({ PET: 'pet_cat' }, 'PET')).toBeNull()
     expect(optionalPart({}, 'FRAME')).toBeNull()
-    expect(hasArtwork('HAIR_FRONT', 'hair_shaggy')).toBe(false)
+    expect(hasArtwork('HAIR_FRONT', 'hair_shaggy')).toBe(true)
+    expect(hasArtwork('HAIR_FRONT', 'hair_popcorn_bun')).toBe(false)
     expect(imageOf('body_base')).toContain('body-base')
   })
 
   it('nimmt ein hochgeladenes Bild vor dem Bild der App', () => {
     setUploadedImages({
-      hair_shaggy: 'https://example.org/hair.webp',
+      hair_popcorn_bun: 'https://example.org/hair.webp',
       body_base: 'https://example.org/body.webp',
     })
-    expect(hasArtwork('HAIR_FRONT', 'hair_shaggy')).toBe(true)
-    expect(imageOf('hair_shaggy')).toBe('https://example.org/hair.webp')
+    expect(hasArtwork('HAIR_FRONT', 'hair_popcorn_bun')).toBe(true)
+    expect(imageOf('hair_popcorn_bun')).toBe('https://example.org/hair.webp')
     expect(imageOf('body_base')).toBe('https://example.org/body.webp')
   })
 
@@ -98,8 +106,10 @@ describe('useAvatar', () => {
       skinTone: DEFAULT_SKIN_TONE,
       hairColor: DEFAULT_HAIR_COLOR,
       eyeColor: DEFAULT_EYE_COLOR,
-      face: DEFAULT_FACE,
+      face: SUGGESTED_FACE,
     })
+    // Der Vorschlag hat große Augen und große, etwas höhere Brauen
+    expect(SUGGESTED_FACE).toMatchObject({ eyeSize: 3, browSize: 3, browHeight: 3, noseSize: 2 })
     const avatar: Avatar = {
       parts: { BODY: 'body_base' },
       skinTone: 'SKIN_5',
@@ -119,42 +129,167 @@ describe('useAvatar', () => {
     expect(sameDraft(draft, { ...draft, face: { ...draft.face, mouthSize: 1 } })).toBe(false)
   })
 
-  it('würfelt freigeschaltete Pflicht-Teile und Farben und lässt freiwillige Ebenen stehen', () => {
+  it('würfelt alles: Teile, freiwillige Ebenen, Farben und Regler', () => {
     const cosmetics = [
       cosmetic('body_base', 'BODY'),
       cosmetic('hair_quiff', 'HAIR_FRONT'),
       cosmetic('hair_curly', 'HAIR_FRONT', false),
+      cosmetic('headwear_cap', 'HEADWEAR'),
     ]
-    const next = randomDraft(
-      cosmetics,
-      { ...draftOf(null), parts: { ...DEFAULT_PARTS, PET: 'pet_cat' } },
-      () => 0.99,
-    )
+    const current = { ...draftOf(null), parts: { ...DEFAULT_PARTS, PET: 'pet_cat' } }
 
-    expect(next.parts.HAIR_FRONT).toBe('hair_quiff')
-    expect(next.parts.PET).toBe('pet_cat')
-    expect(next.skinTone).toBe('SKIN_6')
-    expect(next.hairColor).toBe('SILVER')
-    expect(next.eyeColor).toBe('RED')
+    const high = randomDraft(cosmetics, current, () => 0.99)
+    // Die letzte Wahl einer freiwilligen Ebene ist „Ohne“, bei der Frisur eine Glatze
+    expect(high.parts.HAIR_FRONT).toBeUndefined()
+    expect(high.parts.HEADWEAR).toBeUndefined()
+    // Ebenen ohne bekannte Teile bleiben
+    expect(high.parts.PET).toBe('pet_cat')
+    expect(high.skinTone).toBe('SKIN_6')
+    expect(high.hairColor).toBe('SILVER')
+    expect(high.eyeColor).toBe('RED')
+    expect(Object.values(high.face).every((level) => level === 3)).toBe(true)
+
+    const low = randomDraft(cosmetics, current, () => 0)
+    expect(low.parts.HEADWEAR).toBe('headwear_cap')
+    // Gesperrte Teile würfelt „Zufällig“ nie
+    expect(low.parts.HAIR_FRONT).toBe('hair_quiff')
+    expect(Object.values(low.face).every((level) => level === 1)).toBe(true)
   })
 
   it('lässt Haare hinten nur zu Frisuren zu, die sie nicht sperren', () => {
     const cosmetics = [
       { ...cosmetic('hair_shaggy', 'HAIR_FRONT'), blocksHairBack: true },
-      cosmetic('hair_parted', 'HAIR_FRONT'),
+      cosmetic('hair_medium', 'HAIR_FRONT'),
     ]
     const short = { ...DEFAULT_PARTS, HAIR_BACK: 'hair_back_long' }
-    const long = { ...short, HAIR_FRONT: 'hair_parted' }
+    const long = { ...short, HAIR_FRONT: 'hair_medium' }
 
     expect(withoutBlockedHairBack(cosmetics, short).HAIR_BACK).toBeUndefined()
     expect(withoutBlockedHairBack(cosmetics, long)).toBe(long)
     // Würfelt „Zufällig“ eine kurze Frisur, fallen die Haare hinten weg
-    const random = randomDraft(cosmetics.slice(0, 1), { ...draftOf(null), parts: long })
+    const random = randomDraft(cosmetics.slice(0, 1), { ...draftOf(null), parts: long }, () => 0)
     expect(random.parts.HAIR_BACK).toBeUndefined()
+  })
+
+  it('fasst die Farben jedes Outfits zu einer Kachel zusammen, jede Farbe mit eigenem Bild', () => {
+    const colors = (key: string) => variantFamily(key)?.variants.map((variant) => variant.color)
+
+    expect(colors('outfit_tshirt_grey_jeans')).toEqual([
+      'jeans-blue',
+      'jeans-light-blue',
+      'jeans-grey',
+      'jeans-black',
+    ])
+    expect(colors('outfit_dress_pink')).toEqual([
+      'dress-red',
+      'dress-black',
+      'dress-blue',
+      'dress-pink',
+    ])
+    expect(colors('outfit_suit_white')).toEqual(['suit-navy', 'suit-white', 'suit-black'])
+    // Kleidung und Schuhe in nur einer Farbe zeigen ihren einen Farbkreis trotzdem
+    expect(colors('outfit_bee')).toEqual(['bee'])
+    expect(colors('shoes_fluffy')).toEqual(['fluffy'])
+    for (const family of VARIANT_FAMILIES.filter((item) => item.family.startsWith('outfit_'))) {
+      expect(family.variants.every((variant) => imageOf(variant.key) !== null)).toBe(true)
+    }
   })
 
   it('vergleicht Auswahlen unabhängig von der Reihenfolge', () => {
     expect(sameParts({ BODY: 'a', FACE: 'b' }, { FACE: 'b', BODY: 'a' })).toBe(true)
     expect(sameParts({ BODY: 'a' }, { BODY: 'a', PET: 'c' })).toBe(false)
+  })
+
+  describe('Outfits anziehen', () => {
+    const COSMETICS = [
+      cosmetic('body_base', 'BODY'),
+      cosmetic('hair_bob', 'HAIR_FRONT'),
+      cosmetic('hair_shaggy', 'HAIR_FRONT'),
+      cosmetic('hair_locked', 'HAIR_FRONT', false),
+      cosmetic('outfit_dress_red', 'OUTFIT'),
+      cosmetic('outfit_suit_navy', 'OUTFIT'),
+      cosmetic('outfit_locked', 'OUTFIT', false),
+      cosmetic('shoes_trainer_white', 'SHOES'),
+      cosmetic('glasses_round', 'FACE_ACCESSORY'),
+      cosmetic('headwear_cap', 'HEADWEAR', false),
+    ]
+    const current = {
+      ...draftOf(null),
+      parts: {
+        BODY: 'body_base',
+        HAIR_FRONT: 'hair_shaggy',
+        OUTFIT: 'outfit_suit_navy',
+        SHOES: 'shoes_trainer_white',
+        FACE_ACCESSORY: 'glasses_round',
+      },
+      hairColor: 'BLACK' as const,
+    }
+    const look = (parts: AvatarLook['parts'], hairColor: AvatarLook['hairColor'] = 'BLOND') => ({
+      id: 1,
+      name: 'Kinoabend',
+      parts,
+      hairColor,
+      createdAt: '2026-12-27T10:00:00Z',
+    })
+
+    it('übernimmt Haare, Kleidung und Haarfarbe; freiwillige Ebenen ohne Teil werden „Ohne“', () => {
+      const worn = wearLook(
+        COSMETICS,
+        current,
+        look({ HAIR_FRONT: 'hair_bob', OUTFIT: 'outfit_dress_red' }),
+      )
+
+      expect(worn.parts).toEqual({
+        BODY: 'body_base',
+        HAIR_FRONT: 'hair_bob',
+        OUTFIT: 'outfit_dress_red',
+      })
+      expect(worn.hairColor).toBe('BLOND')
+      expect(worn.skinTone).toBe(current.skinTone)
+    })
+
+    it('behält bei gesperrter oder unbekannter Kleidung die bisherige, eine gesperrte Frisur macht kahl', () => {
+      const worn = wearLook(
+        COSMETICS,
+        current,
+        look({ HAIR_FRONT: 'hair_locked', OUTFIT: 'outfit_gone', HEADWEAR: 'headwear_cap' }),
+      )
+
+      expect(worn.parts.OUTFIT).toBe('outfit_suit_navy')
+      expect(worn.parts.HAIR_FRONT).toBeUndefined()
+      expect(worn.parts.HEADWEAR).toBeUndefined()
+      expect(wearLook(COSMETICS, current, look({ OUTFIT: 'outfit_locked' })).parts.OUTFIT).toBe(
+        'outfit_suit_navy',
+      )
+    })
+
+    it('erlaubt ein gesperrtes Teil, das man schon trägt', () => {
+      const wearing = { ...current, parts: { ...current.parts, HEADWEAR: 'headwear_cap' } }
+
+      expect(
+        wearLook(COSMETICS, wearing, look({ OUTFIT: 'outfit_dress_red', HEADWEAR: 'headwear_cap' }))
+          .parts.HEADWEAR,
+      ).toBe('headwear_cap')
+    })
+
+    it('erkennt, ob der Entwurf genau das Outfit trägt', () => {
+      const outfit = look(
+        {
+          HAIR_FRONT: 'hair_shaggy',
+          OUTFIT: 'outfit_suit_navy',
+          SHOES: 'shoes_trainer_white',
+          FACE_ACCESSORY: 'glasses_round',
+        },
+        'BLACK',
+      )
+
+      expect(wearsLook(current, outfit)).toBe(true)
+      expect(wearsLook({ ...current, hairColor: 'BLOND' }, outfit)).toBe(false)
+      expect(
+        wearsLook({ ...current, parts: { ...current.parts, HEADWEAR: 'headwear_cap' } }, outfit),
+      ).toBe(false)
+      // Haut und Gesicht gehören nicht zum Outfit
+      expect(wearsLook({ ...current, skinTone: 'SKIN_6' }, outfit)).toBe(true)
+    })
   })
 })

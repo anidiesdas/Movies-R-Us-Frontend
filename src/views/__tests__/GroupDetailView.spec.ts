@@ -119,8 +119,10 @@ describe('GroupDetailView', () => {
 
     await wrapper.get(`button[aria-label="${de.group.removeMember('@mika.k')}"]`).trigger('click')
     await settle()
-    const dialog = wrapper.findAll('dialog').find((item) => item.attributes('open') !== undefined)
-    await dialog?.get('form').trigger('submit')
+    const dialog = openDialog(wrapper)
+    // Der Knopf bestätigt mit einem Verb, nicht mit der Frage aus der Überschrift
+    expect(dialog.get('button[type="submit"]').text()).toBe(de.group.removeDialogConfirm)
+    await dialog.get('form').trigger('submit')
     await settle()
 
     expect(db.groups[0]?.members.map((member) => member.username)).toEqual(['ani'])
