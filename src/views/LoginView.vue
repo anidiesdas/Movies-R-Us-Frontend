@@ -36,6 +36,21 @@ const busy = ref(false)
 const isRegister = computed(() => props.mode === 'register')
 const expired = computed(() => route.query.expired === '1')
 
+/** Leerraum und Steuerzeichen; der URL-Parser entfernt z. B. Tabs, aus `/\t/host` wird `//host` */
+function hasControlOrSpace(path: string): boolean {
+  return /[\s\p{Cc}]/u.test(path)
+}
+
+/** Nur Pfade innerhalb der App; `//host` und `/\host` würden Browser als fremde Adresse lesen */
+function isInternalPath(path: string): boolean {
+  return (
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !path.startsWith('/\\') &&
+    !hasControlOrSpace(path)
+  )
+}
+
 /** Neue werden bejubelt, Bekannte auf dem roten Teppich begrüßt; nach langer Pause wird gegähnt */
 const pose = computed<MascotPose>(() => {
   if (isRegister.value) {
@@ -46,7 +61,7 @@ const pose = computed<MascotPose>(() => {
 
 function redirectTarget(): string {
   const redirect = route.query.redirect
-  if (typeof redirect === 'string' && redirect.startsWith('/')) {
+  if (typeof redirect === 'string' && isInternalPath(redirect)) {
     return redirect
   }
   // Nach der ersten Registrierung kommt die Checkliste, sonst die Startseite

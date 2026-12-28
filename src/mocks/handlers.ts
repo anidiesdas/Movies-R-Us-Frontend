@@ -64,16 +64,26 @@ import {
 } from './data'
 import { body, problem } from './http'
 import { type PersonalData, personalData, personalDataProblems } from './personalData'
+import {
+  issueRefreshToken,
+  redeemRefreshToken,
+  revokeAllRefreshTokens,
+  revokeRefreshToken,
+} from './sessions'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
  * Pfade beginnen mit Platzhalter und `/api/`: Sie passen zu jedem Host, fangen aber nie das Laden
  * einer Seite wie `/groups` ab. VITE_API_BASE_URL muss dafür auf `/api` enden (Standard).
- * Tokens haben die Form `mock-access-<userId>` bzw. `mock-refresh-<userId>`.
+ * Zugriffstokens haben die Form `mock-access-<userId>-<gültig bis in ms>` und laufen wie im Backend
+ * nach 60 Minuten ab; Refresh-Tokens werden bei jeder Erneuerung ersetzt (siehe `sessions.ts`).
  */
 
 const ACCESS_PREFIX = 'mock-access-'
-const REFRESH_PREFIX = 'mock-refresh-'
+const ACCESS_TOKEN_PATTERN = /^Bearer mock-access-(\d+)-(\d+)$/
+/** Wie `smallrye.jwt.new-token.lifespan` im Backend */
+const ACCESS_TOKEN_LIFETIME_MS = 3_600_000
+const REFRESH_TOKEN_LIFETIME_MS = 14 * 24 * 3_600_000
 const MIN_QUERY_LENGTH = 2
 const PAGE_SIZE = 20
 const INVITE_CODE_LENGTH = 8
@@ -83,19 +93,23 @@ const notFound = () => problem(404, 'Nicht gefunden.')
 const unauthorized = () => problem(401, 'Bitte melde dich an.')
 
 function tokensFor(user: User): AuthTokens {
-  const inOneHour = new Date(Date.now() + 3_600_000).toISOString()
+  const accessExpiresAt = Date.now() + ACCESS_TOKEN_LIFETIME_MS
   return {
-    accessToken: `${ACCESS_PREFIX}${String(user.id)}`,
-    accessTokenExpiresAt: inOneHour,
-    refreshToken: `${REFRESH_PREFIX}${String(user.id)}`,
-    refreshTokenExpiresAt: inOneHour,
+    accessToken: `${ACCESS_PREFIX}${String(user.id)}-${String(accessExpiresAt)}`,
+    accessTokenExpiresAt: new Date(accessExpiresAt).toISOString(),
+    refreshToken: issueRefreshToken(user.id),
+    refreshTokenExpiresAt: new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS).toISOString(),
     user,
   }
 }
 
+/** Person zum Zugriffstoken; abgelaufene oder unbekannte Tokens zählen wie keine Anmeldung */
 function currentUser(request: Request): User | null {
-  const header = request.headers.get('Authorization') ?? ''
-  const id = Number(header.replace(`Bearer ${ACCESS_PREFIX}`, ''))
+  const match = ACCESS_TOKEN_PATTERN.exec(request.headers.get('Authorization') ?? '')
+  if (!match || Number(match[2]) < Date.now()) {
+    return null
+  }
+  const id = Number(match[1])
   return db.accounts.find((account) => account.user.id === id)?.user ?? null
 }
 
@@ -198,11 +212,16 @@ const authHandlers = [
   }),
   http.post('*/api/auth/refresh', async ({ request }) => {
     const input = await body<{ refreshToken: string }>(request)
-    const id = Number((input.refreshToken ?? '').replace(REFRESH_PREFIX, ''))
+    const id = redeemRefreshToken(input.refreshToken ?? '')
     const account = db.accounts.find((candidate) => candidate.user.id === id)
     return account ? HttpResponse.json(tokensFor(account.user)) : unauthorized()
   }),
-  http.post('*/api/auth/logout', () => new HttpResponse(null, { status: 204 })),
+  http.post('*/api/auth/logout', async ({ request }) => {
+    const input = await body<{ refreshToken: string }>(request)
+    const allDevices = new URL(request.url).searchParams.get('all') === 'true'
+    revokeRefreshToken(input.refreshToken ?? '', allDevices)
+    return new HttpResponse(null, { status: 204 })
+  }),
 ]
 
 const userHandlers = [
@@ -256,6 +275,7 @@ const userHandlers = [
         ])
       }
       account.password = input.newPassword ?? ''
+      revokeAllRefreshTokens(user.id)
       return new HttpResponse(null, { status: 204 })
     }),
   ),
@@ -270,6 +290,7 @@ const userHandlers = [
         ])
       }
       db.accounts = db.accounts.filter((candidate) => candidate !== account)
+      revokeAllRefreshTokens(user.id)
       db.entries.delete(user.id)
       db.avatars.delete(user.id)
       db.bonusXp.delete(user.id)
