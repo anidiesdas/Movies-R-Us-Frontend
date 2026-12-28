@@ -16,8 +16,9 @@ Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Mein Profil** (`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
 - **Registrierung und Login** (JWT) mit Vor- und Nachname und Geburtsdatum (mindestens 16 Jahre); Stammdaten, Land und eigene Streamingdienste unter „Profil bearbeiten“; „Mein Profil“ zeigt das Datum der Registrierung und seit wie vielen Tagen man dabei ist, die E-Mail nur „Profil bearbeiten“
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
-- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend
+- **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend; schon jetzt entsteht es aus der Filmliste
 - **Minispiele:** „Dies oder das“ (zwei zufällige gesehene Filme, einen wählen, daraus entsteht eine persönliche Rangliste) und Tierlist
+- **„Dein Geschmack“** (Reiter „Geschmack“ in „Mein Profil“, `/profile/taste`): das eigene Geschmacksprofil in fünf Kapiteln zum Durchklicken: ein Satz mit Genre-Scheinwerfer, Genres als Waage oder Netz, Jahrzehnte als Filmstreifen mit Zeitreise-Regler, Stichwörter als Wortwolke und Regie und Hauptrollen als Abspann. Berechnet wird es aus der Filmliste: Bewertungen mit 0 bis 10 Punkten (5 Punkte sind neutral, 10 zählen voll positiv, 0 voll negativ), gesehene Filme ohne Bewertung und die Watchlist
 - **Suche** auf der Startseite in drei Reitern: Filme und Personen (Schauspiel, Regie; Daten von TMDB) auch ohne Konto, Nutzer dieser App nach @Nutzernamen nur angemeldet
 - **Filmfarben:** Detailansicht und Swipen übernehmen die Farben des Posters
 - **Streaming-Anbieter:** wo ein Film läuft, in Deutschland und weltweit; Filter auf eigene Dienste
@@ -189,6 +190,7 @@ src/
 │   ├── RemoteView.vue          Handy als Fernbedienung
 │   ├── ProfileEditView.vue     „Profil bearbeiten“ mit Reitern
 │   ├── ProfileDetailsView.vue  Reiter Stammdaten: E-Mail, Name, Geburtsdatum, Land, Dienste, Passwort
+│   ├── TasteProfileView.vue    Reiter „Geschmack“: Geschmacksprofil in fünf Kapiteln
 │   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
 │   ├── PrivacyView.vue         Daten, Sitzungen, Konto löschen
 │   ├── AdminLoginView.vue      Anmeldung der Verwaltung
@@ -212,6 +214,12 @@ src/
 │   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum
 │   ├── PointsRating.vue        Punkteleiste 0 bis 10 zum schnellen Bewerten
 │   ├── TasteMap.vue            PixiJS-Karte mit Klängen
+│   ├── TasteSpotlight.vue      Genre-Scheinwerfer: ein Strahl je Genre
+│   ├── TasteBalance.vue        Genres als Waage oder Netz
+│   ├── TasteTimeline.vue       Jahrzehnte als Filmstreifen mit Regler
+│   ├── TasteCloud.vue          Stichwörter als Wortwolke
+│   ├── TasteCredits.vue        Regie und Hauptrollen als Abspann
+│   ├── TastePosterStack.vue    die drei Filme, die den Geschmack prägen, als Posterstapel
 │   ├── ScanCamera.vue
 │   ├── QuizBoard.vue
 │   ├── RoomQrCode.vue
@@ -226,8 +234,8 @@ src/
 │   ├── RecapCard.vue
 │   ├── AvailabilityGrid.vue
 │   └── EventCard.vue
-├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar, useReveal, usePageAnnouncer; später useSwipe, useEventSource, useCamera
-├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, stats, discovery, gamification, progress, events, rooms
+├── composables/        useShare, usePosterColors, useFormErrors, useDebouncedRef, useFormat, useBrokenImages, useSignOut, useAvatar, useReveal, usePageAnnouncer, useTaste; später useSwipe, useEventSource, useCamera
+├── stores/             Pinia-Stores: auth, catalog, entries, groups, settings, avatar, search, taste, stats, discovery, gamification, progress, events, rooms
 ├── api/                API-Schicht: Axios-Instanz und ein Modul je Ressource
 ├── router/             Routen, Login-Guard (Startseite und Filmdetails öffentlich), die drei Hauptbereiche, Seitenübergänge
 ├── i18n/               Texte der Oberfläche (de.ts, en.ts)

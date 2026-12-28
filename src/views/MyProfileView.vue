@@ -28,6 +28,7 @@ provideNestedPage()
 const TABS = computed<SectionTab[]>(() => [
   { name: 'list', label: t.profile.sections.list, icon: 'film' },
   { name: 'stats', label: t.profile.sections.stats, icon: 'chart' },
+  { name: 'taste', label: t.profile.sections.taste, icon: 'heart' },
   { name: 'progress', label: t.profile.sections.progress, icon: 'trophy' },
   { name: 'recap', label: t.profile.sections.recap, icon: 'sparkle' },
   { name: 'import', label: t.profile.sections.import, icon: 'upload' },

@@ -170,6 +170,34 @@ export const MOCK_MOVIES: MovieDetail[] = [
     fetchedAt: '2026-12-17T10:00:00Z',
     stale: false,
   },
+  {
+    // Ein alter Film, damit der Filmstreifen der Jahrzehnte am Handy breiter als der Bildschirm wird
+    tmdbId: 19,
+    title: 'Metropolis',
+    originalTitle: 'Metropolis',
+    year: 1927,
+    releaseDate: '1927-01-10',
+    runtime: 153,
+    tagline: null,
+    overview: 'In einer Stadt der Zukunft arbeiten die Massen unter der Erde für die Reichen.',
+    posterUrl: null,
+    backdropUrl: null,
+    voteAverage: 8.1,
+    voteCount: 2700,
+    ageRating: '6',
+    originalLanguage: 'de',
+    imdbId: 'tt0017136',
+    genres: [
+      { id: 18, name: 'Drama' },
+      { id: 878, name: 'Science-Fiction' },
+    ],
+    directors: [{ id: 68, name: 'Fritz Lang', role: 'Regie', profileUrl: null }],
+    cast: [],
+    videos: [],
+    collection: null,
+    fetchedAt: '2026-12-17T10:00:00Z',
+    stale: false,
+  },
 ]
 
 export function toSummary(movie: MovieDetail): MovieSummary {

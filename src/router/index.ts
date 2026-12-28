@@ -73,6 +73,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'list', component: () => import('@/views/TrackerView.vue') },
       { path: 'stats', name: 'stats', component: () => import('@/views/StatsView.vue') },
+      { path: 'taste', name: 'taste', component: () => import('@/views/TasteProfileView.vue') },
       {
         path: 'progress',
         name: 'progress',
@@ -108,6 +109,7 @@ export const routes: RouteRecordRaw[] = [
   { path: '/settings', redirect: '/profile/edit/app' },
   { path: '/settings/privacy', redirect: '/profile/edit/privacy' },
   { path: '/stats', redirect: '/profile/stats' },
+  { path: '/taste', redirect: '/profile/taste' },
   { path: '/progress', redirect: '/profile/progress' },
   { path: '/import', redirect: '/profile/import' },
   { path: '/this-or-that', redirect: '/profile/this-or-that' },

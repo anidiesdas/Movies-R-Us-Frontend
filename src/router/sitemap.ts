@@ -142,6 +142,7 @@ export const NAVIGATION: Record<string, string[]> = {
     'avatars',
     'profile-edit',
     'progress',
+    'taste',
     'stats',
     'import',
     'this-or-that',
@@ -155,6 +156,7 @@ export const NAVIGATION: Record<string, string[]> = {
   progress: ['avatars', 'list'],
   avatars: ['avatar'],
   avatar: ['avatars', 'onboarding'],
+  taste: ['home', 'list'],
 }
 
 /** Kopfzeile und Profilmenü sind auf allen Seiten erreichbar */

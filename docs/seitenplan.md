@@ -8,8 +8,8 @@ Noch nicht gebaute Seiten zeigen einen Platzhalter (`PagePlaceholder`) mit Titel
 
 - **Kopfzeile** (Desktop, Symbol und Text) bzw. schwebende **Tab-Leiste** unten (Handy, nur Symbole): Entdecken (`/`), Mein Profil (`/profile`), Gruppen (`/groups`). Ein Klick aufs Logo führt immer zur Startseite, auch auf der Anmeldeseite.
 - **Profilmenü** am Avatar (Desktop oben rechts, Handy ganz rechts in der Tab-Leiste): Profil bearbeiten, Teilen, Design und Sprache (je eine kompakte Umschaltleiste), Abmelden.
-- **Reiter in „Mein Profil“:** Unter dem festen Kopf (Avatar, `@nutzername`, Datum der Registrierung, Level, angepinnte Abzeichen) wechselt eine Reiterleiste den Inhalt: Filme, Statistik, Fortschritt und Abzeichen, Rückblick, Import und Export, Dies oder das, Tierlist. „Profil bearbeiten“ hat die Reiter Stammdaten, Privatsphäre und App-Einstellungen.
-- **Alte Pfade** leiten weiter, mit Abfrage und Anker: `/list` → `/profile`, `/stats` → `/profile/stats`, `/progress` → `/profile/progress`, `/recap/:period` → `/profile/recap/:period`, `/import` → `/profile/import`, `/this-or-that` → `/profile/this-or-that`, `/tier-list` → `/profile/tier-list`, `/settings` → `/profile/edit/app`, `/settings/privacy` → `/profile/edit/privacy`.
+- **Reiter in „Mein Profil“:** Unter dem festen Kopf (Avatar, `@nutzername`, Datum der Registrierung, Level, angepinnte Abzeichen) wechselt eine Reiterleiste den Inhalt: Filme, Statistik, Geschmack, Fortschritt und Abzeichen, Rückblick, Import und Export, Dies oder das, Tierlist. „Profil bearbeiten“ hat die Reiter Stammdaten, Privatsphäre und App-Einstellungen.
+- **Alte Pfade** leiten weiter, mit Abfrage und Anker: `/list` → `/profile`, `/stats` → `/profile/stats`, `/taste` → `/profile/taste`, `/progress` → `/profile/progress`, `/recap/:period` → `/profile/recap/:period`, `/import` → `/profile/import`, `/this-or-that` → `/profile/this-or-that`, `/tier-list` → `/profile/tier-list`, `/settings` → `/profile/edit/app`, `/settings/privacy` → `/profile/edit/privacy`.
 
 ## Übersicht
 
@@ -37,6 +37,8 @@ flowchart LR
     list -->|Stift am Avatar| avatars[/avatars/]
     avatars -->|Avatar antippen oder +| avatar[/avatar/]
     list -->|Reiter| stats[/profile/stats/]
+    list -->|Reiter| taste[/profile/taste/]
+    taste --> home
     list -->|Reiter, Level| progress[/profile/progress/]
     list -->|Reiter| recap[/profile/recap/:period/]
     list -->|Reiter| import[/profile/import/]
@@ -72,6 +74,7 @@ flowchart LR
 | Filmdetails                            | `/movie/:tmdbId`                                                  | Suche, Listen, Gruppenfilme                       | Mein Profil                                            | fertig                                                                              |
 | Mein Profil, Reiter „Filme“            | `/profile`                                                        | Tab „Mein Profil“                                 | Avatar (Stift), alle Reiter, Profil bearbeiten         | fertig                                                                              |
 | Reiter „Statistik“                     | `/profile/stats`                                                  | Mein Profil                                       | Rückblick, Fortschritt                                 | Platzhalter mit Filtern (M5, M9)                                                    |
+| Reiter „Geschmack“                     | `/profile/taste`                                                  | Mein Profil                                       | Startseite (Suche nach Personen), Mein Profil          | fertig aus der Filmliste; Swipes M6                                                 |
 | Reiter „Fortschritt und Abzeichen“     | `/profile/progress`                                               | Mein Profil (Reiter, Level, angepinnte Abzeichen) | Avatar                                                 | Level, XP, Spielfeld und Abzeichen (bis zu drei anpinnen) fertig                    |
 | Reiter „Rückblick“                     | `/profile/recap`, `/profile/recap/2026-11`, `/profile/recap/2026` | Mein Profil, Statistik                            | Statistik                                              | Platzhalter (M9); ohne Zeitraum der letzte Monat                                    |
 | Reiter „Import und Export“             | `/profile/import`                                                 | Mein Profil, Onboarding                           | Mein Profil                                            | Platzhalter (M4)                                                                    |
