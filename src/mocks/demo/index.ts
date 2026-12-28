@@ -414,7 +414,6 @@ const AVATAR_PARTS: AvatarParts = {
   HAIR_FRONT: 'hair_curls_medium',
   OUTFIT: 'outfit_sweater_light_blue_jeans',
   SHOES: 'shoes_boot_wheat',
-  HAND_ITEM: 'hand_bubble_tea',
   FACE_ACCESSORY: 'glasses_clear_square',
 }
 
@@ -431,7 +430,6 @@ const LOOKS: [string, HairColor, AvatarParts][] = [
       HAIR_FRONT: 'hair_messy',
       OUTFIT: 'outfit_sweater_grey_jeans',
       SHOES: 'shoes_fluffy',
-      HAND_ITEM: 'hand_phone',
     },
   ],
   [
@@ -456,7 +454,6 @@ const LOOKS: [string, HairColor, AvatarParts][] = [
       HAIR_FRONT: 'hair_layered',
       OUTFIT: 'outfit_tshirt_black_jeans',
       SHOES: 'shoes_slip_on_checker_pink',
-      HAND_ITEM: 'hand_skateboard',
       FACE_ACCESSORY: 'glasses_visor',
     },
   ],
