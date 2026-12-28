@@ -82,5 +82,5 @@
       }
     }
   ],
-  "ignoreFiles": ["dist/**", "coverage/**", "node_modules/**"]
+  "ignoreFiles": ["dist/**", "dist-feedback/**", "coverage/**", "node_modules/**"]
 }
