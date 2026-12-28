@@ -33,12 +33,26 @@ function storedRefreshToken(): string | null {
 /**
  * Führt eine Erneuerung so aus, dass in allen Tabs des Browsers immer nur eine gleichzeitig läuft.
  * Ohne Web Locks (ältere Browser, jsdom) läuft sie direkt; dann fängt `refresh()` den Wettlauf ab.
+ * Genauso, wenn der Browser sie sperrt (`SecurityError`, z. B. in einem Rahmen ohne eigene Herkunft
+ * wie im Feedback-Modus); die Aufgabe läuft dabei nie zweimal.
  */
-function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
-  if ('locks' in navigator && typeof navigator.locks.request === 'function') {
-    return navigator.locks.request(REFRESH_LOCK, task)
+async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  if (!('locks' in navigator) || typeof navigator.locks.request !== 'function') {
+    return task()
   }
-  return task()
+  // Objekt statt `let`, weil TypeScript die Zuweisung im Rückruf nicht sieht
+  const run = { started: false }
+  try {
+    return await navigator.locks.request(REFRESH_LOCK, () => {
+      run.started = true
+      return task()
+    })
+  } catch (error) {
+    if (!run.started && error instanceof DOMException && error.name === 'SecurityError') {
+      return task()
+    }
+    throw error
+  }
 }
 
 /**

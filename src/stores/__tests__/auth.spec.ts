@@ -252,6 +252,20 @@ describe('Auth-Store mit mehreren Tabs', () => {
     expect(request).toHaveBeenCalledWith(REFRESH_LOCK, expect.any(Function))
   })
 
+  it('erneuert ohne Web Lock, wenn der Browser sie sperrt (Rahmen ohne eigene Herkunft)', async () => {
+    const request = vi.fn<() => Promise<unknown>>(() =>
+      Promise.reject(new DOMException('Access to the Locks API is denied', 'SecurityError')),
+    )
+    Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true })
+    const { pinia, signIn } = createHarness()
+    await signIn()
+    const sent = recordRefreshTokens()
+
+    expect(await useAuthStore(pinia).refresh()).toBe(true)
+    expect(request).toHaveBeenCalled()
+    expect(sent).toHaveLength(1)
+  })
+
   it('übernimmt nicht still das Konto einer anderen Person', async () => {
     const tabA = createHarness()
     await tabA.signIn()
