@@ -3,8 +3,9 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
-import BadgeCard from '@/components/BadgeCard.vue'
+import BadgeCollection from '@/components/BadgeCollection.vue'
 import BrandMascot from '@/components/BrandMascot.vue'
+import { badgeCollections } from '@/composables/useBadgeCollections'
 import { t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -21,8 +22,7 @@ onMounted(() => {
   progress.load().catch(() => {
     error.value = t.progress.error
   })
-  progress
-    .loadBadges()
+  Promise.all([progress.loadBadges(), progress.loadCategories()])
     .then(async () => {
       // Aus der Meldung „Abzeichen: …“ kommend: erst nach dem Laden gibt es den Abschnitt
       if (route.hash === '#badges') {
@@ -35,7 +35,17 @@ onMounted(() => {
     })
 })
 
+const collections = computed(() =>
+  badgeCollections(
+    progress.badges ?? [],
+    progress.categories?.categories ?? [],
+    progress.categories?.hiddenTotal ?? 0,
+  ),
+)
 const earnedCount = computed(() => (progress.badges ?? []).filter((badge) => badge.earned).length)
+const totalCount = computed(() =>
+  collections.value.reduce((sum, group) => sum + group.badges.length + group.secret, 0),
+)
 
 const current = computed(() => progress.progress)
 
@@ -143,17 +153,15 @@ function stateText(state: 'done' | 'current' | 'open'): string {
       <h2 id="progress-badges" class="section-title">{{ t.badges.title }}</h2>
       <p class="progress-view__intro">{{ t.badges.intro }}</p>
       <p v-if="badgesError" class="notice notice--error" role="alert">{{ badgesError }}</p>
-      <template v-if="progress.badges">
+      <template v-if="progress.badges && progress.categories">
         <p class="progress-view__summary">
-          {{ t.badges.summary(earnedCount, progress.badges.length) }}
+          {{ t.badges.summary(earnedCount, totalCount) }}
         </p>
-        <!-- Reihenfolge wie im Google Sheet der Meilensteine; das Backend liefert sie so -->
-        <ul class="progress-view__badge-list">
-          <li v-for="badge in progress.badges" :key="badge.key">
-            <BadgeCard :badge="badge" />
-          </li>
-        </ul>
-        <p class="progress-view__later">{{ t.badges.hiddenLater }}</p>
+        <BadgeCollection
+          v-for="group in collections"
+          :key="group.category?.key ?? 'HIDDEN'"
+          :group="group"
+        />
       </template>
     </section>
 
@@ -282,14 +290,6 @@ function stateText(state: 'done' | 'current' | 'open'): string {
 .progress-view__summary {
   font-weight: 700;
   color: var(--color-brand-ink);
-}
-
-.progress-view__badge-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
 }
 
 .progress-view__how {

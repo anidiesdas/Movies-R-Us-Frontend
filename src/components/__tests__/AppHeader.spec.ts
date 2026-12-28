@@ -14,7 +14,7 @@ describe('AppHeader', () => {
 
     const logo = wrapper.get('img')
 
-    expect(logo.attributes('alt')).toBe('Movies "R" Us mit dem Fledermaus-Maskottchen')
+    expect(logo.attributes('alt')).toBe('Movies "R" Us')
   })
 
   it('zeigt Gästen Anmelden und Registrieren statt der Navigation', () => {

@@ -5,8 +5,10 @@ import * as adminApi from '@/api/admin'
 import { ApiError } from '@/api/errors'
 import { useApiClient } from '@/api/injection'
 import type {
+  AdminBadgeCategory,
   AdminCosmetic,
   AdminMilestone,
+  BadgeCategoryRequest,
   CosmeticCategory,
   CosmeticCreateRequest,
   CosmeticUpdateRequest,
@@ -69,6 +71,8 @@ export const useAdminStore = defineStore('admin', () => {
   const session = ref<StoredSession | null>(readSession())
   const expired = ref(false)
   const milestones = ref<AdminMilestone[]>([])
+  /** Kategorien der Abzeichen in der Reihenfolge der Anzeige */
+  const categories = ref<AdminBadgeCategory[]>([])
   const cosmetics = ref<AdminCosmetic[]>([])
 
   const isAuthenticated = computed(
@@ -115,14 +119,20 @@ export const useAdminStore = defineStore('admin', () => {
   function logout(): void {
     session.value = null
     milestones.value = []
+    categories.value = []
     cosmetics.value = []
     writeSession(null)
   }
 
   async function load(): Promise<void> {
-    const [nextMilestones, nextCosmetics] = await call((auth) =>
-      Promise.all([adminApi.fetchMilestones(client, auth), adminApi.fetchCosmetics(client, auth)]),
+    const [nextMilestones, nextCategories, nextCosmetics] = await call((auth) =>
+      Promise.all([
+        adminApi.fetchMilestones(client, auth),
+        adminApi.fetchCategories(client, auth),
+        adminApi.fetchCosmetics(client, auth),
+      ]),
     )
+    categories.value = nextCategories
     milestones.value = nextMilestones
     cosmetics.value = nextCosmetics
   }
@@ -186,6 +196,34 @@ export const useAdminStore = defineStore('admin', () => {
     }
   }
 
+  async function createCategory(request: BadgeCategoryRequest): Promise<void> {
+    const created = await call((auth) => adminApi.createCategory(client, auth, request))
+    categories.value = [...categories.value, created]
+  }
+
+  async function updateCategory(key: string, request: BadgeCategoryRequest): Promise<void> {
+    const updated = await call((auth) => adminApi.updateCategory(client, auth, key, request))
+    categories.value = categories.value.map((category) =>
+      category.key === key ? updated : category,
+    )
+  }
+
+  async function deleteCategory(key: string): Promise<void> {
+    await call((auth) => adminApi.deleteCategory(client, auth, key))
+    categories.value = categories.value.filter((category) => category.key !== key)
+  }
+
+  async function moveCategory(key: string, direction: -1 | 1): Promise<void> {
+    const keys = moved(
+      categories.value.map((category) => category.key),
+      key,
+      direction,
+    )
+    if (keys) {
+      categories.value = await call((auth) => adminApi.reorderCategories(client, auth, keys))
+    }
+  }
+
   async function createCosmetic(request: CosmeticCreateRequest): Promise<AdminCosmetic> {
     const created = await call((auth) => adminApi.createCosmetic(client, auth, request))
     // Neue Teile stehen am Ende ihrer Ebene; die Liste vom Backend hat die richtige Reihenfolge
@@ -243,6 +281,7 @@ export const useAdminStore = defineStore('admin', () => {
     session,
     expired,
     milestones,
+    categories,
     cosmetics,
     isAuthenticated,
     cosmeticsByCategory,
@@ -255,6 +294,10 @@ export const useAdminStore = defineStore('admin', () => {
     moveMilestone,
     uploadMilestoneIcon,
     removeMilestoneIcon,
+    createCategory,
+    updateCategory,
+    deleteCategory,
+    moveCategory,
     createCosmetic,
     updateCosmetic,
     moveCosmetic,
