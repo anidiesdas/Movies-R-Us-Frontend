@@ -284,6 +284,10 @@ function addAccounts(): void {
         id: FIRST_USER_ID + index,
         email: `${username.replace(/[._]/g, '-')}@example.org`,
         username,
+        // Andere Personen zeigt die App nur mit Nutzernamen, Stammdaten haben sie keine
+        firstName: null,
+        lastName: null,
+        birthDate: null,
         country: ['DE', 'AT', 'CH'][index % 3] ?? 'DE',
         streamingServices: [],
         createdAt: daysAgo(300 - index * 20).toISOString(),
