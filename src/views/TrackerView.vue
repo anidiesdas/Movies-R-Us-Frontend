@@ -38,15 +38,14 @@ const images = useBrokenImages()
 
 /** Reiter der Liste: die Status des Backends und „Unbewertet“ (gesehen, aber ohne Punkte) */
 type TrackerTab = EntryStatus | 'UNRATED'
-const TABS: TrackerTab[] = ['WATCHED', 'UNRATED', 'WATCHLIST', 'DROPPED']
-/** Diese Reiter erscheinen erst, wenn es dort etwas gibt (oder man gerade dort ist) */
-const ON_DEMAND: TrackerTab[] = ['UNRATED', 'DROPPED']
+const TABS: TrackerTab[] = ['WATCHED', 'UNRATED', 'WATCHLIST']
+/** Dieser Reiter erscheint erst, wenn es dort etwas gibt (oder man gerade dort ist) */
+const ON_DEMAND: TrackerTab[] = ['UNRATED']
 
 const EMPTY_POSES: Record<TrackerTab, MascotPose> = {
   WATCHED: 'clapperboard',
   UNRATED: 'cheering',
   WATCHLIST: 'snacks',
-  DROPPED: 'hero',
 }
 const year = new Date().getFullYear()
 
@@ -71,7 +70,6 @@ const listOf: Record<TrackerTab, () => Entry[]> = {
   UNRATED: () =>
     entries.watched.filter((entry) => entry.rating === null || lingering.has(entry.id)),
   WATCHLIST: () => entries.watchlist,
-  DROPPED: () => entries.dropped,
 }
 const shown = computed(() => listOf[active.value]())
 const busyId = ref<number | null>(null)
