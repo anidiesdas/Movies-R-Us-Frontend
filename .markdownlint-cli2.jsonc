@@ -17,6 +17,7 @@
     ".github/pull_request_template.md",
     "node_modules/**",
     "dist/**",
+    "test-results/**",
     "coverage/**",
     "playwright-report/**",
     // Impeccable-Skill: Fremdcode, unverändert übernommen

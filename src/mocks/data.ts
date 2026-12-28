@@ -16,6 +16,7 @@ import type {
   HairTexture,
   HairTraits,
   MovieDetail,
+  MovieListType,
   MovieSummary,
   MilestoneType,
   Provider,
@@ -195,6 +196,9 @@ export const MOCK_COLLECTION: Collection = {
   parts: MOCK_MOVIES.filter((movie) => movie.tmdbId === 120).map(toSummary),
 }
 
+/** Alle bekannten Filmreihen; die Vorführdaten ergänzen weitere */
+export const MOCK_COLLECTIONS: Collection[] = [MOCK_COLLECTION]
+
 export const MOCK_PROVIDERS: Provider[] = [
   { id: 8, name: 'Netflix', logoUrl: `${IMAGE}/original/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg` },
   { id: 337, name: 'Disney Plus', logoUrl: `${IMAGE}/original/97yvRBw1GzX7fXprcF80er19ot.jpg` },
@@ -228,7 +232,22 @@ function initialCategories(): MockCategory[] {
   }))
 }
 
-const badge = (
+/**
+ * Meilensteine für Funktionen, die es noch nicht gibt (`available` im Backend): ganze Regeln und
+ * einzelne eigene Regeln
+ */
+const UNAVAILABLE_TYPES: MilestoneType[] = [
+  'ONBOARDING_FINISHED',
+  'MOVIE_NIGHTS_JOINED',
+  'QUIZZES_WON',
+]
+const UNAVAILABLE_KEYS = ['FIRST_MATCH', 'TASTE_MATCH_90', 'QUIZ_PERFECT']
+
+export function isAvailable(milestone: MockMilestone): boolean {
+  return !UNAVAILABLE_TYPES.includes(milestone.type) && !UNAVAILABLE_KEYS.includes(milestone.key)
+}
+
+export const badge = (
   key: string,
   type: MilestoneType,
   target: number,
@@ -682,6 +701,10 @@ export interface MockDb {
   looks: Map<number, AvatarLook[]>
   /** Erreichte Meilensteine je Person mit Zeitpunkt; bleiben wie im Backend, wenn Einträge verschwinden */
   badges: Map<number, Map<string, string>>
+  /** Stand eigener Regeln (`SPECIAL`) je Person, soweit ihn nicht die Filmliste ergibt */
+  special: Map<number, Record<string, number>>
+  /** Filme je Liste der Startseite; ohne Eintrag zeigt jede Liste alle Beispielfilme */
+  movieLists: Partial<Record<MovieListType, number[]>>
   /** Im Profil angepinnte Abzeichen je Person in der Reihenfolge ihrer Plätze */
   pins: Map<number, string[]>
   /** Kategorien der Abzeichen; `sortOrder` bestimmt die Reihenfolge */
@@ -783,6 +806,8 @@ function initialDb(): MockDb {
     avatars: new Map(),
     looks: new Map(),
     badges: new Map(),
+    special: new Map(),
+    movieLists: {},
     pins: new Map(),
     categories: initialCategories(),
     milestones: initialMilestones(),
