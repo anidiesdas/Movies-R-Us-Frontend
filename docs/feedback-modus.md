@@ -2,7 +2,7 @@
 
 Vorschau der App mit Beispieldaten, in der man einzelne Elemente der Oberfläche markiert und Kommentare dazu schreibt. Sie läuft als Artifact auf claude.ai oder lokal mit `npm run feedback` (Port 5175). Der Code liegt unter `feedback/` und ist nicht Teil der App.
 
-Die Vorschau zeigt eine volle App wie nach Monaten im Betrieb: 40 gesehene Filme mit Bewertungen, 15 auf der Watchlist, je 20 Filme in den Reihen der Startseite, fünf Gruppen, einen Avatar mit Outfits und alle Meilensteine aus dem Google Sheet. Diese Vorführdaten liegen in `src/mocks/demo/`; `npm run dev` mit `VITE_USE_MOCKS=true` nutzt sie auch. Poster und Fotos sind gezeichnet, Zahlen und Termine erfunden. Tests laufen weiter mit den wenigen festen Daten aus `src/mocks/data.ts`.
+Die Vorschau zeigt eine volle App wie nach Monaten im Betrieb: 40 gesehene Filme mit Bewertungen, 15 auf der Watchlist, je 20 Filme in den Reihen der Startseite, fünf Gruppen, sechs Avatare und alle Meilensteine aus dem Google Sheet. Diese Vorführdaten liegen in `src/mocks/demo/`; `npm run dev` mit `VITE_USE_MOCKS=true` nutzt sie auch. Poster und Fotos sind gezeichnet, Zahlen und Termine erfunden. Tests laufen weiter mit den wenigen festen Daten aus `src/mocks/data.ts`.
 
 ## Kommentieren
 
