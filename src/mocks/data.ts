@@ -472,7 +472,7 @@ const DISABLED_SHOES = [
   ...['blue', 'green', 'black'].map((color) => `shoes_runner_${color}`),
 ]
 /** Gegenstände in der Hand sind seit V35 ausgeschaltet, bis die Verwaltung sie wieder einschaltet */
-const DISABLED_HAND_ITEMS = ['phone', 'boombox', 'bubble_tea', 'skateboard', 'spray_can'].map(
+const DISABLED_HAND_ITEMS = ['phone', 'coffee', 'skateboard', 'spray_can'].map(
   (name) => `hand_${name}`,
 )
 /** Kurze Frisuren, kurze Locken und der Dutt sperren die Haare hinten (V23, V28) */
