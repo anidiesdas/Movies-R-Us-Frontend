@@ -9,7 +9,7 @@ export const en: Messages = {
   app: {
     name: 'Movies "R" Us',
     tagline: 'The social movie tracker for you and your groups',
-    logoAlt: 'Movies "R" Us with the bat mascot',
+    logoAlt: 'Movies "R" Us',
     skipToContent: 'Skip to content',
     homeLink: 'Movies "R" Us – go to the start page',
   },
@@ -513,7 +513,8 @@ export const en: Messages = {
     earnedOn: (date: string) => `Earned on ${date}`,
     progress: (current: number, goal: number) => `${String(current)} of ${String(goal)}`,
     comingSoon: 'Coming soon',
-    reward: (name: string) => `Reward: ${name}`,
+    rewards: 'Unlocks',
+    rewardsUnlocked: 'Unlocked',
     points: (xp: number) => `${String(xp)} XP`,
     noCollection: 'No series started yet.',
     collectionDetail: (name: string) => `Furthest along: ${name}`,

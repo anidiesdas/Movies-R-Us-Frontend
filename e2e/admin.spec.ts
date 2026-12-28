@@ -69,6 +69,14 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
     'hair_curls_tight',
   )
 
+  // Die Mütze als Belohnung mit dem Meilenstein verbinden
+  await page.getByLabel('Ebene').selectOption('HEADWEAR')
+  const beanie = page.locator('[data-key="headwear_beanie"]')
+  await beanie.getByRole('button', { name: 'Bearbeiten' }).click()
+  await beanie.locator('select[id$="-milestone"]').selectOption('MOVIES_10')
+  await beanie.getByRole('button', { name: 'Speichern' }).click()
+  await expect(beanie.locator('form')).toHaveCount(0)
+
   // Ohne Neuladen weiter, damit die Mocks den Stand behalten
   await page.getByRole('link', { name: 'Zur App' }).click()
   await page.getByRole('link', { name: 'Anmelden' }).first().click()
@@ -83,6 +91,14 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await expect(corner.getByText('0 von 1 freigeschaltet')).toBeVisible()
   const card = page.locator('.badge-tile', { hasText: 'Kleine Tüte Popcorn' })
   await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
+
+  // Der Tooltip zeigt das Teil grau, solange das Abzeichen fehlt
+  await card.getByRole('button').click()
+  const tooltip = card.getByRole('tooltip')
+  await expect(tooltip).toContainText('Schaltet frei')
+  await expect(tooltip).toContainText('Mütze')
+  await expect(tooltip.locator('.badge-tile__part')).toHaveCSS('filter', 'grayscale(1)')
+  await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
   await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()

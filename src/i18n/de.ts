@@ -7,7 +7,7 @@ export const de = {
   app: {
     name: 'Movies "R" Us',
     tagline: 'Der soziale Film-Tracker für dich und deine Gruppen',
-    logoAlt: 'Movies "R" Us mit dem Fledermaus-Maskottchen',
+    logoAlt: 'Movies "R" Us',
     skipToContent: 'Zum Inhalt springen',
     homeLink: 'Movies "R" Us – zur Startseite',
   },
@@ -516,7 +516,8 @@ export const de = {
     earnedOn: (date: string) => `Erhalten am ${date}`,
     progress: (current: number, goal: number) => `${String(current)} von ${String(goal)}`,
     comingSoon: 'Kommt bald',
-    reward: (name: string) => `Belohnung: ${name}`,
+    rewards: 'Schaltet frei',
+    rewardsUnlocked: 'Freigeschaltet',
     points: (xp: number) => `${String(xp)} XP`,
     noCollection: 'Noch keine Filmreihe angefangen.',
     collectionDetail: (name: string) => `Am weitesten: ${name}`,
