@@ -2,8 +2,8 @@
  * Filme der Vorführdaten, eine Zeile je Film:
  * Status | Titel | Originaltitel | Kinostart | Minuten | Wertung | FSK | Sprache | Genres | Regie | Besetzung | Handlung
  *
- * Status: `W 9.5 tags` gesehen mit Punkten (`-` ohne Bewertung), `L` Watchlist, `D` abgebrochen,
- * `N` jetzt im Kino, `U` demnächst. Ein leerer Originaltitel ist gleich dem Titel. Zahlen, Termine
+ * Status: `W 9.5 tags` gesehen mit Punkten (`-` ohne Bewertung), `L` Watchlist, `N` jetzt im Kino,
+ * `U` demnächst. Ein leerer Originaltitel ist gleich dem Titel. Zahlen, Termine
  * und Texte sind Beispiele, keine Daten von TMDB.
  */
 export const DEMO_MOVIE_LINES = `
@@ -55,10 +55,6 @@ L mit familie|Das wandelnde Schloss|ハウルの動く城|2004-11-20|119|8.4|6|j
 L|Mad Max: Fury Road||2015-05-15|121|7.6|16|en|Action,Abenteuer,Science-Fiction|George Miller|Tom Hardy,Charlize Theron,Nicholas Hoult|Furiosa und Max fliehen durch die Wüste vor einem Tyrannen.
 L deutsch|Systemsprenger||2019-09-19|118|7.8|12|de|Drama|Nora Fingscheidt|Helena Zengel,Albrecht Schuch|Die neunjährige Benni passt in kein Heim und will nur zu ihrer Mutter.
 L klassiker|Casablanca||1942-11-26|102|8.1|6|en|Drama,Liebesfilm|Michael Curtiz|Humphrey Bogart,Ingrid Bergman|Rick trifft in seinem Café die Frau wieder, die er nie vergessen konnte.
-D|Transformers: Ära des Untergangs|Transformers: Age of Extinction|2014-06-27|165|5.9|12|en|Science-Fiction,Action,Abenteuer|Michael Bay|Mark Wahlberg,Nicola Peltz|Ein Mechaniker findet einen alten Lastwagen, der keiner ist.
-D|Morbius||2022-04-01|104|6.0|12|en|Action,Science-Fiction,Fantasy|Daniel Espinosa|Jared Leto,Matt Smith|Ein Arzt heilt sich selbst und bekommt Durst auf Blut.
-D|The Irishman||2019-11-01|209|7.6|16|en|Krimi,Drama,Geschichte|Martin Scorsese|Robert De Niro,Al Pacino,Joe Pesci|Ein alter Mann erinnert sich an seine Zeit bei der Mafia.
-D|Fifty Shades of Grey||2015-02-13|125|5.9|16|en|Drama,Liebesfilm,Thriller|Sam Taylor-Johnson|Dakota Johnson,Jamie Dornan|Eine Studentin lernt einen geheimnisvollen Unternehmer kennen.
 N|Avengers: Doomsday||2026-12-18|160|8.0|12|en|Action,Abenteuer,Science-Fiction|Anthony Russo|Robert Downey Jr.,Chris Hemsworth,Pedro Pascal|Helden aus mehreren Welten stellen sich gegen Doctor Doom.
 N|Dune: Part Three||2026-12-18|165|8.3|12|en|Science-Fiction,Abenteuer,Drama|Denis Villeneuve|Timothée Chalamet,Zendaya,Florence Pugh|Paul herrscht als Imperator und zahlt einen hohen Preis dafür.
 N|Die Tribute von Panem: Der Tag bricht an|The Hunger Games: Sunrise on the Reaping|2026-11-20|150|7.4|12|en|Abenteuer,Science-Fiction,Drama|Francis Lawrence|Joseph Zada,Whitney Peak|Der junge Haymitch muss in die fünfzigsten Hungerspiele.

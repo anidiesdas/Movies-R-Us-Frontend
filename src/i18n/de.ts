@@ -225,7 +225,7 @@ export const de = {
     title: 'Meine Filme',
     intro: 'Alles, was du gesehen hast und noch sehen willst.',
     tabsLabel: 'Filmliste',
-    tabs: { WATCHED: 'Gesehen', WATCHLIST: 'Watchlist', DROPPED: 'Abgebrochen' },
+    tabs: { WATCHED: 'Gesehen', WATCHLIST: 'Watchlist' },
     stats: {
       label: 'Deine Zahlen',
       watched: 'Gesehen',
@@ -237,7 +237,6 @@ export const de = {
     empty: {
       WATCHED: 'Noch nichts gesehen? Such dir einen Film und trag ihn ein.',
       WATCHLIST: 'Deine Watchlist ist leer. Merk dir Filme in den Filmdetails.',
-      DROPPED: 'Keine abgebrochenen Filme. Gut durchgehalten!',
     },
     discover: 'Filme entdecken',
     editAvatar: 'Avatar bearbeiten',
@@ -447,7 +446,6 @@ export const de = {
       value === 1 ? '1 Punkt' : `${String(value).replace('.', ',')} Punkte`,
     onWatchlist: 'Auf deiner Watchlist',
     watched: 'Gesehen',
-    dropped: 'Abgebrochen',
     markWatched: 'Jetzt als gesehen markieren',
     remove: 'Aus der Liste entfernen',
     duplicate: 'Schon in deiner Liste.',
