@@ -329,6 +329,8 @@ async function logout(): Promise<void> {
   display: inline-flex;
   gap: 0.125rem;
   align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   padding: 0.125rem 0.375rem 0.125rem 0.125rem;
   color: var(--color-text-muted);

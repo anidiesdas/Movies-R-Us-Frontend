@@ -51,8 +51,8 @@
   --color-scrim-soft: rgb(12 18 36 / 0%);
   --color-glass: rgb(255 255 255 / 14%);
 
-  /* Zustände */
-  --color-success: rgb(31 138 76);
+  /* Zustände; Erfolgstext mit mindestens 4,5:1 auf Weiß und auf --color-surface-muted */
+  --color-success: rgb(25 120 66);
   --color-danger: rgb(196 43 43);
   --color-danger-soft: rgb(196 43 43 / 10%);
   --color-danger-text: var(--color-danger);

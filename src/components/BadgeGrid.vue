@@ -186,7 +186,7 @@ async function togglePin(badge: Badge, event: Event): Promise<void> {
 }
 
 .badge-grid__pin:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: -2px;
 }
 

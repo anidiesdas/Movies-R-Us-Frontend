@@ -251,11 +251,13 @@ async function submit(): Promise<void> {
 
 .login-view__home {
   display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   border-radius: var(--radius-card);
 }
 
 .login-view__home:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 4px;
 }
 

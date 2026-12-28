@@ -167,6 +167,13 @@ onMounted(() => {
   transition: transform 150ms ease;
 }
 
+/* Sichtbar 36 px, tippbar 44 px (KONVENTIONEN, Abschnitt 7) */
+.my-profile__edit-avatar::after {
+  position: absolute;
+  inset: -0.25rem;
+  content: '';
+}
+
 .my-profile__edit-avatar:hover {
   transform: scale(1.08);
 }
@@ -245,7 +252,7 @@ onMounted(() => {
 .my-profile__edit-avatar:focus-visible,
 .my-profile__level:focus-visible,
 .my-profile__pin-link:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

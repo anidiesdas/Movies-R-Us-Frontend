@@ -69,6 +69,7 @@ const props = defineProps<{ userName: string | null }>()
 .app-header__home {
   display: inline-flex;
   align-items: center;
+  min-height: 2.75rem;
 }
 
 .app-header__guest {

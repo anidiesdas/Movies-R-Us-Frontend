@@ -491,7 +491,7 @@ onMounted(loadRows)
 }
 
 .home-view__mode:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 </style>

@@ -32,6 +32,12 @@ h3 {
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Kein einzelnes Wort allein in der letzten Zeile eines Absatzes */
+p {
+  text-wrap: pretty;
 }
 
 a {
@@ -41,6 +47,12 @@ a {
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Platzhalter in Feldern: Nebentext-Farbe statt der Browserfarbe, die im Dunkeln unter 4,5:1 lag */
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 100%;
 }
 
 /*
