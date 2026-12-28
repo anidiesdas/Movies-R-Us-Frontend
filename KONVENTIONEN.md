@@ -57,6 +57,7 @@ src/
   styles/       tokens.css (Farben, Schrift, Radien) und main.css
   i18n/         alle Texte
   assets/       Bilder, Logos, Avatar- und Spielfeld-Grafiken
+feedback/       Werkzeug für das Team, nicht Teil der App; Texte nur deutsch in texts.ts
 ```
 
 Der Datenfluss geht nur in eine Richtung: View → Store → `api/` → Backend. Komponenten bekommen

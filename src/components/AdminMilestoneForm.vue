@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId } from 'vue'
 
-import type { AdminMilestone, BadgeCategory, MilestoneType } from '@/api/types'
+import type { AdminMilestone, MilestoneType } from '@/api/types'
 import { useFormErrors } from '@/composables/useFormErrors'
-import { requirementText, t } from '@/i18n'
+import { localName, t } from '@/i18n'
 import { useAdminStore } from '@/stores/admin'
 
 /** Meilenstein anlegen (ohne `milestone`) oder ändern; der Schlüssel bleibt nach dem Anlegen fest */
@@ -25,7 +25,6 @@ const TYPES: MilestoneType[] = [
   'MOVIE_NIGHTS_JOINED',
   'QUIZZES_WON',
 ]
-const CATEGORIES: BadgeCategory[] = ['MOVIES', 'VARIETY', 'MOMENTS', 'SOCIAL']
 
 const admin = useAdminStore()
 const errors = useFormErrors()
@@ -37,23 +36,22 @@ const form = reactive({
   type: props.milestone?.type ?? 'MOVIES_WATCHED',
   target: props.milestone?.target ?? 1,
   badge: props.milestone ? props.milestone.badgeCategory !== null : true,
-  badgeCategory: props.milestone?.badgeCategory ?? 'MOVIES',
+  badgeCategory: props.milestone?.badgeCategory ?? admin.categories[0]?.key ?? '',
   nameDe: props.milestone?.nameDe ?? '',
   nameEn: props.milestone?.nameEn ?? '',
+  descriptionDe: props.milestone?.descriptionDe ?? '',
+  descriptionEn: props.milestone?.descriptionEn ?? '',
   // Neue Meilensteine sind aus, bis sie fertig eingerichtet sind
   enabled: props.milestone?.enabled ?? false,
 })
 
 const editing = computed(() => props.milestone !== null)
 /** Regel und Zielwert von Meilensteinen aus dem Google Sheet stehen fest */
-const fromSheet = computed(() => (props.milestone?.descriptionDe ?? null) !== null)
+const fromSheet = computed(() => props.milestone?.fromSheet ?? false)
 /** Eigene Regeln gibt es nur für Meilensteine aus dem Google Sheet */
 const types = computed(() => (fromSheet.value ? [form.type] : TYPES))
-const preview = computed(() =>
-  fromSheet.value && props.milestone
-    ? requirementText(props.milestone)
-    : t.milestones.text(form.type, form.target || 1),
-)
+/** Voraussetzung, die die App selbst baut, wenn keine eingetragen ist */
+const preview = computed(() => t.milestones.text(form.type, form.target || 1))
 
 async function submit(): Promise<void> {
   busy.value = true
@@ -64,6 +62,8 @@ async function submit(): Promise<void> {
     badgeCategory: form.badge ? form.badgeCategory : undefined,
     nameDe: form.badge ? form.nameDe.trim() : undefined,
     nameEn: form.badge ? form.nameEn.trim() : undefined,
+    descriptionDe: form.badge ? form.descriptionDe.trim() : undefined,
+    descriptionEn: form.badge ? form.descriptionEn.trim() : undefined,
     enabled: form.enabled,
   }
   try {
@@ -135,21 +135,27 @@ async function submit(): Promise<void> {
           :aria-invalid="errors.field('target') !== null"
         />
         <span :id="`${id}-target-hint`" class="admin-form__hint">
-          {{ errors.field('target') ?? preview }}
+          {{ errors.field('target') ?? (fromSheet ? '' : preview) }}
         </span>
       </label>
     </div>
 
     <label class="admin-form__check" :for="`${id}-badge`">
-      <input :id="`${id}-badge`" v-model="form.badge" type="checkbox" class="admin-form__box" />
+      <input
+        :id="`${id}-badge`"
+        v-model="form.badge"
+        type="checkbox"
+        class="admin-form__box"
+        :disabled="fromSheet"
+      />
       {{ t.admin.milestones.badge }}
     </label>
     <div v-if="form.badge" class="admin-form__grid">
       <label class="admin-form__field" :for="`${id}-category`">
         <span class="admin-form__label">{{ t.admin.milestones.category }}</span>
         <select :id="`${id}-category`" v-model="form.badgeCategory" class="admin-form__input">
-          <option v-for="category in CATEGORIES" :key="category" :value="category">
-            {{ t.badges.categories[category] }}
+          <option v-for="category in admin.categories" :key="category.key" :value="category.key">
+            {{ localName(category) }}
           </option>
         </select>
       </label>
@@ -178,6 +184,36 @@ async function submit(): Promise<void> {
         />
       </label>
     </div>
+
+    <div v-if="form.badge" class="admin-form__grid">
+      <label class="admin-form__field" :for="`${id}-description-de`">
+        <span class="admin-form__label">{{ t.admin.milestones.descriptionDe }}</span>
+        <textarea
+          :id="`${id}-description-de`"
+          v-model="form.descriptionDe"
+          class="admin-form__input"
+          lang="de"
+          rows="2"
+          maxlength="200"
+          :aria-describedby="`${id}-description-hint`"
+        />
+      </label>
+      <label class="admin-form__field" :for="`${id}-description-en`">
+        <span class="admin-form__label">{{ t.admin.milestones.descriptionEn }}</span>
+        <textarea
+          :id="`${id}-description-en`"
+          v-model="form.descriptionEn"
+          class="admin-form__input"
+          lang="en"
+          rows="2"
+          maxlength="200"
+          :aria-describedby="`${id}-description-hint`"
+        />
+      </label>
+    </div>
+    <p v-if="form.badge" :id="`${id}-description-hint`" class="admin-form__hint">
+      {{ fromSheet ? t.admin.milestones.sheetHint : t.admin.milestones.descriptionHint(preview) }}
+    </p>
 
     <label class="admin-form__check" :for="`${id}-enabled`">
       <input :id="`${id}-enabled`" v-model="form.enabled" type="checkbox" class="admin-form__box" />

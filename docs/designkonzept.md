@@ -4,18 +4,18 @@ Dieses Dokument beschreibt die Gestaltung der Oberfläche von Movies "R" Us. Fes
 
 ## Leitidee
 
-Jeder Film bekommt seine Premiere. Blaue Bühnenflächen tragen die Marke, der Inhalt liegt auf ruhigen, runden Karten. Die Fledermaus aus dem Logo ist Gastgeberin: Sie begrüßt bei der Anmeldung, sitzt im Startbanner und tröstet in leeren Zuständen. Der Ton ist verspielt und rund wie das Logo, aber nie laut; Filme und Poster sollen wirken, nicht die Oberfläche.
+Jeder Film bekommt seine Premiere. Blaue Bühnenflächen tragen die Marke, der Inhalt liegt auf ruhigen, runden Karten. Die Fledermaus ist Gastgeberin: Sie begrüßt bei der Anmeldung, sitzt im Startbanner und tröstet in leeren Zuständen. Der Ton ist verspielt und rund wie das Logo, aber nie laut; Filme und Poster sollen wirken, nicht die Oberfläche.
 
 ## Motive
 
-| Motiv                     | Herkunft            | Einsatz                                                                             |
-| ------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| Play-Dreieck              | das „R“ im Logo     | Marke vor jeder Abschnittsüberschrift (`.section-title`), Rot bei Gefahrenbereichen |
-| Gelbe Funkeln             | Funkeln am Logo     | Startbanner, Anmeldung, Spotlight; später Level-Aufstieg und Abzeichen              |
-| Eintrittskarte mit Abriss | Kinokarte           | Gruppen in „Meine Gruppen“; der Abriss zeigt den Einladungscode                     |
-| Fledermaus                | Maskottchen im Logo | führt durch die App, siehe Maskottchen                                              |
-| Spotlight                 | Kinoleinwand        | erster angesagter Film mit Hintergrundbild auf der Startseite                       |
-| Regal                     | Videothek           | gemeinsame Filme einer Gruppe („Unser Regal“)                                       |
+| Motiv                     | Herkunft          | Einsatz                                                                             |
+| ------------------------- | ----------------- | ----------------------------------------------------------------------------------- |
+| Play-Dreieck              | das „R“ im Logo   | Marke vor jeder Abschnittsüberschrift (`.section-title`), Rot bei Gefahrenbereichen |
+| Gelbe Funkeln             | Markenfarbe Gelb  | Startbanner, Anmeldung, Spotlight; später Level-Aufstieg und Abzeichen              |
+| Eintrittskarte mit Abriss | Kinokarte         | Gruppen in „Meine Gruppen“; der Abriss zeigt den Einladungscode                     |
+| Fledermaus                | Maskottchen, Icon | führt durch die App, siehe Maskottchen                                              |
+| Spotlight                 | Kinoleinwand      | erster angesagter Film mit Hintergrundbild auf der Startseite                       |
+| Regal                     | Videothek         | gemeinsame Filme einer Gruppe („Unser Regal“)                                       |
 
 ## Maskottchen
 

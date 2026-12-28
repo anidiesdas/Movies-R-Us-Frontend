@@ -61,6 +61,284 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/admin/badge-categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Kategorien lesen
+     * @description Auch leere, mit der Anzahl der Meilensteine darin.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoryAdminResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Kategorie anlegen
+     * @description Sie steht am Ende; den Schlüssel vergibt das Backend.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryRequest']
+        }
+      }
+      responses: {
+        /** @description Angelegt */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoryAdminResponse']
+          }
+        }
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Name schon vergeben */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/badge-categories/order': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Kategorien sortieren
+     * @description Erwartet jeden Schlüssel genau einmal.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryOrderRequest']
+        }
+      }
+      responses: {
+        /** @description Schlüssel fehlt, doppelt oder unbekannt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/admin/badge-categories/{key}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Kategorie umbenennen
+     * @description Der Schlüssel bleibt.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['BadgeCategoryRequest']
+        }
+      }
+      responses: {
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kategorie unbekannt */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Eine andere heißt schon so */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Kategorie löschen
+     * @description Nur, wenn kein Meilenstein mehr darin ist.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          key: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Es sind noch Meilensteine darin */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/admin/cosmetics': {
     parameters: {
       query?: never
@@ -1984,6 +2262,171 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/me/avatar/looks': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Gespeicherte Outfits lesen
+     * @description Neueste zuerst.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarLookResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    /**
+     * Outfit speichern
+     * @description Haare, Kleidung, Schuhe und Zubehör mit Haarfarbe; nur die Kleidung ist Pflicht (ohne Frisur eine Glatze). Nur freigeschaltete Teile. Angezogen wird im Frontend und mit PUT /api/me/avatar gespeichert.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['AvatarLookRequest']
+        }
+      }
+      responses: {
+        /** @description Gespeichert */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['AvatarLookResponse']
+          }
+        }
+        /** @description Fremde Kategorie, Kleidung fehlt, Teil gesperrt */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Höchstzahl gespeicherter Outfits erreicht */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/avatar/looks/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Outfit löschen */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Gelöscht */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Kein eigenes Outfit mit dieser ID */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/me/badges': {
     parameters: {
       query?: never
@@ -1993,7 +2436,7 @@ export interface paths {
     }
     /**
      * Eigene Abzeichen
-     * @description Alle Abzeichen mit Fortschritt; erreichte werden dabei verliehen. Sie bringen keine XP.
+     * @description Alle Abzeichen mit Fortschritt; erreichte werden dabei verliehen. Sie bringen 25 XP, versteckte 50 und die für Level keine.
      */
     get: {
       parameters: {
@@ -2011,6 +2454,59 @@ export interface paths {
           }
           content: {
             'application/json': components['schemas']['BadgeResponse'][]
+          }
+        }
+        /** @description Not Authorized */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Not Allowed */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/me/badges/categories': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Kategorien der Abzeichen
+     * @description Dazu, wie viele versteckte es insgesamt gibt; deren Namen und Voraussetzungen bleiben geheim, bis man sie erreicht hat.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['BadgeCategoriesResponse']
           }
         }
         /** @description Not Authorized */
@@ -2520,7 +3016,7 @@ export interface paths {
     }
     /**
      * Eigenen Fortschritt lesen
-     * @description Level n gilt ab 50 × n × (n − 1) XP; alle zehn Level beginnt eine neue Welt.
+     * @description Jeder Aufstieg kostet 3 % mehr XP als der vorige; alle zehn Level beginnt eine neue Welt.
      */
     get: {
       parameters: {
@@ -3110,15 +3606,20 @@ export interface components {
       user?: components['schemas']['UserResponse']
     }
     /**
-     * @description Augen, Nase und Mund einstellen, je Stufe 1 bis 3
+     * @description Augen, Augenbrauen, Nase, Mund und Brille einstellen, je Stufe 1 bis 3
      * @example {
      *       "eyeHeight": 2,
      *       "eyeSpacing": 3,
      *       "eyeSize": 2,
+     *       "browHeight": 2,
+     *       "browSpacing": 2,
+     *       "browSize": 2,
      *       "noseHeight": 2,
      *       "noseSize": 1,
      *       "mouthHeight": 1,
-     *       "mouthSize": 2
+     *       "mouthSize": 2,
+     *       "glassesHeight": 2,
+     *       "glassesSize": 3
      *     }
      */
     AvatarFace: {
@@ -3129,6 +3630,12 @@ export interface components {
       /** Format: int32 */
       eyeSize?: number
       /** Format: int32 */
+      browHeight?: number
+      /** Format: int32 */
+      browSpacing?: number
+      /** Format: int32 */
+      browSize?: number
+      /** Format: int32 */
       noseHeight?: number
       /** Format: int32 */
       noseSize?: number
@@ -3136,6 +3643,53 @@ export interface components {
       mouthHeight?: number
       /** Format: int32 */
       mouthSize?: number
+      /** Format: int32 */
+      glassesHeight?: number
+      /** Format: int32 */
+      glassesSize?: number
+    }
+    /**
+     * @description Outfit speichern
+     * @example {
+     *       "name": "Kinoabend",
+     *       "parts": {
+     *         "HAIR_FRONT": "hair_medium",
+     *         "OUTFIT": "outfit_dress_red",
+     *         "SHOES": "shoes_canvas_black"
+     *       },
+     *       "hairColor": "CHESTNUT"
+     *     }
+     */
+    AvatarLookRequest: {
+      name: string
+      parts: {
+        [key: string]: string
+      }
+      hairColor: components['schemas']['HairColor']
+    }
+    /**
+     * @description Gespeichertes Outfit
+     * @example {
+     *       "id": 7,
+     *       "name": "Kinoabend",
+     *       "parts": {
+     *         "HAIR_FRONT": "hair_medium",
+     *         "OUTFIT": "outfit_dress_red",
+     *         "SHOES": "shoes_canvas_black"
+     *       },
+     *       "hairColor": "CHESTNUT",
+     *       "createdAt": "2026-12-26T18:00:00Z"
+     *     }
+     */
+    AvatarLookResponse: {
+      /** Format: int64 */
+      id?: number
+      name?: string
+      parts?: {
+        [key: string]: string
+      }
+      hairColor?: components['schemas']['HairColor']
+      createdAt?: components['schemas']['Instant']
     }
     /**
      * @description Avatar zusammenstellen
@@ -3143,22 +3697,21 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_wide",
-     *         "MOUTH": "mouth_smile",
-     *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_parted",
-     *         "HAIR_BACK": "hair_back_long",
-     *         "FRAME": "frame_simple"
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
      *       },
-     *       "skinTone": "SKIN_3",
-     *       "hairColor": "CHESTNUT",
-     *       "eyeColor": "LIGHT_BLUE",
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
      *       "face": {
-     *         "eyeHeight": 2,
-     *         "eyeSpacing": 3,
-     *         "eyeSize": 2,
-     *         "mouthHeight": 1,
-     *         "mouthSize": 2
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       }
      *     }
      */
@@ -3177,22 +3730,21 @@ export interface components {
      *       "parts": {
      *         "BACKGROUND": "background_cinema",
      *         "BODY": "body_base",
-     *         "FACE": "eyes_wide",
-     *         "MOUTH": "mouth_smile",
-     *         "OUTFIT": "outfit_sweater_blue_jeans",
-     *         "HAIR_FRONT": "hair_parted",
-     *         "HAIR_BACK": "hair_back_long",
-     *         "FRAME": "frame_simple"
+     *         "FACE": "eyes_annoyed",
+     *         "EYEBROWS": "brows_soft",
+     *         "NOSE": "nose_arch",
+     *         "MOUTH": "mouth_wavy",
+     *         "OUTFIT": "outfit_tshirt_blue_jeans",
+     *         "SHOES": "shoes_slip_on_checker_black",
+     *         "HAIR_FRONT": "hair_shaggy"
      *       },
-     *       "skinTone": "SKIN_3",
-     *       "hairColor": "CHESTNUT",
-     *       "eyeColor": "LIGHT_BLUE",
+     *       "skinTone": "SKIN_2",
+     *       "hairColor": "DARK_BROWN",
+     *       "eyeColor": "DARK_BROWN",
      *       "face": {
-     *         "eyeHeight": 2,
-     *         "eyeSpacing": 3,
-     *         "eyeSize": 2,
-     *         "mouthHeight": 1,
-     *         "mouthSize": 2
+     *         "eyeSize": 3,
+     *         "browSize": 3,
+     *         "browHeight": 3
      *       },
      *       "updatedAt": "2026-12-19T15:00:00Z",
      *       "xpAwarded": 25
@@ -3210,8 +3762,80 @@ export interface components {
       /** Format: int32 */
       xpAwarded?: number
     }
-    /** @enum {string} */
-    BadgeCategory: 'MOVIES' | 'VARIETY' | 'MOMENTS' | 'SOCIAL'
+    /**
+     * @description Kategorien der Abzeichen und Anzahl der versteckten
+     * @example {
+     *       "categories": [
+     *         {
+     *           "key": "SERIES",
+     *           "nameDe": "Filmreihen",
+     *           "nameEn": "Movie series"
+     *         }
+     *       ],
+     *       "hiddenTotal": 17
+     *     }
+     */
+    BadgeCategoriesResponse: {
+      categories?: components['schemas']['BadgeCategoryResponse'][]
+      /** Format: int32 */
+      hiddenTotal?: number
+    }
+    /**
+     * @description Kategorie in der Verwaltung
+     * @example {
+     *       "key": "SERIES",
+     *       "nameDe": "Filmreihen",
+     *       "nameEn": "Movie series",
+     *       "sortOrder": 50,
+     *       "milestones": 12
+     *     }
+     */
+    BadgeCategoryAdminResponse: {
+      key?: string
+      nameDe?: string
+      nameEn?: string
+      /** Format: int32 */
+      sortOrder?: number
+      /** Format: int64 */
+      milestones?: number
+    }
+    /**
+     * @description Neue Reihenfolge der Kategorien
+     * @example {
+     *       "keys": [
+     *         "MOVIES",
+     *         "GENRES",
+     *         "SERIES"
+     *       ]
+     *     }
+     */
+    BadgeCategoryOrderRequest: {
+      keys: string[]
+    }
+    /**
+     * @description Namen einer Kategorie
+     * @example {
+     *       "nameDe": "Klassiker",
+     *       "nameEn": "Classics"
+     *     }
+     */
+    BadgeCategoryRequest: {
+      nameDe: string
+      nameEn: string
+    }
+    /**
+     * @description Kategorie der Abzeichen
+     * @example {
+     *       "key": "SERIES",
+     *       "nameDe": "Filmreihen",
+     *       "nameEn": "Movie series"
+     *     }
+     */
+    BadgeCategoryResponse: {
+      key?: string
+      nameDe?: string
+      nameEn?: string
+    }
     /**
      * @description Angepinnte Abzeichen im Profil
      * @example {
@@ -3245,12 +3869,13 @@ export interface components {
      *       "descriptionDe": "10 Filme gesehen",
      *       "descriptionEn": "10 movies watched",
      *       "imageUrl": null,
-     *       "pinPosition": null
+     *       "pinPosition": null,
+     *       "xp": 25
      *     }
      */
     BadgeResponse: {
       key?: string
-      category?: components['schemas']['BadgeCategory']
+      category?: string
       type?: components['schemas']['MilestoneType']
       nameDe?: string
       nameEn?: string
@@ -3269,6 +3894,8 @@ export interface components {
       imageUrl?: string
       /** Format: int32 */
       pinPosition?: number
+      /** Format: int32 */
+      xp?: number
     }
     CollectionRef: {
       /** Format: int64 */
@@ -3298,7 +3925,17 @@ export interface components {
      *       "enabled": true,
      *       "sortOrder": 50,
      *       "imageUrl": null,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "hair": {
+     *         "length": "MEDIUM",
+     *         "texture": "STRAIGHT",
+     *         "shape": "UPDO"
+     *       },
+     *       "placement": {
+     *         "height": 0,
+     *         "size": 100,
+     *         "spacing": 0
+     *       }
      *     }
      */
     CosmeticAdminResponse: {
@@ -3314,6 +3951,8 @@ export interface components {
       sortOrder?: number
       imageUrl?: string
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /** @enum {string} */
     CosmeticCategory:
@@ -3322,12 +3961,13 @@ export interface components {
       | 'HAIR_BACK'
       | 'BODY'
       | 'FACE'
+      | 'EYEBROWS'
       | 'NOSE'
       | 'MOUTH'
-      | 'SHOES'
-      | 'OUTFIT'
-      | 'HAND_ITEM'
       | 'HAIR_FRONT'
+      | 'OUTFIT'
+      | 'SHOES'
+      | 'HAND_ITEM'
       | 'FACE_ACCESSORY'
       | 'HEADWEAR'
       | 'PET'
@@ -3344,7 +3984,9 @@ export interface components {
      *       "nameDe": "Regie-Kappe",
      *       "nameEn": "Director's cap",
      *       "enabled": true,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "hair": null,
+     *       "placement": null
      *     }
      */
     CosmeticCreateRequest: {
@@ -3357,21 +3999,39 @@ export interface components {
       nameEn: string
       enabled?: boolean
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /**
      * @description Neue Reihenfolge der Teile einer Ebene
      * @example {
      *       "category": "SHOES",
      *       "keys": [
-     *         "shoes_loafer_black",
-     *         "shoes_sneaker_black",
-     *         "shoes_red_sneaker"
+     *         "shoes_boot_wheat",
+     *         "shoes_trainer_white",
+     *         "shoes_canvas_black"
      *       ]
      *     }
      */
     CosmeticOrderRequest: {
       category: components['schemas']['CosmeticCategory']
       keys: string[]
+    }
+    /**
+     * @description Feinjustierung im Gesicht für die Standardstufe, einer Frisur oder Kopfbedeckung
+     * @example {
+     *       "height": 4,
+     *       "size": 90,
+     *       "spacing": -2
+     *     }
+     */
+    CosmeticPlacement: {
+      /** Format: int32 */
+      height: number
+      /** Format: int32 */
+      size: number
+      /** Format: int32 */
+      spacing: number
     }
     /**
      * @description Cosmetic mit Freischaltstatus
@@ -3391,7 +4051,17 @@ export interface components {
      *       "nameEn": "Popcorn bun",
      *       "imageUrl": null,
      *       "unlocked": false,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "hair": {
+     *         "length": "MEDIUM",
+     *         "texture": "STRAIGHT",
+     *         "shape": "UPDO"
+     *       },
+     *       "placement": {
+     *         "height": 0,
+     *         "size": 100,
+     *         "spacing": 0
+     *       }
      *     }
      */
     CosmeticResponse: {
@@ -3405,6 +4075,8 @@ export interface components {
       imageUrl?: string
       unlocked?: boolean
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /**
      * @description Geändertes Cosmetic
@@ -3415,7 +4087,9 @@ export interface components {
      *       "nameDe": "Popcorn-Dutt",
      *       "nameEn": "Popcorn bun",
      *       "enabled": false,
-     *       "blocksHairBack": false
+     *       "blocksHairBack": false,
+     *       "hair": null,
+     *       "placement": null
      *     }
      */
     CosmeticUpdateRequest: {
@@ -3426,6 +4100,8 @@ export interface components {
       nameEn: string
       enabled?: boolean
       blocksHairBack?: boolean
+      hair?: components['schemas']['HairTraits']
+      placement?: components['schemas']['CosmeticPlacement']
     }
     /**
      * @description Film eintragen
@@ -3597,7 +4273,35 @@ export interface components {
       scoringMode: components['schemas']['ScoringMode']
     }
     /** @enum {string} */
-    HairColor: 'BLACK' | 'DARK_BROWN' | 'CHESTNUT' | 'BLOND' | 'GINGER' | 'PINK' | 'TEAL' | 'SILVER'
+    HairColor:
+      | 'BLACK'
+      | 'DARK_BROWN'
+      | 'CHESTNUT'
+      | 'LIGHT_BROWN'
+      | 'BLOND'
+      | 'GINGER'
+      | 'PINK'
+      | 'TEAL'
+      | 'SILVER'
+    /** @enum {string} */
+    HairLength: 'SHORT' | 'MEDIUM' | 'LONG'
+    /** @enum {string} */
+    HairShape: 'OPEN' | 'UPDO'
+    /** @enum {string} */
+    HairTexture: 'STRAIGHT' | 'WAVY' | 'CURLY'
+    /**
+     * @description Merkmale einer Frisur zum Filtern
+     * @example {
+     *       "length": "SHORT",
+     *       "texture": "CURLY",
+     *       "shape": "OPEN"
+     *     }
+     */
+    HairTraits: {
+      length: components['schemas']['HairLength']
+      texture?: components['schemas']['HairTexture']
+      shape: components['schemas']['HairShape']
+    }
     /**
      * Format: date-time
      * @example 2022-03-10T16:15:50Z
@@ -3639,7 +4343,8 @@ export interface components {
      *       "hidden": false,
      *       "descriptionDe": "10 Filme gesehen",
      *       "descriptionEn": "10 movies watched",
-     *       "imageUrl": null
+     *       "imageUrl": null,
+     *       "fromSheet": true
      *     }
      */
     MilestoneAdminResponse: {
@@ -3647,7 +4352,7 @@ export interface components {
       type?: components['schemas']['MilestoneType']
       /** Format: int32 */
       target?: number
-      badgeCategory?: components['schemas']['BadgeCategory']
+      badgeCategory?: string
       nameDe?: string
       nameEn?: string
       enabled?: boolean
@@ -3661,6 +4366,7 @@ export interface components {
       descriptionDe?: string
       descriptionEn?: string
       imageUrl?: string
+      fromSheet?: boolean
     }
     /**
      * @description Neuer Meilenstein
@@ -3679,9 +4385,11 @@ export interface components {
       type: components['schemas']['MilestoneType']
       /** Format: int32 */
       target?: number
-      badgeCategory?: components['schemas']['BadgeCategory']
+      badgeCategory?: string
       nameDe?: string
       nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
       enabled?: boolean
     }
     /**
@@ -3747,9 +4455,11 @@ export interface components {
       type: components['schemas']['MilestoneType']
       /** Format: int32 */
       target?: number
-      badgeCategory?: components['schemas']['BadgeCategory']
+      badgeCategory?: string
       nameDe?: string
       nameEn?: string
+      descriptionDe?: string
+      descriptionEn?: string
       enabled?: boolean
     }
     /** @description Details eines Films */
@@ -3870,11 +4580,11 @@ export interface components {
     /**
      * @description Erfahrungspunkte, Level und Spielfeld
      * @example {
-     *       "xp": 1240,
+     *       "xp": 240,
      *       "level": 5,
      *       "maxLevel": 100,
-     *       "levelXp": 1000,
-     *       "nextLevelXp": 1500,
+     *       "levelXp": 210,
+     *       "nextLevelXp": 266,
      *       "world": "CINEMA_HALL",
      *       "worldName": "Kinosaal",
      *       "worldNumber": 1,

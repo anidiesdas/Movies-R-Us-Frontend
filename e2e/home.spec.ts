@@ -14,7 +14,7 @@ async function signIn(page: Page): Promise<void> {
 
 test('Anmelden, Film suchen und Details öffnen', async ({ page }) => {
   await signIn(page)
-  await expect(page.getByAltText('Movies "R" Us mit dem Fledermaus-Maskottchen')).toBeVisible()
+  await expect(page.getByAltText('Movies "R" Us')).toBeVisible()
 
   await page.getByRole('searchbox', { name: 'Filme, Personen und Nutzer suchen' }).fill('inter')
   await page
@@ -131,6 +131,7 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await expect(figure.locator('feFlood').first()).toHaveAttribute('style', /--color-avatar-skin-5/)
   // Farbvarianten der Kleidung wählt man über die Farbkreise über der Kachel „Pulli & Jeans“
   await page.locator('label[for="avatar-category-OUTFIT"]').click()
+  await page.locator('label[for="avatar-part-outfit_sweater_blue_jeans"]').click()
   await page.locator('label[for="avatar-color-outfit_sweater_black_jeans"]').click()
   await expect(page.locator('#avatar-part-outfit_sweater_black_jeans')).toBeChecked()
 
@@ -139,16 +140,19 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await page.locator('label[for="avatar-hair-color-GINGER"]').click()
   await page.locator('label[for="avatar-part-hair_quiff"]').click()
   await expect(page.locator('#avatar-part-hair_quiff')).toBeChecked()
-  await expect(page.getByRole('radio', { name: 'Popcorn-Dutt' })).toBeDisabled()
   // Gesperrtes Teil: Schloss oben rechts, Antippen zeigt den Hinweis
+  await page.locator('label[for="avatar-category-HEADWEAR"]').click()
+  await expect(page.getByRole('radio', { name: 'Basecap' })).toBeDisabled()
   const hint = 'Wie du dieses Teil freischaltest, ist noch geheim.'
   const lock = page.getByRole('button', { name: hint }).first()
   await lock.click()
   await expect(page.getByRole('tooltip', { name: hint }).first()).toBeVisible()
 
-  // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur
+  // Augen und Mund wie bei einer Spielfigur verschieben, auch per Tastatur; die Augenbrauen haben
+  // im selben Reiter eigene Regler
   await page.locator('label[for="avatar-category-FACE"]').click()
-  const eyeHeight = page.getByRole('slider', { name: 'Höhe' })
+  await expect(page.getByRole('slider', { name: 'Brauenhöhe' })).toBeVisible()
+  const eyeHeight = page.getByRole('slider', { name: 'Augenhöhe' })
   await eyeHeight.focus()
   await page.keyboard.press('ArrowRight')
   await expect(eyeHeight).toHaveValue('3')
@@ -156,7 +160,7 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   await page.locator('label[for="avatar-category-MOUTH"]').click()
   await page.locator('label[for="avatar-part-mouth_laugh"]').click()
   await expect(page.locator('#avatar-part-mouth_laugh')).toBeChecked()
-  await page.getByRole('slider', { name: 'Größe' }).fill('3')
+  await page.getByRole('slider', { name: 'Mundgröße' }).fill('3')
   await page.getByRole('button', { name: 'Avatar speichern' }).click()
 
   await expect(page.getByText('Avatar gespeichert.')).toBeVisible()
@@ -245,4 +249,32 @@ test('Profil: Abzeichen anpinnen und wieder lösen', async ({ page }) => {
 
   await pin.click()
   await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()
+})
+
+test('Abzeichen stehen nach Kategorien, der Tooltip bleibt im Bildschirm', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/progress')
+
+  const movies = page.getByRole('region', { name: 'Filme sammeln' })
+  await expect(movies.getByText('1 von 6 freigeschaltet')).toBeVisible()
+  await expect(movies.getByText('10 Filme gesehen')).toBeHidden()
+  await movies.getByRole('button', { name: 'Kleine Tüte Popcorn' }).hover()
+  await expect(movies.getByText('10 Filme gesehen')).toBeVisible()
+  await expect(movies.getByText('1 von 10', { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(movies.getByText('10 Filme gesehen')).toBeHidden()
+
+  await page.setViewportSize({ width: 360, height: 740 })
+  const hidden = page.getByRole('region', { name: 'Versteckt' })
+  await expect(hidden.getByText('0 von 2 freigeschaltet')).toBeVisible()
+  await hidden.getByRole('button', { name: 'Geheim' }).first().click()
+  const tooltip = page.getByRole('tooltip').filter({ visible: true })
+  await expect(tooltip).toHaveCount(1)
+  const box = await tooltip.boundingBox()
+  expect(box?.x).toBeGreaterThanOrEqual(0)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
 })
