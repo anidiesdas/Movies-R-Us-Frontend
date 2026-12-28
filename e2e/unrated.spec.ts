@@ -21,7 +21,7 @@ test('Gesehenen Film ohne Punkte später unter „Unbewertet“ bewerten', async
   await page.getByRole('button', { name: 'Als gesehen speichern' }).click()
   await expect(page.getByText('Gesehen am')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Meine Filme' }).first().click()
+  await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).first().click()
   await page.getByRole('tab', { name: /Unbewertet/ }).click()
   await expect(page.getByRole('group', { name: 'Interstellar bewerten' })).toBeVisible()
   // Pfeiltasten zeigen nur eine Vorschau, Enter bewertet
