@@ -19,7 +19,7 @@ describe('TrackerView', () => {
   it('zeigt gesehene Filme mit Datum, Bewertung und Zahlen', async () => {
     const { wrapper } = await openList()
 
-    expect(wrapper.get('h1').text()).toBe(de.tracker.title)
+    expect(wrapper.get('h1').text()).toBe('@ani')
     const item = wrapper.get('.tracker-view__item')
     expect(item.text()).toContain('Chihiros Reise ins Zauberland')
     expect(item.get('time').attributes('datetime')).toBe('2026-11-21')
@@ -84,7 +84,7 @@ describe('TrackerView', () => {
   it('zeigt Level und XP und meldet XP und Abzeichen nach „nochmal gesehen“', async () => {
     const { wrapper } = await openList()
     // Chihiro: gesehen (10), bewertet (4) und Abzeichen „Klappe, die Erste!“ (25)
-    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(1, 39))
+    expect(wrapper.get('.my-profile__level').text()).toBe(de.xp.badge(1, 39))
 
     // Nochmal gesehen (3), dazu das Abzeichen „Zurückspulen“ (25)
     const button = wrapper
@@ -96,7 +96,7 @@ describe('TrackerView', () => {
     expect(wrapper.text()).toContain(de.entry.rewatchCount(1))
     expect(wrapper.get('.xp-toast').text()).toContain(de.xp.gained(28))
     expect(wrapper.get('.xp-toast').text()).toContain(de.badges.earnedToast('Zurückspulen'))
-    expect(wrapper.get('.tracker-view__level').text()).toBe(de.xp.badge(2, 67))
+    expect(wrapper.get('.my-profile__level').text()).toBe(de.xp.badge(2, 67))
     wrapper.unmount()
   })
 })

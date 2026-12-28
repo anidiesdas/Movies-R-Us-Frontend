@@ -7,30 +7,12 @@ import type { MascotPose } from '@/assets/brand/mascot'
 import AppIcon from '@/components/AppIcon.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import UserAvatar from '@/components/UserAvatar.vue'
-import { useAvatarStore } from '@/stores/avatar'
 import { useBrokenImages } from '@/composables/useBrokenImages'
 import { formatDateTime, formatDay, toDay } from '@/composables/useFormat'
 import { t } from '@/i18n'
-import { lastMonth, type PageTarget } from '@/router/sitemap'
-import { useAuthStore } from '@/stores/auth'
 import { useEntriesStore } from '@/stores/entries'
-import { useProgressStore } from '@/stores/progress'
 
 const entries = useEntriesStore()
-const auth = useAuthStore()
-const avatar = useAvatarStore()
-const progress = useProgressStore()
-
-/** Weitere Seiten rund um die eigenen Filme (Gerüst, siehe Seitenplan) */
-const TOOLS: PageTarget[] = [
-  { name: 'stats', icon: 'chart' },
-  { name: 'progress', icon: 'trophy' },
-  { name: 'recap', icon: 'sparkle', params: { period: lastMonth() } },
-  { name: 'import', icon: 'upload' },
-  { name: 'this-or-that', icon: 'star' },
-  { name: 'tier-list', icon: 'chart' },
-]
 const route = useRoute()
 const router = useRouter()
 const images = useBrokenImages()
@@ -136,52 +118,6 @@ function formatRating(value: number): string {
 
 <template>
   <div class="tracker-view">
-    <header class="tracker-view__header">
-      <div v-if="auth.user" class="tracker-view__me">
-        <UserAvatar
-          :name="auth.user.username"
-          :parts="avatar.parts"
-          :skin-tone="avatar.skinTone"
-          :hair-color="avatar.hairColor"
-          :eye-color="avatar.eyeColor"
-          :face="avatar.face"
-          size="large"
-        />
-        <RouterLink
-          :to="{ name: 'avatar' }"
-          class="tracker-view__edit-avatar"
-          :aria-label="t.tracker.editAvatar"
-          :title="t.tracker.editAvatar"
-        >
-          <AppIcon name="edit" :size="18" />
-        </RouterLink>
-      </div>
-      <div class="tracker-view__heading">
-        <h1 class="tracker-view__page-title">{{ t.tracker.title }}</h1>
-        <p class="tracker-view__intro">{{ t.tracker.intro }}</p>
-        <RouterLink :to="{ name: 'progress' }" class="tracker-view__level">
-          <AppIcon name="trophy" :size="16" />
-          {{
-            progress.progress
-              ? t.xp.badge(progress.progress.level, progress.progress.xp)
-              : t.tracker.level
-          }}
-        </RouterLink>
-      </div>
-    </header>
-
-    <nav class="tracker-view__tools" :aria-label="t.tracker.toolsLabel">
-      <RouterLink
-        v-for="tool in TOOLS"
-        :key="tool.name"
-        :to="{ name: tool.name, params: tool.params }"
-        class="button tracker-view__tool"
-      >
-        <AppIcon :name="tool.icon" :size="18" />
-        {{ t.pageLinks[tool.name] }}
-      </RouterLink>
-    </nav>
-
     <section class="tracker-view__stats" :aria-label="t.tracker.stats.label">
       <dl class="tracker-view__stat">
         <dt>{{ t.tracker.stats.watched }}</dt>
@@ -365,70 +301,6 @@ function formatRating(value: number): string {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-
-.tracker-view__header {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.tracker-view__heading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.tracker-view__me {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.tracker-view__edit-avatar {
-  position: absolute;
-  right: -0.25rem;
-  bottom: -0.25rem;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  color: var(--color-on-primary);
-  background-color: var(--color-primary);
-  border: 2px solid var(--color-surface);
-  border-radius: 50%;
-}
-
-.tracker-view__level {
-  display: inline-flex;
-  gap: 0.375rem;
-  align-items: center;
-  align-self: flex-start;
-  font-weight: 700;
-  color: var(--color-link);
-}
-
-.tracker-view__edit-avatar:focus-visible,
-.tracker-view__level:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-.tracker-view__tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tracker-view__tool {
-  text-decoration: none;
-}
-
-.tracker-view__page-title {
-  font-size: 2rem;
-}
-
-.tracker-view__intro {
-  color: var(--color-text-muted);
 }
 
 .tracker-view__stats {

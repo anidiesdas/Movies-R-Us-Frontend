@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BadgeCollection from '@/components/BadgeCollection.vue'
+import BadgeGrid from '@/components/BadgeGrid.vue'
 import BrandMascot from '@/components/BrandMascot.vue'
 import { badgeCollections } from '@/composables/useBadgeCollections'
 import { t } from '@/i18n'
@@ -89,13 +90,15 @@ function stateText(state: 'done' | 'current' | 'open'): string {
   <div class="progress-view">
     <header class="progress-view__header">
       <div>
-        <h1>{{ t.progress.title }}</h1>
+        <h2>{{ t.progress.title }}</h2>
         <p class="progress-view__intro">{{ t.progress.intro }}</p>
       </div>
       <BrandMascot class="progress-view__mascot" pose="hero" />
     </header>
 
     <p v-if="error" class="notice notice--error" role="alert">{{ error }}</p>
+
+    <BadgeGrid />
 
     <template v-if="current">
       <section class="card progress-view__level" aria-labelledby="progress-level">
@@ -124,9 +127,9 @@ function stateText(state: 'done' | 'current' | 'open'): string {
       </section>
 
       <section class="card progress-view__world" aria-labelledby="progress-world">
-        <h2 id="progress-world" class="section-title">
+        <h3 id="progress-world" class="section-title">
           {{ t.progress.world(current.worldNumber, current.worldName) }}
-        </h2>
+        </h3>
         <ol class="progress-view__board" :aria-label="t.progress.boardLabel(current.worldName)">
           <li
             v-for="field in fields"
@@ -150,7 +153,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
     </template>
 
     <section id="badges" class="card progress-view__badges" aria-labelledby="progress-badges">
-      <h2 id="progress-badges" class="section-title">{{ t.badges.title }}</h2>
+      <h3 id="progress-badges" class="section-title">{{ t.badges.title }}</h3>
       <p class="progress-view__intro">{{ t.badges.intro }}</p>
       <p v-if="badgesError" class="notice notice--error" role="alert">{{ badgesError }}</p>
       <template v-if="progress.badges && progress.categories">
@@ -166,7 +169,7 @@ function stateText(state: 'done' | 'current' | 'open'): string {
     </section>
 
     <section class="card" aria-labelledby="progress-how">
-      <h2 id="progress-how" class="section-title">{{ t.progress.howTitle }}</h2>
+      <h3 id="progress-how" class="section-title">{{ t.progress.howTitle }}</h3>
       <ul class="progress-view__how">
         <li v-for="item in t.progress.how" :key="item.action" class="progress-view__how-item">
           <span>{{ item.action }}</span>

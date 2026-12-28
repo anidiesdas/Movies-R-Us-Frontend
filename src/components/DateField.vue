@@ -11,8 +11,26 @@ import { t } from '@/i18n'
  * Eingabe ungültig ist.
  */
 const props = withDefaults(
-  defineProps<{ label: string; max?: string | null; hint?: string | null }>(),
-  { max: null, hint: null },
+  defineProps<{
+    label: string
+    max?: string | null
+    hint?: string | null
+    /** Meldung, wenn das Datum nach `max` liegt; ohne Angabe „nicht in der Zukunft“ */
+    maxError?: string | null
+    /** Feldfehler vom Server, solange die eigene Prüfung nichts meldet */
+    error?: string | null
+    /** Knöpfe „Heute“ und „Gestern“; beim Geburtsdatum aus */
+    quickPicks?: boolean
+    autocomplete?: string
+  }>(),
+  {
+    max: null,
+    hint: null,
+    maxError: null,
+    error: null,
+    quickPicks: true,
+    autocomplete: 'off',
+  },
 )
 
 const model = defineModel<string>({ required: true })
@@ -34,15 +52,18 @@ watch(model, (day) => {
 })
 
 const parsed = computed(() => inputToDay(text.value))
-const error = computed(() => {
+const ownError = computed(() => {
   if (!touched.value && parsed.value === null) {
     return null
   }
   if (parsed.value === null) {
     return t.dateField.invalid
   }
-  return props.max !== null && parsed.value > props.max ? t.dateField.future : null
+  return props.max !== null && parsed.value > props.max
+    ? (props.maxError ?? t.dateField.future)
+    : null
 })
+const error = computed(() => ownError.value ?? props.error)
 
 function onInput(): void {
   const day = parsed.value
@@ -71,7 +92,7 @@ function pick(offsetDays: number): void {
           class="date-field__input"
           type="text"
           inputmode="numeric"
-          autocomplete="off"
+          :autocomplete="props.autocomplete"
           :placeholder="t.dateField.placeholder"
           :aria-invalid="error ? 'true' : undefined"
           :aria-describedby="`${id}-hint`"
@@ -79,12 +100,14 @@ function pick(offsetDays: number): void {
           @blur="touched = true"
         />
       </label>
-      <button type="button" class="button button--small" @click="pick(0)">
-        {{ t.dateField.today }}
-      </button>
-      <button type="button" class="button button--small button--ghost" @click="pick(1)">
-        {{ t.dateField.yesterday }}
-      </button>
+      <template v-if="props.quickPicks">
+        <button type="button" class="button button--small" @click="pick(0)">
+          {{ t.dateField.today }}
+        </button>
+        <button type="button" class="button button--small button--ghost" @click="pick(1)">
+          {{ t.dateField.yesterday }}
+        </button>
+      </template>
     </div>
     <p
       :id="`${id}-hint`"

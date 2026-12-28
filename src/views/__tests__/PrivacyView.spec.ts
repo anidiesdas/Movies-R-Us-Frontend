@@ -28,7 +28,7 @@ describe('PrivacyView', () => {
   it('erklärt, welche Daten gespeichert werden', async () => {
     const { wrapper } = await openPrivacy()
 
-    expect(wrapper.get('h1').text()).toBe(de.privacy.title)
+    expect(wrapper.get('.privacy-view__title').text()).toBe(de.privacy.title)
     expect(wrapper.text()).toContain(de.privacy.dataPoints[0])
     wrapper.unmount()
   })

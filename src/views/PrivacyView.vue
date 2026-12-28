@@ -44,12 +44,12 @@ async function confirmDelete(): Promise<void> {
 <template>
   <div class="privacy-view">
     <header class="privacy-view__header">
-      <h1 class="privacy-view__title">{{ t.privacy.title }}</h1>
+      <h2 class="privacy-view__title">{{ t.privacy.title }}</h2>
       <p class="privacy-view__intro">{{ t.privacy.intro }}</p>
     </header>
 
     <section class="card privacy-view__section">
-      <h2 class="section-title">{{ t.privacy.dataTitle }}</h2>
+      <h3 class="section-title">{{ t.privacy.dataTitle }}</h3>
       <ul class="privacy-view__points">
         <li v-for="point in t.privacy.dataPoints" :key="point" class="privacy-view__point">
           <AppIcon name="shield" :size="18" class="privacy-view__point-icon" />
@@ -59,7 +59,7 @@ async function confirmDelete(): Promise<void> {
     </section>
 
     <section class="card privacy-view__section">
-      <h2 class="section-title">{{ t.profile.sessionsTitle }}</h2>
+      <h3 class="section-title">{{ t.profile.sessionsTitle }}</h3>
       <p class="privacy-view__hint">{{ t.profile.sessionsIntro }}</p>
       <div class="privacy-view__buttons">
         <button type="button" class="button" @click="signOut(false)">
@@ -74,7 +74,7 @@ async function confirmDelete(): Promise<void> {
     </section>
 
     <section class="card privacy-view__section privacy-view__danger">
-      <h2 class="section-title section-title--danger">{{ t.profile.dangerTitle }}</h2>
+      <h3 class="section-title section-title--danger">{{ t.profile.dangerTitle }}</h3>
       <p class="privacy-view__hint">{{ t.profile.dangerIntro }}</p>
       <div class="privacy-view__buttons">
         <button type="button" class="button button--danger" @click="openDelete">

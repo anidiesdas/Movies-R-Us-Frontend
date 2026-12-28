@@ -21,7 +21,8 @@ type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null }
 export type GroupRole = Schemas['GroupRole']
 export type ScoringMode = Schemas['ScoringMode']
 
-export type User = Strict<Schemas['UserResponse']>
+/** Konten von vor den Stammdaten haben noch keine Namen und kein Geburtsdatum */
+export type User = Nullable<Strict<Schemas['UserResponse']>, 'firstName' | 'lastName' | 'birthDate'>
 export type AuthTokens = Omit<Strict<Schemas['AuthTokenResponse']>, 'user'> & { user: User }
 export type RegisterRequest = Schemas['AuthRegisterRequest']
 export type LoginRequest = Schemas['AuthLoginRequest']

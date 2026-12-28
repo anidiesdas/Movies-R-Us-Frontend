@@ -15,6 +15,7 @@ export const de = {
     label: 'Hauptnavigation',
     home: 'Entdecken',
     myMovies: 'Meine Filme',
+    myProfile: 'Mein Profil',
     groups: 'Gruppen',
     profile: 'Profil',
     search: 'Suche',
@@ -68,6 +69,12 @@ export const de = {
       'Bald: Swipen, Minispiele und Filmabende',
     ],
     email: 'E-Mail-Adresse',
+    firstName: 'Vorname',
+    lastName: 'Nachname',
+    birthDate: 'Geburtsdatum',
+    birthDateHint: (age: number) =>
+      `Format TT.MM.JJJJ. Du musst mindestens ${String(age)} Jahre alt sein.`,
+    tooYoung: (age: number) => `Du musst mindestens ${String(age)} Jahre alt sein.`,
     password: 'Passwort',
     passwordHint: 'Mindestens 10 Zeichen.',
     loginSubmit: 'Anmelden',
@@ -188,6 +195,7 @@ export const de = {
     settings: 'App-Einstellungen',
     theme: 'Design',
     language: 'Sprache',
+    languageShort: { de: 'DE', en: 'EN' },
     logout: 'Abmelden',
     shareTitle: 'Movies "R" Us',
     shareText: 'Tracke deine Filme und schau sie mit deinen Leuten: Komm zu Movies "R" Us!',
@@ -507,6 +515,7 @@ export const de = {
   },
   badges: {
     title: 'Abzeichen',
+    profileTitle: 'Deine Abzeichen im Profil',
     intro: 'Fahr über ein Abzeichen oder tipp es an, um zu sehen, was du dafür tun musst.',
     summary: (earned: number, total: number) => `${String(earned)} von ${String(total)} Abzeichen`,
     hiddenCategory: 'Versteckt',
@@ -880,6 +889,28 @@ export const de = {
   },
   profile: {
     title: 'Mein Profil',
+    sectionsLabel: 'Bereiche deines Profils',
+    sections: {
+      list: 'Filme',
+      stats: 'Statistik',
+      progress: 'Fortschritt und Abzeichen',
+      recap: 'Rückblick',
+      import: 'Import und Export',
+      'this-or-that': 'Dies oder das',
+      'tier-list': 'Tierlist',
+    },
+    edit: 'Profil bearbeiten',
+    editTitle: 'Profil bearbeiten',
+    editIntro: 'Deine Stammdaten und alles, damit die App gut zu dir passt. Nur du siehst sie.',
+    editSectionsLabel: 'Bereiche der Einstellungen',
+    editSections: {
+      'profile-edit': 'Stammdaten',
+      privacy: 'Privatsphäre',
+      settings: 'App',
+    },
+    backToProfile: 'Zurück zu Mein Profil',
+    pinnedLabel: 'Angepinnte Abzeichen',
+    level: (level: number) => `Level ${String(level)}`,
     memberSince: (date: string) => `Dabei seit ${date}`,
     memberFor: (days: number) =>
       days === 0
@@ -887,7 +918,12 @@ export const de = {
         : days === 1
           ? 'Seit 1 Tag dabei'
           : `Seit ${String(days)} Tagen dabei`,
-    detailsTitle: 'Über mich',
+    accountTitle: 'Konto',
+    appTitle: 'Damit die App zu dir passt',
+    accountIntro: 'Diese Angaben sieht niemand außer dir.',
+    emailHint: 'Mit dieser Adresse meldest du dich an.',
+    namesMissing:
+      'Trag bitte Vor- und Nachname und Geburtsdatum ein; dein Konto ist älter als diese Felder.',
     country: 'Land',
     countryHint: 'Für Streaming-Anbieter und Kinostarts.',
     servicesTitle: 'Meine Streamingdienste',

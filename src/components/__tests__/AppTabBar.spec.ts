@@ -5,7 +5,7 @@ import { de } from '@/i18n/de'
 
 import AppTabBar from '../AppTabBar.vue'
 
-const USER = { userName: 'Ani', email: 'ani@example.org' }
+const USER = { userName: 'Ani' }
 
 describe('AppTabBar', () => {
   it('zeigt die drei Bereiche als Symbole mit zugänglichem Namen', () => {
@@ -18,7 +18,7 @@ describe('AppTabBar', () => {
       .findAllComponents(RouterLinkStub)
       .map((link) => link.attributes('aria-label'))
 
-    expect(labels).toEqual([de.nav.home, de.nav.myMovies, de.nav.groups])
+    expect(labels).toEqual([de.nav.home, de.nav.myProfile, de.nav.groups])
     expect(wrapper.text()).toBe('')
   })
 

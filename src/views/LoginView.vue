@@ -6,8 +6,10 @@ import type { MascotPose } from '@/assets/brand/mascot'
 import logoWordmark from '@/assets/brand/logo-wordmark-tight.webp'
 import AppIcon from '@/components/AppIcon.vue'
 import BrandMascot from '@/components/BrandMascot.vue'
+import DateField from '@/components/DateField.vue'
 import FormField from '@/components/FormField.vue'
 import UsernameField from '@/components/UsernameField.vue'
+import { latestBirthDate, MIN_AGE } from '@/composables/useBirthDate'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { normalizeUsername } from '@/composables/useUsername'
 import { t } from '@/i18n'
@@ -20,7 +22,15 @@ const route = useRoute()
 const router = useRouter()
 const errors = useFormErrors()
 
-const form = reactive({ email: '', password: '', username: '' })
+const form = reactive({
+  email: '',
+  password: '',
+  username: '',
+  firstName: '',
+  lastName: '',
+  birthDate: '',
+})
+const maxBirthDate = latestBirthDate()
 const busy = ref(false)
 
 const isRegister = computed(() => props.mode === 'register')
@@ -48,7 +58,12 @@ async function submit(): Promise<void> {
   errors.reset()
   try {
     if (isRegister.value) {
-      await auth.register({ ...form, username: normalizeUsername(form.username) })
+      await auth.register({
+        ...form,
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        username: normalizeUsername(form.username),
+      })
     } else {
       await auth.login({ email: form.email, password: form.password })
     }
@@ -109,11 +124,37 @@ async function submit(): Promise<void> {
           required
           :error="errors.field('email')"
         />
-        <UsernameField
-          v-if="isRegister"
-          v-model="form.username"
-          :error="errors.field('username')"
-        />
+        <template v-if="isRegister">
+          <UsernameField v-model="form.username" :error="errors.field('username')" />
+          <div class="login-view__names">
+            <FormField
+              v-model="form.firstName"
+              :label="t.auth.firstName"
+              autocomplete="given-name"
+              :maxlength="50"
+              required
+              :error="errors.field('firstName')"
+            />
+            <FormField
+              v-model="form.lastName"
+              :label="t.auth.lastName"
+              autocomplete="family-name"
+              :maxlength="50"
+              required
+              :error="errors.field('lastName')"
+            />
+          </div>
+          <DateField
+            v-model="form.birthDate"
+            :label="t.auth.birthDate"
+            :max="maxBirthDate"
+            :max-error="t.auth.tooYoung(MIN_AGE)"
+            :hint="t.auth.birthDateHint(MIN_AGE)"
+            :quick-picks="false"
+            autocomplete="bday"
+            :error="errors.field('birthDate')"
+          />
+        </template>
         <FormField
           v-model="form.password"
           :label="t.auth.password"
@@ -287,6 +328,12 @@ async function submit(): Promise<void> {
   flex-direction: column;
   gap: 1rem;
   margin-top: 0.5rem;
+}
+
+.login-view__names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1rem;
 }
 
 .login-view__submit {

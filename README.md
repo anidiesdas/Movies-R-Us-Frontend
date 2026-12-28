@@ -8,13 +8,13 @@ Sozialer Film-Tracker für dich und deine Gruppen. Dieses Repository enthält di
 
 Alle Funktionen sind Pflicht, außer den beiden optionalen am Ende. Wie sie im Frontend umgesetzt sind, steht unter [Funktionen im Detail](#funktionen-im-detail).
 
-Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Meine Filme** (`/list`, eigene Zahlen, Gesehen, Watchlist) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). Profil und Einstellungen öffnet ein Menü am Avatar, am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste: Profil bearbeiten, Avatar ändern, Fortschritt und Abzeichen, Privatsphäre, App-Einstellungen, Teilen, Design (Hell, Dunkel, wie das System) und Abmelden.
+Die App hat **drei getrennte Bereiche**: **Entdecken** (`/`), **Mein Profil** (`/profile`) und **Gruppen** (`/groups`). Am Desktop stehen sie oben in der Kopfzeile, am Handy als Symbole in einer schwebenden, abgerundeten Tab-Leiste unten (wie bei Instagram). „Mein Profil“ hat einen festen Kopf mit Avatar, `@nutzername`, Datum der Registrierung, Level und angepinnten Abzeichen; darunter wechselt eine Reiterleiste wie bei tracker.gg den Inhalt: Filme (Zahlen, Gesehen, Watchlist), Statistik, Fortschritt und Abzeichen, Rückblick, Import und Export, Dies oder das, Tierlist. Das Menü am Avatar (am Desktop oben rechts, am Handy ganz rechts in der Tab-Leiste) ist kompakt: Profil bearbeiten, Teilen, Design (Hell, Dunkel, wie das System) und Sprache als je eine Umschaltleiste, Abmelden. „Profil bearbeiten“ (`/profile/edit`) hat die Reiter Stammdaten (E-Mail, Vor- und Nachname, Geburtsdatum, Nutzername, Land, Streamingdienste, Passwort), Privatsphäre und App-Einstellungen.
 
 ### Start und eigene Filme
 
 - **Deutsch und Englisch:** die ganze Oberfläche in beiden Sprachen, Datum als `17.12.2026` bzw. `17/12/2026`
 - **Stöbern ohne Konto** wie bei TMDB oder IMDb: Trends, Suche, Filmdetails, Trailer und Anbieter
-- **Registrierung und Login** (JWT), Profil mit Land und eigenen Streamingdiensten; das Profil zeigt Datum und Uhrzeit der Registrierung und seit wie vielen Tagen man dabei ist
+- **Registrierung und Login** (JWT) mit Vor- und Nachname und Geburtsdatum (mindestens 16 Jahre); Stammdaten, Land und eigene Streamingdienste unter „Profil bearbeiten“; „Mein Profil“ zeigt das Datum der Registrierung und seit wie vielen Tagen man dabei ist, die E-Mail nur „Profil bearbeiten“
 - **Onboarding-Swipe:** den Filmgeschmack in wenigen Minuten per Swipe erfassen, auch ganze Filmreihen (eine Karte mit drei Postern)
 - **Mitlernendes Geschmacksprofil:** Swipes, Bewertungen, „Dies oder das“ und Trailer-Feed schärfen das Profil laufend
 - **Minispiele:** „Dies oder das“ (zwei zufällige gesehene Filme, einen wählen, daraus entsteht eine persönliche Rangliste) und Tierlist
@@ -171,19 +171,21 @@ src/
 │   ├── TrailerFeedView.vue
 │   ├── ThisOrThatView.vue      Minispiel „Dies oder das“
 │   ├── TierListView.vue        Minispiel Tierlist
-│   ├── TrackerView.vue         „Meine Filme“: Zahlen, Gesehen, Watchlist; später Import und Export
+│   ├── MyProfileView.vue       „Mein Profil“: fester Kopf, Reiter für die Seiten darunter
+│   ├── TrackerView.vue         Reiter „Filme“: Zahlen, Gesehen, Watchlist
 │   ├── ScanView.vue
 │   ├── MovieDetailView.vue
 │   ├── StatsView.vue           Diagramme und Geschmackslandkarte
 │   ├── RecapView.vue
 │   ├── ProgressView.vue        Spielfeld mit Level, Abzeichen und Timeline
-│   ├── AvatarView.vue          Avatar ändern (Profilmenü, Stift in „Meine Filme“)
+│   ├── AvatarView.vue          Avatar ändern (Stift am Avatar in „Mein Profil“)
 │   ├── ImportView.vue          Import und Export
 │   ├── GroupsView.vue
 │   ├── GroupDetailView.vue     Statistiken, Challenges, Filmabende, Termine
 │   ├── ScreenView.vue          Großbild-Ansicht eines Raums
 │   ├── RemoteView.vue          Handy als Fernbedienung
-│   ├── ProfileView.vue         Profil, Avatar, Dienste, Kalender verbinden
+│   ├── ProfileEditView.vue     „Profil bearbeiten“ mit Reitern
+│   ├── ProfileDetailsView.vue  Reiter Stammdaten: E-Mail, Name, Geburtsdatum, Land, Dienste, Passwort
 │   ├── SettingsView.vue        App-Einstellungen (Design), gelten nur auf dem Gerät
 │   ├── PrivacyView.vue         Daten, Sitzungen, Konto löschen
 │   ├── AdminLoginView.vue      Anmeldung der Verwaltung
@@ -202,7 +204,8 @@ src/
 │   ├── SearchScopeTabs.vue     Reiter der Suche mit Trefferzahl (WAI-ARIA „Tabs“)
 │   ├── PersonCard.vue          Treffer der Personensuche mit bekannten Filmen
 │   ├── ProviderList.vue        mit Länderauswahl und JustWatch-Hinweis
-│   ├── ProfileMenu.vue         Menü am Avatar (Profil, Teilen, Privatsphäre, Einstellungen, Design)
+│   ├── ProfileMenu.vue         Menü am Avatar (Profil bearbeiten, Teilen, Design, Sprache)
+│   ├── SectionTabs.vue         Reiterleiste mit Unterstrich (Mein Profil, Profil bearbeiten)
 │   ├── EntryPanel.vue          Film auf die Watchlist oder als gesehen mit Datum
 │   ├── TasteMap.vue            PixiJS-Karte mit Klängen
 │   ├── ScanCamera.vue
@@ -210,7 +213,7 @@ src/
 │   ├── RoomQrCode.vue
 │   ├── BadgeCollection.vue     Abzeichen einer Kategorie mit „3 von 11 freigeschaltet“
 │   ├── BadgeTile.vue           ein Abzeichen; Voraussetzung, Fortschritt und Belohnung im Tooltip
-│   ├── BadgeGrid.vue           erreichte Abzeichen im Profil, bis zu drei angepinnt
+│   ├── BadgeGrid.vue           erreichte Abzeichen, bis zu drei für den Profilkopf angepinnt
 │   ├── AvatarFigure.vue        zeichnet einen Avatar in 17 Ebenen, ganz oder als Kopf-Ausschnitt
 │   ├── GameBoard.vue           Spielfeld mit Welten und Feldern (PixiJS)
 │   ├── TimelineMarker.vue      Highlight auf einem Feld
@@ -235,7 +238,7 @@ e2e/                    Playwright
 docs/                   Designkonzept
 ```
 
-Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `TrackerView`, `ProfileView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search` und `settings`.
+Die Liste zeigt das Ziel aller Meilensteine. **Umgesetzt** sind bisher: `LoginView` (Anmelden und Registrieren), `HomeView`, `MovieDetailView`, `MyProfileView`, `TrackerView`, `ProfileEditView`, `ProfileDetailsView`, `SettingsView`, `PrivacyView`, `GroupsView`, `GroupDetailView` und `NotFoundView`, die Komponenten in `src/components/` sowie die Stores `auth`, `avatar`, `catalog`, `entries`, `groups`, `progress`, `search` und `settings`.
 
 ## Seitenplan
 
@@ -328,12 +331,12 @@ Unterstützt werden Gruppen-Match und Poster-Quiz.
 
 - **Poster-Quiz:** `QuizBoard` zeigt ein unscharfes Poster, das langsam schärfer wird; wer zuerst richtig rät, bekommt die meisten Punkte.
 - **Gruppen-Challenges:** `ChallengeProgress` zeigt den gemeinsamen Fortschritt.
-- **Abzeichen im Profil:** `BadgeGrid` zeigt die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat. Bis zu drei lassen sich anpinnen und stehen dann ganz vorne.
+- **Abzeichen im Profil:** `BadgeGrid` im Reiter „Fortschritt und Abzeichen“ zeigt die erreichten Abzeichen in der Reihenfolge, in der man sie freigeschaltet hat. Bis zu drei lassen sich anpinnen; sie stehen dann ganz vorne und im Kopf von „Mein Profil“.
 - **Rückblicke:** `RecapCard` erzeugt eine Karte im Hochformat, die sich als Bild speichern oder über die Teilen-Funktion des Handys verschicken lässt.
 
 ### Level, Avatar und Spielfeld
 
-- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar in 17 Ebenen zusammen: eine Figur im 2D-Stil mit Schatten an Hals, Ohren, Armen, Bauch und Beinen, Augenbrauen in der Haarfarbe, Augen, Nase, Mund, zwanzig Frisuren im Urban-Stil mit Glanzlichtern und Schatten (nach Länge sortiert, kurze zuerst, mit Filtern nach Länge, Struktur und Form), Kleidung über der Frisur, Schuhe über der Kleidung (weiße Sneaker, High-Tops, Canvas-Sneaker, Boots, Lederschuhe, Slip-ons, Plüschschuhe zum Bienenkostüm), Brillen (Größe und Höhe einstellbar), Gegenstände in der Hand über der Kleidung mit Händen in der gewählten Hautfarbe (Handy, Boombox, Bubble Tea, Skateboard, Spraydose), Kopfbedeckungen (Basecap, Mütze, Fischerhut, Kopfhörer, Krone), Zubehör, Hintergrund, Rahmen und mehr. Unter „Körper“ und „Nase“ wählt man eine von sechs Hautfarben, unter „Frisur“ eine von neun Haarfarben, die auch die Augenbrauen färbt, und unter „Augen“ eine von neun Augenfarben; die App färbt Figur, Nase, Haare und Iris damit ein. Augen und Augenbrauen (je Größe, Höhe, Abstand, unabhängig voneinander), Nase und Mund (je Größe, Höhe) stellt man mit Schiebereglern in drei Stufen ein; die Augenbrauen wählt man im Reiter „Augen“. Ohne Frisur hat der Avatar eine Glatze. Outfits (T-Shirt & Jeans-Shorts, Kleid, Pulli & Jeans, Anzug, Bienenkostüm) gehören als Ganzes zusammen, Schuhe wählt man getrennt; die Farben von Outfits und Schuhen sind eine Kachel mit Farbkreisen darüber, und jede Farbe lässt sich einzeln freischalten. Welche Ebene man ändert, wählt man wie in einem Shop über eine Leiste mit Symbolen; ein Filter zeigt in Reitern mit gesperrten Teilen alle, nur freigeschaltete oder nur gesperrte, und unter „Meine Outfits“ lassen sich Haare, Kleidung, Schuhe und Zubehör unter einem Namen speichern und wieder anziehen. Jede Auswahl zeigt nur das Teil selbst, ohne Figur; „Zufällig“ würfelt alles neu (Teile, freiwillige Ebenen, Farben und Regler), „Standard“ setzt auf den Vorschlag zurück. Die Vorschau ist groß und steht am Handy über der Auswahl; die Kacheln zeigen nur das Teil, ohne Namen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (Titel und Voraussetzung des Meilensteins, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“). Solange das Team Teile und Meilensteine noch nicht verbunden hat, etwa bei den Kopfbedeckungen, steht dort „Wie du dieses Teil freischaltest, ist noch geheim.“ Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar aus Bildern und SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste, in „Meine Filme“ und im Profil. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert. Alle Avatar-Bilder unter `src/assets/avatar/` (Figur, Gesicht, Frisuren, Kleidung, Schuhe, Brillen, Gegenstände in der Hand, Kopfbedeckungen und Hintergründe) hat das Team eigens für dieses Projekt gezeichnet; sie gehören zum Projekt und sind keine Platzhalter.
+- **Avatar:** In `AvatarView` (`/avatar`) stellt man sich einen Avatar in 17 Ebenen zusammen: eine Figur im 2D-Stil mit Schatten an Hals, Ohren, Armen, Bauch und Beinen, Augenbrauen in der Haarfarbe, Augen, Nase, Mund, zwanzig Frisuren im Urban-Stil mit Glanzlichtern und Schatten (nach Länge sortiert, kurze zuerst, mit Filtern nach Länge, Struktur und Form), Kleidung über der Frisur, Schuhe über der Kleidung (weiße Sneaker, High-Tops, Canvas-Sneaker, Boots, Lederschuhe, Slip-ons, Plüschschuhe zum Bienenkostüm), Brillen (Größe und Höhe einstellbar), Gegenstände in der Hand über der Kleidung mit Händen in der gewählten Hautfarbe (Handy, Boombox, Bubble Tea, Skateboard, Spraydose), Kopfbedeckungen (Basecap, Mütze, Fischerhut, Kopfhörer, Krone), Zubehör, Hintergrund, Rahmen und mehr. Unter „Körper“ und „Nase“ wählt man eine von sechs Hautfarben, unter „Frisur“ eine von neun Haarfarben, die auch die Augenbrauen färbt, und unter „Augen“ eine von neun Augenfarben; die App färbt Figur, Nase, Haare und Iris damit ein. Augen und Augenbrauen (je Größe, Höhe, Abstand, unabhängig voneinander), Nase und Mund (je Größe, Höhe) stellt man mit Schiebereglern in drei Stufen ein; die Augenbrauen wählt man im Reiter „Augen“. Ohne Frisur hat der Avatar eine Glatze. Outfits (T-Shirt & Jeans-Shorts, Kleid, Pulli & Jeans, Anzug, Bienenkostüm) gehören als Ganzes zusammen, Schuhe wählt man getrennt; die Farben von Outfits und Schuhen sind eine Kachel mit Farbkreisen darüber, und jede Farbe lässt sich einzeln freischalten. Welche Ebene man ändert, wählt man wie in einem Shop über eine Leiste mit Symbolen; ein Filter zeigt in Reitern mit gesperrten Teilen alle, nur freigeschaltete oder nur gesperrte, und unter „Meine Outfits“ lassen sich Haare, Kleidung, Schuhe und Zubehör unter einem Namen speichern und wieder anziehen. Jede Auswahl zeigt nur das Teil selbst, ohne Figur; „Zufällig“ würfelt alles neu (Teile, freiwillige Ebenen, Farben und Regler), „Standard“ setzt auf den Vorschlag zurück. Die Vorschau ist groß und steht am Handy über der Auswahl; die Kacheln zeigen nur das Teil, ohne Namen. Gesperrte Teile sind sichtbar, aber ausgegraut, mit Schloss und dem Hinweis, wie man sie freischaltet (Titel und Voraussetzung des Meilensteins, z. B. „Schalte „Erster Film – 1 Film gesehen“ frei“). Solange das Team Teile und Meilensteine noch nicht verbunden hat, etwa bei den Kopfbedeckungen, steht dort „Wie du dieses Teil freischaltest, ist noch geheim.“ Der erste gespeicherte Avatar bringt 25 XP. `AvatarFigure` zeichnet den Avatar aus Bildern und SVG; der eigene erscheint im Profilmenü, in der Tab-Leiste und im Kopf von „Mein Profil“. Mitgliederlisten, Gruppen-Match, Großbild-Modus und Quiz folgen, sobald das Backend die Avatare anderer liefert. Alle Avatar-Bilder unter `src/assets/avatar/` (Figur, Gesicht, Frisuren, Kleidung, Schuhe, Brillen, Gegenstände in der Hand, Kopfbedeckungen und Hintergründe) hat das Team eigens für dieses Projekt gezeichnet; sie gehören zum Projekt und sind keine Platzhalter.
 - **Level:** `LevelBadge` zeigt Level und Fortschritt bis zum nächsten Level. Neue Punkte erscheinen als kurze Einblendung („+10 XP“).
 - **Spielfeld:** `ProgressView` zeigt mit `GameBoard` ein Spielbrett. Jedes Level ist ein Feld, alle 10 Level beginnt eine neue Welt (Kinosaal, Autokino, Filmstudio, Festival …). Beim Öffnen läuft der Avatar animiert vom zuletzt gesehenen zum aktuellen Feld. Belohnungsfelder zeigen, welches Cosmetic dort wartet.
 - **Timeline:** Auf den Feldern liegen Markierungen (`TimelineMarker`) für die Highlights der eigenen Film-Geschichte: erster Film, 100. Film, neue Abzeichen, erster Filmabend, Rückblicke. Ein Tipp öffnet das Highlight mit Datum und Film. So ist das Spielfeld zugleich eine Zeitleiste, wie man sich bewegt hat.

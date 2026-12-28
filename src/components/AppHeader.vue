@@ -7,7 +7,7 @@ import ProfileMenu from '@/components/ProfileMenu.vue'
 import { t } from '@/i18n'
 import { MAIN_AREAS } from '@/router/areas'
 
-const props = defineProps<{ userName: string | null; email?: string | null }>()
+const props = defineProps<{ userName: string | null }>()
 </script>
 
 <template>
@@ -31,7 +31,7 @@ const props = defineProps<{ userName: string | null; email?: string | null }>()
           </RouterLink>
         </nav>
         <div class="app-header__profile">
-          <ProfileMenu :user-name="props.userName" :email="props.email ?? ''" />
+          <ProfileMenu :user-name="props.userName" />
         </div>
       </div>
       <nav v-else class="app-header__guest" :aria-label="t.nav.label">

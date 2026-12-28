@@ -19,7 +19,9 @@ async function openApp() {
 function menuItem(wrapper: Awaited<ReturnType<typeof openApp>>['wrapper'], text: string) {
   const item = wrapper
     .findAll('[role^="menuitem"]')
-    .find((candidate) => candidate.text().includes(text))
+    .find(
+      (candidate) => candidate.text().includes(text) || candidate.attributes('aria-label') === text,
+    )
   if (!item) {
     throw new Error(`Menüeintrag „${text}“ fehlt`)
   }
@@ -44,8 +46,13 @@ describe('ProfileMenu', () => {
 
     expect(trigger.attributes('aria-expanded')).toBe('true')
     expect(document.activeElement?.textContent).toContain(de.menu.editProfile)
-    for (const label of [de.menu.editProfile, de.menu.share, de.menu.privacy, de.menu.settings]) {
-      expect(wrapper.get('[role="menu"]').text()).toContain(label)
+    const menu = wrapper.get('[role="menu"]')
+    for (const label of [de.menu.editProfile, de.menu.share, de.menu.logout]) {
+      expect(menu.text()).toContain(label)
+    }
+    // Privatsphäre und App-Einstellungen stehen in „Profil bearbeiten“, die E-Mail nur dort
+    for (const label of [de.menu.privacy, de.menu.settings, de.menu.avatar, 'ani@example.org']) {
+      expect(menu.text()).not.toContain(label)
     }
     wrapper.unmount()
   })
@@ -68,14 +75,28 @@ describe('ProfileMenu', () => {
     wrapper.unmount()
   })
 
-  it('führt zu Profil, Privatsphäre und App-Einstellungen', async () => {
+  it('wechselt Design und Sprache auch mit Pfeil rechts und links', async () => {
+    const { wrapper } = await openApp()
+    await wrapper.get(`[aria-label="${de.menu.open}"]`).trigger('click')
+    await settle()
+    const menu = wrapper.get('[role="menu"]')
+
+    ;(menuItem(wrapper, de.theme.light).element as HTMLElement).focus()
+    await menu.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(de.theme.dark)
+    await menu.trigger('keydown', { key: 'ArrowLeft' })
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(de.theme.light)
+    wrapper.unmount()
+  })
+
+  it('führt zu „Profil bearbeiten“', async () => {
     const { harness, wrapper } = await openApp()
 
     await wrapper.get(`[aria-label="${de.menu.open}"]`).trigger('click')
-    await menuItem(wrapper, de.menu.privacy).trigger('click')
-    await until(() => harness.router.currentRoute.value.name === 'privacy')
+    await menuItem(wrapper, de.menu.editProfile).trigger('click')
+    await until(() => harness.router.currentRoute.value.name === 'profile-edit')
 
-    expect(wrapper.get('h1').text()).toBe(de.privacy.title)
+    expect(wrapper.get('h1').text()).toBe(de.profile.editTitle)
     expect(wrapper.get(`[aria-label="${de.menu.open}"]`).attributes('aria-expanded')).toBe('false')
     wrapper.unmount()
   })
@@ -102,12 +123,12 @@ describe('ProfileMenu', () => {
 
     expect(document.documentElement.lang).toBe('en')
     expect(localStorage.getItem('moviesrus.locale')).toBe('en')
-    expect(wrapper.text()).toContain(en.nav.myMovies)
-    expect(wrapper.text()).not.toContain(de.nav.myMovies)
+    expect(wrapper.text()).toContain(en.nav.myProfile)
+    expect(wrapper.text()).not.toContain(de.nav.myProfile)
     expect(menuItem(wrapper, en.language.en).attributes('aria-checked')).toBe('true')
     await menuItem(wrapper, en.language.de).trigger('click')
     await settle()
-    expect(wrapper.text()).toContain(de.nav.myMovies)
+    expect(wrapper.text()).toContain(de.nav.myProfile)
     wrapper.unmount()
   })
 

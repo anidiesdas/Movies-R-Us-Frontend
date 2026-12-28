@@ -3590,13 +3590,19 @@ export interface components {
      * @example {
      *       "email": "ani@example.org",
      *       "password": "popcorn-und-kino",
-     *       "username": "ani.kino"
+     *       "username": "ani.kino",
+     *       "firstName": "Ani",
+     *       "lastName": "Kino",
+     *       "birthDate": "2002-05-17"
      *     }
      */
     AuthRegisterRequest: {
       email: string
       password: string
       username: string
+      firstName: string
+      lastName: string
+      birthDate: components['schemas']['LocalDate']
     }
     AuthTokenResponse: {
       accessToken?: string
@@ -4657,7 +4663,10 @@ export interface components {
      *         8,
      *         337
      *       ],
-     *       "createdAt": "2026-12-17T10:00:00Z"
+     *       "createdAt": "2026-12-17T10:00:00Z",
+     *       "firstName": "Ani",
+     *       "lastName": "Kino",
+     *       "birthDate": "2002-05-17"
      *     }
      */
     UserResponse: {
@@ -4668,6 +4677,9 @@ export interface components {
       country?: string
       streamingServices?: number[]
       createdAt?: components['schemas']['Instant']
+      firstName?: string
+      lastName?: string
+      birthDate?: components['schemas']['LocalDate']
     }
     /**
      * @description Öffentliche Kurzform einer Person
@@ -4685,6 +4697,9 @@ export interface components {
       username: string
       country: string
       streamingServices: number[]
+      firstName: string
+      lastName: string
+      birthDate: components['schemas']['LocalDate']
     }
     /**
      * @description Ob ein Nutzername frei ist

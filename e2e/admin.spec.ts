@@ -85,8 +85,8 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await page.getByRole('button', { name: 'Anmelden' }).click()
   await expect(page.getByText('Hallo, @ani!')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
-  await page.getByRole('menuitem', { name: 'Fortschritt und Abzeichen' }).click()
+  await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).first().click()
+  await page.getByRole('link', { name: 'Fortschritt und Abzeichen' }).click()
   const corner = page.getByRole('region', { name: 'Popcorn-Ecke' })
   await expect(corner.getByText('0 von 1 freigeschaltet')).toBeVisible()
   const card = page.locator('.badge-tile', { hasText: 'Kleine Tüte Popcorn' })
@@ -100,8 +100,7 @@ test('Verwaltung: Icon und Bild hochladen, Teil verschieben, Bild erscheint im A
   await expect(tooltip.locator('.badge-tile__part')).toHaveCSS('filter', 'grayscale(1)')
   await page.keyboard.press('Escape')
 
-  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
-  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await page.getByRole('link', { name: 'Avatar ändern' }).click()
   await page.locator('label[for="avatar-category-HAIR_FRONT"]').click()
   await page.locator('label[for="avatar-part-hair_curls_tight"]').click()
   const hair = page.locator('.avatar-view__figure [data-layer="HAIR_FRONT"]')

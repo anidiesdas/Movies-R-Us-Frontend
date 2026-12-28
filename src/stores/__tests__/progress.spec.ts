@@ -26,7 +26,7 @@ describe('Fortschritts-Store', () => {
     expect(progress.lastGain).toBe(39)
     const toast = harness.mount(XpToast)
     expect(toast.text()).toContain(de.badges.earnedToast('Klappe, die Erste!'))
-    expect(toast.get('a').attributes('href')).toBe('/progress#badges')
+    expect(toast.get('a').attributes('href')).toBe('/profile/progress#badges')
     toast.unmount()
   })
 

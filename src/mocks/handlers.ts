@@ -63,6 +63,7 @@ import {
   toSummary,
 } from './data'
 import { body, problem } from './http'
+import { type PersonalData, personalData, personalDataProblems } from './personalData'
 
 /**
  * Mock-Handler für alle Endpunkte der Backend-README (VITE_USE_MOCKS=true und Vitest).
@@ -131,6 +132,7 @@ type GroupMovieParams = { id: string; tmdbId: string }
 type MemberParams = { id: string; userId: string }
 
 const USERNAME_TAKEN = 'Dieser Nutzername ist schon vergeben.'
+const CHECK_INPUT = 'Bitte prüfe deine Eingaben.'
 
 /** Wie im Backend: vergeben ist ein Name auch in anderer Schreibweise, außer für einen selbst */
 function usernameTaken(username: string, ownId?: number): boolean {
@@ -143,14 +145,16 @@ function usernameTaken(username: string, ownId?: number): boolean {
 function usernameError(username: string, ownId?: number) {
   const message = usernameProblem(username)
   if (message) {
-    return problem(400, 'Bitte prüfe deine Eingaben.', [{ field: 'username', message }])
+    return problem(400, CHECK_INPUT, [{ field: 'username', message }])
   }
   return usernameTaken(username, ownId) ? problem(409, USERNAME_TAKEN) : null
 }
 
 const authHandlers = [
   http.post('*/api/auth/register', async ({ request }) => {
-    const input = await body<{ email: string; password: string; username: string }>(request)
+    const input = await body<{ email: string; password: string; username: string } & PersonalData>(
+      request,
+    )
     const email = (input.email ?? '').trim().toLowerCase()
     const username = normalizeUsername(input.username ?? '')
     if (db.accounts.some((account) => account.user.email === email)) {
@@ -159,18 +163,21 @@ const authHandlers = [
       ])
     }
     if ((input.password ?? '').length < 10) {
-      return problem(400, 'Bitte prüfe deine Eingaben.', [
-        { field: 'password', message: 'Mindestens 10 Zeichen.' },
-      ])
+      return problem(400, CHECK_INPUT, [{ field: 'password', message: 'Mindestens 10 Zeichen.' }])
     }
     const invalid = usernameError(username)
     if (invalid) {
       return invalid
     }
+    const personal = personalDataProblems(input)
+    if (personal.length > 0) {
+      return problem(400, CHECK_INPUT, personal)
+    }
     const user: User = {
       id: db.nextId++,
       email,
       username,
+      ...personalData(input),
       country: 'DE',
       streamingServices: [],
       createdAt: new Date().toISOString(),
@@ -225,8 +232,13 @@ const userHandlers = [
       if (invalid) {
         return invalid
       }
+      const personal = personalDataProblems(input)
+      if (personal.length > 0) {
+        return problem(400, CHECK_INPUT, personal)
+      }
       Object.assign(user, {
         username,
+        ...personalData(input),
         country: input.country ?? user.country,
         streamingServices: input.streamingServices ?? user.streamingServices,
       })
@@ -426,7 +438,7 @@ const groupHandlers = [
       const input = await body<{ name: string }>(request)
       const name = (input.name ?? '').trim()
       if (name.length < 2) {
-        return problem(400, 'Bitte prüfe deine Eingaben.', [
+        return problem(400, CHECK_INPUT, [
           { field: 'name', message: 'Der Name braucht mindestens 2 Zeichen.' },
         ])
       }

@@ -78,12 +78,16 @@ describe('App', () => {
     const wrapper = harness.mount(App)
     await visit(harness.router, '/register')
 
-    const inputs = wrapper.findAll('input')
-    for (const input of inputs) {
-      const type = input.attributes('type')
-      await input.setValue(
-        type === 'email' ? 'neu@example.org' : type === 'password' ? 'lang-genug-123' : 'neu.ling',
-      )
+    const values: Record<string, string> = {
+      email: 'neu@example.org',
+      'new-password': 'lang-genug-123',
+      username: 'neu.ling',
+      'given-name': 'Neu',
+      'family-name': 'Ling',
+      bday: '04.03.2001',
+    }
+    for (const [autocomplete, value] of Object.entries(values)) {
+      await wrapper.get(`input[autocomplete="${autocomplete}"]`).setValue(value)
     }
     await wrapper.get('form').trigger('submit')
     // Registrieren, Profil, Fortschritt und Avatar laden nacheinander; auf langsamen CI-Rechnern

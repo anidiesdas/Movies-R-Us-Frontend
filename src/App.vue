@@ -44,7 +44,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
   </RouterView>
   <div v-else class="app-shell" :class="{ 'app-shell--tabbed': auth.isAuthenticated }">
     <a class="app-shell__skip" href="#main">{{ t.app.skipToContent }}</a>
-    <AppHeader :user-name="auth.user?.username ?? null" :email="auth.user?.email ?? null" />
+    <AppHeader :user-name="auth.user?.username ?? null" />
     <main id="main" class="app-shell__main" tabindex="-1">
       <RouterView v-slot="{ Component }">
         <component :is="Component" :key="locale" />
@@ -54,11 +54,7 @@ const bare = computed(() => route.meta.bare === true || route.meta.admin === tru
       <p>{{ t.footer.tmdb }}</p>
       <BackendStatus />
     </footer>
-    <AppTabBar
-      v-if="auth.isAuthenticated && auth.user"
-      :user-name="auth.user.username"
-      :email="auth.user.email"
-    />
+    <AppTabBar v-if="auth.isAuthenticated && auth.user" :user-name="auth.user.username" />
     <XpToast v-if="auth.isAuthenticated" />
   </div>
 </template>

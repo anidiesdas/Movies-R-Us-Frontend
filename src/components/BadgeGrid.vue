@@ -7,6 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import BadgeIcon from '@/components/BadgeIcon.vue'
 import { MAX_PINS, pinnedBadges, profileBadges } from '@/composables/useBadgeOrder'
 import { formatDate } from '@/composables/useFormat'
+import { useHeadingLevels } from '@/composables/useNestedPage'
 import { localName, t } from '@/i18n'
 import { useProgressStore } from '@/stores/progress'
 
@@ -15,6 +16,7 @@ const COLLAPSED_COUNT = 12
 
 /** Erreichte Abzeichen im Profil: angepinnte zuerst, dann in der Reihenfolge des Freischaltens */
 const progress = useProgressStore()
+const heading = useHeadingLevels()
 const loadFailed = ref(false)
 const pinFailed = ref(false)
 const busy = ref(false)
@@ -60,7 +62,9 @@ async function togglePin(badge: Badge, event: Event): Promise<void> {
 
 <template>
   <section class="card badge-grid" aria-labelledby="badge-grid-title">
-    <h2 id="badge-grid-title" class="section-title">{{ t.badges.title }}</h2>
+    <component :is="heading.section" id="badge-grid-title" class="section-title">
+      {{ t.badges.profileTitle }}
+    </component>
     <p v-if="loadFailed" class="notice notice--error" role="alert">{{ t.badges.error }}</p>
     <template v-else-if="progress.badges">
       <p v-if="earned.length === 0" class="badge-grid__hint">{{ t.badges.profileEmpty }}</p>

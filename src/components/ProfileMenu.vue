@@ -23,7 +23,6 @@ import { THEME_PREFERENCES, type ThemePreference, useSettingsStore } from '@/sto
 const props = withDefaults(
   defineProps<{
     userName: string
-    email: string
     /** `up` öffnet das Menü nach oben, für die Tab-Leiste unten am Handy */
     placement?: 'down' | 'up'
   }>(),
@@ -45,12 +44,9 @@ const root = useTemplateRef<HTMLElement>('root')
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 const panel = useTemplateRef<HTMLElement>('panel')
 
+/** Nur „Profil bearbeiten“; Avatar, Fortschritt und Einstellungen erreicht man über das Profil */
 const LINKS = computed<{ to: string; label: string; icon: IconName }[]>(() => [
-  { to: '/profile', label: t.menu.editProfile, icon: 'edit' },
-  { to: '/avatar', label: t.menu.avatar, icon: 'user' },
-  { to: '/progress', label: t.menu.progress, icon: 'trophy' },
-  { to: '/settings/privacy', label: t.menu.privacy, icon: 'shield' },
-  { to: '/settings', label: t.menu.settings, icon: 'settings' },
+  { to: '/profile/edit', label: t.menu.editProfile, icon: 'settings' },
 ])
 const THEME_ICONS: Record<ThemePreference, IconName> = {
   light: 'sun',
@@ -89,13 +85,20 @@ function toggle(): void {
   }
 }
 
-/** Pfeiltasten, Pos1 und Ende wandern durch die Einträge (WAI-ARIA Menu Button) */
+/**
+ * Pfeiltasten, Pos1 und Ende wandern durch die Einträge (WAI-ARIA Menu Button); rechts und links
+ * gehen wie unten und oben, weil Design und Sprache als Umschalter nebeneinander stehen
+ */
 function onMenuKeydown(event: KeyboardEvent): void {
   const all = items()
   const index = all.indexOf(document.activeElement as HTMLElement)
+  const next = (index + 1) % all.length
+  const previous = (index - 1 + all.length) % all.length
   const moves: Record<string, number> = {
-    ArrowDown: (index + 1) % all.length,
-    ArrowUp: (index - 1 + all.length) % all.length,
+    ArrowDown: next,
+    ArrowRight: next,
+    ArrowUp: previous,
+    ArrowLeft: previous,
     Home: 0,
     End: all.length - 1,
   }
@@ -228,10 +231,7 @@ async function logout(): Promise<void> {
           :face="avatar.face"
           size="small"
         />
-        <div class="profile-menu__who">
-          <span class="profile-menu__name">{{ atName(props.userName) }}</span>
-          <span class="profile-menu__email">{{ props.email }}</span>
-        </div>
+        <span class="profile-menu__name">{{ atName(props.userName) }}</span>
       </div>
 
       <div class="profile-menu__group" role="group">
@@ -258,48 +258,48 @@ async function logout(): Promise<void> {
         </button>
       </div>
 
-      <div class="profile-menu__group" role="group" :aria-label="t.menu.theme">
-        <span class="profile-menu__heading" aria-hidden="true">{{ t.menu.theme }}</span>
-        <button
-          v-for="preference in THEME_PREFERENCES"
-          :key="preference"
-          type="button"
-          class="profile-menu__item"
-          :class="{ 'profile-menu__item--checked': settings.theme === preference }"
-          role="menuitemradio"
-          :aria-checked="settings.theme === preference"
-          tabindex="-1"
-          @click="chooseTheme(preference)"
-        >
-          <AppIcon :name="THEME_ICONS[preference]" :size="18" />
-          {{ t.theme[preference] }}
-          <AppIcon
-            v-if="settings.theme === preference"
-            name="check"
-            :size="16"
-            class="profile-menu__check"
-          />
-        </button>
-      </div>
-
-      <div class="profile-menu__group" role="group" :aria-label="t.menu.language">
-        <span class="profile-menu__heading" aria-hidden="true">{{ t.menu.language }}</span>
-        <button
-          v-for="option in LOCALES"
-          :key="option"
-          type="button"
-          class="profile-menu__item"
-          :class="{ 'profile-menu__item--checked': locale === option }"
-          role="menuitemradio"
-          :aria-checked="locale === option"
-          :lang="option"
-          tabindex="-1"
-          @click="chooseLanguage(option)"
-        >
-          <AppIcon name="globe" :size="18" />
-          {{ t.language[option] }}
-          <AppIcon v-if="locale === option" name="check" :size="16" class="profile-menu__check" />
-        </button>
+      <div class="profile-menu__group profile-menu__group--options">
+        <div class="profile-menu__option" role="group" :aria-label="t.menu.theme">
+          <span class="profile-menu__option-label" aria-hidden="true">{{ t.menu.theme }}</span>
+          <span class="profile-menu__segments">
+            <button
+              v-for="preference in THEME_PREFERENCES"
+              :key="preference"
+              type="button"
+              class="profile-menu__segment"
+              :class="{ 'profile-menu__segment--checked': settings.theme === preference }"
+              role="menuitemradio"
+              :aria-checked="settings.theme === preference"
+              :aria-label="t.theme[preference]"
+              :title="t.theme[preference]"
+              tabindex="-1"
+              @click="chooseTheme(preference)"
+            >
+              <AppIcon :name="THEME_ICONS[preference]" :size="18" />
+            </button>
+          </span>
+        </div>
+        <div class="profile-menu__option" role="group" :aria-label="t.menu.language">
+          <span class="profile-menu__option-label" aria-hidden="true">{{ t.menu.language }}</span>
+          <span class="profile-menu__segments">
+            <button
+              v-for="option in LOCALES"
+              :key="option"
+              type="button"
+              class="profile-menu__segment"
+              :class="{ 'profile-menu__segment--checked': locale === option }"
+              role="menuitemradio"
+              :aria-checked="locale === option"
+              :aria-label="t.language[option]"
+              :title="t.language[option]"
+              :lang="option"
+              tabindex="-1"
+              @click="chooseLanguage(option)"
+            >
+              {{ t.menu.languageShort[option] }}
+            </button>
+          </span>
+        </div>
       </div>
 
       <div class="profile-menu__group" role="group">
@@ -382,23 +382,9 @@ async function logout(): Promise<void> {
   padding: 0.5rem 0.625rem 0.75rem;
 }
 
-.profile-menu__who {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .profile-menu__name {
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-
-.profile-menu__email {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  white-space: nowrap;
 }
 
 .profile-menu__group {
@@ -406,15 +392,6 @@ async function logout(): Promise<void> {
   flex-direction: column;
   padding: 0.375rem 0;
   border-top: 1px solid var(--color-border);
-}
-
-.profile-menu__heading {
-  padding: 0.25rem 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .profile-menu__item {
@@ -445,13 +422,67 @@ async function logout(): Promise<void> {
   outline-offset: -2px;
 }
 
-.profile-menu__item--checked {
-  font-weight: 700;
-  color: var(--color-brand-ink);
+.profile-menu__group--options {
+  gap: 0.375rem;
 }
 
-.profile-menu__check {
-  margin-left: auto;
+/* Design und Sprache: Name links, Umschalter rechts, je eine Zeile */
+.profile-menu__option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.125rem 0.625rem;
+}
+
+.profile-menu__option-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.profile-menu__segments {
+  display: inline-flex;
+  padding: 0.1875rem;
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-button);
+}
+
+.profile-menu__segment {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-button);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.profile-menu__segment:hover {
+  color: var(--color-text);
+}
+
+.profile-menu__segment:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.profile-menu__segment--checked {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+}
+
+.profile-menu__segment--checked:hover {
+  color: var(--color-on-primary);
 }
 
 /* Meldung nach dem Teilen; leer unsichtbar, aber für Screenreader vorhanden */

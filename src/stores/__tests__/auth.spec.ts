@@ -17,10 +17,14 @@ describe('Auth-Store', () => {
       email: 'neu@example.org',
       password: 'lang-genug-123',
       username: 'neu.ling',
+      firstName: ' Neu ',
+      lastName: 'Ling',
+      birthDate: '2001-03-04',
     })
 
     expect(auth.isAuthenticated).toBe(true)
     expect(auth.user?.username).toBe('neu.ling')
+    expect(auth.user).toMatchObject({ firstName: 'Neu', lastName: 'Ling', birthDate: '2001-03-04' })
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).not.toBeNull()
   })
 
@@ -67,7 +71,14 @@ describe('Auth-Store', () => {
     await signIn()
     const auth = useAuthStore(pinia)
 
-    await auth.updateProfile({ username: 'ani.k', country: 'AT', streamingServices: [8, 9] })
+    await auth.updateProfile({
+      username: 'ani.k',
+      country: 'AT',
+      streamingServices: [8, 9],
+      firstName: 'Ani',
+      lastName: 'Kino',
+      birthDate: '2002-05-17',
+    })
 
     expect(auth.user?.country).toBe('AT')
     expect(auth.user?.streamingServices).toEqual([8, 9])

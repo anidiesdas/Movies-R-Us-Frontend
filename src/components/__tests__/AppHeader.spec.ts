@@ -30,12 +30,12 @@ describe('AppHeader', () => {
 
   it('zeigt Angemeldeten die drei Bereiche und das Profilmenü', () => {
     const wrapper = mount(AppHeader, {
-      props: { userName: 'Ani', email: 'ani@example.org' },
+      props: { userName: 'Ani' },
       global: { stubs: { RouterLink: RouterLinkStub, ProfileMenu: true } },
     })
 
     expect(wrapper.text()).toContain(de.nav.home)
-    expect(wrapper.text()).toContain(de.nav.myMovies)
+    expect(wrapper.text()).toContain(de.nav.myProfile)
     expect(wrapper.text()).toContain(de.nav.groups)
     expect(wrapper.text()).not.toContain(de.nav.register)
     expect(wrapper.findComponent({ name: 'ProfileMenu' }).exists()).toBe(true)

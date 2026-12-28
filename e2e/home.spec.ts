@@ -75,8 +75,8 @@ test('Film mit Datum als gesehen speichern und in „Meine Filme“ finden', asy
   await page.getByRole('button', { name: 'Als gesehen speichern' }).click()
   await expect(page.getByText('Gesehen am 01.12.2026')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Meine Filme' })).toBeVisible()
+  await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: '@ani' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Interstellar' })).toBeVisible()
 })
 
@@ -84,11 +84,22 @@ test('Profilmenü: dunkles Design wählen und Privatsphäre öffnen', async ({ p
   await signIn(page)
 
   await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
+  const menu = page.getByRole('menu')
+  // Kompakt: nur „Profil bearbeiten“, Teilen, Design, Sprache und Abmelden, keine E-Mail
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Profil bearbeiten',
+    'Movies "R" Us teilen',
+    'Abmelden',
+  ])
+  await expect(menu).not.toContainText('ani@example.org')
   await page.getByRole('menuitemradio', { name: 'Dunkel' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-  await page.getByRole('menuitem', { name: 'Privatsphäre' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Privatsphäre' })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Profil bearbeiten' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Profil bearbeiten' })).toBeVisible()
+  await expect(page.getByText('ani@example.org')).toBeVisible()
+  await page.getByRole('link', { name: 'Privatsphäre' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Privatsphäre' })).toBeVisible()
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -100,10 +111,10 @@ test('App-Einstellungen: Englisch wählen, Datum als DD/MM/YYYY', async ({ page 
   await page.goto('/settings')
   await page.locator('label', { hasText: 'English' }).click()
   await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
-  await expect(page.getByRole('heading', { level: 1, name: 'App settings' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'App settings' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
-  await page.getByRole('link', { name: 'My movies' }).first().click()
+  await page.getByRole('link', { name: 'My profile' }).filter({ visible: true }).first().click()
   await expect(page.getByText(/Watched on \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible()
 
   await page.reload()
@@ -115,8 +126,8 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
 }) => {
   await signIn(page)
 
-  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
-  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
+  await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).first().click()
+  await page.getByRole('link', { name: 'Avatar ändern' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
   // Die scrollbare Kategorie-Leiste darf die Seite am Handy nicht breiter machen
   const overflow = await page.evaluate(
@@ -170,24 +181,37 @@ test('Avatar erstellen: Hautfarbe wählen, speichern, +25 XP und Avatar im Menü
   ).toBeAttached()
 })
 
-test('Gerüst: von „Meine Filme“ zu Avatar, Statistiken und zurück', async ({ page }) => {
+test('Mein Profil: Reiter wechseln den Inhalt, der Kopf bleibt', async ({ page }) => {
   await signIn(page)
 
   await page.goto('/list')
-  await page.getByRole('link', { name: 'Avatar bearbeiten' }).click()
+  await expect(page).toHaveURL(/\/profile$/)
+  await page.getByRole('link', { name: 'Avatar ändern' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Avatar' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Avatar speichern' })).toBeVisible()
 
   // Kopfzeile am Desktop, Tab-Leiste am Handy: jeweils der sichtbare Link
-  await page.getByRole('link', { name: 'Meine Filme' }).filter({ visible: true }).first().click()
-  await page.getByRole('link', { name: 'Statistiken' }).click()
-  await expect(page).toHaveURL(/\/stats$/)
+  await page.getByRole('link', { name: 'Mein Profil' }).filter({ visible: true }).first().click()
+  const tabs = page.getByRole('navigation', { name: 'Bereiche deines Profils' })
+  await tabs.getByRole('link', { name: 'Statistik' }).click()
+  await expect(page).toHaveURL(/\/profile\/stats$/)
+  await expect(tabs.getByRole('link', { name: 'Statistik' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(page.getByRole('heading', { level: 1, name: '@ani' })).toBeVisible()
+  await expect(page.getByText('Dabei seit 01.10.2026')).toBeVisible()
   await page.getByRole('radio', { name: '4 Wochen' }).check()
   await expect(page.getByRole('radio', { name: '4 Wochen' })).toBeChecked()
 
-  await page.getByRole('button', { name: 'Profilmenü öffnen' }).click()
-  await page.getByRole('menuitem', { name: 'Avatar ändern' }).click()
-  await expect(page).toHaveURL(/\/avatar$/)
+  // Die Reiterleiste scrollt am Handy in sich, die Seite bleibt so breit wie der Bildschirm
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBe(0)
+  await tabs.getByRole('link', { name: 'Tierlist' }).click()
+  await expect(page).toHaveURL(/\/profile\/tier-list$/)
+  await expect(page.getByRole('heading', { level: 1, name: '@ani' })).toBeVisible()
 })
 
 test('Suche: Filme, Personen und Nutzer über Reiter', async ({ page }) => {
@@ -237,8 +261,8 @@ test('Einladungslink führt über die Anmeldung zur Gruppe', async ({ page }) =>
 
 test('Profil: Abzeichen anpinnen und wieder lösen', async ({ page }) => {
   await signIn(page)
-  await page.goto('/profile')
-  const badges = page.getByRole('region', { name: 'Abzeichen' })
+  await page.goto('/profile/progress')
+  const badges = page.getByRole('region', { name: 'Deine Abzeichen im Profil' })
   const pin = badges.getByRole('button', { name: 'Klappe, die Erste! anpinnen' })
 
   await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()
@@ -246,6 +270,10 @@ test('Profil: Abzeichen anpinnen und wieder lösen', async ({ page }) => {
 
   await expect(badges.getByText('1 von 3 angepinnt.')).toBeVisible()
   await expect(pin).toHaveAttribute('aria-pressed', 'true')
+  // Angepinnte Abzeichen stehen im Kopf von „Mein Profil“
+  await expect(
+    page.getByRole('list', { name: 'Angepinnte Abzeichen' }).getByText('Klappe, die Erste!'),
+  ).toBeAttached()
 
   await pin.click()
   await expect(badges.getByText('0 von 3 angepinnt.')).toBeVisible()

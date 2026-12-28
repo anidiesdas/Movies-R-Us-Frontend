@@ -17,6 +17,7 @@ export const en: Messages = {
     label: 'Main navigation',
     home: 'Discover',
     myMovies: 'My movies',
+    myProfile: 'My profile',
     groups: 'Groups',
     profile: 'Profile',
     search: 'Search',
@@ -70,6 +71,12 @@ export const en: Messages = {
       'Coming soon: swiping, mini-games and movie nights',
     ],
     email: 'Email address',
+    firstName: 'First name',
+    lastName: 'Last name',
+    birthDate: 'Date of birth',
+    birthDateHint: (age: number) =>
+      `Format DD/MM/YYYY. You must be at least ${String(age)} years old.`,
+    tooYoung: (age: number) => `You must be at least ${String(age)} years old.`,
     password: 'Password',
     passwordHint: 'At least 10 characters.',
     loginSubmit: 'Sign in',
@@ -189,6 +196,7 @@ export const en: Messages = {
     settings: 'App settings',
     theme: 'Theme',
     language: 'Language',
+    languageShort: { de: 'DE', en: 'EN' },
     logout: 'Sign out',
     shareTitle: 'Movies "R" Us',
     shareText: 'Track your movies and watch them with your people: join Movies "R" Us!',
@@ -505,6 +513,7 @@ export const en: Messages = {
   },
   badges: {
     title: 'Badges',
+    profileTitle: 'Badges on your profile',
     intro: 'Hover over or tap a badge to see what you need to do for it.',
     summary: (earned: number, total: number) => `${String(earned)} of ${String(total)} badges`,
     hiddenCategory: 'Hidden',
@@ -873,6 +882,29 @@ export const en: Messages = {
   },
   profile: {
     title: 'My profile',
+    sectionsLabel: 'Sections of your profile',
+    sections: {
+      list: 'Movies',
+      stats: 'Statistics',
+      progress: 'Progress and badges',
+      recap: 'Recap',
+      import: 'Import and export',
+      'this-or-that': 'This or that',
+      'tier-list': 'Tier list',
+    },
+    edit: 'Edit profile',
+    editTitle: 'Edit profile',
+    editIntro:
+      'Your personal details and everything that makes the app fit you. Only you can see them.',
+    editSectionsLabel: 'Settings sections',
+    editSections: {
+      'profile-edit': 'Personal details',
+      privacy: 'Privacy',
+      settings: 'App',
+    },
+    backToProfile: 'Back to my profile',
+    pinnedLabel: 'Pinned badges',
+    level: (level: number) => `Level ${String(level)}`,
     memberSince: (date: string) => `Member since ${date}`,
     memberFor: (days: number) =>
       days === 0
@@ -880,7 +912,12 @@ export const en: Messages = {
         : days === 1
           ? 'Member for 1 day'
           : `Member for ${String(days)} days`,
-    detailsTitle: 'About me',
+    accountTitle: 'Account',
+    appTitle: 'So the app fits you',
+    accountIntro: 'Nobody but you can see these details.',
+    emailHint: 'You sign in with this address.',
+    namesMissing:
+      'Please add your first and last name and date of birth; your account is older than these fields.',
     country: 'Country',
     countryHint: 'For streaming services and cinema releases.',
     servicesTitle: 'My streaming services',
