@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@fontsource-variable/rubik": "^5.3.1",
-    "@fontsource/special-gothic-expanded-one": "^5.3.1",
+    "@fontsource/special-gothic-expanded-one": "^6.0.0",
     "axios": "^1.22.0",
     "node-vibrant": "^4.0.4",
     "pinia": "^4.1.0",
